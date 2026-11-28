@@ -21,6 +21,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../lib/state";
+import { track } from "../lib/analytics";
 import {
   closeUpgrade,
   onUpgrade,
@@ -79,6 +80,12 @@ export default function ProPaywall() {
       if (ticket === sequence.current) setLoading(false);
     }
   }, [c, billingEnabled]);
+  // Counted each time the sheet opens, with what opened it: a daily or
+  // monthly limit, a Pro tool, or Membership in Profile (a fixed word).
+  useEffect(() => {
+    const trigger = reason;
+    if (trigger) track("paywall_viewed", { trigger });
+  }, [reason]);
   useEffect(() => {
     let active = true;
     if (reason)
@@ -130,21 +137,27 @@ export default function ProPaywall() {
     if (busy) return;
     setBusy(true);
     setNotice("");
+    // Only the plan's length, never a price, account or receipt.
+    const plan = selected?.kind ?? "unknown";
+    if (!restore) track("purchase_started", { plan });
     try {
       if (restore) await restorePurchases();
       else await purchasePlan(chosen);
       const value = await membershipStatus();
       setMember(value);
-      if (value.plan === "pro" || value.admin) closeUpgrade();
+      const pro = value.plan === "pro";
+      track(restore ? "restore_completed" : "purchase_completed", { plan, pro });
+      if (pro || value.admin) closeUpgrade();
       else setNotice(c.none);
     } catch (error) {
-      if (!(
+      const cancelled = !!(
         error &&
         typeof error === "object" &&
         "userCancelled" in error &&
         error.userCancelled
-      ))
-        setNotice(c.failed);
+      );
+      if (!restore) track("purchase_failed", { plan, cancelled });
+      if (!cancelled) setNotice(c.failed);
     } finally {
       setBusy(false);
     }

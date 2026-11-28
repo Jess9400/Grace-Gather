@@ -27,7 +27,17 @@ export type AnalyticsEvent =
   | "friend_link_shared"
   | "friend_added"
   | "friend_request_sent"
-  | "home_notice_opened";
+  | "home_notice_opened"
+  // The way in and the way to Pro, so the founders can see where people stop.
+  // App installs and opens are counted by PostHog itself (lifecycle events).
+  | "sign_in_viewed"
+  | "signed_in"
+  | "small_step_opened"
+  | "paywall_viewed"
+  | "purchase_started"
+  | "purchase_completed"
+  | "purchase_failed"
+  | "restore_completed";
 // Only short, fixed values: a kind, a language, a yes/no, a count.
 type Detail = string | number | boolean;
 
@@ -60,12 +70,32 @@ function posthog() {
       enableSessionReplay: false,
       personProfiles: "identified_only",
       preloadFeatureFlags: false,
+      // PostHog adds the address the app was opened with to "Application
+      // Opened". Gathering, guest-speaker and friend links carry private
+      // tokens there, so addresses never leave the phone.
+      before_send: withoutAddresses,
       ...(Platform.OS === "web" ? { customStorage: webStorage } : {}),
     });
   } catch {
     client = null;
   }
   return client;
+}
+
+// Every property that can hold an address (and so a private link token).
+const ADDRESS = /^(?:url|\$current_url|\$referrer|\$referring_domain|\$pathname|\$initial_current_url|\$initial_referrer|\$initial_referring_domain|\$initial_pathname)$/;
+type Fields = Record<string, unknown> | undefined;
+const strip = (fields: Fields) =>
+  fields &&
+  Object.fromEntries(Object.entries(fields).filter(([key]) => !ADDRESS.test(key)));
+export function withoutAddresses<
+  T extends { properties?: Fields; $set?: Fields; $set_once?: Fields },
+>(event: T): T {
+  const next = { ...event };
+  // Only fields the event already has, so nothing new appears on it.
+  for (const key of ["properties", "$set", "$set_once"] as const)
+    if (next[key]) next[key] = strip(next[key]) as T[typeof key];
+  return next;
 }
 
 /** Records one named event. Never pass anything a person wrote. */

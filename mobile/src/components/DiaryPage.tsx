@@ -183,8 +183,10 @@ export default function Diary() {
       const response = await resolveJournalResponse(entry, settings, entries);
       if (response.verse || entry.safety)
         await saveEntry({ ...entry, response }, true);
-      // Only that an entry was saved, never what it says.
-      track("journal_entry_saved", { ai: entry.guidance === "ai", voice: !!entry.audio, edited: changed });
+      // Only that an entry was saved, never what it says. "first" marks the
+      // person's first entry, the moment they first receive a verse.
+      const first = !entries.some((e) => e.id !== entry.id && !e.deletedAt);
+      track("journal_entry_saved", { ai: entry.guidance === "ai", voice: !!entry.audio, edited: changed, first });
       router.push({ pathname: "/entry/[id]", params: { id: entry.id } });
       // The saved page is finished. Whoever comes back here, by Back or by
       // "Talk to God", finds a fresh page; editing goes through Edit.

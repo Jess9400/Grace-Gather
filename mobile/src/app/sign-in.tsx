@@ -13,6 +13,7 @@ import BrandMark from "../components/BrandMark";
 import TermsAgreementNotice from "../components/TermsAgreementNotice";
 import { useDeviceIntroSeen } from "../lib/intro-seen";
 import { useFirstLanguage } from "../lib/first-language";
+import { track } from "../lib/analytics";
 
 // One clear place to sign in. Every "Sign in" button leads here, and signing
 // in returns the person to the screen they came from.
@@ -38,11 +39,18 @@ export default function SignIn() {
       // Just signed in here: go straight back to what they were doing.
       if (isMemberSession(session) && wasSignedOut.current) {
         wasSignedOut.current = false;
+        track("signed_in");
         leave();
       }
     });
     return () => listener?.data.subscription.unsubscribe();
   }, []);
+  // Counted once each time someone signed out sees this screen; not when a
+  // new person is first sent on to the walk (they come back here after it).
+  useEffect(() => {
+    if (signedIn === false && introSeen !== null && (introSeen || router.canGoBack()))
+      track("sign_in_viewed");
+  }, [signedIn, introSeen]);
   // A new person's very first screen is the walk to the church, which says
   // what the app is and then leads back here. Not when they came from
   // another screen (that screen is where signing in returns them).

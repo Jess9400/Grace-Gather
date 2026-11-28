@@ -33,6 +33,7 @@ import { useQuiet } from "../../lib/quiet-state";
 import { copy, type JournalResponse } from "../../lib/content";
 import { q } from "../../lib/quiet-copy";
 import HelpLine, { AbuseLine } from "../../components/HelpLine";
+import { track } from "../../lib/analytics";
 import { offersOngoingSupport } from "../../lib/safety";
 import { toVerseRoute } from "../../lib/verse-route";
 import type { ReadingVerse } from "../../lib/bible";
@@ -162,6 +163,9 @@ export default function EntryScreen() {
       }
     }
     setNoteAction(selectedAction);
+    // Only that the small step was opened: never which one, since some
+    // steps would say how the person is feeling.
+    track("small_step_opened");
     if (selectedAction === "A01" || selectedAction === "A21") {
       router.push({ pathname: "/candle", params: { returnEntry: entry!.id } });
       return;
