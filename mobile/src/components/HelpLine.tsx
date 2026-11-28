@@ -1,6 +1,7 @@
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Button, colors } from "./quiet-ui";
 import {
+  abuseLine,
   helpCopy,
   helplineNumbers,
   helplineText,
@@ -43,6 +44,29 @@ export default function HelpLine({
   );
 }
 
+// For someone writing about being hurt, threatened or controlled at home: a
+// confidential domestic-violence line (one tap where the number is certain),
+// what to do in immediate danger, and how to keep the entry private.
+export function AbuseLine() {
+  const place = useHelpPlace();
+  const lang = place.language;
+  const line = abuseLine(place);
+  return (
+    <View style={s.wrap}>
+      <Text style={s.lead}>{helpCopy(lang, "harmAsk")}</Text>
+      {line.numbers && <HelplineButtons numbers={line.numbers} url={line.url} />}
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => void Linking.openURL(line.url)}
+        hitSlop={6}
+      >
+        <Text style={s.line}>{line.text}</Text>
+      </Pressable>
+      <Text style={s.note}>{helpCopy(lang, "harmPrivacy")}</Text>
+    </View>
+  );
+}
+
 // Call and Text buttons. A phone that cannot place calls or send texts (an iPad,
 // a computer) opens the helpline's website instead.
 export function HelplineButtons({
@@ -55,7 +79,9 @@ export function HelplineButtons({
   const place = useHelpPlace();
   const lang = place.language;
   const open = (target: string) =>
-    void Linking.openURL(target).catch(() => Linking.openURL(url));
+    void Linking.openURL(target.replace(/-/g, "")).catch(() =>
+      Linking.openURL(url),
+    );
   return (
     <View style={s.buttons}>
       <Button
@@ -76,6 +102,7 @@ const s = StyleSheet.create({
   wrap: { gap: 3 },
   buttons: { gap: 10, marginVertical: 6 },
   lead: { fontSize: 13, lineHeight: 19, color: colors.ink, fontWeight: "600" },
+  note: { fontSize: 13, lineHeight: 19, color: colors.muted, marginTop: 4 },
   line: {
     fontSize: 13,
     lineHeight: 19,

@@ -32,7 +32,7 @@ import { useApp } from "../../lib/state";
 import { useQuiet } from "../../lib/quiet-state";
 import { copy, type JournalResponse } from "../../lib/content";
 import { q } from "../../lib/quiet-copy";
-import HelpLine from "../../components/HelpLine";
+import HelpLine, { AbuseLine } from "../../components/HelpLine";
 import { offersOngoingSupport } from "../../lib/safety";
 import { toVerseRoute } from "../../lib/verse-route";
 import type { ReadingVerse } from "../../lib/bible";
@@ -435,6 +435,7 @@ export default function EntryScreen() {
                 {offersOngoingSupport(entry.text, journalTheme(entry).id) && (
                   <HelpLine gentle />
                 )}
+                {journalTheme(entry).id === "harm" && <AbuseLine />}
               </>
             )}
           </View>

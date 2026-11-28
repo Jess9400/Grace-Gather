@@ -111,6 +111,7 @@ import {createContext,runInContext} from 'node:vm';
 import * as chatPolicy from '../supabase/functions/_shared/journal-chat-policy.js';
 import * as journeyPolicy from '../supabase/functions/_shared/journey-policy.js';
 import * as unclearPolicy from '../supabase/functions/_shared/unclear-writing.js';
+import * as harmPolicy from '../supabase/functions/_shared/harm-writing.js';
 test('conversation handler authenticates, reserves quota and sends context to the provider',async()=>{
  let handler,providerBody,calls=0,quota=0,holds=0,providerReply=answer,allowAI=true;
  const map=JSON.parse(readFileSync(new URL('../supabase/functions/_shared/journal-map.json',import.meta.url)));
@@ -119,6 +120,7 @@ test('conversation handler authenticates, reserves quota and sends context to th
   // Membership allowances are tested in the database tests; here each request simply gets a hold.
   if(id.endsWith('pro-membership.ts'))return {refreshPaidMembership:async()=>({}),reserveJournal:async()=>{holds++;return {id:'hold',replay:false};},finishJournal:async()=>{}};
   if(id.endsWith('unclear-writing.js'))return unclearPolicy;
+  if(id.endsWith('harm-writing.js'))return harmPolicy;
   if(id.endsWith('journal-chat-policy.js'))return chatPolicy;
   if(id.endsWith('journey-policy.js'))return journeyPolicy;
   if(id.endsWith('journal-map.json'))return map;
