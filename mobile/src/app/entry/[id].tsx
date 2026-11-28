@@ -344,7 +344,7 @@ export default function EntryScreen() {
           <Card>
             <Heading>{copy(lang, "supportTitle")}</Heading>
             <Body>{copy(lang, "supportDesc")}</Body>
-            <HelpLine bare />
+            <HelpLine bare urgent />
             <Button
               title={jc(lang, "A07")}
               onPress={() => {

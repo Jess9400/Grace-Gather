@@ -22,6 +22,7 @@ import ChatThread from "./ChatThread";
 import DiscussionVerse from "./DiscussionVerse";
 import HelpLine from "./HelpLine";
 import { helplineText } from "../lib/help-lines";
+import { useHelpPlace } from "../lib/use-help-place";
 import { useApp } from "../lib/state";
 import { TranslationToggle } from "./TranslatedText";
 import { copy, needsSupport } from "../lib/content";
@@ -249,7 +250,8 @@ export function DiscussionRoom({
   const { profile } = useApp(),
     lang = profile.language,
     c = (key: string) => friendCopy(lang, key),
-    tr = useInterfaceCopy();
+    tr = useInterfaceCopy(),
+    helpPlace = useHelpPlace();
   const { state, userId, busy, error, reload, perform, moderate } =
     useCommunity();
   const [notice, setNotice] = useState(""),
@@ -415,7 +417,7 @@ export function DiscussionRoom({
       // Someone writing about harming themselves sees where to find help.
       extraNotice={
         support
-          ? `${copy(lang, "supportDesc")} ${helplineText(profile)}`
+          ? `${copy(lang, "supportDesc")} ${helplineText(helpPlace)}`
           : undefined
       }
       placeholder={c("Write something kind…")}

@@ -166,3 +166,20 @@ Do not activate product limits on the current live build. The draft migration de
 ## Journal: unclear writing (#258)
 
 - [x] Deployed `llm-journey` version 28 on 28 November 2026, including the unclear-writing check for older clients. Shared journal/unclear-writing tests pass; live unsigned requests are rejected. No database change.
+
+## Wider crisis word list and one-tap 988 (this PR)
+
+The journal's urgent check now recognises indirect ways of saying someone is
+in danger (for example "I can't go on", "took all my pills", "nobody would miss
+me") in four languages. The app and the server keep the same list; a test keeps
+them identical. No database change.
+
+- [ ] **1. Deploy the `llm-journey` edge function** from the latest `main`
+  after merging (same command as above, keep `--no-verify-jwt`). Until then the
+  server uses the old list; the new app build checks the new list on the phone
+  either way.
+- [ ] **2. Check on the next app build:** write "I can't go on" in the journal;
+  the support card appears instead of a verse. With the phone's region set to
+  United States (or Profile → country), the card shows "Call 988" and
+  "Text 988"; with Brazil, "Call 188". Help → "Find support" shows the same
+  buttons. Ordinary entries ("I can't go on the trip") still get a verse.
