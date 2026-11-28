@@ -79,7 +79,7 @@ test("the road is dark at the start and lanterns light on the way", () => {
     assert.equal(walk[name].length, walk.INTRO_MOMENTS, name);
 });
 
-test("sign in, onboarding, the walk, then the church's doors", () => {
+test("the walk first for someone new, then sign in, onboarding and the church's doors", () => {
   const read = (file) => readFileSync(root + file, "utf8");
   // The church (the tabs) sends people to the walk until it has been seen;
   // the tabs sit behind sign-in and onboarding, so the walk comes after them.
@@ -106,8 +106,20 @@ test("sign in, onboarding, the walk, then the church's doors", () => {
   const done = page.slice(page.indexOf("onDone="));
   assert.ok(done.indexOf("markIntroSeen()") < done.indexOf("router.replace"));
   assert.doesNotMatch(page, /markEntered/);
-  // Signing in is not held up by it.
-  assert.doesNotMatch(read("src/app/sign-in.tsx"), /intro/);
+  // A new person's first screen is the walk; it says what the app is and
+  // leads back to sign-in. Someone sent to sign in from another screen is not
+  // held up by it, and the sign-in screen itself says what the app is.
+  const signIn = read("src/app/sign-in.tsx");
+  assert.match(signIn, /signedIn === false && introSeen === false && !router\.canGoBack\(\)\)\s*return <Redirect href="\/intro" \/>/);
+  assert.match(signIn, /signInPurpose/);
+  const signedOut = done.slice(done.indexOf("if (signedIn === false)"));
+  assert.ok(signedOut.indexOf('router.replace("/sign-in")') < signedOut.indexOf("return;"));
+  // Before signing in no tour is promised: someone signing back in on a new
+  // phone goes straight in. A new member gets the doors and the first tour
+  // after onboarding, without walking the same road twice.
+  assert.ok(done.indexOf("if (signedIn === false)") < done.indexOf("requestFirstChurchTour()"));
+  assert.match(finish, /if \(await deviceIntroSeen\(\)\) \{\s*showEntranceAgain\(\);\s*requestFirstChurchTour\(\);\s*\} else await markIntroDue\(\);/);
+  assert.match(seen, /deviceSeen = true;/);
 });
 
 test("the phone draws the same walk from pictures of the web drawing", () => {

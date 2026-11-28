@@ -19,3 +19,21 @@ export async function writeIntroMark(account: string, mark: "due" | "yes") {
     // Not kept in this browser; nothing else depends on it.
   }
 }
+
+// Whether this browser has shown the walk at all, signed in or not. A new
+// person sees it before signing in, and then not again after onboarding.
+const DEVICE_KEY = "intro_seen_device";
+export async function readDeviceIntro(): Promise<boolean> {
+  try {
+    return globalThis.localStorage?.getItem(DEVICE_KEY) === "yes";
+  } catch {
+    return false;
+  }
+}
+export async function writeDeviceIntro() {
+  try {
+    globalThis.localStorage?.setItem(DEVICE_KEY, "yes");
+  } catch {
+    // Not kept in this browser; the walk may show again before signing in.
+  }
+}

@@ -28,6 +28,13 @@ const rows: Record<string, string[]> = {
     "Выберите чувство — по нему мы подберём стихи и следующие шаги. ИИ пока не подключён.",
   ],
   signIn: ["Sign in", "Entrar", "Entrar", "Войти"],
+  // Under the sign-in heading: what the app is, for someone who just arrived.
+  signInPurpose: [
+    "A church away from church. Write what is on your heart, and receive a verse and one small step.",
+    "Uma igreja longe da igreja. Escreva o que está no seu coração e receba um versículo e um pequeno passo.",
+    "Una iglesia lejos de la iglesia. Escribe lo que hay en tu corazón y recibe un versículo y un pequeño paso.",
+    "Церковь вдали от церкви. Напишите, что у вас на сердце, и получите стих и один небольшой шаг.",
+  ],
   signInOrJoin: [
     "Sign in or create an account",
     "Entre ou crie sua conta",

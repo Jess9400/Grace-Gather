@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { Screen, Body, Button, Notice, colors, serif } from "../components/quiet-ui";
 import SignInForm from "../components/SignInForm";
 import { useApp } from "../lib/state";
@@ -11,12 +11,17 @@ import { Ionicons } from "@expo/vector-icons";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import BrandMark from "../components/BrandMark";
 import TermsAgreementNotice from "../components/TermsAgreementNotice";
+import { useDeviceIntroSeen } from "../lib/intro-seen";
+import { useFirstLanguage } from "../lib/first-language";
 
 // One clear place to sign in. Every "Sign in" button leads here, and signing
 // in returns the person to the screen they came from.
 export default function SignIn() {
-  const { profile } = useApp(),
-    l = (k: string) => label(profile.language, k);
+  const { profile } = useApp();
+  // Before onboarding, the phone's language; afterwards, the chosen one.
+  const language = useFirstLanguage(profile),
+    l = (k: string) => label(language, k);
+  const introSeen = useDeviceIntroSeen();
   const tr = useInterfaceCopy();
   const [signedIn, setSignedIn] = useState<boolean | null>(null),
     [email, setEmail] = useState("");
@@ -38,6 +43,11 @@ export default function SignIn() {
     });
     return () => listener?.data.subscription.unsubscribe();
   }, []);
+  // A new person's very first screen is the walk to the church, which says
+  // what the app is and then leads back here. Not when they came from
+  // another screen (that screen is where signing in returns them).
+  if (signedIn === false && introSeen === false && !router.canGoBack())
+    return <Redirect href="/intro" />;
   return (
     <Screen header={false} centered keyboard>
       <View
@@ -80,6 +90,19 @@ export default function SignIn() {
         >
           {l("signInOrJoin")}
         </Text>
+        {signedIn === false && (
+          <Text
+            style={{
+              color: colors.muted,
+              fontSize: 16,
+              lineHeight: 23,
+              textAlign: "center",
+              marginTop: -8,
+            }}
+          >
+            {l("signInPurpose")}
+          </Text>
+        )}
         {!backend ? (
           <Notice text={l("unconnected")} />
         ) : signedIn ? (
@@ -90,8 +113,8 @@ export default function SignIn() {
           </>
         ) : signedIn === false ? (
           <>
-            <SignInForm chooseMethod />
-            <TermsAgreementNotice language={profile.language} action="signIn" />
+            <SignInForm chooseMethod language={language} />
+            <TermsAgreementNotice language={language} action="signIn" />
           </>
         ) : null}
         {/* Privacy remains available before signing in. */}
@@ -109,7 +132,7 @@ export default function SignIn() {
             style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}
           >
             <Text style={{ color: colors.goldInk, fontSize: 14 }}>
-              {label(profile.language, "privacy")}
+              {l("privacy")}
             </Text>
           </Pressable>
         </View>
