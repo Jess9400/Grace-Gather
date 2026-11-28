@@ -138,6 +138,30 @@ const words: Record<string, Record<Language, PrayerWords>> = {
       "Уделите минуту, чтобы рассказать Богу, как это тяжело. Можно написать несколько слов или побыть в тихой молитве.",
     ],
   },
+  // Someone being hurt, threatened or controlled. Nothing about forgiving or
+  // keeping the peace: they did not deserve this, and safety comes first.
+  harm: {
+    en: [
+      "Tell God what happened",
+      "What happened to you is not your fault. You could tell God what you are carrying and what you need to feel safe.",
+      "Take one minute to tell God what happened and what you need most right now. You can write it here or pray quietly.",
+    ],
+    pt: [
+      "Contar a Deus o que aconteceu",
+      "O que aconteceu com você não é culpa sua. Você pode contar a Deus o que está carregando e do que precisa para se sentir em segurança.",
+      "Reserve um minuto para contar a Deus o que aconteceu e do que você mais precisa agora. Pode escrever aqui ou orar em silêncio.",
+    ],
+    es: [
+      "Contarle a Dios lo que pasó",
+      "Lo que te pasó no es tu culpa. Puedes contarle a Dios lo que estás cargando y lo que necesitas para sentirte a salvo.",
+      "Tómate un minuto para contarle a Dios lo que pasó y lo que más necesitas ahora. Puedes escribirlo aquí u orar en silencio.",
+    ],
+    ru: [
+      "Рассказать Богу, что случилось",
+      "В том, что с вами произошло, нет вашей вины. Можно рассказать Богу, что вы несёте, и что вам нужно, чтобы чувствовать себя в безопасности.",
+      "Уделите минуту, чтобы рассказать Богу, что случилось и что вам сейчас нужнее всего. Можно написать здесь или помолиться в тишине.",
+    ],
+  },
 };
 
 export function prayerCopy(lang: Language, theme: string) {

@@ -1,4 +1,5 @@
 import { journeyInput, needsSupport, recommendations, safeActionExplanation } from './journey-policy.js';
+import { harmedWriting, HARM_ACTIONS } from './harm-writing.js';
 export const CHAT_ACTIONS=['A01','A02','A03','A04','A05','A07','A08','A09','A10','A11','A12','A14','A15','A16','A18','A19','A20','A21','A25','A26','A27'];
 export function chatActionsFor(input) {
  return CHAT_ACTIONS.filter(id=>(!['A14','A27'].includes(id)||input.supportsConnectedActions)&&(id!=='A25'||input.supportsGatheringAction));
@@ -53,6 +54,8 @@ export function journalChatReply(value,input,catalog,onActionOmitted=()=>{}) {
  }
  if(value.actionId==null&&value.privateOnly!==true)actionId=connectionInvitation(input);
  if(['A04','A14','A25','A27'].includes(actionId)&&connectionDeclined(input))actionId=null;
+ // Someone being hurt is offered only private steps in their own control.
+ if(actionId&&!HARM_ACTIONS.includes(actionId)&&[input.text,...input.messages.filter(m=>m.role==='user').map(m=>m.content)].some(harmedWriting))actionId=null;
  const explanation=input.includeActionExplanation && actionId && actionId===value.actionId ? safeActionExplanation(value.actionExplanation) : undefined;
  return {reply:value.reply.trim(),actionId,support:false,...(explanation ? {actionExplanation:explanation} : {}),...(input.includeActionTheme && ['A25','A14','A04','A27'].includes(actionId) && typeof value.themeId==='string' ? {actionTheme:value.themeId} : {})};
 }

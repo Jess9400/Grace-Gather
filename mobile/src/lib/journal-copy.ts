@@ -306,6 +306,14 @@ export function journalActionCopy(
   action: string,
 ) {
   const specific: Record<string, string[]> = {
+    // Someone being hurt: safety first, no pressure, and the domestic-violence
+    // line shown on the same page counts as someone to reach.
+    "harm:A07": [
+      "You deserve to be safe. Someone you trust, or a confidential helpline, can help you think through what to do next.",
+      "Você merece estar em segurança. Alguém de confiança, ou uma linha de apoio sigilosa, pode ajudar você a pensar no próximo passo.",
+      "Mereces estar a salvo. Alguien de confianza, o una línea de ayuda confidencial, puede ayudarte a pensar en el siguiente paso.",
+      "Вы заслуживаете безопасности. Человек, которому вы доверяете, или анонимная линия помощи помогут подумать, что делать дальше.",
+    ],
     "lonely:A25": [
       "Being with others might help you feel connected.",
       "Estar com outras pessoas pode ajudar você a se sentir conectado.",

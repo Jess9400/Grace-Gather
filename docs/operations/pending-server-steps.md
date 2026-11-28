@@ -183,3 +183,24 @@ them identical. No database change.
   United States (or Profile → country), the card shows "Call 988" and
   "Text 988"; with Brazil, "Call 188". Help → "Find support" shows the same
   buttons. Ordinary entries ("I can't go on the trip") still get a verse.
+
+## Abuse is never met with "forgive one another"; safety before the daily limit
+
+Writing about being hit, threatened, assaulted or controlled gets a new "harm"
+theme: Psalm 34:18, private steps only (someone you trust, or a short prayer),
+and a confidential domestic-violence line (US 1-800-799-7233 / text 88788,
+Brazil 180, elsewhere findahelpline.com). When the day's personal replies are
+used up, the server still checks for danger and abuse before answering with the
+limit, so those entries get the support card or the harm theme instead of the
+upgrade sheet. Ordinary entries over the limit still get the upgrade sheet.
+No database change. Merge after the crisis-words PR (#261).
+
+- [ ] **1. Deploy the `llm-journey` edge function** from the latest `main`
+  (same command as above, keep `--no-verify-jwt`). The app recognises abuse on
+  its own either way; the deploy adds the server-side theme, the prompt rule
+  and the check before the daily limit.
+- [ ] **2. Check on the next app build:** write "My husband hits me when he
+  drinks". The reply shows Psalm 34:18, "Reach out to someone you trust" (not
+  "Request a prayer") and the domestic-violence line with Call/Text buttons for
+  a US phone. Write "We argued again and my son won't talk to me": it keeps the
+  ordinary conflict theme.

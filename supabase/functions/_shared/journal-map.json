@@ -207,6 +207,15 @@
     "mood": "anxious"
   },
   {
+    "id": "harm",
+    "label": "Being hurt, threatened or controlled by someone",
+    "example": "“He hits me when he’s angry, and I’m scared at home.”",
+    "verse": "PSA.34.18",
+    "main": "A07",
+    "private": "A03",
+    "mood": "anxious"
+  },
+  {
     "id": "conflict",
     "label": "Family or relationship conflict",
     "example": "“We argued again and my son won’t talk to me.”",

@@ -1,6 +1,7 @@
 import { hopelessWriting } from "../generated/quiet-diary";
 import map from "../generated/journal-map.json";
 import { chooseJournalAction } from "../generated/journal-selection";
+import { harmedWriting, HARM_ACTIONS } from "../generated/harm-writing";
 import { Entry, Profile, Mood } from "./content";
 import { welcomesCandles } from "./church-calendar";
 // Letters of the four app languages, for finding where a word starts.
@@ -39,9 +40,13 @@ const NEGATABLE = new Set([
   "service",
 ]);
 export function journalTheme(entry: Entry) {
+  const text = entry.text.toLowerCase().replace(/[’‘]/g, "'");
+  // Someone being hurt, threatened or controlled comes before every other
+  // theme, even one an older server chose, so they never receive a verse
+  // about forgiving, reconciling or confessing their own sin.
+  if (harmedWriting(text)) return map.find((t) => t.id === "harm")!;
   const saved = map.find((t) => t.id === entry.themeId);
   if (saved) return saved;
-  const text = entry.text.toLowerCase().replace(/[’‘]/g, "'");
   // Each theme's words, matched from the start of a word (see `says`).
   const matches: [string, string][] = [
     [
@@ -137,6 +142,8 @@ export function journalAction(entry: Entry, profile: Profile, journal: Entry[] =
     financialStress: theme.id === "money",
   });
   let id = privateOnly ? mapped : entry.suggestedAction ?? mapped;
+  // Only private steps for someone being hurt, whatever an older reply chose.
+  if (theme.id === "harm" && !HARM_ACTIONS.includes(id)) id = mapped;
   if (["A01", "A21"].includes(id) && !welcomesCandles(profile)) id = "A02";
   if (
     id === "A18" &&

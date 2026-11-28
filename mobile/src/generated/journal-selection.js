@@ -9,6 +9,9 @@ export function chooseJournalAction(theme, { privateOnly = false, candles = fals
   if (id === 'A13') id = 'A18';
   if (id === 'A23') id = 'A08';
   if (financialStress && id === 'A18') id = 'A03';
+  // Someone being hurt is offered only private steps in their own control
+  // (see harm-writing.js): never a public request, testimony or group.
+  if (theme.id === 'harm' && !['A03','A07','A08','A09'].includes(id)) id = privateOnly ? 'A03' : 'A07';
   return id;
 }
 export function weeklyCheckInDue(createdDates, lastCheckIn, now = Date.now()) {
