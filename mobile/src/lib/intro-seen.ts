@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { backend } from "./backend";
-import { readIntroMark, writeIntroMark } from "./intro-seen-store";
+import {
+  readDeviceIntro,
+  readIntroMark,
+  writeDeviceIntro,
+  writeIntroMark,
+} from "./intro-seen-store";
 
 // The walk to the church is shown once, to a new account, right after it
 // finishes onboarding on this phone or browser, and before the church's
@@ -65,4 +70,34 @@ export function markIntroSeen() {
     .catch(() => {
       // Shown once more on a later visit at worst; nothing depends on it.
     });
+}
+
+// The walk before signing in: a new person on this phone sees it first, so
+// the first screen says what the app is. Kept in memory as well, so the
+// sign-in screen never sends them back to it while the mark is being saved.
+let deviceSeen: boolean | undefined;
+export async function deviceIntroSeen() {
+  if (deviceSeen === undefined)
+    deviceSeen = await readDeviceIntro().catch(() => false);
+  return deviceSeen;
+}
+// Null until the phone has answered.
+export function useDeviceIntroSeen() {
+  const [seen, setSeen] = useState<boolean | null>(deviceSeen ?? null);
+  useEffect(() => {
+    let active = true;
+    void deviceIntroSeen().then((value) => {
+      if (active) setSeen(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return seen;
+}
+export function markDeviceIntroSeen() {
+  deviceSeen = true;
+  void writeDeviceIntro().catch(() => {
+    // Shown once more before signing in at worst.
+  });
 }

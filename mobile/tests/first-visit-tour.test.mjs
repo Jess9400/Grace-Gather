@@ -10,7 +10,7 @@ test("a new member's first visit plays the whole church tour after the doors", (
   // The intro asks for the first tour when it ends.
   const intro = read("src/app/intro.tsx");
   const done = intro.slice(intro.indexOf("onDone="));
-  assert.ok(done.indexOf("requestFirstChurchTour()") < done.indexOf("router.replace"));
+  assert.ok(done.indexOf("requestFirstChurchTour()") < done.indexOf('router.replace("/(tabs)")'));
   const home = read("src/app/(tabs)/index.tsx");
   assert.match(home, /if \(consumeFirstTour\(\)\) setFirstTour\(true\);/);
   // The doors finishing must not cancel it.

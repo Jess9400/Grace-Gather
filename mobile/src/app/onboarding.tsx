@@ -35,7 +35,9 @@ import { jc } from "../lib/journal-copy";
 import { backend } from "../lib/backend";
 import { useSignedIn } from "../lib/account";
 import { disableGatheringPush, disableMemberPush, disableModeratorPush } from "../lib/notifications";
-import { markIntroDue } from "../lib/intro-seen";
+import { deviceIntroSeen, markIntroDue } from "../lib/intro-seen";
+import { requestFirstChurchTour, showEntranceAgain } from "../lib/church-entrance";
+import { useFirstLanguage } from "../lib/first-language";
 import SignInForm from "../components/SignInForm";
 import CommunityAIPermission from "../components/CommunityAIPermission";
 import OnboardingNotifications from "../components/OnboardingNotifications";
@@ -53,7 +55,13 @@ const chosen = (p: Profile) =>
 // including the Bible edition, starts from sensible defaults in Preferences.
 export default function Onboarding() {
   const { profile, saveProfile } = useApp();
-  const [p, setP] = useState(profile),
+  // A new person starts in their phone's language; they can change it here.
+  const firstLanguage = useFirstLanguage(profile);
+  const [p, setP] = useState(() =>
+    profile.onboarded || profile.language === firstLanguage
+      ? profile
+      : normalizeProfile({ ...profile, language: firstLanguage }),
+  ),
     [step, setStep] = useState(0),
     [error, setError] = useState(""),
     [signOutError, setSignOutError] = useState(""),
@@ -77,8 +85,12 @@ export default function Onboarding() {
     setError("");
     try {
       // Mark the walk to the church before the profile completes, so it is
-      // waiting when the app opens the church.
-      await markIntroDue();
+      // waiting when the app opens the church. Someone who already walked it
+      // before signing in goes straight to the doors and the first tour.
+      if (await deviceIntroSeen()) {
+        showEntranceAgain();
+        requestFirstChurchTour();
+      } else await markIntroDue();
       await saveProfile({
         ...p,
         name: p.name.trim(),
