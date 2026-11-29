@@ -1,3 +1,4 @@
+import AdventCard from "../../components/AdventCard";
 import AccountMenuContent from "../../components/AccountMenuContent";
 import { BlurView, BlurTargetView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -734,6 +735,8 @@ export default function Home() {
                 ) : (
                   <>
                     <View accessibilityElementsHidden importantForAccessibility="no" style={s.grabHandle} />
+                    {/* During Advent, today's reading sits above the prompt. */}
+                    <AdventCard onOpen={() => setInvitation(false)} />
                     <Text accessibilityRole="header" style={s.promptTitle}>
                       {tr("What would you like to tell God today?")}
                     </Text>
@@ -819,7 +822,10 @@ export default function Home() {
           {/* The Orthodox church shows no welcome card, so its candle and
             prayer buttons sit above its one main action. */}
           {eastern && !invitation && !entrance && !touring && (
-            <View style={s.moreActions}>{placeButtons(false)}</View>
+            <View style={s.moreActions}>
+              <AdventCard />
+              {placeButtons(false)}
+            </View>
           )}
           {(dismissed || eastern) && !invitation && !entrance && !touring && (
             <Pressable

@@ -2,7 +2,7 @@ import { upgradeForError } from "../lib/membership";
 import { unclearWriting, UNCLEAR_REPLY } from "../generated/unclear-writing";
 import { useCallback, useRef, useState } from "react";
 import { View, Text, TextInput, StyleSheet, Platform, Pressable, useWindowDimensions } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { randomUUID } from "expo-crypto";
 import { Screen, Button, Notice, colors, letter, serif } from "./quiet-ui";
 import Recorder from "./QuietRecorder";
@@ -75,6 +75,13 @@ export default function Diary() {
   }, [iphone]));
   const useAI = profile.journalAIConsentVersion === AI_CONSENT_VERSION;
   const lang = profile.language;
+  // Opened from a reading (e.g. Advent): its question is the letter's prompt.
+  // What the person writes stays entirely their own.
+  const { question } = useLocalSearchParams<{ question?: string }>();
+  const prompt =
+    typeof question === "string" && question.trim() && question.length <= 200
+      ? question.trim()
+      : copy(lang, "prompt");
   // Editing a saved prayer, opened from its Edit button.
   const editing = entries.find((e) => e.id === draft.entryId && !e.deletedAt);
   function transcribe() {
@@ -315,7 +322,7 @@ export default function Diary() {
               style={{ minHeight: 280 }}
             >
               <Text numberOfLines={8} style={[s.preview, { lineHeight }, !draft.text && { color: letter.muted }]}>
-                {draft.text || copy(lang, "prompt")}
+                {draft.text || prompt}
               </Text>
             </Pressable>
           ) : (
@@ -335,7 +342,7 @@ export default function Diary() {
               maxLength={30000}
               value={draft.text}
               onChangeText={(text) => update({ text })}
-              placeholder={copy(lang, "prompt")}
+              placeholder={prompt}
               placeholderTextColor={letter.muted}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}

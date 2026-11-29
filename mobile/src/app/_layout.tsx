@@ -100,6 +100,7 @@ function Routes() {
                 "notifications",
                 "profile",
                 "study",
+                "advent",
                 "pro",
                 "library",
                 "community",
