@@ -5,6 +5,8 @@ import { useApp } from "../lib/state";
 import { adventFraming, adventText, adventToday, weekName } from "../lib/advent";
 import { adventCopy } from "../lib/advent-copy";
 import { serif } from "./quiet-ui";
+import AdventWreath from "./AdventWreath";
+import { adventWeekFor } from "../lib/church-calendar";
 
 // On Home during Advent: today's reading, one tap away. Nothing shows outside
 // 1–25 December, before the founders approve the text, or in a language that
@@ -16,6 +18,9 @@ export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
   const lang = profile.language;
   const text = adventText(today.day, lang);
   const orthodox = adventFraming(profile) === "orthodox";
+  // Western Advent: the wreath with this week's candles lit (the rose candle
+  // for Catholic readers from Gaudete week). Orthodox readers keep the flame.
+  const week = orthodox ? 0 : adventWeekFor(profile, new Date());
   const eyebrow = [
     orthodox ? adventCopy(lang, "beforeChristmas") : adventCopy(lang, "advent"),
     adventCopy(lang, "day").replace("{n}", String(today.number)),
@@ -34,9 +39,13 @@ export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
       }}
       style={({ pressed }) => [s.card, pressed && { opacity: 0.8 }]}
     >
-      <View style={s.candle} importantForAccessibility="no" accessibilityElementsHidden>
-        <Ionicons name="flame" size={18} color="#F2C478" />
-      </View>
+      {week > 0 ? (
+        <AdventWreath week={week} rose={adventFraming(profile) === "catholic" && week >= 3} width={64} />
+      ) : (
+        <View style={s.candle} importantForAccessibility="no" accessibilityElementsHidden>
+          <Ionicons name="flame" size={18} color="#F2C478" />
+        </View>
+      )}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={s.eyebrow}>{eyebrow}</Text>
         <Text style={s.title}>{text.title}</Text>
