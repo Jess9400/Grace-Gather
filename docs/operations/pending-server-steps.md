@@ -36,7 +36,7 @@ The function is safe before the migration (it then treats every gathering as
 The journal reply gains one or two sentences written to what the person wrote,
 above the verse. English and Portuguese for now. No database change.
 
-- [ ] **1. Deploy the `llm-journey` edge function.** From the repository root on
+- [x] *Done 29 Nov 2026: version 29 deployed from `main` (780b427).* **1. Deploy the `llm-journey` edge function.** From the repository root on
   the latest `main`:
 
   ```bash
@@ -52,7 +52,7 @@ above the verse. English and Portuguese for now. No database change.
 
 ## Journal action priority
 
-- [ ] Deploy `llm-journey` after merging the community-first action rules. Use the deployment command above. No database migration is needed.
+- [x] *Done 29 Nov 2026: version 29 deployed from `main` (780b427).* Deploy `llm-journey` after merging the community-first action rules. Use the deployment command above. No database migration is needed.
 - [ ] Release the matching app update for live availability checks. Verify that an eligible burden offers listening, an empty listening room offers the mapped independent step, and gratitude opens Pay it Forward.
 
 ## "Mute everyone" returns people to listening (#235)
@@ -174,7 +174,7 @@ in danger (for example "I can't go on", "took all my pills", "nobody would miss
 me") in four languages. The app and the server keep the same list; a test keeps
 them identical. No database change.
 
-- [ ] **1. Deploy the `llm-journey` edge function** from the latest `main`
+- [x] *Done 29 Nov 2026: version 29 deployed from `main` (780b427).* **1. Deploy the `llm-journey` edge function** from the latest `main`
   after merging (same command as above, keep `--no-verify-jwt`). Until then the
   server uses the old list; the new app build checks the new list on the phone
   either way.
@@ -195,7 +195,7 @@ limit, so those entries get the support card or the harm theme instead of the
 upgrade sheet. Ordinary entries over the limit still get the upgrade sheet.
 No database change. Merge after the crisis-words PR (#261).
 
-- [ ] **1. Deploy the `llm-journey` edge function** from the latest `main`
+- [x] *Done 29 Nov 2026: version 29 deployed from `main` (780b427).* **1. Deploy the `llm-journey` edge function** from the latest `main`
   (same command as above, keep `--no-verify-jwt`). The app recognises abuse on
   its own either way; the deploy adds the server-side theme, the prompt rule
   and the check before the daily limit.
