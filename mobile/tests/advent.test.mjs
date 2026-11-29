@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const read = (file) => readFileSync(root + file, "utf8");
+const require = createRequire(import.meta.url);
+const ts = require("../node_modules/typescript");
+const data = JSON.parse(read("src/lib/advent-2026.json"));
+const module = { exports: {} };
+runInNewContext(
+  ts.transpileModule(read("src/lib/advent.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText,
+  { module, exports: module.exports, process: { env: {} }, require: (id) => (id === "./advent-2026.json" ? data : {}) },
+);
+const advent = module.exports;
+const at = (iso) => new Date(iso + "T19:00:00");
+
+test("25 days, 1 to 25 December, every day written in English and Portuguese", () => {
+  assert.equal(data.days.length, 25);
+  data.days.forEach((day, i) => {
+    assert.equal(day.date, `2026-12-${String(i + 1).padStart(2, "0")}`);
+    assert.ok(Object.hasOwn(data.weeks, day.week), day.date);
+    for (const language of data.languages)
+      for (const key of ["title", "reflection", "question", "prayer"])
+        assert.ok(day[language][key]?.trim().length > 3, `${day.date} ${language} ${key}`);
+  });
+  // Portuguese prayers stay open to everyone, not only women or only men.
+  // (The prayers are in the first person; "sozinhos" about other people is fine elsewhere.)
+  assert.doesNotMatch(JSON.stringify(data.days.map((d) => d.pt.prayer)), /\b(?:obrigad[ao]|cansad[ao]|sozinh[ao])\b/i);
+});
+
+test("nothing is shown until the founders approve it, and never a later day", () => {
+  assert.equal(data.approved, false, "drafts ship hidden; approving is a separate, deliberate change");
+  assert.equal(advent.adventToday("en", at("2026-12-03")), null);
+  const today = advent.adventToday("en", at("2026-12-03"), true);
+  assert.equal(today.number, 3);
+  assert.equal(today.day.week, "hope");
+  assert.equal(advent.adventToday("en", at("2026-11-30"), true), null);
+  assert.equal(advent.adventToday("en", at("2026-12-26"), true), null);
+  assert.equal(advent.adventDayFor("2026-12-10", "en", at("2026-12-03"), true), null);
+  assert.equal(advent.adventDayFor("2026-12-02", "en", at("2026-12-03"), true).number, 2);
+  // Spanish and Russian wait for their own text rather than showing English.
+  assert.equal(advent.adventToday("es", at("2026-12-03"), true), null);
+  assert.equal(advent.adventToday("ru", at("2026-12-03"), true), null);
+  assert.equal(advent.adventApproved("true"), true);
+  assert.equal(advent.adventApproved(undefined), false);
+});
+
+test("each reading is taken from the reader's own Bible, with the right numbering", () => {
+  const isaiah = data.days.find((d) => d.verses[0] === "ISA.9.2");
+  assert.deepEqual([...advent.adventVerseIds(isaiah, "brenton", "en")], ["brenton:ISA.9.1"]);
+  assert.deepEqual([...advent.adventVerseIds(isaiah, "dra", "en")], ["dra:ISA.9.2"]);
+  const luke = data.days.find((d) => d.verses[0] === "LUK.2.10");
+  // Brenton has no New Testament: those days come from the WEB.
+  assert.deepEqual([...advent.adventVerseIds(luke, "brenton", "en")], ["web:LUK.2.10", "web:LUK.2.11"]);
+  // Figueiredo and Torres Amat have no full reader: their language's Bible.
+  assert.deepEqual([...advent.adventVerseIds(luke, null, "pt")], ["blivre:LUK.2.10", "blivre:LUK.2.11"]);
+  const folder = { web: "bible", dra: "bible-dra", brenton: "bible-brenton", blivre: "bible-blivre", rv1909: "bible-rv1909", synodal: "bible-synodal" };
+  for (const day of data.days)
+    for (const collection of Object.keys(folder))
+      for (const id of advent.adventVerseIds(day, collection, "en")) {
+        const [source, ref] = id.split(":");
+        const file = `src/generated/${folder[source]}/${ref.split(".")[0]}.json`;
+        assert.ok(existsSync(root + file), `${day.date} ${id}`);
+        assert.match(read(file), new RegExp(`"id":\\s*"(?:${source}:)?${ref.replace(/\./g, "\\.")}"`), `${day.date} ${id}`);
+      }
+});
+
+test("Orthodox readers see the Nativity Fast; Catholic readers their feasts; explorers neither", () => {
+  assert.equal(advent.adventFraming({ tradition: "orthodox" }), "orthodox");
+  assert.equal(advent.adventFraming({ tradition: "protestant", faithChoice: "catholic" }), "catholic");
+  assert.equal(advent.adventFraming({ tradition: "catholic", faithChoice: "exploring" }), "general");
+  assert.match(advent.orthodoxNote("en"), /Nativity Fast/);
+  assert.match(advent.orthodoxNote("pt"), /Jejum da Natividade/);
+  assert.ok(data.days.find((d) => d.date === "2026-12-08").catholic.en.includes("Immaculate Conception"));
+});
+
+test("Home shows the card, the journal takes the question, and the screen sits behind sign-in", () => {
+  const home = read("src/app/(tabs)/index.tsx");
+  assert.match(home, /<AdventCard onOpen=\{\(\) => setInvitation\(false\)\} \/>/);
+  assert.match(home, /<AdventCard \/>/);
+  assert.match(read("src/app/_layout.tsx"), /"advent",/);
+  const diary = read("src/components/DiaryPage.tsx");
+  assert.match(diary, /useLocalSearchParams<\{ question\?: string \}>/);
+  assert.doesNotMatch(diary, /copy\(lang, "prompt"\)\}/);
+});

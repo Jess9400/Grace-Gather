@@ -1,0 +1,575 @@
+{
+ "note": "Advent together 2026: one short reading, reflection, question and prayer for each day from 1 to 25 December. Readings are references only; the app shows each verse from the reader's own public-domain edition (WEB, Douay-Rheims, Brenton, Bíblia Livre, Reina-Valera 1909, Synodal), with the WEB for New Testament days where an edition has no New Testament. editionVerses lists where an edition numbers a verse differently. Drafted 29 November 2026 for Jessica and Taya to edit and approve; nothing is shown in the app until approved is true. Spanish and Russian are still to be written.",
+ "approved": false,
+ "approvedBy": null,
+ "languages": [
+  "en",
+  "pt"
+ ],
+ "weeks": {
+  "hope": {
+   "en": "Hope",
+   "pt": "Esperança",
+   "sunday": "2026-11-29"
+  },
+  "peace": {
+   "en": "Peace",
+   "pt": "Paz",
+   "sunday": "2026-12-06"
+  },
+  "joy": {
+   "en": "Joy",
+   "pt": "Alegria",
+   "sunday": "2026-12-13"
+  },
+  "love": {
+   "en": "Love",
+   "pt": "Amor",
+   "sunday": "2026-12-20"
+  },
+  "christmas": {
+   "en": "Christmas",
+   "pt": "Natal",
+   "sunday": "2026-12-25"
+  }
+ },
+ "orthodox": {
+  "en": "For Orthodox Christians this season is the Nativity Fast, a time of prayer, fasting and generosity before Christmas. If your church keeps the older calendar, Christmas is on 7 January; these readings can still walk with you.",
+  "pt": "Para os cristãos ortodoxos este tempo é o Jejum da Natividade, um tempo de oração, jejum e generosidade antes do Natal. Se a sua igreja segue o calendário antigo, o Natal é em 7 de janeiro; estas leituras podem acompanhar você mesmo assim."
+ },
+ "days": [
+  {
+   "date": "2026-12-01",
+   "week": "hope",
+   "verses": [
+    "ISA.9.2"
+   ],
+   "en": {
+    "title": "A great light",
+    "reflection": "Advent begins in the dark, on purpose. Before anyone sees the light, they are walking in shadow, and Scripture does not pretend otherwise. Whatever is dim in your life right now, this season starts exactly there.",
+    "question": "Where in your life are you waiting for light?",
+    "prayer": "God, I bring you the dark places in me. Let your light find them, a little at a time."
+   },
+   "pt": {
+    "title": "Uma grande luz",
+    "reflection": "O Advento começa no escuro, de propósito. Antes de alguém ver a luz, caminha na sombra, e a Escritura não finge que não. O que estiver apagado na sua vida agora, este tempo começa exatamente aí.",
+    "question": "Em que parte da sua vida você espera por luz?",
+    "prayer": "Deus, eu te trago os lugares escuros em mim. Que a tua luz os encontre, um pouco de cada vez."
+   },
+   "editionVerses": {
+    "brenton": [
+     "ISA.9.1"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "week": "hope",
+   "verses": [
+    "ISA.40.1"
+   ],
+   "en": {
+    "title": "Comfort",
+    "reflection": "The first word God speaks here is not a correction or a demand. It is comfort, said twice, as if he knows we need to hear it more than once. You are allowed to receive comfort before you have fixed anything.",
+    "question": "What would it feel like to let God comfort you today, just as you are?",
+    "prayer": "Lord, I am tired of holding everything together. Comfort me, and let me rest in it."
+   },
+   "pt": {
+    "title": "Consolo",
+    "reflection": "A primeira palavra de Deus aqui não é uma correção nem uma exigência. É consolo, dito duas vezes, como se ele soubesse que precisamos ouvir mais de uma vez. Você pode receber consolo antes de ter resolvido qualquer coisa.",
+    "question": "Como seria deixar Deus consolar você hoje, do jeito que você está?",
+    "prayer": "Senhor, cansei de tentar segurar tudo sem ajuda. Consola-me, e deixa-me descansar nisso."
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "week": "hope",
+   "verses": [
+    "ISA.40.31"
+   ],
+   "en": {
+    "title": "Those who wait",
+    "reflection": "Waiting can feel like wasted time. Here it is where strength comes back. Hope is not pretending the wait is short; it is trusting that God is at work while you wait.",
+    "question": "What are you waiting for right now, and what helps you keep going?",
+    "prayer": "God, renew my strength for today. Help me walk, even when I cannot yet run."
+   },
+   "pt": {
+    "title": "Os que esperam",
+    "reflection": "Esperar pode parecer tempo perdido. Aqui, é onde a força volta. Ter esperança não é fingir que a espera é curta; é confiar que Deus está agindo enquanto você espera.",
+    "question": "O que você está esperando agora, e o que ajuda você a continuar?",
+    "prayer": "Deus, renova as minhas forças para hoje. Ajuda-me a caminhar, mesmo quando ainda não consigo correr."
+   }
+  },
+  {
+   "date": "2026-12-04",
+   "week": "hope",
+   "verses": [
+    "ISA.61.1"
+   ],
+   "en": {
+    "title": "Good news for the broken-hearted",
+    "reflection": "This is the promise Jesus later read aloud as his own mission. It names the people he came for: the humble, the broken-hearted, the ones who feel stuck. If that is you this season, you are not on the edge of the story. You are who it is about.",
+    "question": "Is there a hurt you would like God to bind up this Advent?",
+    "prayer": "Jesus, you came for the broken-hearted. Here is mine. Hold it gently."
+   },
+   "pt": {
+    "title": "Boas notícias para quem tem o coração ferido",
+    "reflection": "Esta é a promessa que Jesus mais tarde leu em voz alta como a sua própria missão. Ela diz para quem ele veio: os mansos, os de coração ferido, os que se sentem presos. Se isso é você neste tempo, você não está à margem da história. É sobre você.",
+    "question": "Existe uma dor que você gostaria que Deus curasse neste Advento?",
+    "prayer": "Jesus, tu vieste para os de coração ferido. Aqui está o meu. Segura-o com cuidado."
+   }
+  },
+  {
+   "date": "2026-12-05",
+   "week": "hope",
+   "verses": [
+    "ISA.60.1"
+   ],
+   "en": {
+    "title": "Arise, shine",
+    "reflection": "After a week of waiting in the dark, this verse turns toward morning. Light has come, and it is not only something to look at; it rests on you. Hope is not only received. It slowly makes us bright for others too.",
+    "question": "Who could use a little of your light this weekend?",
+    "prayer": "God, let your light rise on me, and through me on someone who needs it."
+   },
+   "pt": {
+    "title": "Levanta-te, brilha",
+    "reflection": "Depois de uma semana esperando no escuro, este versículo se volta para a manhã. A luz chegou, e não é só para olhar; ela repousa sobre você. A esperança não é só recebida. Aos poucos, ela nos faz brilhar para os outros também.",
+    "question": "Quem poderia receber um pouco da sua luz neste fim de semana?",
+    "prayer": "Deus, que a tua luz nasça sobre mim, e através de mim sobre alguém que precisa."
+   }
+  },
+  {
+   "date": "2026-12-06",
+   "week": "peace",
+   "verses": [
+    "ISA.9.6"
+   ],
+   "en": {
+    "title": "Prince of Peace",
+    "reflection": "Today the second candle is lit: peace. The child Isaiah promises is given many names, and the last one is Prince of Peace. His peace does not wait for the world to calm down. It comes into the middle of it.",
+    "question": "Where do you most need peace this week: at home, at work, or inside?",
+    "prayer": "Prince of Peace, come into the noise of my life, and be my peace there."
+   },
+   "pt": {
+    "title": "Príncipe da Paz",
+    "reflection": "Hoje acende-se a segunda vela: a paz. A criança que Isaías promete recebe muitos nomes, e o último é Príncipe da Paz. A paz dele não espera o mundo se acalmar. Ela entra no meio de tudo.",
+    "question": "Onde você mais precisa de paz nesta semana: em casa, no trabalho ou por dentro?",
+    "prayer": "Príncipe da Paz, entra no barulho da minha vida e sê a minha paz ali."
+   },
+   "editionVerses": {
+    "brenton": [
+     "ISA.9.5"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-07",
+   "week": "peace",
+   "verses": [
+    "PHP.4.7"
+   ],
+   "en": {
+    "title": "Peace that guards",
+    "reflection": "Paul wrote this from prison. The peace he describes does not depend on understanding everything that is happening. It stands guard over the heart, like a quiet watchman, while the questions are still open.",
+    "question": "What worry would you like to hand over before you sleep tonight?",
+    "prayer": "God, I do not understand everything. Guard my heart and my mind with your peace."
+   },
+   "pt": {
+    "title": "A paz que guarda",
+    "reflection": "Paulo escreveu isto na prisão. A paz que ele descreve não depende de entender tudo o que está acontecendo. Ela guarda o coração, como um vigia silencioso, enquanto as perguntas ainda estão abertas.",
+    "question": "Que preocupação você gostaria de entregar antes de dormir hoje?",
+    "prayer": "Deus, eu não entendo tudo. Guarda o meu coração e a minha mente com a tua paz."
+   }
+  },
+  {
+   "date": "2026-12-08",
+   "week": "peace",
+   "verses": [
+    "LUK.1.28"
+   ],
+   "en": {
+    "title": "The Lord is with you",
+    "reflection": "An angel greets a young woman in an ordinary town. Before any task is given, she hears that she is favoured and that the Lord is with her. That comes first for us too: God's presence before our performance.",
+    "question": "Can you hear these words as meant for you today: the Lord is with you?",
+    "prayer": "Lord, thank you for being with me before I do anything at all."
+   },
+   "pt": {
+    "title": "O Senhor está contigo",
+    "reflection": "Um anjo saúda uma jovem numa cidade comum. Antes de receber qualquer tarefa, ela ouve que é agraciada e que o Senhor está com ela. Para nós também vem primeiro: a presença de Deus antes do nosso desempenho.",
+    "question": "Você consegue ouvir estas palavras como ditas para você hoje: o Senhor está contigo?",
+    "prayer": "Senhor, eu te agradeço por estares comigo antes de eu fazer qualquer coisa."
+   },
+   "catholic": {
+    "en": "Today is the Solemnity of the Immaculate Conception, a holy day of obligation in many countries. Check your parish's Mass times.",
+    "pt": "Hoje é a Solenidade da Imaculada Conceição, dia santo de guarda em muitos países. Veja os horários de Missa da sua paróquia."
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "week": "peace",
+   "verses": [
+    "NUM.6.26"
+   ],
+   "en": {
+    "title": "A face turned toward you",
+    "reflection": "This is one of the oldest blessings in the Bible, spoken over God's people for thousands of years. Peace here begins with God turning his face toward you, not away. You are seen, kindly.",
+    "question": "Who could you bless today, even silently, by name?",
+    "prayer": "God, turn your face toward me today, and give me your peace. And bless the ones I love."
+   },
+   "pt": {
+    "title": "Um rosto voltado para você",
+    "reflection": "Esta é uma das bênçãos mais antigas da Bíblia, pronunciada sobre o povo de Deus há milhares de anos. Aqui, a paz começa com Deus voltando o rosto para você, e não se afastando. Você é visto, com bondade.",
+    "question": "Quem você poderia abençoar hoje, mesmo em silêncio, pelo nome?",
+    "prayer": "Deus, volta o teu rosto para mim hoje e dá-me a tua paz. E abençoa as pessoas que eu amo."
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "week": "peace",
+   "verses": [
+    "ISA.2.4"
+   ],
+   "en": {
+    "title": "Swords into ploughshares",
+    "reflection": "Isaiah imagines weapons being turned into garden tools. Peace is not only the absence of fighting; it is turning what once hurt into something that helps things grow. That can begin in small ways, in a single conversation.",
+    "question": "Is there a tension you could soften this week with one kind word?",
+    "prayer": "God, turn what is hard in me into something that helps others grow."
+   },
+   "pt": {
+    "title": "Espadas em enxadas",
+    "reflection": "Isaías imagina armas sendo transformadas em ferramentas de cultivo. A paz não é só ausência de briga; é transformar o que antes feria em algo que ajuda a vida a crescer. Isso pode começar pequeno, numa única conversa.",
+    "question": "Existe uma tensão que você poderia suavizar nesta semana com uma palavra gentil?",
+    "prayer": "Deus, transforma o que é duro em mim em algo que ajude os outros a crescer."
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "week": "peace",
+   "verses": [
+    "MIC.5.2"
+   ],
+   "en": {
+    "title": "Small Bethlehem",
+    "reflection": "Bethlehem was small and easy to overlook, and God chose it anyway. If you feel small, far from where things happen, or far from church, you are in very good company this season.",
+    "question": "Where do you feel small or overlooked right now?",
+    "prayer": "God, you notice small places and small people. Thank you for noticing me."
+   },
+   "pt": {
+    "title": "A pequena Belém",
+    "reflection": "Belém era pequena e fácil de ignorar, e Deus a escolheu mesmo assim. Se você se sente pequeno, longe de onde as coisas acontecem ou longe da igreja, você está em ótima companhia neste tempo.",
+    "question": "Onde você se sente pequeno ou esquecido agora?",
+    "prayer": "Deus, tu reparas nos lugares pequenos e nas pessoas pequenas. Eu te agradeço por reparares em mim."
+   },
+   "editionVerses": {
+    "brenton": [
+     "MIC.5.1"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-12",
+   "week": "peace",
+   "verses": [
+    "LUK.1.38"
+   ],
+   "en": {
+    "title": "Let it be",
+    "reflection": "Mary does not understand everything, and she says yes anyway. Her peace is not certainty; it is trust. Sometimes the bravest prayer is simply: let it be.",
+    "question": "What would it mean to say 'let it be' about one thing you cannot control?",
+    "prayer": "God, here I am. Let it be with me according to your word."
+   },
+   "pt": {
+    "title": "Faça-se",
+    "reflection": "Maria não entende tudo, e diz sim mesmo assim. A paz dela não é certeza; é confiança. Às vezes a oração mais corajosa é simplesmente: faça-se.",
+    "question": "O que significaria dizer 'faça-se' sobre uma coisa que você não consegue controlar?",
+    "prayer": "Deus, aqui estou. Faça-se em mim segundo a tua palavra."
+   },
+   "catholic": {
+    "en": "Today is the feast of Our Lady of Guadalupe, Patroness of the Americas.",
+    "pt": "Hoje é a festa de Nossa Senhora de Guadalupe, Padroeira das Américas."
+   }
+  },
+  {
+   "date": "2026-12-13",
+   "week": "joy",
+   "verses": [
+    "PHP.4.4"
+   ],
+   "en": {
+    "title": "Rejoice",
+    "reflection": "Today the third candle is lit: joy. Halfway through the waiting, the Church has long paused to rejoice, because the one we wait for is already near. Joy here is not a mood you must produce; it is a gift you can receive.",
+    "question": "What is one small thing that brought you joy this week?",
+    "prayer": "God, thank you for the joys I nearly missed. Teach me to rejoice in you."
+   },
+   "pt": {
+    "title": "Alegrai-vos",
+    "reflection": "Hoje acende-se a terceira vela: a alegria. No meio da espera, a Igreja há muito tempo para e se alegra, porque aquele que esperamos já está perto. A alegria aqui não é um humor que você precisa produzir; é um presente que você pode receber.",
+    "question": "Qual foi uma pequena coisa que trouxe alegria nesta semana?",
+    "prayer": "Deus, eu te agradeço pelas alegrias que eu quase não percebi. Ensina-me a me alegrar em ti."
+   },
+   "catholic": {
+    "en": "Gaudete Sunday: the rose candle is lit, and priests may wear rose vestments.",
+    "pt": "Domingo Gaudete: acende-se a vela rosa, e os sacerdotes podem usar vestes cor-de-rosa."
+   }
+  },
+  {
+   "date": "2026-12-14",
+   "week": "joy",
+   "verses": [
+    "ISA.35.1"
+   ],
+   "en": {
+    "title": "The desert will bloom",
+    "reflection": "Isaiah promises flowers in the driest places. Joy does not always arrive by taking us out of the desert; sometimes it grows right there, slowly, like a bloom no one expected.",
+    "question": "Where is something unexpectedly growing in a dry season of your life?",
+    "prayer": "God, make something bloom in the dry places in me."
+   },
+   "pt": {
+    "title": "O deserto vai florescer",
+    "reflection": "Isaías promete flores nos lugares mais secos. A alegria nem sempre chega tirando a gente do deserto; às vezes ela cresce ali mesmo, devagar, como uma flor que ninguém esperava.",
+    "question": "Onde algo está crescendo, inesperadamente, numa fase seca da sua vida?",
+    "prayer": "Deus, faz florescer algo nos lugares secos em mim."
+   }
+  },
+  {
+   "date": "2026-12-15",
+   "week": "joy",
+   "verses": [
+    "LUK.1.46",
+    "LUK.1.47"
+   ],
+   "en": {
+    "title": "My soul magnifies the Lord",
+    "reflection": "Mary's song bursts out when she visits her cousin Elizabeth. Joy grows when it is shared with someone who understands. Sometimes we only know how glad we are when we say it out loud to a friend.",
+    "question": "Who could you share a piece of good news with today?",
+    "prayer": "My soul magnifies you, Lord. Thank you for the people who rejoice with me."
+   },
+   "pt": {
+    "title": "A minha alma engrandece o Senhor",
+    "reflection": "O cântico de Maria explode quando ela visita a prima Isabel. A alegria cresce quando é compartilhada com alguém que entende. Às vezes só percebemos o quanto estamos felizes quando contamos em voz alta a alguém próximo.",
+    "question": "Com quem você poderia compartilhar uma boa notícia hoje?",
+    "prayer": "A minha alma te engrandece, Senhor. Eu te agradeço pelas pessoas que se alegram comigo."
+   }
+  },
+  {
+   "date": "2026-12-16",
+   "week": "joy",
+   "verses": [
+    "ZEP.3.17"
+   ],
+   "en": {
+    "title": "He rejoices over you",
+    "reflection": "We often think of rejoicing in God. Here God rejoices over us, even sings over us. Before you have done anything today, you are someone God is glad about.",
+    "question": "How would today feel if you believed God was glad you exist?",
+    "prayer": "God, quiet me with your love, and let me hear your joy over me."
+   },
+   "pt": {
+    "title": "Ele se alegra por você",
+    "reflection": "Muitas vezes pensamos em nos alegrar em Deus. Aqui é Deus quem se alegra por nós, e até canta por nós. Antes de você fazer qualquer coisa hoje, você é alguém por quem Deus se alegra.",
+    "question": "Como seria o seu dia se você acreditasse que Deus se alegra por você existir?",
+    "prayer": "Deus, aquieta-me com o teu amor e deixa-me ouvir a tua alegria por mim."
+   }
+  },
+  {
+   "date": "2026-12-17",
+   "week": "joy",
+   "verses": [
+    "ISA.11.2"
+   ],
+   "en": {
+    "title": "The spirit of wisdom",
+    "reflection": "The one who is coming will be filled with wisdom, understanding and counsel. We do not have to carry every decision alone. We can ask.",
+    "question": "What decision would you like wisdom for this week?",
+    "prayer": "Spirit of wisdom, guide me in the choice in front of me."
+   },
+   "pt": {
+    "title": "O espírito de sabedoria",
+    "reflection": "Aquele que vem estará cheio de sabedoria, entendimento e conselho. Não precisamos carregar todas as decisões sozinhos. Podemos pedir.",
+    "question": "Para qual decisão você gostaria de sabedoria nesta semana?",
+    "prayer": "Espírito de sabedoria, guia-me na escolha que está diante de mim."
+   },
+   "catholic": {
+    "en": "From today until 23 December the Church prays the 'O Antiphons'. Today: O Wisdom.",
+    "pt": "De hoje até 23 de dezembro a Igreja reza as 'Antífonas do Ó'. Hoje: Ó Sabedoria."
+   }
+  },
+  {
+   "date": "2026-12-18",
+   "week": "joy",
+   "verses": [
+    "MAT.1.20"
+   ],
+   "en": {
+    "title": "Don't be afraid",
+    "reflection": "Joseph's plans fell apart, and an angel met him in the middle of the night with four words: don't be afraid. Christmas did not arrive into a tidy life. It arrived into a confused and frightened one.",
+    "question": "What plan has not gone the way you hoped this year?",
+    "prayer": "God, meet me in what did not go to plan, and tell me again not to be afraid."
+   },
+   "pt": {
+    "title": "Não tenha medo",
+    "reflection": "Os planos de José desmoronaram, e um anjo o encontrou no meio da noite com poucas palavras: não temas. O Natal não chegou a uma vida arrumada. Chegou a uma vida confusa e com medo.",
+    "question": "Qual plano não saiu como você esperava neste ano?",
+    "prayer": "Deus, encontra-me no que não saiu como planejei, e diz-me de novo para não ter medo."
+   },
+   "catholic": {
+    "en": "O Antiphon for today: O Lord (O Adonai).",
+    "pt": "Antífona do Ó de hoje: Ó Senhor (O Adonai)."
+   }
+  },
+  {
+   "date": "2026-12-19",
+   "week": "joy",
+   "verses": [
+    "ISA.11.1"
+   ],
+   "en": {
+    "title": "A shoot from a stump",
+    "reflection": "A stump looks finished. Isaiah sees new life coming out of it. If something in you feels cut down, this is a promise that God can make something green grow again.",
+    "question": "What in your life feels cut down, and could still grow?",
+    "prayer": "God, bring new life out of what looks finished in me."
+   },
+   "pt": {
+    "title": "Um broto do tronco",
+    "reflection": "Um tronco cortado parece acabado. Isaías vê vida nova brotando dele. Se algo em você parece derrubado, esta é a promessa de que Deus pode fazer algo verde crescer de novo.",
+    "question": "O que na sua vida parece cortado, e ainda poderia crescer?",
+    "prayer": "Deus, faz brotar vida nova do que parece acabado em mim."
+   },
+   "catholic": {
+    "en": "O Antiphon for today: O Root of Jesse.",
+    "pt": "Antífona do Ó de hoje: Ó Raiz de Jessé."
+   }
+  },
+  {
+   "date": "2026-12-20",
+   "week": "love",
+   "verses": [
+    "JHN.3.16"
+   ],
+   "en": {
+    "title": "So loved",
+    "reflection": "Today the fourth candle is lit: love. This is perhaps the best-known verse in the Bible, and it begins with God's love, not ours. Everything in Christmas comes from that: God so loved.",
+    "question": "Where have you felt loved this year, even in a small way?",
+    "prayer": "God, thank you for loving the world, and for loving me in it."
+   },
+   "pt": {
+    "title": "Tanto amou",
+    "reflection": "Hoje acende-se a quarta vela: o amor. Este talvez seja o versículo mais conhecido da Bíblia, e ele começa com o amor de Deus, não com o nosso. Tudo no Natal vem disso: Deus amou tanto.",
+    "question": "Onde você se sentiu amado neste ano, mesmo de um jeito pequeno?",
+    "prayer": "Deus, eu te agradeço por amares o mundo, e por me amares nele."
+   },
+   "catholic": {
+    "en": "O Antiphon for today: O Key of David.",
+    "pt": "Antífona do Ó de hoje: Ó Chave de Davi."
+   }
+  },
+  {
+   "date": "2026-12-21",
+   "week": "love",
+   "verses": [
+    "LUK.1.78",
+    "LUK.1.79"
+   ],
+   "en": {
+    "title": "The dawn from on high",
+    "reflection": "On the longest night of the year in the north, Zechariah's song speaks of a sunrise coming from heaven. Love here is a dawn: it comes to those who sit in darkness and guides their feet onto a way of peace.",
+    "question": "Who do you know who is sitting in darkness this Christmas?",
+    "prayer": "God of the dawn, shine on those who sit in darkness tonight, and show me how to love them."
+   },
+   "pt": {
+    "title": "O sol nascente do alto",
+    "reflection": "Na noite mais longa do ano no hemisfério norte, o cântico de Zacarias fala de um amanhecer que vem do céu. Aqui o amor é um amanhecer: ele chega aos que estão nas trevas e guia os seus pés pelo caminho da paz.",
+    "question": "Quem você conhece que está nas trevas neste Natal?",
+    "prayer": "Deus do amanhecer, brilha sobre os que estão nas trevas hoje e mostra-me como amá-los."
+   },
+   "catholic": {
+    "en": "O Antiphon for today: O Dayspring (O Rising Sun).",
+    "pt": "Antífona do Ó de hoje: Ó Sol nascente."
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "week": "love",
+   "verses": [
+    "1JN.4.19"
+   ],
+   "en": {
+    "title": "He loved us first",
+    "reflection": "Our love for God is always a response. He moved first. That takes the pressure off: you do not have to earn your place at the manger.",
+    "question": "How could you love someone today in a way that costs you a little?",
+    "prayer": "God, you loved me first. Help me love the people around me today."
+   },
+   "pt": {
+    "title": "Ele nos amou primeiro",
+    "reflection": "O nosso amor por Deus é sempre uma resposta. Ele agiu primeiro. Isso tira o peso: você não precisa conquistar o seu lugar junto à manjedoura.",
+    "question": "Como você poderia amar alguém hoje de um jeito que custe um pouco?",
+    "prayer": "Deus, tu me amaste primeiro. Ajuda-me a amar as pessoas ao meu redor hoje."
+   },
+   "catholic": {
+    "en": "O Antiphon for today: O King of the Nations.",
+    "pt": "Antífona do Ó de hoje: Ó Rei das Nações."
+   }
+  },
+  {
+   "date": "2026-12-23",
+   "week": "love",
+   "verses": [
+    "ISA.7.14"
+   ],
+   "en": {
+    "title": "God with us",
+    "reflection": "Immanuel means 'God with us'. Not God far above us, not God waiting for us to become better. With us. That is the heart of Christmas, and it is true for you tonight, wherever you are.",
+    "question": "Where would you like to remember that God is with you this week?",
+    "prayer": "Immanuel, be with me in the places I feel most alone."
+   },
+   "pt": {
+    "title": "Deus conosco",
+    "reflection": "Emanuel quer dizer 'Deus conosco'. Não um Deus distante, nem um Deus esperando que fiquemos melhores. Conosco. Esse é o coração do Natal, e é verdade para você hoje, onde quer que esteja.",
+    "question": "Onde você gostaria de lembrar que Deus está com você nesta semana?",
+    "prayer": "Emanuel, fica comigo nos lugares onde me sinto mais só."
+   },
+   "catholic": {
+    "en": "O Antiphon for today: O Emmanuel.",
+    "pt": "Antífona do Ó de hoje: Ó Emanuel."
+   }
+  },
+  {
+   "date": "2026-12-24",
+   "week": "love",
+   "verses": [
+    "LUK.2.10",
+    "LUK.2.11"
+   ],
+   "en": {
+    "title": "Good news of great joy",
+    "reflection": "The first people to hear about Jesus were shepherds working the night shift. The news was for all the people, and it began with: don't be afraid. Tonight, however you spend it, the good news is for you too.",
+    "question": "Who could you reach out to tonight who might be spending Christmas alone?",
+    "prayer": "God, thank you for good news that reaches ordinary people on ordinary nights. Let it reach me."
+   },
+   "pt": {
+    "title": "Notícias de grande alegria",
+    "reflection": "As primeiras pessoas a ouvir sobre Jesus foram pastores trabalhando no turno da noite. A notícia era para todo o povo, e começou com: não temais. Hoje à noite, do jeito que você passar, a boa notícia é para você também.",
+    "question": "Com quem você poderia falar hoje à noite que talvez passe o Natal sozinho?",
+    "prayer": "Deus, eu te agradeço pela boa notícia que chega a pessoas comuns em noites comuns. Que ela chegue a mim."
+   }
+  },
+  {
+   "date": "2026-12-25",
+   "week": "christmas",
+   "verses": [
+    "JHN.1.14"
+   ],
+   "en": {
+    "title": "The Word became flesh",
+    "reflection": "Merry Christmas. God did not send advice from a distance; he came close enough to be held. Whatever this day looks like for you, full or quiet, God has come near.",
+    "question": "What would you like to say to God on this Christmas Day?",
+    "prayer": "Jesus, welcome. Thank you for coming close. Stay with me."
+   },
+   "pt": {
+    "title": "O Verbo se fez carne",
+    "reflection": "Feliz Natal. Deus não mandou conselhos de longe; ele veio perto o bastante para ser carregado no colo. Seja como for este dia para você, cheio ou silencioso, Deus chegou perto.",
+    "question": "O que você gostaria de dizer a Deus neste dia de Natal?",
+    "prayer": "Jesus, sê bem-vindo. Eu te agradeço por vires para perto. Fica comigo."
+   }
+  }
+ ]
+}
