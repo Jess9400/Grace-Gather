@@ -156,10 +156,10 @@ const rows: Record<string, string[]> = {
     "Я принимаю правила сообщества",
   ],
   reminder: [
-    "Daily reminder at 8 pm",
-    "Lembrete diário às 20h",
-    "Recordatorio diario a las 20:00",
-    "Ежедневное напоминание в 20:00",
+    "A word each evening",
+    "Uma palavra a cada noite",
+    "Una palabra cada noche",
+    "Слово каждый вечер",
   ],
   reminderOn: [
     "Enable reminder",

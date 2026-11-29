@@ -21,6 +21,7 @@ import { useEffect } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { backend } from "../lib/backend";
 import { identifyAccount, startAnalytics } from "../lib/analytics";
+import { refreshReminder } from "../lib/notifications";
 
 function Routes() {
   const {
@@ -34,6 +35,10 @@ function Routes() {
   const signedIn = useSignedIn();
   const widgetProfileReady = signedIn && ready && profileReady && !profileUnavailable && hasCompletedOnboarding(profile);
   useVerseWidget(signedIn === false ? null : widgetProfileReady ? profile.edition : undefined);
+  // The evening reminder plans two weeks ahead; plan again on each start.
+  useEffect(() => {
+    if (widgetProfileReady) void refreshReminder(profile.language).catch(() => {});
+  }, [widgetProfileReady, profile.language]);
   const legacy = useSegments().some((s) => s === "confession");
   const tr = useInterfaceCopy();
   if (error)

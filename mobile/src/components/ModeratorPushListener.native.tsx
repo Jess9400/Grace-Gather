@@ -16,6 +16,12 @@ export default function ModeratorPushListener() {
       if (response.notification.request.content.data?.screen === "admin") router.push("/admin");
       else if (response.notification.request.content.data?.screen === "notifications") router.push("/notifications");
       else if (response.notification.request.content.data?.screen === "friends") router.push({ pathname: "/friends", params: { view: "friends" } });
+      else if (response.notification.request.content.data?.screen === "evening") {
+        // The evening reminder: that day's Advent reading, or the journal.
+        const date = response.notification.request.content.data?.advent;
+        if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) router.push({ pathname: "/advent", params: { date } });
+        else router.push("/(tabs)/diary");
+      }
       else if (response.notification.request.content.data?.screen === "story") {
         const id = response.notification.request.content.data?.id;
         if (typeof id === "string" && /^testimony-[0-9a-f-]{36}$/i.test(id)) router.push({ pathname: "/story/[id]", params: { id, comments: "1" } });
