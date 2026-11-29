@@ -1,8 +1,4 @@
 import AdventCard from "../../components/AdventCard";
-import AdventBanner from "../../components/AdventBanner";
-import SeasonLights from "../../components/SeasonLights";
-import { adventFraming, adventToday } from "../../lib/advent";
-import { adventCopy } from "../../lib/advent-copy";
 import AccountMenuContent from "../../components/AccountMenuContent";
 import { BlurView, BlurTargetView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -148,8 +144,6 @@ export default function Home() {
     (profile.churchLighting !== "day" && isEvening(now));
   const [entrance, setEntrance] = useState(shouldShowEntrance);
   const [aboutAdvent, setAboutAdvent] = useState(false);
-  // A notice (a message, a prayer) is on screen: the Advent wreath steps aside.
-  const [noticeShown, setNoticeShown] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [tour, setTour] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -553,8 +547,6 @@ export default function Home() {
               }}
               onFailure={() => setSceneFailed(true)}
             />
-            {/* Advent: warm specks of candlelight drift through the church. */}
-            <SeasonLights active={week > 0 && focused && !entrance && !walkTo} />
           </Animated.View>
         )}
       </BlurTargetView>
@@ -698,31 +690,7 @@ export default function Home() {
           )}
           {/* Something new (a message, a prayer, a reply): tap to open it,
               or let it fade; it stays in Notifications either way. */}
-          <HomeNotice
-            visible={focused && !entrance && !touring}
-            onShownChange={setNoticeShown}
-          />
-          {/* Advent: the wreath, this week's candles, and the days to Christmas.
-              It opens today's reading, or what Advent is until readings open.
-              It comes after the people count and the notice, so they keep their
-              places, and it steps aside while a notice is showing. */}
-          {!noticeShown && (
-          <View style={s.season}>
-            <AdventBanner
-              week={week}
-              weekName={week > 0 ? t(THEMES[week - 1]) : ""}
-              rose={adventFraming(profile) === "catholic"}
-              language={profile.language}
-              now={now}
-              today={adventToday(profile.language) ? adventCopy(profile.language, "read") : undefined}
-              onPress={() => {
-                dismissInvitation();
-                if (adventToday(profile.language)) router.push("/advent");
-                else setAboutAdvent(true);
-              }}
-            />
-          </View>
-          )}
+          <HomeNotice visible={focused && !entrance && !touring} />
         </View>
         {sceneFailed && (
           <ScrollView
@@ -767,6 +735,8 @@ export default function Home() {
                 ) : (
                   <>
                     <View accessibilityElementsHidden importantForAccessibility="no" style={s.grabHandle} />
+                    {/* During Advent, today's reading sits above the prompt. */}
+                    <AdventCard onOpen={() => setInvitation(false)} />
                     <Text accessibilityRole="header" style={s.promptTitle}>
                       {tr("What would you like to tell God today?")}
                     </Text>
@@ -1041,7 +1011,6 @@ const s = StyleSheet.create({
     textShadowRadius: 6,
   },
   tools: { flexDirection: "row", justifyContent: "flex-end", gap: 6 },
-  season: { marginTop: 10 },
   tool: {
     width: 44,
     height: 44,
