@@ -35,6 +35,13 @@ const rows: Record<string, string[]> = {
     "Una iglesia lejos de la iglesia. Escribe lo que hay en tu corazón y recibe un versículo y un pequeño paso.",
     "Церковь вдали от церкви. Напишите, что у вас на сердце, и получите стих и один небольшой шаг.",
   ],
+  // On the web sign-in screen: the iPhone app is the full experience.
+  getApp: [
+    "Get the iPhone app",
+    "Baixar o app para iPhone",
+    "Descargar la app para iPhone",
+    "Скачать приложение для iPhone",
+  ],
   signInOrJoin: [
     "Sign in or create an account",
     "Entre ou crie sua conta",
