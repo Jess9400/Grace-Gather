@@ -15,6 +15,7 @@ import {
   weekName,
 } from "../lib/advent";
 import { adventCopy } from "../lib/advent-copy";
+import ShareVerse from "../components/ShareVerse";
 import {
   collectionFor,
   ensureCollection,
@@ -91,6 +92,14 @@ export default function Advent() {
           <Text style={s.reference}>
             {reference} · {verses[0].editionName}
           </Text>
+          <ShareVerse
+            verse={{
+              text: capitalised(verses.map((v) => v.text.trim().replace(/[’']$/, "")).join(" ")),
+              reference,
+              editionName: verses[0].editionName,
+            }}
+            language={lang}
+          />
         </Card>
       )}
       <Body>{text.reflection}</Body>

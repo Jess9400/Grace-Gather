@@ -34,6 +34,7 @@ import { copy, type JournalResponse } from "../../lib/content";
 import { q } from "../../lib/quiet-copy";
 import HelpLine, { AbuseLine } from "../../components/HelpLine";
 import EveningReminderOffer from "../../components/EveningReminderOffer";
+import ShareVerse from "../../components/ShareVerse";
 import { track } from "../../lib/analytics";
 import { offersOngoingSupport } from "../../lib/safety";
 import { toVerseRoute } from "../../lib/verse-route";
@@ -413,6 +414,8 @@ export default function EntryScreen() {
                       color={colors.ink}
                     />
                   </Pressable>
+                  {/* Only the verse is shared, never what the person wrote. */}
+                  <ShareVerse verse={verse} language={lang} />
                 </>
               ) : (
                 <Body>{copy(lang, "unavailable")}</Body>

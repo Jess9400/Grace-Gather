@@ -39,7 +39,8 @@ export type AnalyticsEvent =
   | "purchase_failed"
   | "restore_completed"
   | "reminder_enabled"
-  | "reminder_offer_declined";
+  | "reminder_offer_declined"
+  | "verse_shared";
 // Only short, fixed values: a kind, a language, a yes/no, a count.
 type Detail = string | number | boolean;
 
