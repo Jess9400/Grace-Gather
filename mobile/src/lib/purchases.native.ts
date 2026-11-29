@@ -6,6 +6,7 @@ import { Platform, Linking } from "react-native";
 import { requireUser } from "./backend";
 import { syncPurchases } from "./membership";
 import type { StorePlan } from "./purchases";
+import { freeTrial } from "./membership-trial";
 let configured = false;
 let packages: PurchasesPackage[] = [];
 let queue: Promise<unknown> = Promise.resolve();
@@ -48,10 +49,8 @@ export async function storePlans(): Promise<StorePlan[]> {
             ? ("yearly" as const)
             : ("monthly" as const),
         price: p.product.priceString,
-        trialDays:
-          intro?.price === 0 && intro.periodUnit === "DAY"
-            ? intro.periodNumberOfUnits
-            : 0,
+        // Any free trial the store offers: days, weeks or months.
+        trial: freeTrial(intro),
         trialEligible:
           eligibility[p.product.identifier]?.status ===
           INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE,

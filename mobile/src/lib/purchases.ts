@@ -1,8 +1,10 @@
+import type { Trial } from "./membership-trial";
 export type StorePlan = {
   id: string;
   kind: "monthly" | "yearly";
   price: string;
-  trialDays: number;
+  // The free introductory period, whatever its length; null without one.
+  trial: Trial | null;
   trialEligible: boolean;
 };
 export async function storePlans(): Promise<StorePlan[]> {

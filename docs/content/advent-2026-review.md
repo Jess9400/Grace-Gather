@@ -1,6 +1,6 @@
 # Advent together 2026: draft for approval
 
-Drafted 29 November 2026 for Jessica and Taya. **Nothing here is shown in the app until it is approved** (`approved: true` in `mobile/src/lib/advent-2026.json`). Edit the wording freely; this document is generated from that file.
+Drafted and **approved 29 November 2026** (`approved: true` in `mobile/src/lib/advent-2026.json`): shown in English and Portuguese from 1 to 25 December. Edit the wording freely; this document is generated from that file.
 
 - 25 days, 1–25 December. Each day: a reading, a short reflection, one question and a one-line prayer.
 - Weeks follow the Advent candles: **Hope** (from Sun 29 Nov), **Peace** (Sun 6 Dec), **Joy** (Sun 13 Dec), **Love** (Sun 20 Dec), then **Christmas**.
@@ -8,7 +8,7 @@ Drafted 29 November 2026 for Jessica and Taya. **Nothing here is shown in the ap
 - Catholic readers also see a short note on 8 Dec (Immaculate Conception), 12 Dec (Our Lady of Guadalupe), 13 Dec (Gaudete) and 17–23 Dec (O Antiphons).
 - Orthodox readers see this framing instead of 'Advent': *For Orthodox Christians this season is the Nativity Fast, a time of prayer, fasting and generosity before Christmas. If your church keeps the older calendar, Christmas is on 7 January; these readings can still walk with you.*
 - Portuguese prayers avoid gendered words (e.g. 'eu te agradeço' rather than 'obrigada/obrigado').
-- **Still to do:** Spanish and Russian; a theological read-through; your approval.
+- **Still to do:** Spanish and Russian (until then, people using the app in those languages do not see the Advent line).
 
 **Bíblia Livre text defects found while choosing readings** (not used here; worth checking against the source): Psalm 34:18 'sava' (salva); Matthew 1:23 ends with a stray 'Isaías 7:14'; John 14:27 'dá- la'.
 

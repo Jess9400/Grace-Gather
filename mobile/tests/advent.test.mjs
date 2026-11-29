@@ -33,8 +33,9 @@ test("25 days, 1 to 25 December, every day written in English and Portuguese", (
 });
 
 test("nothing is shown until the founders approve it, and never a later day", () => {
-  assert.equal(data.approved, false, "drafts ship hidden; approving is a separate, deliberate change");
-  assert.equal(advent.adventToday("en", at("2026-12-03")), null);
+  // Approved by the founders on 29 Nov 2026 for English and Portuguese.
+  assert.equal(data.approved, true);
+  assert.equal(advent.adventToday("en", at("2026-12-03"), false), null);
   const today = advent.adventToday("en", at("2026-12-03"), true);
   assert.equal(today.number, 3);
   assert.equal(today.day.week, "hope");
@@ -46,7 +47,7 @@ test("nothing is shown until the founders approve it, and never a later day", ()
   assert.equal(advent.adventToday("es", at("2026-12-03"), true), null);
   assert.equal(advent.adventToday("ru", at("2026-12-03"), true), null);
   assert.equal(advent.adventApproved("true"), true);
-  assert.equal(advent.adventApproved(undefined), false);
+  assert.equal(advent.adventApproved(undefined), true, "approved: shown without the preview switch");
 });
 
 test("each reading is taken from the reader's own Bible, with the right numbering", () => {
