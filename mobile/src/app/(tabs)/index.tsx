@@ -1,4 +1,7 @@
 import AdventCard from "../../components/AdventCard";
+import AdventBanner from "../../components/AdventBanner";
+import SeasonLights from "../../components/SeasonLights";
+import { adventFraming, adventToday } from "../../lib/advent";
 import AccountMenuContent from "../../components/AccountMenuContent";
 import { BlurView, BlurTargetView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -547,6 +550,8 @@ export default function Home() {
               }}
               onFailure={() => setSceneFailed(true)}
             />
+            {/* Advent: warm specks of candlelight drift through the church. */}
+            <SeasonLights active={week > 0 && focused && !entrance && !walkTo} />
           </Animated.View>
         )}
       </BlurTargetView>
@@ -675,6 +680,22 @@ export default function Home() {
                 color="#FFF8E9"
               />
             </Pressable>
+          </View>
+          {/* Advent: the wreath, this week's candles, and the days to Christmas.
+              It opens today's reading, or what Advent is until readings open. */}
+          <View style={s.season}>
+            <AdventBanner
+              week={week}
+              weekName={week > 0 ? t(THEMES[week - 1]) : ""}
+              rose={adventFraming(profile) === "catholic"}
+              language={profile.language}
+              now={now}
+              onPress={() => {
+                dismissInvitation();
+                if (adventToday(profile.language)) router.push("/advent");
+                else setAboutAdvent(true);
+              }}
+            />
           </View>
           {present !== null && present >= 1 && (
             <Animated.View
@@ -1011,6 +1032,7 @@ const s = StyleSheet.create({
     textShadowRadius: 6,
   },
   tools: { flexDirection: "row", justifyContent: "flex-end", gap: 6 },
+  season: { marginTop: 10 },
   tool: {
     width: 44,
     height: 44,
