@@ -33,6 +33,7 @@ import { useQuiet } from "../../lib/quiet-state";
 import { copy, type JournalResponse } from "../../lib/content";
 import { q } from "../../lib/quiet-copy";
 import HelpLine, { AbuseLine } from "../../components/HelpLine";
+import EveningReminderOffer from "../../components/EveningReminderOffer";
 import { track } from "../../lib/analytics";
 import { offersOngoingSupport } from "../../lib/safety";
 import { toVerseRoute } from "../../lib/verse-route";
@@ -440,6 +441,8 @@ export default function EntryScreen() {
                   <HelpLine gentle />
                 )}
                 {journalTheme(entry).id === "harm" && <AbuseLine />}
+                {/* Under a verse (never a support card): a word each evening. */}
+                {journalTheme(entry).id !== "harm" && <EveningReminderOffer language={lang} />}
               </>
             )}
           </View>

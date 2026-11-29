@@ -1,11 +1,16 @@
 import { Language } from "./content";
-export async function enableReminder(_language: Language) {
+import { DEFAULT_TIME, type ReminderTime } from "./evening-reminder";
+export async function enableReminder(_language: Language, _time?: ReminderTime) {
   throw new Error("Reminders are available in the iPhone app.");
 }
 export async function disableReminder() {}
 export async function remindersEnabled() {
   return false;
 }
+export async function reminderTime(): Promise<ReminderTime> {
+  return DEFAULT_TIME;
+}
+export async function refreshReminder(_language: Language) {}
 export async function registerGatheringPush() {
   throw new Error("Push notifications are available in the iPhone app.");
 }

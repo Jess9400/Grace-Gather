@@ -6,36 +6,59 @@ import { backend } from "./backend";
 import { getItem, setItem, removeItem } from "./storage";
 import { Platform } from "react-native";
 import { canUseRemotePush } from "./push-availability";
+import {
+  eveningPlan,
+  formatTime,
+  parseTime,
+  REMINDER_PREFIX,
+  type ReminderTime,
+} from "./evening-reminder";
 function requireRemotePush() {
   if (!canUseRemotePush(Platform.OS, process.env.EXPO_PUBLIC_ANDROID_REMOTE_PUSH_ENABLED))
     throw new Error("Phone alerts are not available in this test build.");
 }
-export async function enableReminder(language: Language) {
+// The evening reminder (see evening-reminder.ts): the next two weeks of
+// evenings, each with its own line, at the time the person chose.
+const TIME_KEY = "evening-reminder-time";
+async function scheduledReminders() {
+  return (await Notifications.getAllScheduledNotificationsAsync()).filter(
+    (x) => x.identifier === "away-daily" || x.identifier.startsWith(REMINDER_PREFIX),
+  );
+}
+async function scheduleEvenings(language: Language, time: ReminderTime) {
+  for (const old of await scheduledReminders())
+    await Notifications.cancelScheduledNotificationAsync(old.identifier);
+  for (const item of eveningPlan(language, time))
+    await Notifications.scheduleNotificationAsync({
+      identifier: item.id,
+      content: { title: item.title, body: item.body, data: item.data, sound: false },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: item.at },
+    });
+}
+export async function enableReminder(language: Language, time?: ReminderTime) {
   const { status } = await Notifications.requestPermissionsAsync();
   if (status !== "granted")
     throw new Error(label(language, "notificationsDenied"));
-  await disableReminder();
-  await Notifications.scheduleNotificationAsync({
-    identifier: "away-daily",
-    content: {
-      title: "Grace & Gather",
-      body: label(language, "reminderBody"),
-      sound: false,
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DAILY,
-      hour: 20,
-      minute: 0,
-    },
-  });
+  const chosen = time ?? parseTime(await getItem(TIME_KEY));
+  await setItem(TIME_KEY, formatTime(chosen));
+  await scheduleEvenings(language, chosen);
 }
 export async function disableReminder() {
-  await Notifications.cancelScheduledNotificationAsync("away-daily");
+  for (const old of await scheduledReminders())
+    await Notifications.cancelScheduledNotificationAsync(old.identifier);
 }
 export async function remindersEnabled() {
-  return (await Notifications.getAllScheduledNotificationsAsync()).some(
-    (x) => x.identifier === "away-daily",
-  );
+  return (await scheduledReminders()).length > 0;
+}
+export async function reminderTime() {
+  return parseTime(await getItem(TIME_KEY));
+}
+/** Plans the next two weeks again (on each app start), only if it is on. */
+export async function refreshReminder(language: Language) {
+  if (!(await remindersEnabled())) return;
+  const { status } = await Notifications.getPermissionsAsync();
+  if (status !== "granted") return;
+  await scheduleEvenings(language, parseTime(await getItem(TIME_KEY)));
 }
 export async function registerGatheringPush() {
   requireRemotePush();
