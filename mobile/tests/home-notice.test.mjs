@@ -43,7 +43,8 @@ test("the notice names the newest item, opens it, and marks it read when opened"
   assert.match(notice, /onPress=\{\(\) => \{[\s\S]{0,400}item\s*\.markRead\(\)[\s\S]{0,200}router\.push\(item\?\.href \?\? notice\.href\)/);
   assert.match(notice, /const SHOWN_MS = 6000;/);
   const home = readFileSync(root + "src/app/(tabs)/index.tsx", "utf8");
-  assert.match(home, /<HomeNotice visible=\{focused && !entrance && !touring\} \/>/);
+  // Same condition as always; Home may also listen for when it shows.
+  assert.match(home, /<HomeNotice\s+visible=\{focused && !entrance && !touring\}/);
 });
 
 test("Protestant members keep the church and get plain modern doors", () => {

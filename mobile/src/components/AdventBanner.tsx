@@ -27,6 +27,7 @@ export default function AdventBanner({
   rose,
   language,
   now,
+  today,
   onPress,
 }: {
   week: number;
@@ -34,6 +35,8 @@ export default function AdventBanner({
   rose: boolean;
   language: Language;
   now: Date;
+  // "Read today's word", once the daily readings are open.
+  today?: string;
   onPress?: () => void;
 }) {
   if (week < 1) return null;
@@ -51,13 +54,14 @@ export default function AdventBanner({
         <Text style={s.eyebrow}>{label}</Text>
         <Text style={s.week}>{weekName}</Text>
         <Text style={s.countdown}>{countdown}</Text>
+        {!!today && <Text style={s.today}>{today} ›</Text>}
       </View>
     </View>
   );
   return onPress ? (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label}. ${weekName}. ${countdown}`}
+      accessibilityLabel={[label, weekName, countdown, today].filter(Boolean).join(". ")}
       onPress={onPress}
       style={({ pressed }) => [s.wrap, pressed && { opacity: 0.85 }]}
     >
@@ -84,4 +88,5 @@ const s = StyleSheet.create({
   eyebrow: { color: "#E6CE99", fontSize: 11, letterSpacing: 1.6, fontWeight: "600" },
   week: { color: "#FFF8E9", fontFamily: serif, fontSize: 22, lineHeight: 27 },
   countdown: { color: "#E9DCC6", fontSize: 12.5 },
+  today: { color: "#E6CE99", fontSize: 12.5, fontWeight: "600", marginTop: 2 },
 });

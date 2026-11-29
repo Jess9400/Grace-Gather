@@ -173,7 +173,15 @@ async function newestItem(
 }
 
 /** A short, tappable notice on Home for something new; it fades on its own. */
-export default function HomeNotice({ visible }: { visible: boolean }) {
+export default function HomeNotice({
+  visible,
+  onShownChange,
+}: {
+  visible: boolean;
+  // Told when a notice appears or goes, so Home can make room for it (the
+  // Advent wreath steps aside). Optional; it changes nothing here.
+  onShownChange?: (shown: boolean) => void;
+}) {
   const tr = useInterfaceCopy();
   const { profile } = useApp();
   const counts = useUnreadCounts();
@@ -231,6 +239,15 @@ export default function HomeNotice({ visible }: { visible: boolean }) {
       if (hide.current) clearTimeout(hide.current);
     };
   }, [kind, opacity]);
+
+  const shown = !!kind && visible;
+  const report = useRef(onShownChange);
+  useEffect(() => {
+    report.current = onShownChange;
+  }, [onShownChange]);
+  useEffect(() => {
+    report.current?.(shown);
+  }, [shown]);
 
   if (!kind || !visible) return null;
   const notice = NOTICE[kind];

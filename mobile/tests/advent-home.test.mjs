@@ -38,7 +38,17 @@ test("Western Advent weeks only: Orthodox churches keep the Nativity Fast, and n
 
 test("Home shows the wreath under the church controls and gentle light that respects Reduce Motion", () => {
   const home = read("src/app/(tabs)/index.tsx");
+  // The church controls, the people count and the notice keep their places:
+  // the wreath comes after all of them, and steps aside while a notice shows.
   assert.ok(home.indexOf("<View style={s.tools}>") < home.indexOf("<AdventBanner"), "the controls stay where they were");
+  assert.ok(home.indexOf("s.presence") < home.indexOf("<AdventBanner"), "the people count stays where it was");
+  assert.ok(home.indexOf("<HomeNotice") < home.indexOf("<AdventBanner"), "the notice stays where it was");
+  assert.match(home, /onShownChange=\{setNoticeShown\}/);
+  assert.match(home, /\{!noticeShown && \(\s*<View style=\{s\.season\}>/);
+  // The notice only reports when it shows; what it shows and when is unchanged.
+  const notice = read("src/components/HomeNotice.tsx");
+  assert.match(notice, /onShownChange\?: \(shown: boolean\) => void;/);
+  assert.match(notice, /const SHOWN_MS = 6000;/);
   assert.match(home, /rose=\{adventFraming\(profile\) === "catholic"\}/);
   assert.match(home, /if \(adventToday\(profile\.language\)\) router\.push\("\/advent"\);\s*else setAboutAdvent\(true\);/);
   assert.match(home, /<SeasonLights active=\{week > 0 && focused && !entrance && !walkTo\} \/>/);
