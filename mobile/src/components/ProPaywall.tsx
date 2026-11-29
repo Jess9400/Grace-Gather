@@ -22,6 +22,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../lib/state";
 import { track } from "../lib/analytics";
+import { trialButton, trialTerms } from "../lib/membership-trial";
 import {
   closeUpgrade,
   onUpgrade,
@@ -291,16 +292,15 @@ export default function ProPaywall() {
                               <ActivityIndicator color={colors.paper} />
                             ) : (
                               <Text style={s.ctaLabel}>
-                                {selected.trialDays === 3 &&
-                                selected.trialEligible
-                                  ? c.trial
+                                {selected.trial && selected.trialEligible
+                                  ? trialButton(profile.language, selected.trial)
                                   : c.continue}
                               </Text>
                             )}
                           </Pressable>
                           <Text style={s.legal}>
-                            {selected.trialDays === 3 && selected.trialEligible
-                              ? `${c.trial}. ${selected.price} ${selected.kind === "monthly" ? c.monthlyUnit : c.yearlyUnit}. `
+                            {selected.trial && selected.trialEligible
+                              ? `${trialTerms(profile.language, selected.trial, selected.price, selected.kind === "monthly" ? c.monthlyUnit : c.yearlyUnit)} `
                               : ""}
                             {c.renew}
                           </Text>
@@ -364,7 +364,7 @@ export default function ProPaywall() {
               )}
               <Pressable
                 onPress={() =>
-                  void Linking.openURL("https://graceandgather.online/terms")
+                  void Linking.openURL("https://www.graceandgather.online/terms.html")
                 }
                 accessibilityRole="link"
               >
@@ -372,7 +372,7 @@ export default function ProPaywall() {
               </Pressable>
               <Pressable
                 onPress={() =>
-                  void Linking.openURL("https://graceandgather.online/privacy")
+                  void Linking.openURL("https://www.graceandgather.online/privacy.html")
                 }
                 accessibilityRole="link"
               >

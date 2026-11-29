@@ -6,7 +6,7 @@ import { useApp } from "../lib/state";
 import { label } from "../lib/labels";
 import { backend } from "../lib/backend";
 import { isMemberSession } from "../lib/account";
-import { Pressable, Text, View } from "react-native";
+import { Linking, Platform, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import BrandMark from "../components/BrandMark";
@@ -134,6 +134,17 @@ export default function SignIn() {
             gap: 4,
           }}
         >
+          {Platform.OS === "web" && (
+            <Pressable
+              accessibilityRole="link"
+              onPress={() =>
+                void Linking.openURL("https://apps.apple.com/app/id6833897169")
+              }
+              style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}
+            >
+              <Text style={{ color: colors.goldInk, fontSize: 14 }}>{l("getApp")}</Text>
+            </Pressable>
+          )}
           <Pressable
             accessibilityRole="link"
             onPress={() => router.push("/privacy")}
