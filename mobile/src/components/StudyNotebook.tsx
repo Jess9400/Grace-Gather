@@ -282,7 +282,7 @@ function Notebook({
                 </View>
               </>
             )}
-            {busy && <ActivityIndicator color={colors.goldInk} />}{" "}
+            {busy && <ActivityIndicator color={colors.goldInk} />}
             {error && (
               <>
                 <Body>{c.loadError}</Body>
