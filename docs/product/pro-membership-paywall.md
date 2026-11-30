@@ -129,3 +129,21 @@ Deployment safety: `requireProAction` honours the server rollout flag. With enfo
 
 
 Backend deployment verification (26 November): ordinary member lookup works through the invoker wrapper; anonymous lookup and client grants/cleanup are denied. Three new private tables intentionally have RLS with no client policies/direct access. The membership lookup's additional exposed-definer warning was eliminated; pre-existing advisories remain separate. Unauthenticated journal/study requests return 401; the unconfigured payment webhook returns 503 without accepting events. Full paid-lifecycle tests still require store setup.
+
+
+## Early-access annual offer — 30 November 2026
+
+Jessica confirmed a **30% discount for the first year of the annual plan**.
+Subsequent years renew at the regular annual storefront price. This is separate
+from the previously discussed free trial and annual-versus-monthly saving.
+
+Not configured or advertised yet. Before enabling it:
+
+- Configure the eligible introductory annual offer in App Store Connect, using
+  available storefront price points. Do not assume exact 30% tiers exist.
+- Read the actual introductory price, duration and eligibility from the store.
+  The current app only handles free introductory periods.
+- Show the first-year total, regular annual renewal total and eligibility before
+  purchase; verify in sandbox. Do not advertise a discount from a label alone.
+- Keep payment and allowance enforcement off until the purchase rollout is
+  approved. No offer or price was changed by this documentation update.
