@@ -1,3 +1,4 @@
+import DevotionalSteps from "../components/DevotionalSteps";
 import { requireProAction } from "../lib/membership";
 import {
   StudyAction as Button,
@@ -630,12 +631,6 @@ export default function StudyWorkspace() {
     day: "numeric",
   }).format(date);
   const stepLabels = [c.readStep, c.reflect, c.pray, c.action];
-  const stepIcons = [
-    "book-outline",
-    "leaf-outline",
-    "flame-outline",
-    "footsteps-outline",
-  ] as const;
   // The last seven days, oldest first, for the gentle "Your week" row.
   const week = Array.from({ length: 7 }, (_, index) => {
     const day = new Date(date);
@@ -1192,29 +1187,14 @@ export default function StudyWorkspace() {
                       </Text>
                     </View>
                     <Heading>{daily[0]}</Heading>
-                    <View
-                      style={s.stepper}
-                      accessible
-                      accessibilityLabel={`${c.stepOf
-                        .replace("{step}", String(devStep + 1))
-                        .replace("{total}", "4")}: ${stepLabels[devStep]}`}
-                    >
-                      {stepLabels.map((label, index) => (
-                        <View
-                          key={label}
-                          style={[s.stepBar, index <= devStep && s.stepBarOn]}
-                        />
-                      ))}
-                    </View>
-                    {/* A small gold label, then the words themselves, large. */}
-                    <View style={s.labelRow}>
-                      <Ionicons
-                        name={stepIcons[devStep]}
-                        size={16}
-                        color={colors.goldInk}
-                      />
-                      <Text style={s.sectionLabel}>{stepLabels[devStep]}</Text>
-                    </View>
+                    <DevotionalSteps
+                      labels={stepLabels}
+                      current={devStep}
+                      completed={steps}
+                    />
+                    <Text style={s.devotionalStageTitle}>
+                      {stepLabels[devStep]}
+                    </Text>
                     {devStep === 0 && (
                       <>
                         {loading && (
@@ -1578,6 +1558,12 @@ export default function StudyWorkspace() {
   );
 }
 const s = StyleSheet.create({
+  devotionalStageTitle: {
+    color: colors.ink,
+    fontSize: 25,
+    lineHeight: 33,
+    fontFamily: serif,
+  },
   titleRow: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
   date: { color: colors.muted, fontSize: 13 },
   proPill: {

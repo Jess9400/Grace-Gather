@@ -23,6 +23,8 @@ export async function friends(
     p_data: data,
   });
   if (result.error) throw result.error;
+  if (["request", "accept", "decline", "block", "remove"].includes(action))
+    refreshPrayerBadges();
   return result.data;
 }
 export async function markFriendMessagesRead(
@@ -50,6 +52,7 @@ export async function friendInvite(
     p_data: data,
   });
   if (result.error) throw result.error;
+  if (action === "accept") refreshPrayerBadges();
   return result.data;
 }
 export const friendLinkUrl = (token: string) =>

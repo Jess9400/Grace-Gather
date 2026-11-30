@@ -232,9 +232,10 @@ Home, with the friend's name. Before, they only reached people who had switched
 on phone alerts, and someone whose friend link was used was never told. Phone
 alerts keep using the existing friendship alert. No edge function.
 
-- [ ] **1. Database migration.** Apply
-  `supabase/migrations/20261130150000_friend_notifications.sql` in the SQL
-  Editor. It also lists requests that are already waiting. Safe in either order
+- [x] **1. Database migration verified live, 30 November 2026.** The trigger and
+  v3 snapshot passed a request/acceptance test inside a rolled-back transaction.
+  Repository source: `supabase/migrations/20261130150000_friend_notifications.sql`.
+  It also lists requests that are already waiting. Safe in either order
   with the app: installed app versions never see the new notices, and the new
   app falls back to the old list until the migration is applied. Check:
   `select kind, count(*) from private.activity_notices where kind like 'friend_%' group by 1;`

@@ -1,3 +1,8 @@
+import {
+  readingConnections,
+  availableReadingPeers,
+} from "../lib/reading-connections";
+import { refreshPrayerBadges } from "../lib/prayers";
 import SharedNoteThread from "./SharedNoteThread";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import { Ionicons } from "@expo/vector-icons";
@@ -61,13 +66,19 @@ function Together({
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(false);
   const [more, setMore] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [friendsUnavailable, setFriendsUnavailable] = useState(false);
+  const [invitedName, setInvitedName] = useState("");
   const load = useCallback(async () => {
-    const rows = await studyNotebook<PlanInvite[]>("invitations");
-    setInvites(rows);
-    const f = await friends("list");
-    setPeers(
-      (f.links as Friend[]).filter((friend) => friend.status === "accepted"),
+    const data = await readingConnections(
+      () => studyNotebook<PlanInvite[]>("invitations"),
+      () => friends("list"),
     );
+    setInvites(data.invites);
+    setPeers(data.peers);
+    setFriendsUnavailable(data.friendsUnavailable);
   }, []);
   const run = useCallback(async (task: () => Promise<unknown>) => {
     setBusy(true);
@@ -82,13 +93,14 @@ function Together({
   }, []);
   useEffect(() => {
     let active = true;
-    void Promise.all([
-      studyNotebook<PlanInvite[]>("invitations"),
-      friends("list"),
-    ])
-      .then(([rows, f]) => {
+    void readingConnections(
+      () => studyNotebook<PlanInvite[]>("invitations"),
+      () => friends("list"),
+    )
+      .then(({ invites: rows, peers: people, friendsUnavailable }) => {
         if (active) {
           setInvites(rows);
+          setFriendsUnavailable(friendsUnavailable);
           const invited = rows.find(
             (row) => row.id === initialInvitation && row.status === "accepted",
           );
@@ -100,11 +112,7 @@ function Together({
               .then(setNotes)
               .catch(() => setError(true));
           }
-          setPeers(
-            (f.links as Friend[]).filter(
-              (friend) => friend.status === "accepted",
-            ),
-          );
+          setPeers(people);
         }
       })
       .catch(() => {
@@ -154,21 +162,25 @@ function Together({
       clearInterval(timer);
     };
   }, [selected, busy]);
-  const availablePeers =
-    plan === null
-      ? []
-      : peers.filter(
-          (peer) =>
-            !invites.some(
-              (invite) => invite.plan === plan && invite.peer === peer.peer,
-            ),
-        );
+  const targetPlan = selected?.plan ?? plan;
+  const availablePeers = availableReadingPeers(targetPlan, peers, invites);
+  const invitePeer = (peer: Friend) =>
+    void run(async () => {
+      if (targetPlan === null) return;
+      await studyNotebook("invite", { peer: peer.peer, plan: targetPlan });
+      setInvitedName(peer.name);
+      await load();
+      refreshPrayerBadges();
+    });
   async function open(invite: PlanInvite, offset = 0) {
     const rows = await studyNotebook<SharedStudyNote[]>("shared", {
       invitation: invite.id,
       offset,
     });
     setSelected(invite);
+    setInviteOpen(false);
+    setOptionsOpen(false);
+    setLeaving(false);
     setNotes((old) => (offset ? [...old, ...rows] : rows));
     setMore(rows.length === 50);
     setPrivateNotes(null);
@@ -178,31 +190,82 @@ function Together({
       <KeyboardLift>
         <View style={s.shade}>
           <View style={s.sheet}>
+            <StudyHeader
+              title={c.readingTogether}
+              closeLabel={p.close}
+              onClose={onClose}
+            />
             <SheetScroll contentContainerStyle={s.content}>
-              <StudyHeader
-                title={c.readingTogether}
-                closeLabel={p.close}
-                onClose={onClose}
-              />
               {selected ? (
                 <>
+                  <View style={s.toolbar}>
+                    <Button
+                      secondary
+                      icon="chevron-back"
+                      title={c.back}
+                      onPress={() => {
+                        setSelected(null);
+                        setPrivateNotes(null);
+                      }}
+                    />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={c.planOptions}
+                      accessibilityState={{ expanded: optionsOpen }}
+                      onPress={() => setOptionsOpen(!optionsOpen)}
+                      style={{
+                        width: 44,
+                        height: 44,
+                        justifyContent: "center",
+                        alignItems: "center",
+                      }}
+                    >
+                      <Ionicons
+                        name="ellipsis-horizontal"
+                        size={22}
+                        color={colors.muted}
+                      />
+                    </Pressable>
+                  </View>
+                  <View style={s.roomIdentity}>
+                    <Text style={s.planTitle}>
+                      {p.planTitles[selected.plan]}
+                    </Text>
+                    <View style={s.person}>
+                      <Ionicons
+                        name="people-outline"
+                        size={19}
+                        color={colors.goldInk}
+                      />
+                      <Text style={s.title}>{selected.name}</Text>
+                    </View>
+                  </View>
                   <Button
                     secondary
-                    title={c.back}
-                    onPress={() => {
-                      setSelected(null);
-                      setPrivateNotes(null);
-                    }}
-                  />
-                  <Text style={s.title}>
-                    {p.planTitles[selected.plan]} · {selected.name}
-                  </Text>
-                  <Body small>{c.shareNotice}</Body>
-                  <Button
+                    icon="book-outline"
                     title={p.continue}
                     onPress={() => onReadPlan(selected.plan)}
                   />
-                  <Text style={s.title}>{c.sharedNotes}</Text>
+                  <View style={s.toolbar}>
+                    <Text style={s.title}>{c.sharedNotes}</Text>
+                    <Button
+                      secondary
+                      icon="add"
+                      title={c.share}
+                      disabled={busy}
+                      onPress={() =>
+                        void run(async () =>
+                          setPrivateNotes(
+                            (await studyNotebook<StudyNote[]>("notes")).filter(
+                              (note) =>
+                                note.kind !== "plan" ||
+                                note.context_id === String(selected.plan),
+                            ),
+                          ),
+                        )
+                      }
+                    />
+                  </View>
                   {notes.map((note) => (
                     <View key={note.id} style={s.note}>
                       <Text style={s.gold}>
@@ -210,27 +273,24 @@ function Together({
                       </Text>
                       <Body>{note.body}</Body>
                       <SharedNoteThread
+                        key={note.id}
                         note={note}
+                        onUnshare={
+                          note.mine
+                            ? () =>
+                                void run(async () => {
+                                  await studyNotebook("unshare", {
+                                    invitation: selected.id,
+                                    note: note.id,
+                                  });
+                                  await open(selected);
+                                })
+                            : undefined
+                        }
                         invitation={selected.id}
                         language={language}
                         onPublic={onClose}
                       />
-                      {note.mine && (
-                        <Button
-                          secondary
-                          title={c.unshare}
-                          disabled={busy}
-                          onPress={() =>
-                            void run(async () => {
-                              await studyNotebook("unshare", {
-                                invitation: selected.id,
-                                note: note.id,
-                              });
-                              await open(selected);
-                            })
-                          }
-                        />
-                      )}
                     </View>
                   ))}
                   {!notes.length && !busy && <Body>{c.emptyShared}</Body>}
@@ -244,18 +304,6 @@ function Together({
                       }
                     />
                   )}
-                  <Button
-                    secondary
-                    title={c.share}
-                    disabled={busy}
-                    onPress={() =>
-                      void run(async () =>
-                        setPrivateNotes(
-                          await studyNotebook<StudyNote[]>("notes"),
-                        ),
-                      )
-                    }
-                  />
                   {privateNotes?.map((note) => (
                     <Pressable
                       accessibilityRole="button"
@@ -283,20 +331,69 @@ function Together({
                   ))}
                   {privateNotes?.length === 0 && <Body>{c.emptyNotes}</Body>}
 
-                  <Button
-                    secondary
-                    title={c.leave}
-                    disabled={busy}
-                    onPress={() =>
-                      void run(async () => {
-                        await studyNotebook("leave", {
-                          invitation: selected.id,
-                        });
-                        setSelected(null);
-                        await load();
-                      })
-                    }
-                  />
+                  {optionsOpen && (
+                    <View style={s.inviteList}>
+                      <Button
+                        secondary
+                        icon="person-add-outline"
+                        title={c.invite}
+                        onPress={() => setInviteOpen(!inviteOpen)}
+                      />
+                      {inviteOpen && (
+                        <View style={s.inviteList}>
+                          <Body small>{c.separatePartner}</Body>
+                          {availablePeers.map((peer) => (
+                            <View key={peer.id} style={s.person}>
+                              <Text style={[s.title, { flex: 1 }]}>
+                                {peer.name}
+                              </Text>
+                              <Button
+                                secondary
+                                title={c.inviteAction}
+                                disabled={busy}
+                                onPress={() => invitePeer(peer)}
+                              />
+                            </View>
+                          ))}
+                          {!availablePeers.length && (
+                            <Body small>{c.noMorePartners}</Body>
+                          )}
+                        </View>
+                      )}
+                      <Button
+                        secondary
+                        title={c.leave}
+                        disabled={busy}
+                        onPress={() => setLeaving(true)}
+                      />
+                      {leaving && (
+                        <View style={s.inviteList}>
+                          <Body small>{c.leaveConfirm}</Body>
+                          <View style={s.toolbar}>
+                            <Button
+                              secondary
+                              title={c.keepReading}
+                              onPress={() => setLeaving(false)}
+                            />
+                            <Button
+                              title={c.leave}
+                              disabled={busy}
+                              onPress={() =>
+                                void run(async () => {
+                                  await studyNotebook("leave", {
+                                    invitation: selected.id,
+                                  });
+                                  setSelected(null);
+                                  setLeaving(false);
+                                  await load();
+                                })
+                              }
+                            />
+                          </View>
+                        </View>
+                      )}
+                    </View>
+                  )}
                 </>
               ) : (
                 <>
@@ -391,9 +488,9 @@ function Together({
                         )}
                       </View>
                     ))}
-                  {plan === null && !busy && !error && !invites.length && (
+                  {plan === null && !busy && !error && (
                     <>
-                      <Body>{c.noInvites}</Body>
+                      {!invites.length && <Body>{c.noInvites}</Body>}
                       {onChoosePlan && (
                         <Button
                           secondary
@@ -423,28 +520,35 @@ function Together({
                             icon="paper-plane-outline"
                             title={c.inviteAction}
                             disabled={busy}
-                            onPress={() =>
-                              void run(async () => {
-                                await studyNotebook("invite", {
-                                  peer: peer.peer,
-                                  plan,
-                                  initialInvitation,
-                                });
-                                await load();
-                              })
-                            }
+                            onPress={() => invitePeer(peer)}
                           />
                         </View>
                       ))}
                     </>
                   )}
-                  {plan !== null && !busy && peers.length === 0 && (
-                    <Body small>{c.friendsEmpty}</Body>
-                  )}
+                  {plan !== null &&
+                    !busy &&
+                    !friendsUnavailable &&
+                    peers.length === 0 && <Body small>{c.friendsEmpty}</Body>}
                 </>
               )}
+              {!!invitedName && (
+                <Body small>
+                  {c.inviteSent} · {invitedName}
+                </Body>
+              )}
+              {friendsUnavailable && <Body small>{c.friendsUnavailable}</Body>}
               {busy && <ActivityIndicator color={colors.goldInk} />}
-              {error && <Body>{c.loadError}</Body>}
+              {error && (
+                <>
+                  <Body>{c.loadError}</Body>
+                  <Button
+                    secondary
+                    title={c.tryAgain}
+                    onPress={() => void run(load)}
+                  />
+                </>
+              )}
             </SheetScroll>
           </View>
         </View>
@@ -466,8 +570,24 @@ const s = StyleSheet.create({
     alignSelf: "center",
     backgroundColor: colors.paper,
     borderRadius: 24,
+    padding: 20,
   },
-  content: { padding: 22, gap: 16 },
+  content: { paddingVertical: 12, gap: 18 },
+  roomIdentity: { gap: 6 },
+  planTitle: {
+    color: colors.ink,
+    fontSize: 22,
+    lineHeight: 29,
+    fontWeight: "600",
+  },
+  toolbar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    flexWrap: "wrap",
+  },
+  inviteList: { gap: 8 },
   person: {
     flexDirection: "row",
     alignItems: "center",

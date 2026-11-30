@@ -25,20 +25,6 @@ import { track } from "../lib/analytics";
 // One line of writing on the letter, and the room it offers before it grows.
 const LINE = 35;
 const MIN_LINES = 7;
-// Faint ruled lines behind the writing, like letter paper. They move with
-// the text when the iPhone editor scrolls inside the letter.
-function RuledLines({ height, offset, lineHeight }: { height: number; offset: number; lineHeight: number }) {
-  if (!height) return null;
-  const shift = offset % lineHeight;
-  const count = Math.ceil(height / lineHeight) + 1;
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
-      {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={[s.paperLine, { top: (i + 1) * lineHeight - 7 - shift }]} />
-      ))}
-    </View>
-  );
-}
 export default function Diary() {
   const { profile, saveEntry, entries } = useApp(),
     { draft, update, clear } = useQuiet();
@@ -60,9 +46,6 @@ export default function Diary() {
   const [focused, setFocused] = useState(false);
   // Outside the iPhone editor the letter grows line by line with the writing.
   const [contentHeight, setContentHeight] = useState(0);
-  // The iPhone editor scrolls inside the letter; its ruled lines follow.
-  const [scrollTop, setScrollTop] = useState(0);
-  const [areaHeight, setAreaHeight] = useState(0);
   // Leave room for three writing lines before showing the date and salutation.
   const showLetterHeading = !writing || !paperHeight || paperHeight >= 100 + 105 * fontScale;
   const iphone = Platform.OS === "ios";
@@ -308,13 +291,7 @@ export default function Diary() {
         )}
         <View
           style={writing && s.writingArea}
-          onLayout={(event) => setAreaHeight(event.nativeEvent.layout.height)}
         >
-          <RuledLines
-            height={iphone && writing ? areaHeight : iphone ? 280 : inputHeight}
-            offset={iphone && writing ? scrollTop : 0}
-            lineHeight={lineHeight}
-          />
           {iphone && !writing ? (
             <Pressable
               accessibilityRole="button"
@@ -335,7 +312,6 @@ export default function Diary() {
               // above the keyboard (#229, #233). Elsewhere the letter grows
               // and the page scrolls, like adding lines to real paper.
               scrollEnabled={iphone}
-              onScroll={iphone ? (event) => setScrollTop(event.nativeEvent.contentOffset.y) : undefined}
               onContentSizeChange={
                 iphone ? undefined : (event) => setContentHeight(event.nativeEvent.contentSize.height)
               }
@@ -411,7 +387,6 @@ const s = StyleSheet.create({
     marginBottom: 16,
   },
   preview: { color: letter.ink, fontFamily: serif, fontSize: 21, lineHeight: LINE },
-  paperLine: { position: "absolute", left: 0, right: 0, height: 1, backgroundColor: "#B28A3E38" },
   iphoneInput: { flex: 1, minHeight: 0, paddingBottom: 10 },
   input: {
     color: letter.ink,
