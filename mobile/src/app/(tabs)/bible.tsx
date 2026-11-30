@@ -1,3 +1,4 @@
+import { nextReadingSize, useReadingSize } from "../../lib/reading-size";
 import { toVerseRoute } from "../../lib/verse-route";
 import { setStudySearch } from "../../lib/study-search";
 import { searchBible } from "../../lib/bible-search";
@@ -91,6 +92,7 @@ export default function BibleReading() {
   );
 }
 function BibleReader({ collection }: { collection: CollectionId | null }) {
+  const size = useReadingSize();
   const [search, setSearch] = useState("");
   function openSearch() {
     if (!search.trim()) return;
@@ -283,6 +285,17 @@ function BibleReader({ collection }: { collection: CollectionId | null }) {
             </Text>
           </Pressable>
           <Text style={s.edition}>{editionHeading}</Text>
+          {/* Scripture text size: small, medium or large, remembered. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("Text size")}
+            accessibilityValue={{ text: tr(size.label) }}
+            onPress={nextReadingSize}
+            hitSlop={8}
+            style={s.size}
+          >
+            <Text style={s.sizeText}>Aa</Text>
+          </Pressable>
         </View>
         <Body small>{q(lang, "tap")}</Body>
         {!full && <Body small>{q(lang, "limited")}</Body>}
@@ -324,7 +337,7 @@ function BibleReader({ collection }: { collection: CollectionId | null }) {
             style={[s.verse, { minHeight: Math.max(300, height * 0.57) }]}
           >
             <Text style={s.reference}>{item.reference}</Text>
-            <Text style={s.scripture}>{item.text}</Text>
+            <Text style={[s.scripture, { fontSize: 30 * size.scale, lineHeight: 47 * size.scale }]}>{item.text}</Text>
             {!item.text && item.notes.length > 0 && (
               <View style={{ gap: 10 }}>
                 <Body small>{tr("Publisher note")}</Body>
@@ -481,6 +494,16 @@ const s = StyleSheet.create({
     alignSelf: "center",
   },
   reference: { fontSize: 13, color: colors.goldInk },
+  size: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  sizeText: { fontFamily: serif, fontSize: 17, color: colors.goldInk },
   scripture: {
     fontFamily: serif,
     fontSize: 30,
