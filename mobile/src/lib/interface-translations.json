@@ -1,4 +1,8 @@
 {
+  "Text size": { "pt": "Tamanho do texto", "es": "Tamaño del texto", "ru": "Размер текста" },
+  "Small": { "pt": "Pequeno", "es": "Pequeño", "ru": "Мелкий" },
+  "Medium": { "pt": "Médio", "es": "Mediano", "ru": "Средний" },
+  "Large": { "pt": "Grande", "es": "Grande", "ru": "Крупный" },
   "Close preview": { "pt": "Fechar prévia", "es": "Cerrar vista previa", "ru": "Закрыть предпросмотр" },
   "Sharing…": { "pt": "Compartilhando…", "es": "Compartiendo…", "ru": "Публикация…" },
   "Sending…": { "pt": "Enviando…", "es": "Enviando…", "ru": "Отправка…" },

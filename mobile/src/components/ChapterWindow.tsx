@@ -1,3 +1,4 @@
+import { useReadingSize } from "../lib/reading-size";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { useRef } from "react";
 import {
@@ -21,6 +22,7 @@ export default function ChapterWindow({
   verses: BibleVerse[];
   selectedNumber?: string;
 }) {
+  const size = useReadingSize();
   const tr = useInterfaceCopy();
   const { height } = useWindowDimensions();
   const scroll = useRef<ScrollViewInstance>(null),
@@ -61,7 +63,7 @@ export default function ChapterWindow({
             }}
             style={[s.row, verse.number === selectedNumber && s.selected]}
           >
-            <Text selectable style={s.scripture}>
+            <Text selectable style={[s.scripture, { fontSize: 19 * size.scale, lineHeight: 32 * size.scale }]}>
               <Text style={s.number}>{verse.number} </Text>
               {verse.text}
             </Text>

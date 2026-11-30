@@ -1,3 +1,4 @@
+import { useReadingSize } from "../lib/reading-size";
 import { setStudyDiscussionTopic } from "../lib/study-discussion-draft";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { useState, useEffect } from "react";
@@ -428,6 +429,7 @@ export function StudyPage({
   onPanelClose?: () => void;
 }) {
   const tr = useInterfaceCopy();
+  const size = useReadingSize();
   const { profile } = useApp(),
     lang = profile.language;
   const [layer, setLayer] = useState<Layer | null>(() =>
@@ -923,7 +925,7 @@ export function StudyPage({
         </View>
         <View style={s.verseCard}>
           {verse.text ? (
-            <Text selectable style={s.quote}>
+            <Text selectable style={[s.quote, { fontSize: 27 * size.scale, lineHeight: 41 * size.scale }]}>
               {verse.text}
             </Text>
           ) : (
