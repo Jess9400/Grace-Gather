@@ -1,3 +1,4 @@
+import WidgetTip from "../../components/WidgetTip";
 import JournalGuidanceStatus from "../../components/JournalGuidanceStatus";
 import JournalConversation from "../../components/JournalConversation";
 import JournalActionButton from "../../components/JournalActionButton";
@@ -416,6 +417,11 @@ export default function EntryScreen() {
                   </Pressable>
                   {/* Only the verse is shared, never what the person wrote. */}
                   <ShareVerse verse={verse} language={lang} />
+                  {/* From the third entry on, once: the verse can live on
+                      the Home Screen too. "Got it" hides it for good. */}
+                  {entries.filter((e) => !e.deletedAt).length >= 3 && (
+                    <WidgetTip language={lang} once />
+                  )}
                 </>
               ) : (
                 <Body>{copy(lang, "unavailable")}</Body>
