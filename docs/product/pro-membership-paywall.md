@@ -137,12 +137,12 @@ Jessica confirmed a **30% discount for the first year of the annual plan**.
 Subsequent years renew at the regular annual storefront price. This is separate
 from the previously discussed free trial and annual-versus-monthly saving.
 
-Not configured or advertised yet. Before enabling it:
+The app now supports displaying a store-confirmed paid first-year introductory offer in all four languages, including its regular annual renewal total. Apple regional configuration and sandbox purchase verification are still pending. Before enabling it:
 
 - Configure the eligible introductory annual offer in App Store Connect, using
   available storefront price points. Do not assume exact 30% tiers exist.
 - Read the actual introductory price, duration and eligibility from the store.
-  The current app only handles free introductory periods.
+  Both paid first-year offers and free introductory periods are supported.
 - Show the first-year total, regular annual renewal total and eligibility before
   purchase; verify in sandbox. Do not advertise a discount from a label alone.
 - Keep payment and allowance enforcement off until the purchase rollout is

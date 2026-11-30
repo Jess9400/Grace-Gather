@@ -22,7 +22,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../lib/state";
 import { track } from "../lib/analytics";
-import { trialButton, trialTerms } from "../lib/membership-trial";
+import { trialButton, trialTerms, annualIntroLabel, annualIntroTerms } from "../lib/membership-trial";
 import {
   closeUpgrade,
   onUpgrade,
@@ -271,7 +271,8 @@ export default function ProPaywall() {
                             <Text style={s.planLabel}>
                               {plan.kind === "monthly" ? c.monthly : c.yearly}
                             </Text>
-                            <Text style={s.price}>{plan.price}</Text>
+                            <Text style={s.price}>{plan.trialEligible && plan.annualIntro ? plan.annualIntro.price : plan.price}</Text>
+                            {plan.trialEligible && plan.annualIntro && <Text style={s.offer}>{annualIntroLabel(profile.language, plan.annualIntro.discountPercent)}</Text>}
                             <Text style={s.muted}>
                               {plan.kind === "monthly"
                                 ? c.monthlyUnit
@@ -302,6 +303,7 @@ export default function ProPaywall() {
                             {selected.trial && selected.trialEligible
                               ? `${trialTerms(profile.language, selected.trial, selected.price, selected.kind === "monthly" ? c.monthlyUnit : c.yearlyUnit)} `
                               : ""}
+                            {selected.trialEligible && selected.annualIntro ? `${annualIntroTerms(profile.language, selected.annualIntro.price, selected.price)} ` : ""}
                             {c.renew}
                           </Text>
                         </>
@@ -432,6 +434,7 @@ const s = StyleSheet.create({
   selected: { borderColor: colors.goldInk },
   planLabel: { color: colors.ink, fontSize: 14 },
   price: { color: colors.ink, fontSize: 22, fontWeight: "600" },
+  offer: { color: colors.goldInk, fontSize: 12, fontWeight: "600" },
   muted: { color: colors.muted, fontSize: 12 },
   cta: {
     backgroundColor: colors.green,
