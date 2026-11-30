@@ -212,10 +212,15 @@ of the shared daily AI limit (350 of 500 calls) and one when the limit is
 reached. Once it is reached, journal replies use the simple fallback until
 00:00 UTC. The limit itself is unchanged. Alerts carry no user content.
 
-- [ ] **1. Apply the migration** `supabase/migrations/20261130120000_ai_budget_alert.sql`
-  (SQL editor, or `npx supabase db push`). It only replaces three functions
-  and adds one, so it is safe to run again.
-- [ ] **2. Check:** in the SQL editor, `select requests from private.ai_usage
-  where key like 'global:%' order by key desc limit 3;` shows today's count.
-  Make sure each staff phone has moderator alerts turned on (Admin screen),
-  or the alert has no one to reach.
+- [x] **1. Live functions verified on 30 November 2026.** All four functions
+  from `supabase/migrations/20261130120000_ai_budget_alert.sql` were already
+  installed when deployment checks began (applied directly, with no matching
+  migration-history entry). No unnecessary reinstallation was performed.
+- [x] **2. Server checks passed:** rollback-only live tests checked the 350th
+  and 500th calls, duplicate suppression, refusal of the 501st call and stale-day
+  cancellation. No real AI calls or test phone alerts were sent. Anonymous and
+  ordinary members cannot reserve calls or queue alerts. The moderator sender
+  runs every minute; one eligible moderator device is registered. Billing/quota
+  enforcement remains off. Both local AI-budget tests pass.
+- [ ] **3. Physical delivery:** confirm each moderator's phone has moderator
+  alerts enabled, and confirm receipt when a real threshold is reached.

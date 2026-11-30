@@ -92,7 +92,7 @@ const policy = {
     ],
     [
       "Estatísticas de uso",
-      "Para melhorar o app, contamos eventos de uso anônimos com o PostHog (servidores na UE), por exemplo que o cadastro foi concluído, uma entrada do diário foi salva ou uma vela foi acesa. Esses eventos nunca incluem o que você escreve, ora, grava ou diz, seu nome ou seu e-mail; ficam ligados à sua conta apenas por um identificador anônimo. Não gravamos sua tela nem vendemos esses dados. Você pode desativar em Perfil, em “Compartilhar dados de uso anônimos”.",
+      "Usamos o PostHog, com servidores na União Europeia, para entender o uso do aplicativo, como aberturas, cadastro, uso dos recursos e tentativas de compra. Os eventos podem incluir idioma, tradição cristã e um identificador da conta; não incluem textos do diário, mensagens, gravações, nome ou email. Como o identificador está vinculado à conta, esses dados são pseudonimizados, não totalmente anônimos. Não gravamos sua tela nem usamos esses dados para publicidade. Você pode desativar os dados de uso no Perfil.",
     ],
     [
       "Cuidado e moderação",
@@ -102,10 +102,7 @@ const policy = {
       "Dúvidas e direitos",
       "Contate Grace & Gather em hello@graceandgather.online para solicitar ajuda, acesso, correção ou exclusão de dados. Em Conta, você pode exportar uma cópia criptografada ou excluir dados locais.",
     ],
-    [
-      "Dados de uso",
-      "Usamos o PostHog, com servidores na União Europeia, para entender o uso do aplicativo, como aberturas, cadastro, uso dos recursos e tentativas de compra. Os eventos podem incluir idioma, tradição cristã e um identificador da conta; não incluem textos do diário, mensagens, gravações, nome ou email. Como o identificador está vinculado à conta, esses dados são pseudonimizados, não totalmente anônimos. Não gravamos sua tela nem usamos esses dados para publicidade. Você pode desativar os dados de uso no Perfil.",
-    ],
+
   ],
   es: [
     [
@@ -142,7 +139,7 @@ const policy = {
     ],
     [
       "Estadísticas de uso",
-      "Para mejorar la app, contamos eventos de uso anónimos con PostHog (servidores en la UE), por ejemplo que se terminó el registro, se guardó una entrada del diario o se encendió una vela. Estos eventos nunca incluyen lo que escribes, oras, grabas o dices, tu nombre ni tu correo; se vinculan a tu cuenta solo mediante un identificador anónimo. No grabamos tu pantalla ni vendemos estos datos. Puedes desactivarlo en Perfil, en “Compartir datos de uso anónimos”.",
+      "Usamos PostHog, con servidores en la Unión Europea, para entender el uso de la aplicación, como aperturas, registro, uso de funciones e intentos de compra. Los eventos pueden incluir idioma, tradición cristiana y un identificador de cuenta; no incluyen textos del diario, mensajes, grabaciones, nombre ni correo electrónico. Como el identificador está vinculado a la cuenta, estos datos son seudonimizados, no totalmente anónimos. No grabamos la pantalla ni usamos estos datos para publicidad. Puedes desactivar los datos de uso en Perfil.",
     ],
     [
       "Cuidado y moderación",
@@ -152,10 +149,7 @@ const policy = {
       "Preguntas y derechos",
       "Contacta con Grace & Gather en hello@graceandgather.online para pedir ayuda, acceso, corrección o eliminación de datos. En Cuenta puedes exportar una copia cifrada o borrar datos locales.",
     ],
-    [
-      "Datos de uso",
-      "Usamos PostHog, con servidores en la Unión Europea, para entender el uso de la aplicación, como aperturas, registro, uso de funciones e intentos de compra. Los eventos pueden incluir idioma, tradición cristiana y un identificador de cuenta; no incluyen textos del diario, mensajes, grabaciones, nombre ni correo electrónico. Como el identificador está vinculado a la cuenta, estos datos son seudonimizados, no totalmente anónimos. No grabamos la pantalla ni usamos estos datos para publicidad. Puedes desactivar los datos de uso en Perfil.",
-    ],
+
   ],
   ru: [
     [
@@ -192,7 +186,7 @@ const policy = {
     ],
     [
       "Статистика использования",
-      "Чтобы улучшать приложение, мы считаем анонимные события использования с помощью PostHog (серверы в ЕС): например, что регистрация завершена, запись в дневнике сохранена или свеча зажжена. Эти события никогда не содержат того, что вы пишете, о чём молитесь, что записываете или говорите, а также вашего имени и электронной почты; с аккаунтом они связаны только анонимным идентификатором. Мы не записываем ваш экран и не продаём эти данные. Отключить можно в Профиле: «Делиться анонимной статистикой».",
+      "Мы используем PostHog на серверах в ЕС, чтобы понимать, как используется приложение: открытия, регистрация, использование функций и попытки покупок. События могут включать язык, христианскую традицию и идентификатор аккаунта, но не содержат текст дневника, сообщения, записи, имя или email. Идентификатор связан с аккаунтом, поэтому данные псевдонимизированы, а не полностью анонимны. Мы не записываем экран и не используем эти данные для рекламы. Сбор данных об использовании можно отключить в профиле.",
     ],
     [
       "Забота и модерация",
@@ -202,10 +196,7 @@ const policy = {
       "Вопросы и ваши права",
       "Чтобы получить помощь или доступ к данным, исправить или удалить их, напишите в Grace & Gather по адресу hello@graceandgather.online. В разделе «Аккаунт» можно экспортировать зашифрованную копию или удалить данные с устройства.",
     ],
-    [
-      "Данные об использовании",
-      "Мы используем PostHog на серверах в ЕС, чтобы понимать, как используется приложение: открытия, регистрация, использование функций и попытки покупок. События могут включать язык, христианскую традицию и идентификатор аккаунта, но не содержат текст дневника, сообщения, записи, имя или email. Идентификатор связан с аккаунтом, поэтому данные псевдонимизированы, а не полностью анонимны. Мы не записываем экран и не используем эти данные для рекламы. Сбор данных об использовании можно отключить в профиле.",
-    ],
+
   ],
 };
 export default function Privacy() {
