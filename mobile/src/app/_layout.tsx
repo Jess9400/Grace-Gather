@@ -43,8 +43,16 @@ function Routes() {
   // On the website the browser tab wears the Christmas emblem in season.
   useEffect(() => {
     if (Platform.OS !== "web" || !christmasSeason(new Date())) return;
-    const icon = globalThis.document?.querySelector<HTMLLinkElement>("link[rel~='icon']");
-    if (icon) icon.href = "/favicon-christmas.png";
+    const page = globalThis.document;
+    if (!page) return;
+    let icon = page.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    if (!icon) {
+      icon = page.createElement("link");
+      icon.rel = "icon";
+      page.head.appendChild(icon);
+    }
+    icon.type = "image/png";
+    icon.href = "/favicon-christmas.png";
   }, []);
   const legacy = useSegments().some((s) => s === "confession");
   const tr = useInterfaceCopy();
