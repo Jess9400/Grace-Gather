@@ -43,7 +43,8 @@ test("during Advent, once approved, each evening carries that day's title and qu
   assert.match(pt[0].title, /^Advento · Dia 2: /);
   // Not approved yet, or not written in this language: the everyday lines.
   assert.equal(reminder.eveningPlan("en", { hour: 20, minute: 0 }, new Date("2026-12-02T09:00:00"), false)[0].data.advent, undefined);
-  assert.equal(reminder.eveningPlan("es", { hour: 20, minute: 0 }, new Date("2026-12-02T09:00:00"), true)[0].data.advent, undefined);
+  assert.match(reminder.eveningPlan("es", { hour: 20, minute: 0 }, new Date("2026-12-02T09:00:00"), true)[0].title, /^Adviento · Día 2: /);
+  assert.match(reminder.eveningPlan("ru", { hour: 20, minute: 0 }, new Date("2026-12-02T09:00:00"), true)[0].title, /^Перед Рождеством · День 2: /);
   // After Christmas the plan goes back to the everyday lines.
   const late = reminder.eveningPlan("en", { hour: 20, minute: 0 }, new Date("2026-12-20T09:00:00"), true);
   assert.ok(late.some((x) => !x.data.advent));
