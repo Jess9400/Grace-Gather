@@ -1,3 +1,4 @@
+import WidgetTip from "../components/WidgetTip";
 import { Ionicons } from "@expo/vector-icons";
 import { showUpgrade } from "../lib/membership";
 import membershipCopy from "../lib/membership-copy.json";
@@ -222,6 +223,8 @@ export default function Profile() {
           )}
         </Card>
       </Disclosure>
+      {/* iPhone only: how to add the "Daily verse" Home Screen widget. */}
+      <WidgetTip language={profile.language} />
       {Platform.OS !== "web" && (
         <Card>
           <Subheading>{l("reminder")}</Subheading>
