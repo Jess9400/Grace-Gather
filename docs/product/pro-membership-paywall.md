@@ -133,17 +133,54 @@ Backend deployment verification (26 November): ordinary member lookup works thro
 
 ## Early-access annual offer — 30 November 2026
 
-Jessica confirmed a **30% discount for the first year of the annual plan**.
-Subsequent years renew at the regular annual storefront price. This is separate
-from the previously discussed free trial and annual-versus-monthly saving.
+One subscription confirmation: 3-day free introductory trial, then discounted
+first annual payment, then regular annual renewal unless cancelled. Free members
+can continue using the app without starting any subscription.
 
-The app now supports displaying a store-confirmed paid first-year introductory offer in all four languages, including its regular annual renewal total. Apple regional configuration and sandbox purchase verification are still pending. Before enabling it:
+Apple campaign `39ec9870-0070-4994-9022-b40f3fb075b7` (Early Annual 30 - Trial
+First) is saved for new subscribers with `STACK_WITH_INTRO_OFFERS`, one year,
+`PAY_UP_FRONT`, automatic renewal. All 169 enabled territories have verified
+price points giving at least 30% off the regular annual total. Examples:
 
-- Configure the eligible introductory annual offer in App Store Connect, using
-  available storefront price points. Do not assume exact 30% tiers exist.
-- Read the actual introductory price, duration and eligibility from the store.
-  Both paid first-year offers and free introductory periods are supported.
-- Show the first-year total, regular annual renewal total and eligibility before
-  purchase; verify in sandbox. Do not advertise a discount from a label alone.
-- Keep payment and allowance enforcement off until the purchase rollout is
-  approved. No offer or price was changed by this documentation update.
+| Storefront | Discounted first year | Regular annual renewal |
+| --- | --- | --- |
+| USA | US$56 | US$81 |
+| Brazil | R$139.90 | R$199.90 |
+| Other USD storefronts | US$42 | US$61 |
+
+Existing 3-day introductory trials were preserved. This is an offer-code campaign,
+not a replacement introductory offer. The normal Subscribe button does not apply
+the code discount. Generic paid introductory-price support remains available but
+must not be confused with this campaign.
+
+**Blocked by Apple approval:** creating custom code `GRACE30` for 1,000 redemptions
+returned `409 ENTITY_ERROR.OFFER_CODE_SALABLE_STATE_INVALID` because the parent
+subscription is not approved. No redeemable code exists yet. Do not advertise the
+combined offer as available, publish a redemption link, or turn payments/limits on.
+
+After subscription approval: create the custom code, prepare an explicit
+annual early-access button that opens Apple's prefilled redemption URL, disclose
+the discounted first-year and regular renewal totals from the applicable storefront,
+and verify the trial → discounted year → regular renewal sequence in sandbox.
+Returning from Apple must refresh the verified membership; opening a link alone
+must never grant Pro. Keep the ordinary purchase route's terms accurate.
+
+Taya’s merged upgrade card is preserved. This follow-up adds a clear statement
+that Pro is optional and a visible “Continue free” action outside the scrolling
+content in all four languages. The close icon stays. Account creation never
+initiates a subscription. Typecheck, lint and all 310 app tests pass.
+
+Configuration audit, 30 November:
+- RevenueCat Apple purchase-verification credentials show Valid; current offering
+  maps monthly and annual packages to the real App Store products.
+- Subscription product descriptions and group names exist in all four languages.
+  Review notes were saved for both products. Both currently report MISSING_METADATA:
+  no subscription review screenshot is attached. Use the actual approved card from
+  the next build, not a mockup, before submitting the subscriptions with that build.
+- Apple production and sandbox subscription status notification URLs are currently
+  empty; connect RevenueCat's designated endpoint before purchase lifecycle testing.
+- PostHog integration is saved Active with EU routing; delivery and analytics opt-out
+  coverage require purchase testing. Do not confuse saved configuration with verified
+  transactions.
+- Backend `private.pro_rollout.enforced=false` was verified live. Payments remain off.
+- No new native build or subscription review submission was started.

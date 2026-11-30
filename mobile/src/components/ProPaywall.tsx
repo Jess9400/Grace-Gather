@@ -182,7 +182,7 @@ export default function ProPaywall() {
           >
             <Ionicons name="close" size={23} color={colors.ink} />
           </Pressable>
-          <ScrollView contentContainerStyle={s.content}>
+          <ScrollView style={s.scroll} contentContainerStyle={s.content}>
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
             >
@@ -194,6 +194,7 @@ export default function ProPaywall() {
                 ? c.membership
                 : (limit ?? (reason === "membership" ? c.membership : c.title))}
             </Text>
+            {!paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
             {billingEnabled && limit && reset && (
               <Text style={s.description}>
                 {c.reset.replace(
@@ -398,12 +399,28 @@ export default function ProPaywall() {
               </Pressable>
             </View>
           </ScrollView>
+          {!paid && (
+            <View style={s.freeFooter}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={closeUpgrade}
+                style={s.freeAction}
+              >
+                <Text style={s.freeLabel}>{c.continueFree}</Text>
+              </Pressable>
+            </View>
+          )}
         </View>
       </View>
     </Modal>
   );
 }
 const s = StyleSheet.create({
+  scroll: { flexShrink: 1 },
+  freeChoice: { color: colors.ink, fontSize: 15, lineHeight: 23 },
+  freeFooter: { paddingHorizontal: 26, paddingTop: 4, paddingBottom: 16 },
+  freeAction: { alignSelf: "center", minHeight: 44, justifyContent: "center", paddingHorizontal: 16 },
+  freeLabel: { color: colors.ink, fontSize: 16, fontWeight: "600" },
   textAction: { alignSelf: "flex-start", paddingVertical: 4 },
   scrim: {
     flex: 1,

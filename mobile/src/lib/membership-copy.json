@@ -42,7 +42,9 @@
     "statusUnavailable": "Could not load your membership. Please try again.",
     "deletionNotice": "Deleting your account does not cancel an App Store subscription. You can manage it with Apple; you can still delete your account now.",
     "done": "Back to what you were doing",
-    "preparing": "Pro memberships are being prepared. You can keep using the study tools for now."
+    "preparing": "Pro memberships are being prepared. You can keep using the study tools for now.",
+    "continueFree": "Continue free",
+    "freeChoice": "Pro is optional. You can keep using the free app."
   },
   "pt": {
     "title": "Mais perto de Deus, um pouco a cada dia",
@@ -87,7 +89,9 @@
     "statusUnavailable": "Não foi possível carregar sua assinatura. Tente novamente.",
     "deletionNotice": "Excluir sua conta não cancela a assinatura da App Store. Você pode gerenciá-la com a Apple e excluir sua conta agora, se quiser.",
     "done": "Voltar ao que estava fazendo",
-    "preparing": "As assinaturas Pro estão sendo preparadas. Por enquanto, você pode continuar usando as ferramentas de estudo."
+    "preparing": "As assinaturas Pro estão sendo preparadas. Por enquanto, você pode continuar usando as ferramentas de estudo.",
+    "continueFree": "Continuar grátis",
+    "freeChoice": "O Pro é opcional. Você pode continuar usando o app gratuitamente."
   },
   "es": {
     "title": "Más cerca de Dios, un poco cada día",
@@ -132,7 +136,9 @@
     "statusUnavailable": "No se pudo cargar tu suscripción. Inténtalo de nuevo.",
     "deletionNotice": "Eliminar tu cuenta no cancela una suscripción de App Store. Puedes gestionarla con Apple y eliminar tu cuenta ahora si lo deseas.",
     "done": "Volver a lo que estabas haciendo",
-    "preparing": "Estamos preparando las suscripciones Pro. Por ahora puedes seguir usando las herramientas de estudio."
+    "preparing": "Estamos preparando las suscripciones Pro. Por ahora puedes seguir usando las herramientas de estudio.",
+    "continueFree": "Continuar gratis",
+    "freeChoice": "Pro es opcional. Puedes seguir usando la app gratis."
   },
   "ru": {
     "title": "Ближе к Богу — понемногу каждый день",
@@ -177,6 +183,8 @@
     "statusUnavailable": "Не удалось загрузить подписку. Попробуйте ещё раз.",
     "deletionNotice": "Удаление аккаунта не отменяет подписку App Store. Управлять ею можно через Apple; аккаунт можно удалить и сейчас.",
     "done": "Вернуться к чтению",
-    "preparing": "Подписки Pro готовятся к запуску. Пока можно продолжать пользоваться инструментами изучения."
+    "preparing": "Подписки Pro готовятся к запуску. Пока можно продолжать пользоваться инструментами изучения.",
+    "continueFree": "Продолжить бесплатно",
+    "freeChoice": "Подписка Pro необязательна. Приложением можно пользоваться бесплатно."
   }
 }

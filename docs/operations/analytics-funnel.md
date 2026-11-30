@@ -1,6 +1,6 @@
 # Funnel analytics: what is counted and how to read it
 
-PostHog (EU servers) counts anonymous usage events. Events never include what
+PostHog (EU servers) counts pseudonymous, account-linked usage events. Events never include what
 someone writes, prays or records, their name or email, prices, or which small
 step they opened. People can switch analytics off in Profile. Analytics is off
 in development builds.
@@ -44,12 +44,21 @@ RevenueCat records them. Its dashboard shows MRR, trials, conversions and
 churn without any setup. RevenueCat also offers a PostHog integration that
 sends those events into the same funnel.
 
-- [ ] When billing is configured: in RevenueCat → Integrations → PostHog, add
-  the PostHog project key and the **EU** host, and follow its instructions for
-  linking a RevenueCat customer to the PostHog person. That may need one small
-  app change (setting a subscriber attribute with the PostHog ID). This review
-  could not open RevenueCat's documentation to confirm the exact attribute, so
-  check it there before changing the app.
+- [x] Connected RevenueCat → PostHog on 30 November 2026, using the supplied
+  project ingestion key and **EU** region. Saved status is Active after reload;
+  default `rc_*` purchase/trial/renewal/cancellation events are configured.
+  Subscriber-attribute copying is off. The sandbox API key remains empty to
+  keep test purchases out of production analytics; use a separate sandbox
+  PostHog project for end-to-end testing.
+- [x] Identity configuration checked: app analytics identifies the account UUID;
+  RevenueCat uses the same UUID. RevenueCat falls back to its App User ID when
+  `$posthogUserId` is absent, so no extra attribute is required for that case.
+  [RevenueCat identity documentation](https://www.revenuecat.com/docs/integrations/third-party-integrations/posthog).
+- [ ] Before billing activation, verify the analytics opt-out also covers
+  server-originated subscription analytics. The app SDK opt-out alone does not
+  establish that RevenueCat stops sending server events.
+- [ ] Verify event delivery and identity after a purchase in the designated test
+  analytics project. No events have been delivered or purchase-tested yet.
 
 ## Before the build with these events is submitted
 
