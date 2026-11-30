@@ -35,6 +35,19 @@ const words = {
     "¿Qué esperas de este año?",
     "На что вы надеетесь в новом году?",
   ],
+  epiphany: ["Epiphany · 6 January", "Dia de Reis · 6 de janeiro", "Día de Reyes · 6 de enero", "Богоявление · 6 января"],
+  epiphanyTitle: [
+    "The wise men followed the star to Jesus",
+    "Os Magos seguiram a estrela até Jesus",
+    "¡Feliz Día de Reyes! Los Magos siguieron la estrella.",
+    "Волхвы пришли поклониться Христу",
+  ],
+  epiphanyQuestion: [
+    "What gift would you like to bring to Jesus this year?",
+    "Que presente você gostaria de levar a Jesus neste ano?",
+    "¿Qué regalo te gustaría llevarle a Jesús este año?",
+    "Что вы хотели бы принести Христу в этом году?",
+  ],
   unavailable: [
     "This day's reading is not open yet.",
     "A leitura deste dia ainda não está disponível.",

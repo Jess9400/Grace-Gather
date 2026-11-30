@@ -33,9 +33,12 @@ test("Orthodox readers count down to 7 January, then get the Christmas greeting"
   assert.equal(christmasMoment(true, at("2026-11-30")), null);
 });
 
-test("Western readers see nothing after Christmas except New Year's Day", () => {
-  for (const day of ["2026-12-26", "2026-12-31", "2027-01-02", "2027-01-07"])
+test("Western readers see New Year's Day and the Magi on 6 January, nothing else after Christmas", () => {
+  for (const day of ["2026-12-26", "2026-12-31", "2027-01-02", "2027-01-05", "2027-01-07"])
     assert.equal(christmasMoment(false, at(day)), null, day);
+  // 6 January: the Magi (Epiphany, Día de Reyes); for Orthodox readers it is Christmas Eve.
+  assert.deepEqual(christmasMoment(false, at("2027-01-06")), { kind: "epiphany" });
+  assert.deepEqual(christmasMoment(true, at("2027-01-06")), { kind: "comingJan7", days: 1 });
 });
 
 test("the countdown reads naturally in every language, with Russian plurals", () => {
@@ -64,5 +67,11 @@ test("the greetings use everyday words: Merry Christmas on 7 January, Happy New 
   for (const words of ["Merry Christmas! Christ is born.", "С Рождеством Христовым!", "Feliz Natal! Cristo nasceu.", "¡Feliz Navidad! Cristo ha nacido.",
     "Happy New Year! God goes with you.", "С Новым годом! Господь рядом с вами.", "What are you hoping for this year?", "На что вы надеетесь в новом году?"])
     assert.ok(copy.includes(words), words);
-  assert.match(read("src/components/AdventCard.tsx"), /eyebrow: adventCopy\(lang, "christmasDay"\)/);
+  assert.match(read("src/components/AdventCard.tsx"), /christmasJan7: \["christmasDay", "christmasGreeting", "christmasQuestion"\]/);
+});
+
+test("the Magi line reads naturally in every language", () => {
+  const copy = read("src/lib/advent-copy.ts");
+  for (const words of ["The wise men followed the star to Jesus", "¡Feliz Día de Reyes! Los Magos siguieron la estrella.", "Dia de Reis · 6 de janeiro", "Волхвы пришли поклониться Христу"])
+    assert.ok(copy.includes(words), words);
 });

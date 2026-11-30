@@ -37,7 +37,8 @@ function Tree() {
 //   with this week's candles; Orthodox readers, and everyone on Christmas
 //   Day, see a Christmas tree.
 // - After the readings: a New Year blessing on 1 January for everyone, and
-//   for Orthodox readers a countdown to 7 January and the Christmas greeting.
+//   the Magi on 6 January, and for Orthodox readers a countdown to 7 January
+//   and the Christmas greeting.
 // Readings show only once approved and in a language already written.
 export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
   const { profile } = useApp();
@@ -48,24 +49,23 @@ export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
   if (!today) {
     const moment = christmasMoment(orthodox, now);
     if (!moment) return null;
+    const greetings = {
+      newYear: ["newYear", "newYearBlessing", "newYearQuestion"],
+      epiphany: ["epiphany", "epiphanyTitle", "epiphanyQuestion"],
+      christmasJan7: ["christmasDay", "christmasGreeting", "christmasQuestion"],
+    } as const;
     const line =
-      moment.kind === "newYear"
+      moment.kind === "comingJan7"
         ? {
-            eyebrow: adventCopy(lang, "newYear"),
-            title: adventCopy(lang, "newYearBlessing"),
-            question: adventCopy(lang, "newYearQuestion"),
+            eyebrow: adventCopy(lang, "christmasJan7"),
+            title: daysToChristmas(lang, moment.days),
+            question: null,
           }
-        : moment.kind === "christmasJan7"
-          ? {
-              eyebrow: adventCopy(lang, "christmasDay"),
-              title: adventCopy(lang, "christmasGreeting"),
-              question: adventCopy(lang, "christmasQuestion"),
-            }
-          : {
-              eyebrow: adventCopy(lang, "christmasJan7"),
-              title: daysToChristmas(lang, moment.days),
-              question: null,
-            };
+        : {
+            eyebrow: adventCopy(lang, greetings[moment.kind][0]),
+            title: adventCopy(lang, greetings[moment.kind][1]),
+            question: adventCopy(lang, greetings[moment.kind][2]),
+          };
     // The countdown reopens the Christmas reading where it is written;
     // the greetings open the journal with a question.
     const reading =
