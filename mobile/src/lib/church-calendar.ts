@@ -7,6 +7,14 @@ export function westernAdventStart(year: number) {
   return new Date(year, 11, 25 - ((christmas.getDay() || 7) + 21));
 }
 
+// The Christmas look (the snowy chapel with holly): 1 December to 7 January,
+// so it also covers Christmas Day on the Julian calendar (7 January).
+export function christmasSeason(date: Date) {
+  const month = date.getMonth(),
+    day = date.getDate();
+  return month === 11 || (month === 0 && day <= 7);
+}
+
 // Returns the Advent week (1–4) for a date, or 0 outside Advent.
 export function westernAdventWeek(date: Date) {
   const year = date.getFullYear();
