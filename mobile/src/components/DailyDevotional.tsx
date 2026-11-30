@@ -1,4 +1,5 @@
 import { requireProAction } from "../lib/membership";
+import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import {
   View,
@@ -129,7 +130,9 @@ export default function DailyDevotional({
     setHistory((old) => [...old.filter((r) => r.id !== entry.id), row]);
     return row;
   };
-  const open = (entry: Devotional, startStep = 0) => { void requireProAction(() => openUnlocked(entry, startStep)); };
+  const open = (entry: Devotional, startStep = 0) => {
+    void requireProAction(() => openUnlocked(entry, startStep));
+  };
   const openUnlocked = (entry: Devotional, startStep = 0) => {
     if (entry.id !== item?.id) {
       setVerse(null);
@@ -276,66 +279,68 @@ export default function DailyDevotional({
         animationType={reduced ? "none" : "slide"}
         onRequestClose={() => setArchive(false)}
       >
-        <View style={s.shade}>
-          <View style={s.sheet}>
-            <StudyHeader
-              title={c.history}
-              closeLabel={c.close}
-              onClose={() => setArchive(false)}
-            />
-            <ScrollView contentContainerStyle={s.stack}>
-              <ScrollView horizontal>
-                <View style={s.months}>
-                  {["", ...months].map((value) => (
-                    <Pressable
-                      key={value}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: month === value }}
-                      onPress={() => {
-                        setMonth(value);
-                        setLimit(20);
-                      }}
-                      style={s.month}
-                    >
-                      <Text
-                        style={{
-                          color:
-                            month === value ? colors.goldInk : colors.muted,
+        <KeyboardLift>
+          <View style={s.shade}>
+            <View style={s.sheet}>
+              <StudyHeader
+                title={c.history}
+                closeLabel={c.close}
+                onClose={() => setArchive(false)}
+              />
+              <SheetScroll contentContainerStyle={s.stack}>
+                <ScrollView horizontal>
+                  <View style={s.months}>
+                    {["", ...months].map((value) => (
+                      <Pressable
+                        key={value}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: month === value }}
+                        onPress={() => {
+                          setMonth(value);
+                          setLimit(20);
                         }}
+                        style={s.month}
                       >
-                        {value || c.all}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </ScrollView>
-              {rows.slice(0, limit).map((entry) => (
-                <Pressable
-                  key={entry.id}
-                  accessibilityRole="button"
-                  onPress={() => {
-                    setArchive(false);
-                    open(entry);
-                  }}
-                  style={s.row}
-                >
-                  <Text style={s.eyebrow}>
-                    {entry.date} ·{" "}
-                    {read(entry)?.completedAt ? c.seen : c.unread}
-                  </Text>
-                  <Text style={s.title}>{entry[language][0]}</Text>
-                </Pressable>
-              ))}
-              {rows.length > limit && (
-                <StudyAction
-                  secondary
-                  title={c.more}
-                  onPress={() => setLimit(limit + 20)}
-                />
-              )}
-            </ScrollView>
+                        <Text
+                          style={{
+                            color:
+                              month === value ? colors.goldInk : colors.muted,
+                          }}
+                        >
+                          {value || c.all}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </ScrollView>
+                {rows.slice(0, limit).map((entry) => (
+                  <Pressable
+                    key={entry.id}
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setArchive(false);
+                      open(entry);
+                    }}
+                    style={s.row}
+                  >
+                    <Text style={s.eyebrow}>
+                      {entry.date} ·{" "}
+                      {read(entry)?.completedAt ? c.seen : c.unread}
+                    </Text>
+                    <Text style={s.title}>{entry[language][0]}</Text>
+                  </Pressable>
+                ))}
+                {rows.length > limit && (
+                  <StudyAction
+                    secondary
+                    title={c.more}
+                    onPress={() => setLimit(limit + 20)}
+                  />
+                )}
+              </SheetScroll>
+            </View>
           </View>
-        </View>
+        </KeyboardLift>
       </Modal>
       <Modal
         visible={!!selected}
@@ -343,107 +348,109 @@ export default function DailyDevotional({
         animationType={reduced ? "none" : "slide"}
         onRequestClose={() => setSelected(null)}
       >
-        <View style={s.shade}>
-          <View style={s.sheet}>
-            <StudyHeader
-              title={selected?.[language][0] ?? study.daily}
-              closeLabel={c.close}
-              onClose={() => setSelected(null)}
-            />
-            <ScrollView contentContainerStyle={s.stack}>
-              <Text style={s.eyebrow}>
-                {selected?.date} ·{" "}
-                {
-                  [study.readStep, study.reflect, study.pray, study.action][
-                    step
-                  ]
-                }
-              </Text>
-              {step === 0 &&
-                (!verse && !verseError ? (
-                  <ActivityIndicator color={colors.goldInk} />
-                ) : verse ? (
-                  <>
-                    <Text style={s.scripture}>{verse.text}</Text>
-                    <Body small>
-                      {verse.reference} · {verse.editionName}
-                    </Body>
-                  </>
-                ) : (
-                  <>
-                    <Body>{c.error}</Body>
-                    <StudyAction
-                      title={c.retry}
-                      onPress={() => {
-                        setVerseError(false);
-                        setAttempt(attempt + 1);
-                      }}
-                    />
-                  </>
-                ))}
-              {step === 1 && (
-                <>
-                  <Body>{selected?.[language][1]}</Body>
-                  {selected && verse && (
-                    <VerseNotes
-                      verse={verse.id}
-                      reference={verse.reference}
-                      kind="devotional"
-                      contextId={selected.id}
-                      language={language}
-                    />
-                  )}
-                </>
-              )}
-              {step === 2 && (
-                <Body>
-                  {selected?.[language][3] ??
-                    {
-                      en: "Speak to God in your own words, or spend a moment in silence.",
-                      pt: "Converse com Deus com suas palavras ou fique um momento em silêncio.",
-                      es: "Habla con Dios con tus palabras o pasa un momento en silencio.",
-                      ru: "Обратитесь к Богу своими словами или побудьте немного в тишине.",
-                    }[language]}
-                </Body>
-              )}
-              {step === 3 && (
-                <Card>
-                  <Body>{selected?.[language][2]}</Body>
-                </Card>
-              )}
-              {selected && !selected.approved && <Body small>{c.draft}</Body>}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: footnote }}
-                onPress={() => setFootnote(!footnote)}
-              >
-                <Text style={s.eyebrow}>{study.sources} ⌄</Text>
-              </Pressable>
-              {footnote && (
-                <>
-                  <Body small>{study.originalDevotional}</Body>
-                  {verse && <Body small>{verse.attribution}</Body>}
-                </>
-              )}
-              {saveError && <Body>{c.saveError}</Body>}
-            </ScrollView>
-            <View style={s.footer}>
-              {step > 0 && (
-                <StudyAction
-                  secondary
-                  title={study.back}
-                  onPress={() => setStep(step - 1)}
-                />
-              )}
-              <StudyAction
-                title={step === 3 ? c.complete : study.next}
-                loading={saving}
-                disabled={step === 0 && !verse}
-                onPress={() => void (step === 3 ? finish() : move())}
+        <KeyboardLift>
+          <View style={s.shade}>
+            <View style={s.sheet}>
+              <StudyHeader
+                title={selected?.[language][0] ?? study.daily}
+                closeLabel={c.close}
+                onClose={() => setSelected(null)}
               />
+              <SheetScroll contentContainerStyle={s.stack}>
+                <Text style={s.eyebrow}>
+                  {selected?.date} ·{" "}
+                  {
+                    [study.readStep, study.reflect, study.pray, study.action][
+                      step
+                    ]
+                  }
+                </Text>
+                {step === 0 &&
+                  (!verse && !verseError ? (
+                    <ActivityIndicator color={colors.goldInk} />
+                  ) : verse ? (
+                    <>
+                      <Text style={s.scripture}>{verse.text}</Text>
+                      <Body small>
+                        {verse.reference} · {verse.editionName}
+                      </Body>
+                    </>
+                  ) : (
+                    <>
+                      <Body>{c.error}</Body>
+                      <StudyAction
+                        title={c.retry}
+                        onPress={() => {
+                          setVerseError(false);
+                          setAttempt(attempt + 1);
+                        }}
+                      />
+                    </>
+                  ))}
+                {step === 1 && (
+                  <>
+                    <Body>{selected?.[language][1]}</Body>
+                    {selected && verse && (
+                      <VerseNotes
+                        verse={verse.id}
+                        reference={verse.reference}
+                        kind="devotional"
+                        contextId={selected.id}
+                        language={language}
+                      />
+                    )}
+                  </>
+                )}
+                {step === 2 && (
+                  <Body>
+                    {selected?.[language][3] ??
+                      {
+                        en: "Speak to God in your own words, or spend a moment in silence.",
+                        pt: "Converse com Deus com suas palavras ou fique um momento em silêncio.",
+                        es: "Habla con Dios con tus palabras o pasa un momento en silencio.",
+                        ru: "Обратитесь к Богу своими словами или побудьте немного в тишине.",
+                      }[language]}
+                  </Body>
+                )}
+                {step === 3 && (
+                  <Card>
+                    <Body>{selected?.[language][2]}</Body>
+                  </Card>
+                )}
+                {selected && !selected.approved && <Body small>{c.draft}</Body>}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: footnote }}
+                  onPress={() => setFootnote(!footnote)}
+                >
+                  <Text style={s.eyebrow}>{study.sources} ⌄</Text>
+                </Pressable>
+                {footnote && (
+                  <>
+                    <Body small>{study.originalDevotional}</Body>
+                    {verse && <Body small>{verse.attribution}</Body>}
+                  </>
+                )}
+                {saveError && <Body>{c.saveError}</Body>}
+              </SheetScroll>
+              <View style={s.footer}>
+                {step > 0 && (
+                  <StudyAction
+                    secondary
+                    title={study.back}
+                    onPress={() => setStep(step - 1)}
+                  />
+                )}
+                <StudyAction
+                  title={step === 3 ? c.complete : study.next}
+                  loading={saving}
+                  disabled={step === 0 && !verse}
+                  onPress={() => void (step === 3 ? finish() : move())}
+                />
+              </View>
             </View>
           </View>
-        </View>
+        </KeyboardLift>
       </Modal>
     </View>
   );
