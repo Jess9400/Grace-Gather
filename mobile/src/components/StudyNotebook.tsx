@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
+import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import { StudyAction as Button, StudyHeader } from "./StudyControls";
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
   Modal,
   View,
-  ScrollView,
   TextInput,
   Pressable,
   Text,
@@ -117,61 +117,63 @@ function Notebook({
   };
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View style={s.shade}>
-        <View style={s.sheet}>
-          <ScrollView
-            contentContainerStyle={s.content}
-            keyboardShouldPersistTaps="handled"
-          >
-            <StudyHeader
-              title={c.myNotes}
-              closeLabel={proCopy[language].close}
-              onClose={onClose}
-            />
-            {selected ? (
-              <>
-                <Button
-                  secondary
-                  title={c.back}
-                  onPress={() => setSelected(null)}
-                />
-                <Body>{selected.reference}</Body>
-                {selected.shared && selected.invitation ? (
-                  <>
-                    <Body small>{selected.name}</Body>
-                    <Body>{selected.body}</Body>
-                    <SharedNoteThread
-                      note={
-                        selected as import("../lib/study-notebook").SharedStudyNote
-                      }
-                      invitation={selected.invitation}
-                      language={language}
-                      onPublic={onClose}
-                    />
-                  </>
-                ) : (
-                  <VerseNotes
-                    verse={selected.verse}
-                    reference={selected.reference}
-                    language={language}
-                    kind={selected.kind}
-                    contextId={selected.context_id}
-                    onSaved={() => void load()}
+      <KeyboardLift>
+        <View style={s.shade}>
+          <View style={s.sheet}>
+            <SheetScroll
+              contentContainerStyle={s.content}
+              keyboardShouldPersistTaps="handled"
+            >
+              <StudyHeader
+                title={c.myNotes}
+                closeLabel={proCopy[language].close}
+                onClose={onClose}
+              />
+              {selected ? (
+                <>
+                  <Button
+                    secondary
+                    title={c.back}
+                    onPress={() => setSelected(null)}
                   />
-                )}
-                <Button
-                  secondary
-                  title={proCopy[language].readPassage}
-                  onPress={() => onOpenVerse(selected.verse)}
-                />
-              </>
-            ) : (
-              <>
-                <View
-                  style={{ flexDirection: "row", flexWrap: "wrap", gap: 18 }}
-                >
-                  {(["personal", "devotional", "plan", "shared"] as const).map(
-                    (value) => (
+                  <Body>{selected.reference}</Body>
+                  {selected.shared && selected.invitation ? (
+                    <>
+                      <Body small>{selected.name}</Body>
+                      <Body>{selected.body}</Body>
+                      <SharedNoteThread
+                        note={
+                          selected as import("../lib/study-notebook").SharedStudyNote
+                        }
+                        invitation={selected.invitation}
+                        language={language}
+                        onPublic={onClose}
+                      />
+                    </>
+                  ) : (
+                    <VerseNotes
+                      verse={selected.verse}
+                      reference={selected.reference}
+                      language={language}
+                      kind={selected.kind}
+                      contextId={selected.context_id}
+                      onSaved={() => void load()}
+                    />
+                  )}
+                  <Button
+                    secondary
+                    title={proCopy[language].readPassage}
+                    onPress={() => onOpenVerse(selected.verse)}
+                  />
+                </>
+              ) : (
+                <>
+                  <View
+                    style={{ flexDirection: "row", flexWrap: "wrap", gap: 18 }}
+                  >
+                    {(
+                      ["personal", "devotional", "plan", "shared"] as const
+                    ).map((value) => (
                       <Pressable
                         key={value}
                         accessibilityRole="tab"
@@ -197,105 +199,112 @@ function Notebook({
                           {labels[value]}
                         </Text>
                       </Pressable>
-                    ),
+                    ))}
+                  </View>
+                  <Body small>{c.noteSearchHint}</Body>
+                  <View style={s.searchBox}>
+                    <Ionicons
+                      name="search-outline"
+                      size={19}
+                      color={colors.muted}
+                    />
+                    <TextInput
+                      accessibilityLabel={c.searchNotes}
+                      placeholder={c.searchNotes}
+                      placeholderTextColor={colors.muted}
+                      value={search}
+                      onChangeText={setSearch}
+                      onSubmitEditing={submitSearch}
+                      returnKeyType="search"
+                      style={s.input}
+                    />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={c.search}
+                      onPress={submitSearch}
+                      style={s.searchAction}
+                    >
+                      {busy ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={colors.goldInk}
+                        />
+                      ) : (
+                        <Ionicons
+                          name="arrow-forward"
+                          size={19}
+                          color={colors.goldInk}
+                        />
+                      )}
+                    </Pressable>
+                  </View>
+                  {rows.map((note) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      style={s.note}
+                      key={`${note.shared ? "shared" : "own"}:${note.id ?? note.verse}`}
+                      onPress={() => setSelected(note)}
+                    >
+                      <Text style={s.reference}>
+                        {note.reference}
+                        {note.kind === "plan" && note.context_id
+                          ? ` · ${proCopy[language].planTitles[Number(note.context_id)]}`
+                          : ""}
+                        {note.shared
+                          ? ` · ${labels.shared} · ${note.name}`
+                          : ""}
+                      </Text>
+                      <Text style={s.text} numberOfLines={3}>
+                        {note.body}
+                      </Text>
+                    </Pressable>
+                  ))}
+                  {!busy && !error && !rows.length && (
+                    <Body>{c.emptyNotes}</Body>
                   )}
-                </View>
-                <Body small>{c.noteSearchHint}</Body>
-                <View style={s.searchBox}>
-                  <Ionicons
-                    name="search-outline"
-                    size={19}
-                    color={colors.muted}
-                  />
-                  <TextInput
-                    accessibilityLabel={c.searchNotes}
-                    placeholder={c.searchNotes}
-                    placeholderTextColor={colors.muted}
-                    value={search}
-                    onChangeText={setSearch}
-                    onSubmitEditing={submitSearch}
-                    returnKeyType="search"
-                    style={s.input}
-                  />
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={c.search}
-                    onPress={submitSearch}
-                    style={s.searchAction}
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 14,
+                    }}
                   >
-                    {busy ? (
-                      <ActivityIndicator size="small" color={colors.goldInk} />
-                    ) : (
-                      <Ionicons
-                        name="arrow-forward"
-                        size={19}
-                        color={colors.goldInk}
-                      />
-                    )}
-                  </Pressable>
-                </View>
-                {rows.map((note) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    style={s.note}
-                    key={`${note.shared ? "shared" : "own"}:${note.id ?? note.verse}`}
-                    onPress={() => setSelected(note)}
-                  >
-                    <Text style={s.reference}>
-                      {note.reference}
-                      {note.kind === "plan" && note.context_id
-                        ? ` · ${proCopy[language].planTitles[Number(note.context_id)]}`
-                        : ""}
-                      {note.shared ? ` · ${labels.shared} · ${note.name}` : ""}
-                    </Text>
-                    <Text style={s.text} numberOfLines={3}>
-                      {note.body}
-                    </Text>
-                  </Pressable>
-                ))}
-                {!busy && !error && !rows.length && <Body>{c.emptyNotes}</Body>}
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 14,
-                  }}
-                >
+                    <Button
+                      secondary
+                      title={labels.previous}
+                      disabled={busy || page === 0}
+                      onPress={() =>
+                        void load(Math.max(0, pageOffset.current - 10))
+                      }
+                    />
+                    <Body small>
+                      {labels.page} {page + 1}
+                    </Body>
+                    <Button
+                      secondary
+                      title={labels.next}
+                      disabled={busy || !more}
+                      onPress={() => void load(pageOffset.current + 10)}
+                    />
+                  </View>
+                </>
+              )}
+              {busy && <ActivityIndicator color={colors.goldInk} />}
+              {error && (
+                <>
+                  <Body>{c.loadError}</Body>
                   <Button
                     secondary
-                    title={labels.previous}
-                    disabled={busy || page === 0}
-                    onPress={() =>
-                      void load(Math.max(0, pageOffset.current - 10))
-                    }
+                    title={c.refresh}
+                    onPress={() => void load()}
                   />
-                  <Body small>
-                    {labels.page} {page + 1}
-                  </Body>
-                  <Button
-                    secondary
-                    title={labels.next}
-                    disabled={busy || !more}
-                    onPress={() => void load(pageOffset.current + 10)}
-                  />
-                </View>
-              </>
-            )}
-            {busy && <ActivityIndicator color={colors.goldInk} />}
-            {error && (
-              <>
-                <Body>{c.loadError}</Body>
-                <Button
-                  secondary
-                  title={c.refresh}
-                  onPress={() => void load()}
-                />
-              </>
-            )}
-          </ScrollView>
+                </>
+              )}
+            </SheetScroll>
+          </View>
         </View>
-      </View>
+      </KeyboardLift>
     </Modal>
   );
 }

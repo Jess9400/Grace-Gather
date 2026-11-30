@@ -1,4 +1,5 @@
 import { nextReadingSize, useReadingSize } from "../../lib/reading-size";
+import { KeyboardLift, SheetScroll } from "../../components/KeyboardSheet";
 import { toVerseRoute } from "../../lib/verse-route";
 import { setStudySearch } from "../../lib/study-search";
 import { searchBible } from "../../lib/bible-search";
@@ -12,7 +13,6 @@ import {
   Animated,
   Pressable,
   Modal,
-  ScrollView,
   StyleSheet,
   useWindowDimensions,
 } from "react-native";
@@ -99,7 +99,10 @@ function BibleReader({ collection }: { collection: CollectionId | null }) {
     if (collection && /^.+?\s+\d+(?::\d+[a-z]?)?$/i.test(search.trim())) {
       const match = searchBible(collection, search.trim())[0];
       if (match) {
-        router.push({ pathname: "/verse/[id]", params: { id: toVerseRoute(match.id) } });
+        router.push({
+          pathname: "/verse/[id]",
+          params: { id: toVerseRoute(match.id) },
+        });
         return;
       }
     }
@@ -182,11 +185,7 @@ function BibleReader({ collection }: { collection: CollectionId | null }) {
     return (
       <SafeAreaView style={s.safe}>
         <Brand />
-        <Body>
-          {tr(
-            "No Bible for this language and tradition yet.",
-          )}
-        </Body>
+        <Body>{tr("No Bible for this language and tradition yet.")}</Body>
         <Button
           title={tr("Choose a supported edition")}
           onPress={() => router.push("/preferences")}
@@ -236,7 +235,39 @@ function BibleReader({ collection }: { collection: CollectionId | null }) {
         ]}
       >
         {!strip && <Brand />}
-        <Pressable accessibilityRole="button" accessibilityLabel="Grace & Gather Pro" onPress={() => router.push("/pro")} style={{alignSelf:"flex-end",flexDirection:"row",gap:6,alignItems:"center",paddingHorizontal:18,paddingVertical:11,borderRadius:20,borderWidth:1,borderColor:colors.gold,backgroundColor:colors.pale,shadowColor:colors.gold,shadowOpacity:0.35,shadowRadius:8,marginBottom:8}}><Ionicons name="sparkles" size={17} color={colors.goldInk}/><Text style={{color:colors.goldInk,fontSize:12,fontWeight:"700",letterSpacing:1}}>PRO</Text></Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Grace & Gather Pro"
+          onPress={() => router.push("/pro")}
+          style={{
+            alignSelf: "flex-end",
+            flexDirection: "row",
+            gap: 6,
+            alignItems: "center",
+            paddingHorizontal: 18,
+            paddingVertical: 11,
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: colors.gold,
+            backgroundColor: colors.pale,
+            shadowColor: colors.gold,
+            shadowOpacity: 0.35,
+            shadowRadius: 8,
+            marginBottom: 8,
+          }}
+        >
+          <Ionicons name="sparkles" size={17} color={colors.goldInk} />
+          <Text
+            style={{
+              color: colors.goldInk,
+              fontSize: 12,
+              fontWeight: "700",
+              letterSpacing: 1,
+            }}
+          >
+            PRO
+          </Text>
+        </Pressable>
         <View style={s.searchBar}>
           <Ionicons
             name="search-outline"
@@ -332,12 +363,22 @@ function BibleReader({ collection }: { collection: CollectionId | null }) {
             accessibilityRole="button"
             accessibilityLabel={`${item.reference} ${item.text}`}
             onPress={() =>
-              router.push({ pathname: "/verse/[id]", params: { id: toVerseRoute(item.id) } })
+              router.push({
+                pathname: "/verse/[id]",
+                params: { id: toVerseRoute(item.id) },
+              })
             }
             style={[s.verse, { minHeight: Math.max(300, height * 0.57) }]}
           >
             <Text style={s.reference}>{item.reference}</Text>
-            <Text style={[s.scripture, { fontSize: 30 * size.scale, lineHeight: 47 * size.scale }]}>{item.text}</Text>
+            <Text
+              style={[
+                s.scripture,
+                { fontSize: 30 * size.scale, lineHeight: 47 * size.scale },
+              ]}
+            >
+              {item.text}
+            </Text>
             {!item.text && item.notes.length > 0 && (
               <View style={{ gap: 10 }}>
                 <Body small>{tr("Publisher note")}</Body>
@@ -369,69 +410,73 @@ function BibleReader({ collection }: { collection: CollectionId | null }) {
         animationType="slide"
         onRequestClose={() => setPicker(false)}
       >
-        {/* A pop-up layer on iPhone does not learn where the status bar is,
+        <KeyboardLift>
+          {/* A pop-up layer on iPhone does not learn where the status bar is,
             so the screen's own insets keep Close clear of the clock. */}
-        <View
-          style={[
-            s.safe,
-            { paddingTop: insets.top, paddingBottom: insets.bottom },
-          ]}
-        >
-          <ScrollView
-            contentContainerStyle={{
-              padding: 24,
-              gap: 12,
-              maxWidth: 620,
-              width: "100%",
-              alignSelf: "center",
-            }}
+          <View
+            style={[
+              s.safe,
+              { paddingTop: insets.top, paddingBottom: insets.bottom },
+            ]}
           >
-            <Button
-              secondary
-              title={q(lang, "close")}
-              onPress={() => {
-                setPicker(false);
-                setPickingBook(null);
+            <SheetScroll
+              contentContainerStyle={{
+                padding: 24,
+                gap: 12,
+                maxWidth: 620,
+                width: "100%",
+                alignSelf: "center",
               }}
-            />
-            <Text style={s.locationText}>
-              {q(lang, pickingBook === null ? "chooseBook" : "chooseChapter")}
-            </Text>
-            {pickingBook === null ? (
-              bibleIndex.books.map((book, i) => (
-                <Pressable
-                  key={book.code}
-                  accessibilityRole="button"
-                  onPress={() => setPickingBook(i)}
-                  style={s.book}
+            >
+              <Button
+                secondary
+                title={q(lang, "close")}
+                onPress={() => {
+                  setPicker(false);
+                  setPickingBook(null);
+                }}
+              />
+              <Text style={s.locationText}>
+                {q(lang, pickingBook === null ? "chooseBook" : "chooseChapter")}
+              </Text>
+              {pickingBook === null ? (
+                bibleIndex.books.map((book, i) => (
+                  <Pressable
+                    key={book.code}
+                    accessibilityRole="button"
+                    onPress={() => setPickingBook(i)}
+                    style={s.book}
+                  >
+                    <Text style={{ fontSize: 18, color: colors.ink }}>
+                      {book.name}
+                    </Text>
+                  </Pressable>
+                ))
+              ) : (
+                <View
+                  style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}
                 >
-                  <Text style={{ fontSize: 18, color: colors.ink }}>
-                    {book.name}
-                  </Text>
-                </Pressable>
-              ))
-            ) : (
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-                {Array.from(
-                  { length: bibleIndex.books[pickingBook].chapters },
-                  (_, i) => (
-                    <Pressable
-                      key={i}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${bibleIndex.books[pickingBook].name} ${i + 1}`}
-                      onPress={() => jump(pickingBook, i + 1)}
-                      style={s.chapter}
-                    >
-                      <Text style={{ fontSize: 18, color: colors.ink }}>
-                        {i + 1}
-                      </Text>
-                    </Pressable>
-                  ),
-                )}
-              </View>
-            )}
-          </ScrollView>
-        </View>
+                  {Array.from(
+                    { length: bibleIndex.books[pickingBook].chapters },
+                    (_, i) => (
+                      <Pressable
+                        key={i}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${bibleIndex.books[pickingBook].name} ${i + 1}`}
+                        onPress={() => jump(pickingBook, i + 1)}
+                        style={s.chapter}
+                      >
+                        <Text style={{ fontSize: 18, color: colors.ink }}>
+                          {i + 1}
+                        </Text>
+                      </Pressable>
+                    ),
+                  )}
+                </View>
+              )}
+            </SheetScroll>
+          </View>
+        </KeyboardLift>
       </Modal>
     </SafeAreaView>
   );

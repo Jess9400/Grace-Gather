@@ -32,6 +32,7 @@ import {
   serif,
 } from "../components/quiet-ui";
 import StepBibleSearch from "../components/StepBibleSearch";
+import { KeyboardLift, SheetScroll } from "../components/KeyboardSheet";
 import DailyDevotional from "../components/DailyDevotional";
 import { useLocalDay } from "../lib/use-local-day";
 import {
@@ -178,7 +179,11 @@ function ScriptureText({
 }
 export default function StudyWorkspace() {
   const { profile } = useApp();
-  useFocusEffect(useCallback(() => { void requireProAction(() => {}); }, []));
+  useFocusEffect(
+    useCallback(() => {
+      void requireProAction(() => {});
+    }, []),
+  );
   const params = useLocalSearchParams<{
     verse?: string;
     tab?: string;
@@ -200,7 +205,10 @@ export default function StudyWorkspace() {
   useEffect(() => {
     let live = true;
     void Promise.resolve().then(() => {
-      if (live && params.together) void requireProAction(() => { if(live) setTogether({ plan: null }); });
+      if (live && params.together)
+        void requireProAction(() => {
+          if (live) setTogether({ plan: null });
+        });
     });
     return () => {
       live = false;
@@ -495,7 +503,9 @@ export default function StudyWorkspace() {
         : [planPassage(index, day, collection ?? "")!];
     void loadReading(passages);
   };
-  const openPlan = (index: number) => { void requireProAction(() => openPlanUnlocked(index)); };
+  const openPlan = (index: number) => {
+    void requireProAction(() => openPlanUnlocked(index));
+  };
   const openPlanUnlocked = (index: number) => {
     setWords(false);
     setOriginal(false);
@@ -511,7 +521,9 @@ export default function StudyWorkspace() {
     } else setReading([]);
   };
   // The current plan opens straight on today's reading.
-  const openPlanReading = (index: number) => { void requireProAction(() => openPlanReadingUnlocked(index)); };
+  const openPlanReading = (index: number) => {
+    void requireProAction(() => openPlanReadingUnlocked(index));
+  };
   const openPlanReadingUnlocked = (index: number) => {
     if (planDone(index)) return openPlan(index);
     setWords(false);
@@ -523,7 +535,15 @@ export default function StudyWorkspace() {
     setDetail(index);
     readPlanDay(index);
   };
-  const openDevotional = (asPlan = false, previewIndex: number | null = null, startStep = 0) => { void requireProAction(() => openDevotionalUnlocked(asPlan, previewIndex, startStep)); };
+  const openDevotional = (
+    asPlan = false,
+    previewIndex: number | null = null,
+    startStep = 0,
+  ) => {
+    void requireProAction(() =>
+      openDevotionalUnlocked(asPlan, previewIndex, startStep),
+    );
+  };
   const openDevotionalUnlocked = (
     asPlan = false,
     previewIndex: number | null = null,
@@ -849,7 +869,9 @@ export default function StudyWorkspace() {
             <StudyLink
               title={n.readingTogether}
               icon="people-outline"
-              onPress={() => { void requireProAction(() => setTogether({ plan: null })); }}
+              onPress={() => {
+                void requireProAction(() => setTogether({ plan: null }));
+              }}
             />
           </View>
         </>
@@ -990,7 +1012,9 @@ export default function StudyWorkspace() {
                 key={item.title}
                 accessibilityRole="button"
                 disabled={item.needsVerse && !selectedVerse}
-                onPress={() => { void requireProAction(item.onPress); }}
+                onPress={() => {
+                  void requireProAction(item.onPress);
+                }}
                 style={({ pressed }) => [
                   s.toolTile,
                   pressed && s.pressed,
@@ -1057,381 +1081,393 @@ export default function StudyWorkspace() {
         animationType={reducedMotion ? "none" : "slide"}
         onRequestClose={close}
       >
-        <View style={s.shade}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={c.close}
-            onPress={close}
-            style={s.grow}
-          />
-          {/* Reading sheets keep one height, so Next and Mark read stay put. */}
-          <View
-            style={[
-              s.sheet,
-              (devotional || (detail !== null && !planIntro)) && s.sheetTall,
-            ]}
-          >
-            <View style={s.grab} />
-            <View style={{ paddingHorizontal: 22, paddingTop: 6 }}>
-              <StudyHeader
-                title={
-                  original
-                    ? originalCopy[profile.language].title
-                    : words
-                      ? c.original
-                      : devotional
-                        ? devotionalPlanMode
-                          ? c.devotionalPlan
-                          : c.daily
-                        : detail !== null && !planIntro
-                          ? c.planTitles[detail]
-                          : c.plans
-                }
-                closeLabel={c.close}
-                onClose={close}
-              />
-            </View>
-            <ScrollView
-              ref={sheetScroll}
-              style={
-                devotional || (detail !== null && !planIntro)
-                  ? s.grow
-                  : s.sheetScroll
-              }
-              contentContainerStyle={s.sheetContent}
+        {/* The sheet rises with the keyboard, so a note and the button under
+            the reading (Next, Mark read) stay in view while typing. */}
+        <KeyboardLift>
+          <View style={s.shade}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={c.close}
+              onPress={close}
+              style={s.grow}
+            />
+            {/* Reading sheets keep one height, so Next and Mark read stay put. */}
+            <View
+              style={[
+                s.sheet,
+                (devotional || (detail !== null && !planIntro)) && s.sheetTall,
+              ]}
             >
-              {words && (
-                <StepBibleSearch
-                  language={profile.language}
-                  verse={selectedVerse}
+              <View style={s.grab} />
+              <View style={{ paddingHorizontal: 22, paddingTop: 6 }}>
+                <StudyHeader
+                  title={
+                    original
+                      ? originalCopy[profile.language].title
+                      : words
+                        ? c.original
+                        : devotional
+                          ? devotionalPlanMode
+                            ? c.devotionalPlan
+                            : c.daily
+                          : detail !== null && !planIntro
+                            ? c.planTitles[detail]
+                            : c.plans
+                  }
+                  closeLabel={c.close}
+                  onClose={close}
                 />
-              )}
-              {original && (
-                <OriginalScripture
-                  verse={selectedVerse}
-                  language={profile.language}
-                />
-              )}
-              {devotional && (
-                <>
-                  <View style={s.eyebrow}>
-                    <Ionicons
-                      name="sunny-outline"
-                      size={17}
-                      color={colors.gold}
-                    />
-                    <Text style={s.gold}>
-                      {devotionalPlanMode
-                        ? c.dayOf
-                            .replace("{day}", String(devotionalIndex + 1))
-                            .replace("{total}", "7")
-                        : longDate}
-                    </Text>
-                  </View>
-                  <Heading>{daily[0]}</Heading>
-                  <View
-                    style={s.stepper}
-                    accessible
-                    accessibilityLabel={`${c.stepOf
-                      .replace("{step}", String(devStep + 1))
-                      .replace("{total}", "4")}: ${stepLabels[devStep]}`}
-                  >
-                    {stepLabels.map((label, index) => (
-                      <View
-                        key={label}
-                        style={[s.stepBar, index <= devStep && s.stepBarOn]}
+              </View>
+              <SheetScroll
+                ref={sheetScroll}
+                style={
+                  devotional || (detail !== null && !planIntro)
+                    ? s.grow
+                    : s.sheetScroll
+                }
+                contentContainerStyle={s.sheetContent}
+              >
+                {words && (
+                  <StepBibleSearch
+                    language={profile.language}
+                    verse={selectedVerse}
+                  />
+                )}
+                {original && (
+                  <OriginalScripture
+                    verse={selectedVerse}
+                    language={profile.language}
+                  />
+                )}
+                {devotional && (
+                  <>
+                    <View style={s.eyebrow}>
+                      <Ionicons
+                        name="sunny-outline"
+                        size={17}
+                        color={colors.gold}
                       />
-                    ))}
-                  </View>
-                  {/* A small gold label, then the words themselves, large. */}
-                  <View style={s.labelRow}>
-                    <Ionicons
-                      name={stepIcons[devStep]}
-                      size={16}
-                      color={colors.goldInk}
-                    />
-                    <Text style={s.sectionLabel}>{stepLabels[devStep]}</Text>
-                  </View>
-                  {devStep === 0 && (
-                    <>
-                      {loading && <ActivityIndicator color={colors.goldInk} />}
-                      {readError && <Body>{c.unavailable}</Body>}
-                      {reading.length > 0 && (
-                        <>
-                          <Text style={s.gold}>
-                            {passageLabel(reading, readingPassages)}
-                          </Text>
-                          <ScriptureText
-                            verses={reading}
-                            onVerse={studyVerse}
+                      <Text style={s.gold}>
+                        {devotionalPlanMode
+                          ? c.dayOf
+                              .replace("{day}", String(devotionalIndex + 1))
+                              .replace("{total}", "7")
+                          : longDate}
+                      </Text>
+                    </View>
+                    <Heading>{daily[0]}</Heading>
+                    <View
+                      style={s.stepper}
+                      accessible
+                      accessibilityLabel={`${c.stepOf
+                        .replace("{step}", String(devStep + 1))
+                        .replace("{total}", "4")}: ${stepLabels[devStep]}`}
+                    >
+                      {stepLabels.map((label, index) => (
+                        <View
+                          key={label}
+                          style={[s.stepBar, index <= devStep && s.stepBarOn]}
+                        />
+                      ))}
+                    </View>
+                    {/* A small gold label, then the words themselves, large. */}
+                    <View style={s.labelRow}>
+                      <Ionicons
+                        name={stepIcons[devStep]}
+                        size={16}
+                        color={colors.goldInk}
+                      />
+                      <Text style={s.sectionLabel}>{stepLabels[devStep]}</Text>
+                    </View>
+                    {devStep === 0 && (
+                      <>
+                        {loading && (
+                          <ActivityIndicator color={colors.goldInk} />
+                        )}
+                        {readError && <Body>{c.unavailable}</Body>}
+                        {reading.length > 0 && (
+                          <>
+                            <Text style={s.gold}>
+                              {passageLabel(reading, readingPassages)}
+                            </Text>
+                            <ScriptureText
+                              verses={reading}
+                              onVerse={studyVerse}
+                            />
+                            <Body small>{reading[0].attribution}</Body>
+                          </>
+                        )}
+                      </>
+                    )}
+                    {devStep === 1 && (
+                      <>
+                        <Text style={s.reflectText}>{daily[1]}</Text>
+                        {reading.length > 0 && (
+                          <VerseNotes
+                            kind="devotional"
+                            contextId={`course-day-${devotionalIndex + 1}`}
+                            verse={reading[0].id}
+                            reference={passageLabel(reading, readingPassages)}
+                            language={profile.language}
+                            onSaved={() => setNoteRevision((n) => n + 1)}
                           />
-                          <Body small>{reading[0].attribution}</Body>
-                        </>
-                      )}
-                    </>
-                  )}
-                  {devStep === 1 && (
-                    <>
-                      <Text style={s.reflectText}>{daily[1]}</Text>
-                      {reading.length > 0 && (
+                        )}
+                        <Pressable
+                          accessibilityRole="button"
+                          onPress={() => {
+                            close();
+                            router.push("/diary");
+                          }}
+                          style={s.textLink}
+                        >
+                          <Ionicons
+                            name="create-outline"
+                            size={17}
+                            color={colors.goldInk}
+                          />
+                          <Text style={s.gold}>{c.journalInstead}</Text>
+                        </Pressable>
+                      </>
+                    )}
+                    {devStep === 2 && <Text style={s.prayer}>{daily[2]}</Text>}
+                    {devStep === 3 && (
+                      <>
+                        <Card>
+                          <Text style={s.actionText}>
+                            {c.devotionalActions[devotionalIndex]}
+                          </Text>
+                        </Card>
+                        <Body small>{c.originalDevotional}</Body>
+                      </>
+                    )}
+                  </>
+                )}
+                {detail !== null && planIntro && (
+                  <>
+                    <StudyArtwork hero animated variant={detail} />
+                    <Heading>{c.planTitles[detail]}</Heading>
+                    <Body small>
+                      {readingPlanLength(detail)} {c.days} ·{" "}
+                      {detail === yearPlanIndex ? n.yearMinutes : "5–10 min"}
+                    </Body>
+                    <Text style={s.gold}>{n.aboutPlan}</Text>
+                    <Body>{n.planDescriptions[detail]}</Body>
+                    <Button
+                      wide
+                      title={
+                        hasStartedPlan(progress, detail) ? c.continue : c.start
+                      }
+                      disabled={
+                        !owner || saving || !progressReady || !collection
+                      }
+                      loading={saving}
+                      onPress={() =>
+                        void saveProgress({
+                          ...progress,
+                          active: detail,
+                          started: [
+                            ...new Set([...(progress.started ?? []), detail]),
+                          ],
+                        }).then((saved) => {
+                          if (saved) {
+                            setPlanIntro(false);
+                            readPlanDay(detail);
+                          }
+                        })
+                      }
+                    />
+                    {!collection && <Body>{c.unavailable}</Body>}
+                    <Button
+                      secondary
+                      title={n.readingTogether}
+                      onPress={() => {
+                        const plan = detail;
+                        close();
+                        setTogether({ plan });
+                      }}
+                    />
+                  </>
+                )}
+                {detail !== null && !planIntro && finished !== null && (
+                  <View style={s.finished}>
+                    <View style={s.finishedMark}>
+                      <Ionicons
+                        name="checkmark"
+                        size={30}
+                        color={colors.paper}
+                      />
+                    </View>
+                    <Heading>
+                      {c.dayDone.replace("{day}", String(finished))}
+                    </Heading>
+                    <Body>
+                      {finished >= readingPlanLength(detail)
+                        ? c.planFinished
+                        : c.nextTomorrow.replace("{day}", String(finished + 1))}
+                    </Body>
+                  </View>
+                )}
+                {detail !== null && !planIntro && finished === null && (
+                  <>
+                    <Text style={s.gold}>{dayOf(detail)}</Text>
+                    {loading && <ActivityIndicator color={colors.goldInk} />}
+                    {readError && <Body>{c.unavailable}</Body>}
+                    {reading.length > 0 && (
+                      <>
+                        <Heading>
+                          {passageLabel(reading, readingPassages)}
+                        </Heading>
+                        <ScriptureText verses={reading} onVerse={studyVerse} />
+                        <Body small>{reading[0].attribution}</Body>
+                        <Text style={s.sectionLabel}>{c.question}</Text>
                         <VerseNotes
-                          kind="devotional"
-                          contextId={`course-day-${devotionalIndex + 1}`}
+                          kind="plan"
+                          contextId={String(detail)}
                           verse={reading[0].id}
                           reference={passageLabel(reading, readingPassages)}
                           language={profile.language}
                           onSaved={() => setNoteRevision((n) => n + 1)}
                         />
-                      )}
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => {
-                          close();
-                          router.push("/diary");
-                        }}
-                        style={s.textLink}
-                      >
-                        <Ionicons
-                          name="create-outline"
-                          size={17}
-                          color={colors.goldInk}
+                        <PlanSharedNotes
+                          onManage={() => {
+                            const plan = detail;
+                            close();
+                            setTogether({ plan });
+                          }}
+                          onPublic={close}
+                          plan={detail}
+                          verse={reading[0].id}
+                          reference={passageLabel(reading, readingPassages)}
+                          language={profile.language}
                         />
-                        <Text style={s.gold}>{c.journalInstead}</Text>
-                      </Pressable>
-                    </>
+                      </>
+                    )}
+                    {progressError && (
+                      <Button
+                        secondary
+                        title={c.retry}
+                        onPress={() => setProgressAttempt(progressAttempt + 1)}
+                      />
+                    )}
+                  </>
+                )}
+              </SheetScroll>
+              {devotional && (
+                <View style={s.sheetFooter}>
+                  {devStep > 0 && (
+                    <Button
+                      secondary
+                      title={c.back}
+                      onPress={() => goToStep(devStep - 1)}
+                    />
                   )}
-                  {devStep === 2 && <Text style={s.prayer}>{daily[2]}</Text>}
-                  {devStep === 3 && (
-                    <>
-                      <Card>
-                        <Text style={s.actionText}>
-                          {c.devotionalActions[devotionalIndex]}
-                        </Text>
-                      </Card>
-                      <Body small>{c.originalDevotional}</Body>
-                    </>
-                  )}
-                </>
-              )}
-              {detail !== null && planIntro && (
-                <>
-                  <StudyArtwork hero animated variant={detail} />
-                  <Heading>{c.planTitles[detail]}</Heading>
-                  <Body small>
-                    {readingPlanLength(detail)} {c.days} ·{" "}
-                    {detail === yearPlanIndex ? n.yearMinutes : "5–10 min"}
-                  </Body>
-                  <Text style={s.gold}>{n.aboutPlan}</Text>
-                  <Body>{n.planDescriptions[detail]}</Body>
-                  <Button
-                    wide
-                    title={
-                      hasStartedPlan(progress, detail) ? c.continue : c.start
-                    }
-                    disabled={!owner || saving || !progressReady || !collection}
-                    loading={saving}
-                    onPress={() =>
-                      void saveProgress({
-                        ...progress,
-                        active: detail,
-                        started: [
-                          ...new Set([...(progress.started ?? []), detail]),
-                        ],
-                      }).then((saved) => {
-                        if (saved) {
-                          setPlanIntro(false);
-                          readPlanDay(detail);
+                  <View style={s.grow}>
+                    {devStep < 3 ? (
+                      <Button wide title={c.next} onPress={nextStep} />
+                    ) : devotionalPlanMode ? (
+                      <Button
+                        wide
+                        title={
+                          (progress.devotionalDay ?? 0) >= 7
+                            ? c.completePlan
+                            : c.markDay.replace(
+                                "{day}",
+                                String(devotionalIndex + 1),
+                              )
                         }
-                      })
-                    }
-                  />
-                  {!collection && <Body>{c.unavailable}</Body>}
-                  <Button
-                    secondary
-                    title={n.readingTogether}
-                    onPress={() => {
-                      const plan = detail;
-                      close();
-                      setTogether({ plan });
-                    }}
-                  />
-                </>
-              )}
-              {detail !== null && !planIntro && finished !== null && (
-                <View style={s.finished}>
-                  <View style={s.finishedMark}>
-                    <Ionicons name="checkmark" size={30} color={colors.paper} />
+                        loading={saving}
+                        disabled={
+                          !owner ||
+                          !progressReady ||
+                          (progress.devotionalDay ?? 0) >= 7
+                        }
+                        onPress={() =>
+                          void saveProgress({
+                            ...progress,
+                            devotionalDay: Math.min(
+                              (progress.devotionalDay ?? 0) + 1,
+                              7,
+                            ),
+                          }).then((saved) => {
+                            if (saved) {
+                              saveToday(steps, true);
+                              close();
+                            }
+                          })
+                        }
+                      />
+                    ) : (
+                      <Button
+                        wide
+                        title={c.markDone}
+                        onPress={() => {
+                          if (todayDevotional) saveToday([0, 1, 2], true);
+                          close();
+                        }}
+                      />
+                    )}
                   </View>
-                  <Heading>
-                    {c.dayDone.replace("{day}", String(finished))}
-                  </Heading>
-                  <Body>
-                    {finished >= readingPlanLength(detail)
-                      ? c.planFinished
-                      : c.nextTomorrow.replace("{day}", String(finished + 1))}
-                  </Body>
                 </View>
               )}
               {detail !== null && !planIntro && finished === null && (
-                <>
-                  <Text style={s.gold}>{dayOf(detail)}</Text>
-                  {loading && <ActivityIndicator color={colors.goldInk} />}
-                  {readError && <Body>{c.unavailable}</Body>}
-                  {reading.length > 0 && (
-                    <>
-                      <Heading>
-                        {passageLabel(reading, readingPassages)}
-                      </Heading>
-                      <ScriptureText verses={reading} onVerse={studyVerse} />
-                      <Body small>{reading[0].attribution}</Body>
-                      <Text style={s.sectionLabel}>{c.question}</Text>
-                      <VerseNotes
-                        kind="plan"
-                        contextId={String(detail)}
-                        verse={reading[0].id}
-                        reference={passageLabel(reading, readingPassages)}
-                        language={profile.language}
-                        onSaved={() => setNoteRevision((n) => n + 1)}
-                      />
-                      <PlanSharedNotes
-                        onManage={() => {
-                          const plan = detail;
-                          close();
-                          setTogether({ plan });
-                        }}
-                        onPublic={close}
-                        plan={detail}
-                        verse={reading[0].id}
-                        reference={passageLabel(reading, readingPassages)}
-                        language={profile.language}
-                      />
-                    </>
-                  )}
-                  {progressError && (
-                    <Button
-                      secondary
-                      title={c.retry}
-                      onPress={() => setProgressAttempt(progressAttempt + 1)}
-                    />
-                  )}
-                </>
-              )}
-            </ScrollView>
-            {devotional && (
-              <View style={s.sheetFooter}>
-                {devStep > 0 && (
-                  <Button
-                    secondary
-                    title={c.back}
-                    onPress={() => goToStep(devStep - 1)}
-                  />
-                )}
-                <View style={s.grow}>
-                  {devStep < 3 ? (
-                    <Button wide title={c.next} onPress={nextStep} />
-                  ) : devotionalPlanMode ? (
+                <View style={s.sheetFooter}>
+                  <View style={s.grow}>
                     <Button
                       wide
                       title={
-                        (progress.devotionalDay ?? 0) >= 7
+                        planDone(detail)
                           ? c.completePlan
-                          : c.markDay.replace(
-                              "{day}",
-                              String(devotionalIndex + 1),
-                            )
+                          : c.markDay.replace("{day}", String(planDay(detail)))
                       }
                       loading={saving}
                       disabled={
-                        !owner ||
                         !progressReady ||
-                        (progress.devotionalDay ?? 0) >= 7
+                        !owner ||
+                        loading ||
+                        readError ||
+                        planDone(detail)
                       }
-                      onPress={() =>
+                      onPress={() => {
+                        const done = (progress.days[detail] ?? 0) + 1;
                         void saveProgress({
                           ...progress,
-                          devotionalDay: Math.min(
-                            (progress.devotionalDay ?? 0) + 1,
-                            7,
-                          ),
+                          active: detail,
+                          started: [
+                            ...new Set([...(progress.started ?? []), detail]),
+                          ],
+                          days: { ...progress.days, [detail]: done },
                         }).then((saved) => {
-                          if (saved) {
-                            saveToday(steps, true);
-                            close();
-                          }
-                        })
-                      }
+                          if (!saved) return;
+                          saveToday(steps, true);
+                          setFinished(done);
+                          sheetScroll.current?.scrollTo({
+                            y: 0,
+                            animated: false,
+                          });
+                        });
+                      }}
                     />
-                  ) : (
+                  </View>
+                </View>
+              )}
+              {detail !== null && !planIntro && finished !== null && (
+                <View style={[s.sheetFooter, s.footerStack]}>
+                  <Button wide title={c.close} onPress={close} />
+                  {finished < readingPlanLength(detail) && (
                     <Button
-                      wide
-                      title={c.markDone}
+                      secondary
+                      title={c.readNext.replace("{day}", String(finished + 1))}
                       onPress={() => {
-                        if (todayDevotional) saveToday([0, 1, 2], true);
-                        close();
+                        setFinished(null);
+                        readPlanDay(detail);
                       }}
                     />
                   )}
                 </View>
-              </View>
-            )}
-            {detail !== null && !planIntro && finished === null && (
-              <View style={s.sheetFooter}>
-                <View style={s.grow}>
-                  <Button
-                    wide
-                    title={
-                      planDone(detail)
-                        ? c.completePlan
-                        : c.markDay.replace("{day}", String(planDay(detail)))
-                    }
-                    loading={saving}
-                    disabled={
-                      !progressReady ||
-                      !owner ||
-                      loading ||
-                      readError ||
-                      planDone(detail)
-                    }
-                    onPress={() => {
-                      const done = (progress.days[detail] ?? 0) + 1;
-                      void saveProgress({
-                        ...progress,
-                        active: detail,
-                        started: [
-                          ...new Set([...(progress.started ?? []), detail]),
-                        ],
-                        days: { ...progress.days, [detail]: done },
-                      }).then((saved) => {
-                        if (!saved) return;
-                        saveToday(steps, true);
-                        setFinished(done);
-                        sheetScroll.current?.scrollTo({
-                          y: 0,
-                          animated: false,
-                        });
-                      });
-                    }}
-                  />
-                </View>
-              </View>
-            )}
-            {detail !== null && !planIntro && finished !== null && (
-              <View style={[s.sheetFooter, s.footerStack]}>
-                <Button wide title={c.close} onPress={close} />
-                {finished < readingPlanLength(detail) && (
-                  <Button
-                    secondary
-                    title={c.readNext.replace("{day}", String(finished + 1))}
-                    onPress={() => {
-                      setFinished(null);
-                      readPlanDay(detail);
-                    }}
-                  />
-                )}
-              </View>
-            )}
+              )}
+            </View>
           </View>
-        </View>
+        </KeyboardLift>
       </Modal>
       {picker && (
         <StudyPassagePicker

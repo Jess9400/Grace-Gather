@@ -1,10 +1,14 @@
 import { randomUUID } from "expo-crypto";
-import { membershipStatus, requireProAction, upgradeForError } from "../lib/membership";
+import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
+import {
+  membershipStatus,
+  requireProAction,
+  upgradeForError,
+} from "../lib/membership";
 import membershipCopy from "../lib/membership-copy.json";
 import { useRef, useState } from "react";
 import {
   Modal,
-  ScrollView,
   View,
   TextInput,
   ActivityIndicator,
@@ -41,16 +45,22 @@ export default function StudyAskAI({
     [error, setError] = useState(false),
     [permission, setPermission] = useState(false);
   const inFlight = useRef(false);
-  const requestId=useRef<string|null>(null);
-  const [allowance,setAllowance]=useState<{studyRemaining:number;studyResetsAt:string}|null>(null);
+  const requestId = useRef<string | null>(null);
+  const [allowance, setAllowance] = useState<{
+    studyRemaining: number;
+    studyResetsAt: string;
+  } | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   async function send() {
     if (inFlight.current || !question.trim()) return;
     inFlight.current = true;
-    if (!(await requireProAction(() => {}))) { inFlight.current=false; return; }
+    if (!(await requireProAction(() => {}))) {
+      inFlight.current = false;
+      return;
+    }
     if (profile.journalAIConsentVersion !== AI_CONSENT_VERSION) {
       setPermission(true);
-      inFlight.current=false;
+      inFlight.current = false;
       return;
     }
     inFlight.current = true;
@@ -81,7 +91,7 @@ export default function StudyAskAI({
         "bible-study",
         {
           body: {
-            requestId: requestId.current ?? (requestId.current=randomUUID()),
+            requestId: requestId.current ?? (requestId.current = randomUUID()),
             consent: "study-qwen-v1",
             preferences: {
               language,
@@ -94,8 +104,10 @@ export default function StudyAskAI({
         },
       );
       if (failure) throw await aiRequestError(failure);
-      requestId.current=null;
-      void membershipStatus().then(setAllowance).catch(()=>{});
+      requestId.current = null;
+      void membershipStatus()
+        .then(setAllowance)
+        .catch(() => {});
       if (typeof data?.answer !== "string" || !data.answer.trim())
         throw Error("invalid_response");
       setMessages((old) => [
@@ -114,94 +126,114 @@ export default function StudyAskAI({
   }
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          padding: 18,
-          backgroundColor: "#0009",
-        }}
-      >
+      <KeyboardLift>
         <View
           style={{
-            maxHeight: "90%",
-            width: "100%",
-            maxWidth: 680,
-            alignSelf: "center",
-            backgroundColor: colors.paper,
-            borderRadius: 24,
-            padding: 22,
-            gap: 14,
+            flex: 1,
+            justifyContent: "center",
+            padding: 18,
+            backgroundColor: "#0009",
           }}
         >
-          {!!allowance && <Body small>{membershipCopy[language].remaining.replace("{n}", String(allowance.studyRemaining))} · {membershipCopy[language].reset.replace("{date}",new Date(allowance.studyResetsAt).toLocaleString(language,{dateStyle:"medium",timeStyle:"short"}))}</Body>}
-          <StudyHeader title={c.askAI} closeLabel="×" onClose={onClose} />
-          <ScrollView
-            ref={scroll}
-            style={{ maxHeight: 400 }}
-            onContentSizeChange={() =>
-              scroll.current?.scrollToEnd({ animated: true })
-            }
-            contentContainerStyle={{ gap: 16 }}
-          >
-            {verse && (
-              <Body small>
-                {verse.reference} · {verse.editionName}
-              </Body>
-            )}
-            {word && (
-              <Body>
-                {word.word} · {word.transliteration} · {word.id}
-              </Body>
-            )}
-            <Body small>{c.aiHint}</Body>
-            {messages.map((message, index) => (
-              <View
-                key={index}
-                style={{
-                  padding: 12,
-                  borderLeftWidth: message.role === "assistant" ? 2 : 0,
-                  borderColor: colors.gold,
-                }}
-              >
-                <Body>{message.content}</Body>
-              </View>
-            ))}
-            {word && <Body small>{c.source}</Body>}
-          </ScrollView>
-          <TextInput
-            multiline
-            value={question}
-            onChangeText={(value)=>{requestId.current=null;setQuestion(value);}}
-            maxLength={1800}
-            placeholder={c.question}
-            accessibilityLabel={c.question}
-            placeholderTextColor={colors.muted}
-            editable={!busy}
+          <View
             style={{
-              color: colors.ink,
-              fontSize: 17,
-              minHeight: 70,
-              maxHeight: 150,
-              padding: 14,
-              backgroundColor: colors.white,
-              borderRadius: 14,
+              maxHeight: "90%",
+              width: "100%",
+              maxWidth: 680,
+              alignSelf: "center",
+              backgroundColor: colors.paper,
+              borderRadius: 24,
+              padding: 22,
+              gap: 14,
             }}
-          />
-          {busy && <ActivityIndicator color={colors.goldInk} />}
-          {error && <Body small>{c.error}</Body>}
-          <StudyAction
-            title={c.send}
-            disabled={busy || !question.trim()}
-            onPress={() => void send()}
-          />
+          >
+            {!!allowance && (
+              <Body small>
+                {membershipCopy[language].remaining.replace(
+                  "{n}",
+                  String(allowance.studyRemaining),
+                )}{" "}
+                ·{" "}
+                {membershipCopy[language].reset.replace(
+                  "{date}",
+                  new Date(allowance.studyResetsAt).toLocaleString(language, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  }),
+                )}
+              </Body>
+            )}
+            <StudyHeader title={c.askAI} closeLabel="×" onClose={onClose} />
+            <SheetScroll
+              ref={scroll}
+              style={{ maxHeight: 400 }}
+              onContentSizeChange={() =>
+                scroll.current?.scrollToEnd({ animated: true })
+              }
+              contentContainerStyle={{ gap: 16 }}
+            >
+              {verse && (
+                <Body small>
+                  {verse.reference} · {verse.editionName}
+                </Body>
+              )}
+              {word && (
+                <Body>
+                  {word.word} · {word.transliteration} · {word.id}
+                </Body>
+              )}
+              <Body small>{c.aiHint}</Body>
+              {messages.map((message, index) => (
+                <View
+                  key={index}
+                  style={{
+                    padding: 12,
+                    borderLeftWidth: message.role === "assistant" ? 2 : 0,
+                    borderColor: colors.gold,
+                  }}
+                >
+                  <Body>{message.content}</Body>
+                </View>
+              ))}
+              {word && <Body small>{c.source}</Body>}
+            </SheetScroll>
+            <TextInput
+              multiline
+              value={question}
+              onChangeText={(value) => {
+                requestId.current = null;
+                setQuestion(value);
+              }}
+              maxLength={1800}
+              placeholder={c.question}
+              accessibilityLabel={c.question}
+              placeholderTextColor={colors.muted}
+              editable={!busy}
+              style={{
+                color: colors.ink,
+                fontSize: 17,
+                minHeight: 70,
+                maxHeight: 150,
+                padding: 14,
+                backgroundColor: colors.white,
+                borderRadius: 14,
+              }}
+            />
+            {busy && <ActivityIndicator color={colors.goldInk} />}
+            {error && <Body small>{c.error}</Body>}
+            <StudyAction
+              title={c.send}
+              disabled={busy || !question.trim()}
+              onPress={() => void send()}
+            />
+          </View>
         </View>
-      </View>
-      <JournalAIPermissionDialog
-        visible={permission}
-        onClose={() => setPermission(false)}
-        onAllowed={() => setPermission(false)}
-      />
+        <JournalAIPermissionDialog
+          visible={permission}
+          onClose={() => setPermission(false)}
+          onAllowed={() => setPermission(false)}
+        />
+      </KeyboardLift>
     </Modal>
   );
 }
