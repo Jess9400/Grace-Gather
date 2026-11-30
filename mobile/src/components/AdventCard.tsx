@@ -57,7 +57,7 @@ export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
           }
         : moment.kind === "christmasJan7"
           ? {
-              eyebrow: adventCopy(lang, "christmasJan7"),
+              eyebrow: adventCopy(lang, "christmasDay"),
               title: adventCopy(lang, "christmasGreeting"),
               question: adventCopy(lang, "christmasQuestion"),
             }

@@ -58,3 +58,11 @@ test("Orthodox readers and Christmas Day get the tree; the wreath stays Western"
   assert.ok(existsSync(root + "assets/season/christmas-tree.png"));
   assert.ok(existsSync(root + "assets/season/svg/christmas-tree.svg"));
 });
+
+test("the greetings use everyday words: Merry Christmas on 7 January, Happy New Year on 1 January", () => {
+  const copy = read("src/lib/advent-copy.ts");
+  for (const words of ["Merry Christmas! Christ is born.", "С Рождеством Христовым!", "Feliz Natal! Cristo nasceu.", "¡Feliz Navidad! Cristo ha nacido.",
+    "Happy New Year! God goes with you.", "С Новым годом! Господь рядом с вами.", "What are you hoping for this year?", "На что вы надеетесь в новом году?"])
+    assert.ok(copy.includes(words), words);
+  assert.match(read("src/components/AdventCard.tsx"), /eyebrow: adventCopy\(lang, "christmasDay"\)/);
+});
