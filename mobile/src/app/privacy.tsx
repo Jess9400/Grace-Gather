@@ -45,16 +45,16 @@ const policy = {
       "Microphone access is requested when you record. Local reminders and gathering push notifications require permission. Optional email updates require consent and a verified address. No precise location, advertising identifier or contact list is requested. External publishers and charities apply their own privacy policies. Audio gatherings, when configured, use LiveKit; other participants can hear anything you choose to say.",
     ],
     [
-      "Usage analytics",
-      "To improve the app, we count anonymous usage events with PostHog (servers in the EU), for example that onboarding was finished, a journal entry was saved or a candle was lit. These events never include what you write, pray, record or say, your name or your email; they are linked to your account only by an anonymous ID. We do not record your screen or sell this data. You can switch it off in Profile under “Share anonymous usage data”.",
-    ],
-    [
       "Care and moderation",
       "Grace & Gather is a spiritual wellbeing app, not therapy or emergency care. Journal entries are not monitored. Community harassment, hate, spam, unsafe medical advice and disclosure of another person’s private information are prohibited. Use Report or Block, or contact support. Resources and book suggestions do not promise recovery.",
     ],
     [
       "Questions and rights",
       "Contact Grace & Gather at hello@graceandgather.online to request help, access, correction or deletion of account data. You can export an encrypted local journal, delete entries and remove all device data in Account.",
+    ],
+    [
+      "Usage analytics",
+      "We use PostHog on EU servers to understand app usage, including app opens, onboarding, feature use and purchase attempts. Events can include language, Christian tradition and an account identifier; they do not include your journal text, messages, recordings, name or email. Because the identifier is linked to your account, these events are pseudonymous, not fully anonymous. We do not record your screen or use this data for advertising. You can turn off usage analytics in Profile.",
     ],
   ],
   pt: [
@@ -102,6 +102,10 @@ const policy = {
       "Dúvidas e direitos",
       "Contate Grace & Gather em hello@graceandgather.online para solicitar ajuda, acesso, correção ou exclusão de dados. Em Conta, você pode exportar uma cópia criptografada ou excluir dados locais.",
     ],
+    [
+      "Dados de uso",
+      "Usamos o PostHog, com servidores na União Europeia, para entender o uso do aplicativo, como aberturas, cadastro, uso dos recursos e tentativas de compra. Os eventos podem incluir idioma, tradição cristã e um identificador da conta; não incluem textos do diário, mensagens, gravações, nome ou email. Como o identificador está vinculado à conta, esses dados são pseudonimizados, não totalmente anônimos. Não gravamos sua tela nem usamos esses dados para publicidade. Você pode desativar os dados de uso no Perfil.",
+    ],
   ],
   es: [
     [
@@ -148,6 +152,10 @@ const policy = {
       "Preguntas y derechos",
       "Contacta con Grace & Gather en hello@graceandgather.online para pedir ayuda, acceso, corrección o eliminación de datos. En Cuenta puedes exportar una copia cifrada o borrar datos locales.",
     ],
+    [
+      "Datos de uso",
+      "Usamos PostHog, con servidores en la Unión Europea, para entender el uso de la aplicación, como aperturas, registro, uso de funciones e intentos de compra. Los eventos pueden incluir idioma, tradición cristiana y un identificador de cuenta; no incluyen textos del diario, mensajes, grabaciones, nombre ni correo electrónico. Como el identificador está vinculado a la cuenta, estos datos son seudonimizados, no totalmente anónimos. No grabamos la pantalla ni usamos estos datos para publicidad. Puedes desactivar los datos de uso en Perfil.",
+    ],
   ],
   ru: [
     [
@@ -193,6 +201,10 @@ const policy = {
     [
       "Вопросы и ваши права",
       "Чтобы получить помощь или доступ к данным, исправить или удалить их, напишите в Grace & Gather по адресу hello@graceandgather.online. В разделе «Аккаунт» можно экспортировать зашифрованную копию или удалить данные с устройства.",
+    ],
+    [
+      "Данные об использовании",
+      "Мы используем PostHog на серверах в ЕС, чтобы понимать, как используется приложение: открытия, регистрация, использование функций и попытки покупок. События могут включать язык, христианскую традицию и идентификатор аккаунта, но не содержат текст дневника, сообщения, записи, имя или email. Идентификатор связан с аккаунтом, поэтому данные псевдонимизированы, а не полностью анонимны. Мы не записываем экран и не используем эти данные для рекламы. Сбор данных об использовании можно отключить в профиле.",
     ],
   ],
 };

@@ -62,3 +62,37 @@ test("avatars sit on a dark disc with a gold ring, like the logo", () => {
   // No pale pastel discs left to glow against the brown screens.
   assert.doesNotMatch(avatar, /#DFE9E4|#DDDDF0|#EEDDE4/);
 });
+
+test("the Christmas emblem shows from 1 December to 7 January, in the app and on the website", async () => {
+  for (const file of [
+    "assets/brand/emblem-christmas.svg",
+    "assets/brand/emblem-christmas.png",
+    "assets/brand/emblem-christmas-small.png",
+    "public/favicon-christmas.png",
+    "../landing/public/favicon-christmas.png",
+  ])
+    assert.ok(existsSync(join(root, file)), file);
+  const ts = (await import("typescript")).default;
+  const { runInNewContext } = await import("node:vm");
+  const module = { exports: {} };
+  runInNewContext(
+    ts.transpileModule(read("src/lib/church-calendar.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText,
+    { module, exports: module.exports, require: () => ({}) },
+  );
+  const { christmasSeason } = module.exports;
+  const on = (y, m, d) => christmasSeason(new Date(y, m - 1, d, 12));
+  assert.equal(on(2026, 11, 30), false);
+  assert.equal(on(2026, 12, 1), true);
+  assert.equal(on(2026, 12, 25), true);
+  // Christmas on the Julian calendar falls on 7 January.
+  assert.equal(on(2027, 1, 7), true);
+  assert.equal(on(2027, 1, 8), false);
+  assert.equal(on(2027, 6, 1), false);
+  // The app's mark, the website tab and the landing page all follow the same dates.
+  assert.match(read("src/components/BrandMark.tsx"), /christmasSeason\(new Date\(\)\)/);
+  assert.match(read("src/app/_layout.tsx"), /favicon-christmas\.png/);
+  const landing = read("../landing/public/index.html");
+  assert.match(landing, /<symbol id="emblem-christmas"/);
+  assert.match(landing, /<symbol id="emblem-christmas-small"/);
+  assert.match(landing, /m === 11 \|\| \(m === 0 && d\.getDate\(\) <= 7\)/);
+});

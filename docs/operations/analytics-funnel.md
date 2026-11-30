@@ -56,6 +56,6 @@ sends those events into the same funnel.
 - [ ] App Store Connect → App Privacy: declare Usage Data → Product
   Interaction (analytics, linked to the user by an anonymous ID) and, once
   billing is on, Purchase History. The 1.0 answers said "no analytics".
-- [ ] The public privacy policy (`landing/public/privacy.html`) should mention
+- [x] Prepared 30 November 2026: in-app and public privacy wording now mentions usage data, account-linked identifiers, language and tradition in all four languages. Publishing remains part of the pending deployment. The public privacy policy (`landing/public/privacy.html`) should mention
   PostHog in every language and RevenueCat once billing is on, like the in-app
   policy does.

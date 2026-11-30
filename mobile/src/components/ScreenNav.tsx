@@ -34,7 +34,9 @@ export default function ScreenNav({ home = false, dirty = false, onBack }: { hom
       <Text style={styles.brand} numberOfLines={1}>GRACE &amp; GATHER</Text>
       {(home || onAccount) && <Pressable accessibilityRole="button"
         accessibilityLabel={churchCopy(profile.language, "home")}
-        onPress={() => leave(() => router.dismissTo("/(tabs)"))}
+        // Select Home even when this screen is the hidden diary tab. A stack
+        // dismiss cannot switch tabs and leaves that journal in place.
+        onPress={() => leave(() => router.navigate("/(tabs)"))}
         style={({ pressed }) => [styles.control, pressed && styles.pressed]}>
         <Ionicons name="home-outline" size={22} color="#F4EBDA" />
       </Pressable>}

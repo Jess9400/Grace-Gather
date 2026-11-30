@@ -1,41 +1,55 @@
 {
- "note": "Advent together 2026: one short reading, reflection, question and prayer for each day from 1 to 25 December. Readings are references only; the app shows each verse from the reader's own public-domain edition (WEB, Douay-Rheims, Brenton, Bíblia Livre, Reina-Valera 1909, Synodal), with the WEB for New Testament days where an edition has no New Testament. editionVerses lists where an edition numbers a verse differently. Drafted 29 November 2026 for Jessica and Taya to edit and approve; nothing is shown in the app until approved is true. Spanish and Russian are still to be written.",
+ "note": "Advent together 2026: one short reading, reflection, question and prayer for each day from 1 to 25 December. Readings are references only; the app shows each verse from the reader's own public-domain edition (WEB, Douay-Rheims, Brenton, Bíblia Livre, Reina-Valera 1909, Synodal), with the WEB for New Testament days where an edition has no New Testament. editionVerses lists where an edition numbers a verse differently. Drafted 29 November 2026 for Jessica and Taya to edit and approve; nothing is shown in the app until approved is true. Spanish and Russian were drafted on 30 November 2026.",
  "approved": true,
  "approvedBy": null,
  "languages": [
   "en",
-  "pt"
+  "pt",
+  "es",
+  "ru"
  ],
  "weeks": {
   "hope": {
    "en": "Hope",
    "pt": "Esperança",
-   "sunday": "2026-11-29"
+   "sunday": "2026-11-29",
+   "es": "Esperanza",
+   "ru": "Надежда"
   },
   "peace": {
    "en": "Peace",
    "pt": "Paz",
-   "sunday": "2026-12-06"
+   "sunday": "2026-12-06",
+   "es": "Paz",
+   "ru": "Мир"
   },
   "joy": {
    "en": "Joy",
    "pt": "Alegria",
-   "sunday": "2026-12-13"
+   "sunday": "2026-12-13",
+   "es": "Alegría",
+   "ru": "Радость"
   },
   "love": {
    "en": "Love",
    "pt": "Amor",
-   "sunday": "2026-12-20"
+   "sunday": "2026-12-20",
+   "es": "Amor",
+   "ru": "Любовь"
   },
   "christmas": {
    "en": "Christmas",
    "pt": "Natal",
-   "sunday": "2026-12-25"
+   "sunday": "2026-12-25",
+   "es": "Navidad",
+   "ru": "Рождество"
   }
  },
  "orthodox": {
   "en": "For Orthodox Christians this season is the Nativity Fast, a time of prayer, fasting and generosity before Christmas. If your church keeps the older calendar, Christmas is on 7 January; these readings can still walk with you.",
-  "pt": "Para os cristãos ortodoxos este tempo é o Jejum da Natividade, um tempo de oração, jejum e generosidade antes do Natal. Se a sua igreja segue o calendário antigo, o Natal é em 7 de janeiro; estas leituras podem acompanhar você mesmo assim."
+  "pt": "Para os cristãos ortodoxos este tempo é o Jejum da Natividade, um tempo de oração, jejum e generosidade antes do Natal. Se a sua igreja segue o calendário antigo, o Natal é em 7 de janeiro; estas leituras podem acompanhar você mesmo assim.",
+  "es": "Para los cristianos ortodoxos, este es el tiempo del Ayuno de la Natividad: días de oración, ayuno y generosidad antes de la Navidad. Si tu iglesia sigue el calendario antiguo, la Navidad se celebra el 7 de enero. Estas lecturas también pueden acompañarte.",
+  "ru": "У православных сейчас идёт Рождественский пост — пора молитвы, воздержания и милосердия. Если ваша Церковь живёт по юлианскому календарю, Рождество будет 7 января, а эти страницы могут быть с вами и сейчас."
  },
  "days": [
   {
@@ -55,6 +69,18 @@
     "reflection": "O Advento começa no escuro, de propósito. Antes de alguém ver a luz, caminha na sombra, e a Escritura não finge que não. O que estiver apagado na sua vida agora, este tempo começa exatamente aí.",
     "question": "Em que parte da sua vida você espera por luz?",
     "prayer": "Deus, eu te trago os lugares escuros em mim. Que a tua luz os encontre, um pouco de cada vez."
+   },
+   "es": {
+    "title": "Una gran luz",
+    "reflection": "El Adviento empieza de noche, y no por casualidad. El pueblo caminaba en tinieblas antes de ver la luz, y la Biblia no lo esconde. Si hoy hay algo oscuro en tu vida, este tiempo empieza justamente ahí.",
+    "question": "¿En qué parte de tu vida esperas que llegue la luz?",
+    "prayer": "Señor, tú ves lo que está a oscuras en mi corazón. Ilumínalo con tu luz, poco a poco."
+   },
+   "ru": {
+    "title": "Великий свет",
+    "reflection": "Время перед Рождеством начинается в темноте, и это не случайно. Прежде чем увидеть свет, люди долго идут во мраке, и Писание этого не скрывает. Если и у вас сейчас темно на душе, путь к Рождеству начинается отсюда.",
+    "question": "Где вам сейчас особенно не хватает света?",
+    "prayer": "Господи, Ты видишь всё, что во мне темно. Пролей туда Свой свет, хотя бы понемногу."
    },
    "editionVerses": {
     "brenton": [
@@ -79,6 +105,18 @@
     "reflection": "A primeira palavra de Deus aqui não é uma correção nem uma exigência. É consolo, dito duas vezes, como se ele soubesse que precisamos ouvir mais de uma vez. Você pode receber consolo antes de ter resolvido qualquer coisa.",
     "question": "Como seria deixar Deus consolar você hoje, do jeito que você está?",
     "prayer": "Senhor, cansei de tentar segurar tudo sem ajuda. Consola-me, e deixa-me descansar nisso."
+   },
+   "es": {
+    "title": "Consuelo",
+    "reflection": "Lo primero que Dios dice aquí no es un regaño ni una exigencia. Es consuelo, y lo dice dos veces, como quien sabe que necesitamos oírlo más de una vez. No tienes que arreglarlo todo antes de dejarte consolar.",
+    "question": "¿Qué pasaría si hoy dejaras que Dios te consuele, así como estás?",
+    "prayer": "Señor, ya no puedo con todo. Consuélame y dame tu descanso."
+   },
+   "ru": {
+    "title": "Утешение",
+    "reflection": "Первое, что Бог говорит здесь, — не упрёк и не требование, а утешение. И говорит Он это дважды, будто знает, что с первого раза мы не поверим. Утешение не нужно заслуживать, его можно просто принять.",
+    "question": "Что мешает вам сегодня принять утешение?",
+    "prayer": "Господи, у меня нет сил держать всё на себе. Утешь меня и дай отдохнуть."
    }
   },
   {
@@ -98,6 +136,18 @@
     "reflection": "Esperar pode parecer tempo perdido. Aqui, é onde a força volta. Ter esperança não é fingir que a espera é curta; é confiar que Deus está agindo enquanto você espera.",
     "question": "O que você está esperando agora, e o que ajuda você a continuar?",
     "prayer": "Deus, renova as minhas forças para hoje. Ajuda-me a caminhar, mesmo quando ainda não consigo correr."
+   },
+   "es": {
+    "title": "Los que esperan",
+    "reflection": "A veces esperar parece tiempo perdido. Pero Isaías dice que es justo ahí donde se renuevan las fuerzas. Tener esperanza no es creer que la espera será corta, sino confiar en que Dios está obrando mientras tanto.",
+    "question": "¿Qué estás esperando ahora, y qué te ayuda a seguir?",
+    "prayer": "Dios mío, renueva hoy mis fuerzas. Si todavía no puedo correr, ayúdame a caminar."
+   },
+   "ru": {
+    "title": "Для тех, кто умеет ждать",
+    "reflection": "Ожидание часто кажется потерянным временем. А пророк говорит, что именно тем, кто ждёт Господа, возвращаются силы. Надеяться — значит верить, что Бог действует, пока мы ждём.",
+    "question": "Чего вы сейчас ждёте и что помогает вам не падать духом?",
+    "prayer": "Боже, дай мне сил на сегодняшний день. Если не могу бежать, помоги хотя бы идти."
    }
   },
   {
@@ -117,6 +167,18 @@
     "reflection": "Esta é a promessa que Jesus mais tarde leu em voz alta como a sua própria missão. Ela diz para quem ele veio: os mansos, os de coração ferido, os que se sentem presos. Se isso é você neste tempo, você não está à margem da história. É sobre você.",
     "question": "Existe uma dor que você gostaria que Deus curasse neste Advento?",
     "prayer": "Jesus, tu vieste para os de coração ferido. Aqui está o meu. Segura-o com cuidado."
+   },
+   "es": {
+    "title": "Para los corazones heridos",
+    "reflection": "Jesús leyó esta promesa en la sinagoga y dijo que hablaba de él. Ahí aparecen las personas por las que vino: los pobres, los de corazón herido, los que se sienten atrapados. Si hoy te reconoces en esa lista, no estás al margen de la historia: estás en el centro.",
+    "question": "¿Qué herida te gustaría que Dios sanara en este Adviento?",
+    "prayer": "Jesús, tú viniste a sanar los corazones heridos. Aquí tienes el mío; cuídalo con ternura."
+   },
+   "ru": {
+    "title": "Исцеление сердца",
+    "reflection": "Позже Иисус прочтёт эти слова в синагоге и скажет, что они о Нём. Здесь названы те, к кому Он пришёл: бедные, люди с разбитым сердцем, те, кто будто в плену и не может сдвинуться с места. Если это про вас, вы не на обочине: Он пришёл именно к вам.",
+    "question": "Какую боль вы хотели бы доверить Богу в эти дни?",
+    "prayer": "Господи Иисусе, Ты пришёл к тем, у кого болит сердце. Вот моё сердце — исцели его."
    }
   },
   {
@@ -136,6 +198,18 @@
     "reflection": "Depois de uma semana esperando no escuro, este versículo se volta para a manhã. A luz chegou, e não é só para olhar; ela repousa sobre você. A esperança não é só recebida. Aos poucos, ela nos faz brilhar para os outros também.",
     "question": "Quem poderia receber um pouco da sua luz neste fim de semana?",
     "prayer": "Deus, que a tua luz nasça sobre mim, e através de mim sobre alguém que precisa."
+   },
+   "es": {
+    "title": "Levántate y brilla",
+    "reflection": "Después de una semana de espera, la Palabra mira hacia el amanecer. La luz ya llegó, y no es solo para mirarla: descansa sobre ti. La esperanza que recibimos, poco a poco, nos convierte en luz para los demás.",
+    "question": "¿A quién le vendría bien un poco de tu luz este fin de semana?",
+    "prayer": "Señor, que tu luz amanezca en mí y llegue, a través de mí, a quien la necesite."
+   },
+   "ru": {
+    "title": "Свет пришёл",
+    "reflection": "Целую неделю мы говорили о темноте, а сегодня пророк говорит об утре. Свет уже пришёл, и он освещает вас. А через вас понемногу становится светлее и тем, кто рядом.",
+    "question": "Кого вы могли бы порадовать в эти выходные?",
+    "prayer": "Боже, освети мою жизнь, а через меня — жизнь того, кому сейчас темно."
    }
   },
   {
@@ -156,10 +230,33 @@
     "question": "Onde você mais precisa de paz nesta semana: em casa, no trabalho ou por dentro?",
     "prayer": "Príncipe da Paz, entra no barulho da minha vida e sê a minha paz ali."
    },
+   "es": {
+    "title": "Príncipe de paz",
+    "reflection": "Hoy encendemos la segunda vela, la de la paz. Isaías le da muchos nombres al niño prometido, y el último es Príncipe de paz. Su paz no espera a que todo se calme: llega en medio del ruido.",
+    "question": "¿Dónde necesitas más paz esta semana: en tu casa, en el trabajo o en tu corazón?",
+    "prayer": "Jesús, Príncipe de paz, entra en el ruido de mi vida y sé tú mi paz."
+   },
+   "ru": {
+    "title": "Князь мира",
+    "reflection": "Исаия даёт обещанному Младенцу много имён, и последнее из них — Князь мира. Его мир не ждёт, пока вокруг всё стихнет: Он приходит в самую суету.",
+    "question": "Где вам больше всего не хватает мира на этой неделе: дома, на работе или в душе?",
+    "prayer": "Иисусе, Князь мира, войди в суету моей жизни и успокой моё сердце."
+   },
    "editionVerses": {
     "brenton": [
      "ISA.9.5"
     ]
+   },
+   "orthodox": {
+    "en": {
+     "reflection": "The child Isaiah promises is given many names, and the last one is Prince of Peace. His peace does not wait for the world to calm down. It comes into the middle of it."
+    },
+    "pt": {
+     "reflection": "A criança que Isaías promete recebe muitos nomes, e o último é Príncipe da Paz. A paz dele não espera o mundo se acalmar. Ela entra no meio de tudo."
+    },
+    "es": {
+     "reflection": "Isaías le da muchos nombres al niño prometido, y el último es Príncipe de paz. Su paz no espera a que todo se calme: llega en medio del ruido."
+    }
    }
   },
   {
@@ -179,6 +276,18 @@
     "reflection": "Paulo escreveu isto na prisão. A paz que ele descreve não depende de entender tudo o que está acontecendo. Ela guarda o coração, como um vigia silencioso, enquanto as perguntas ainda estão abertas.",
     "question": "Que preocupação você gostaria de entregar antes de dormir hoje?",
     "prayer": "Deus, eu não entendo tudo. Guarda o meu coração e a minha mente com a tua paz."
+   },
+   "es": {
+    "title": "Una paz que cuida",
+    "reflection": "Pablo escribió estas palabras desde la cárcel. La paz de la que habla no depende de entenderlo todo. Cuida el corazón como un centinela silencioso, aunque las preguntas sigan sin respuesta.",
+    "question": "¿Qué preocupación quieres dejar en manos de Dios antes de dormir?",
+    "prayer": "Dios mío, no lo entiendo todo. Cuida mi corazón y mis pensamientos con tu paz."
+   },
+   "ru": {
+    "title": "Мир Божий",
+    "reflection": "Павел писал эти слова из тюрьмы. Мир, о котором он говорит, не зависит от того, понимаем ли мы, что происходит. Он хранит сердце, даже когда ответов ещё нет.",
+    "question": "Какую тревогу вы хотели бы сегодня отдать Богу?",
+    "prayer": "Боже, многого я не понимаю. Сохрани моё сердце и мысли в Твоём мире."
    }
   },
   {
@@ -199,9 +308,23 @@
     "question": "Você consegue ouvir estas palavras como ditas para você hoje: o Senhor está contigo?",
     "prayer": "Senhor, eu te agradeço por estares comigo antes de eu fazer qualquer coisa."
    },
+   "es": {
+    "title": "El Señor está contigo",
+    "reflection": "Un ángel saluda a una muchacha en un pueblo sencillo. Antes de pedirle nada, le dice que Dios la ama y que el Señor está con ella. Con nosotros pasa lo mismo: primero está la presencia de Dios, y después lo que hacemos.",
+    "question": "¿Puedes escuchar hoy estas palabras como dichas para ti: «El Señor está contigo»?",
+    "prayer": "Señor, gracias por estar conmigo antes de que yo haga nada."
+   },
+   "ru": {
+    "title": "Радуйся, Благодатная",
+    "reflection": "Ангел приходит к юной девушке в маленький городок. Прежде чем сказать, зачем пришёл, он говорит ей: «Господь с тобой». Так и с нами: Бог рядом раньше, чем мы что-то сделаем или чего-то добьёмся.",
+    "question": "Можете ли вы сегодня услышать эти слова как сказанные вам?",
+    "prayer": "Господи, благодарю Тебя, что Ты со мной, даже когда мне нечем похвастаться."
+   },
    "catholic": {
     "en": "Today is the Solemnity of the Immaculate Conception, a holy day of obligation in many countries. Check your parish's Mass times.",
-    "pt": "Hoje é a Solenidade da Imaculada Conceição, dia santo de guarda em muitos países. Veja os horários de Missa da sua paróquia."
+    "pt": "Hoje é a Solenidade da Imaculada Conceição, dia santo de guarda em muitos países. Veja os horários de Missa da sua paróquia.",
+    "es": "Hoy es la Solemnidad de la Inmaculada Concepción, día de precepto en muchos países. Consulta los horarios de misa de tu parroquia.",
+    "ru": "Сегодня Торжество Непорочного зачатия Пресвятой Девы Марии. Во многих странах это обязательный праздник — узнайте расписание Месс в своём приходе."
    }
   },
   {
@@ -221,6 +344,18 @@
     "reflection": "Esta é uma das bênçãos mais antigas da Bíblia, pronunciada sobre o povo de Deus há milhares de anos. Aqui, a paz começa com Deus voltando o rosto para você, e não se afastando. Você é visto, com bondade.",
     "question": "Quem você poderia abençoar hoje, mesmo em silêncio, pelo nome?",
     "prayer": "Deus, volta o teu rosto para mim hoje e dá-me a tua paz. E abençoa as pessoas que eu amo."
+   },
+   "es": {
+    "title": "Dios te mira",
+    "reflection": "Esta es una de las bendiciones más antiguas de la Biblia, y el pueblo de Dios la ha repetido durante miles de años. Aquí la paz empieza cuando Dios vuelve su rostro hacia ti y no lo aparta. Dios te mira, y te mira con bondad.",
+    "question": "¿A quién podrías bendecir hoy por su nombre, aunque sea en silencio?",
+    "prayer": "Señor, vuelve hoy tu rostro hacia mí y dame tu paz. Bendice también a los que amo."
+   },
+   "ru": {
+    "title": "Божье благословение",
+    "reflection": "Это одно из древнейших благословений в Библии: его произносят над народом Божьим уже три тысячи лет. Мир начинается с того, что Бог обращает к вам лицо, а не отворачивается. Он видит вас и смотрит с любовью.",
+    "question": "Кого вы могли бы сегодня благословить, хотя бы мысленно, назвав по имени?",
+    "prayer": "Боже, обрати ко мне Своё лицо и дай мне мир. Благослови и тех, кого я люблю."
    }
   },
   {
@@ -240,6 +375,18 @@
     "reflection": "Isaías imagina armas sendo transformadas em ferramentas de cultivo. A paz não é só ausência de briga; é transformar o que antes feria em algo que ajuda a vida a crescer. Isso pode começar pequeno, numa única conversa.",
     "question": "Existe uma tensão que você poderia suavizar nesta semana com uma palavra gentil?",
     "prayer": "Deus, transforma o que é duro em mim em algo que ajude os outros a crescer."
+   },
+   "es": {
+    "title": "Espadas en arados",
+    "reflection": "Isaías sueña con un día en que las armas se conviertan en herramientas para trabajar la tierra. La paz no es solo que no haya peleas; es que lo que antes hería ahora ayude a que la vida crezca. Y eso puede empezar con algo tan pequeño como una conversación.",
+    "question": "¿Qué tensión podrías suavizar esta semana con una palabra amable?",
+    "prayer": "Señor, ablanda lo que está duro en mí y conviértelo en algo que haga bien a los demás."
+   },
+   "ru": {
+    "title": "Мечи на орала",
+    "reflection": "Исаия видит, как оружие перековывают в плуги. Мир — это не просто отсутствие вражды. Это когда то, что ранило, начинает приносить плоды, и начаться это может с одного разговора.",
+    "question": "Где на этой неделе одно доброе слово могло бы снять напряжение?",
+    "prayer": "Боже, смягчи то, что во мне жёстко, чтобы рядом со мной людям было легче."
    }
   },
   {
@@ -259,6 +406,18 @@
     "reflection": "Belém era pequena e fácil de ignorar, e Deus a escolheu mesmo assim. Se você se sente pequeno, longe de onde as coisas acontecem ou longe da igreja, você está em ótima companhia neste tempo.",
     "question": "Onde você se sente pequeno ou esquecido agora?",
     "prayer": "Deus, tu reparas nos lugares pequenos e nas pessoas pequenas. Eu te agradeço por reparares em mim."
+   },
+   "es": {
+    "title": "Belén, la pequeña",
+    "reflection": "Belén era un pueblo pequeño, fácil de olvidar, y aun así Dios lo eligió. Si te sientes poca cosa, lejos de todo o lejos de la iglesia, en este tiempo estás en muy buena compañía.",
+    "question": "¿Dónde sientes hoy que nadie te ve?",
+    "prayer": "Dios mío, tú te fijas en los lugares pequeños y en la gente sencilla. Gracias por fijarte en mí."
+   },
+   "ru": {
+    "title": "Малый Вифлеем",
+    "reflection": "Вифлеем был маленьким, ничем не примечательным городком, и всё же Бог выбрал его. Если вам кажется, что вас не видно и вы где-то на краю жизни, вы в хорошей компании.",
+    "question": "Когда вам кажется, что вас никто не замечает?",
+    "prayer": "Боже, Ты видишь маленьких и незаметных. Благодарю Тебя, что Ты видишь и меня."
    },
    "editionVerses": {
     "brenton": [
@@ -284,9 +443,23 @@
     "question": "O que significaria dizer 'faça-se' sobre uma coisa que você não consegue controlar?",
     "prayer": "Deus, aqui estou. Faça-se em mim segundo a tua palavra."
    },
+   "es": {
+    "title": "Hágase",
+    "reflection": "María no lo entiende todo, y aun así dice que sí. Su paz no viene de tener certezas, sino de confiar. A veces la oración más valiente es simplemente decir: hágase.",
+    "question": "¿Ante qué situación que no puedes controlar te gustaría decir «hágase»?",
+    "prayer": "Aquí estoy, Señor. Hágase en mí según tu palabra."
+   },
+   "ru": {
+    "title": "Да будет",
+    "reflection": "Мария понимает далеко не всё, и всё же отвечает «да». Её спокойствие — не в уверенности, а в доверии. Иногда самая смелая молитва — это просто «да будет».",
+    "question": "Что сейчас не в ваших силах — и можете ли вы доверить это Богу?",
+    "prayer": "Господи, я не знаю, что будет дальше, но доверяюсь Тебе. Да будет воля Твоя."
+   },
    "catholic": {
     "en": "Today is the feast of Our Lady of Guadalupe, Patroness of the Americas.",
-    "pt": "Hoje é a festa de Nossa Senhora de Guadalupe, Padroeira das Américas."
+    "pt": "Hoje é a festa de Nossa Senhora de Guadalupe, Padroeira das Américas.",
+    "es": "Hoy celebramos a Nuestra Señora de Guadalupe, Patrona de América.",
+    "ru": "Сегодня праздник Богоматери Гваделупской, покровительницы Америки."
    }
   },
   {
@@ -307,9 +480,34 @@
     "question": "Qual foi uma pequena coisa que trouxe alegria nesta semana?",
     "prayer": "Deus, eu te agradeço pelas alegrias que eu quase não percebi. Ensina-me a me alegrar em ti."
    },
+   "es": {
+    "title": "Alégrense",
+    "reflection": "Hoy encendemos la tercera vela, la de la alegría. A mitad de la espera, la Iglesia se detiene desde hace siglos para alegrarse, porque el que esperamos ya está cerca. Esta alegría no es algo que tengas que fabricar; es un regalo que puedes recibir.",
+    "question": "¿Qué cosa pequeña te dio alegría esta semana?",
+    "prayer": "Señor, gracias por las alegrías que casi no vi. Enséñame a alegrarme en ti."
+   },
+   "ru": {
+    "title": "Радуйтесь",
+    "reflection": "Ожидание — это не только терпение. Апостол Павел пишет: «Радуйтесь всегда в Господе», потому что Тот, Кого мы ждём, уже близко. Радость не нужно из себя выжимать, её можно принять как подарок.",
+    "question": "Что порадовало вас на этой неделе, пусть даже мелочь?",
+    "prayer": "Боже, благодарю Тебя за маленькие радости, которые так легко не заметить."
+   },
    "catholic": {
     "en": "Gaudete Sunday: the rose candle is lit, and priests may wear rose vestments.",
-    "pt": "Domingo Gaudete: acende-se a vela rosa, e os sacerdotes podem usar vestes cor-de-rosa."
+    "pt": "Domingo Gaudete: acende-se a vela rosa, e os sacerdotes podem usar vestes cor-de-rosa.",
+    "es": "Domingo de Gaudete: se enciende la vela rosa, y el sacerdote puede usar ornamentos de color rosa.",
+    "ru": "Воскресенье Gaudete: зажигают розовую свечу, и священник может служить в розовом облачении."
+   },
+   "orthodox": {
+    "en": {
+     "reflection": "Waiting is not only patience. Paul writes, \"Rejoice in the Lord always,\" because the one we wait for is already near. Joy here is not a mood you must produce; it is a gift you can receive."
+    },
+    "pt": {
+     "reflection": "Esperar não é só ter paciência. Paulo escreve: \"Alegrai-vos sempre no Senhor\", porque aquele que esperamos já está perto. A alegria aqui não é um humor que você precisa produzir; é um presente que você pode receber."
+    },
+    "es": {
+     "reflection": "Esperar no es solo tener paciencia. Pablo escribe: «Alégrense siempre en el Señor», porque el que esperamos ya está cerca. Esta alegría no es algo que tengas que fabricar; es un regalo que puedes recibir."
+    }
    }
   },
   {
@@ -329,6 +527,18 @@
     "reflection": "Isaías promete flores nos lugares mais secos. A alegria nem sempre chega tirando a gente do deserto; às vezes ela cresce ali mesmo, devagar, como uma flor que ninguém esperava.",
     "question": "Onde algo está crescendo, inesperadamente, numa fase seca da sua vida?",
     "prayer": "Deus, faz florescer algo nos lugares secos em mim."
+   },
+   "es": {
+    "title": "El desierto florecerá",
+    "reflection": "Isaías promete flores en la tierra más seca. La alegría no siempre llega sacándonos del desierto; a veces nace ahí mismo, despacio, como una flor que nadie esperaba.",
+    "question": "¿Qué está brotando, sin que lo esperaras, en una etapa seca de tu vida?",
+    "prayer": "Señor, haz florecer algo en lo que está seco dentro de mí."
+   },
+   "ru": {
+    "title": "Цветы в пустыне",
+    "reflection": "Исаия обещает, что пустыня зацветёт. Радость не всегда приходит, когда трудное время уже позади. Иногда она пробивается прямо посреди него, как цветок, которого никто не ждал.",
+    "question": "Что хорошего неожиданно появилось в вашей жизни в трудную пору?",
+    "prayer": "Боже, там, где у меня в душе всё высохло, дай чему-то зацвести."
    }
   },
   {
@@ -349,6 +559,18 @@
     "reflection": "O cântico de Maria explode quando ela visita a prima Isabel. A alegria cresce quando é compartilhada com alguém que entende. Às vezes só percebemos o quanto estamos felizes quando contamos em voz alta a alguém próximo.",
     "question": "Com quem você poderia compartilhar uma boa notícia hoje?",
     "prayer": "A minha alma te engrandece, Senhor. Eu te agradeço pelas pessoas que se alegram comigo."
+   },
+   "es": {
+    "title": "El canto de María",
+    "reflection": "María canta de alegría cuando visita a su prima Isabel. La alegría crece cuando se comparte con alguien que entiende. A veces solo nos damos cuenta de lo felices que estamos cuando se lo contamos a alguien de confianza.",
+    "question": "¿Con quién podrías compartir hoy una buena noticia?",
+    "prayer": "Señor, mi alma te glorifica. Gracias por las personas que se alegran conmigo."
+   },
+   "ru": {
+    "title": "Песнь Марии",
+    "reflection": "Мария поёт свою песнь, когда приходит к родственнице Елисавете. Радость растёт, когда делишься ею с тем, кто поймёт. Порой мы и сами замечаем, как нам хорошо, только когда рассказываем об этом близкому.",
+    "question": "С кем вы могли бы сегодня поделиться чем-то хорошим?",
+    "prayer": "Господи, душа моя радуется о Тебе. Благодарю Тебя за людей, которые радуются вместе со мной."
    }
   },
   {
@@ -368,6 +590,21 @@
     "reflection": "Muitas vezes pensamos em nos alegrar em Deus. Aqui é Deus quem se alegra por nós, e até canta por nós. Antes de você fazer qualquer coisa hoje, você é alguém por quem Deus se alegra.",
     "question": "Como seria o seu dia se você acreditasse que Deus se alegra por você existir?",
     "prayer": "Deus, aquieta-me com o teu amor e deixa-me ouvir a tua alegria por mim."
+   },
+   "es": {
+    "title": "Dios canta por ti",
+    "reflection": "Solemos pensar en alegrarnos en Dios. Aquí es al revés: Dios se alegra por nosotros, y hasta canta de alegría. Antes de que hagas nada hoy, Dios ya se alegra por ti.",
+    "question": "¿Cómo cambiaría tu día si creyeras que Dios se alegra de que existas?",
+    "prayer": "Señor, calma mi corazón con tu amor y déjame sentir tu alegría por mí."
+   },
+   "ru": {
+    "title": "Бог вам рад",
+    "reflection": "Мы привыкли думать о том, как нам радоваться Богу. А пророк говорит, что Бог радуется нам — и даже поёт от радости. Вы ещё ничего не успели сегодня сделать, а Он уже вам рад.",
+    "question": "Как прошёл бы этот день, если бы вы поверили, что Бог вам рад?",
+    "prayer": "Боже, успокой меня Своей любовью и дай почувствовать, что Ты мне рад."
+   },
+   "catholic": {
+    "es": "Hoy empiezan las Posadas: nueve noches para recordar cómo María y José buscaron posada en Belén."
    }
   },
   {
@@ -388,9 +625,23 @@
     "question": "Para qual decisão você gostaria de sabedoria nesta semana?",
     "prayer": "Espírito de sabedoria, guia-me na escolha que está diante de mim."
    },
+   "es": {
+    "title": "Espíritu de sabiduría",
+    "reflection": "El que viene estará lleno de sabiduría, inteligencia y consejo. No tenemos que cargar con cada decisión por nuestra cuenta. Podemos pedir ayuda.",
+    "question": "¿Para qué decisión necesitas pedir sabiduría esta semana?",
+    "prayer": "Espíritu Santo, dame sabiduría para la decisión que tengo por delante."
+   },
+   "ru": {
+    "title": "Дух премудрости",
+    "reflection": "Исаия говорит, что на Обещанном будет Дух премудрости и разума, совета и крепости. Нам не нужно принимать каждое решение в одиночку. Можно попросить о помощи.",
+    "question": "В каком решении вам сейчас нужна мудрость?",
+    "prayer": "Господи, мне нужно сделать выбор, а я не знаю как. Укажи мне верный путь."
+   },
    "catholic": {
     "en": "From today until 23 December the Church prays the 'O Antiphons'. Today: O Wisdom.",
-    "pt": "De hoje até 23 de dezembro a Igreja reza as 'Antífonas do Ó'. Hoje: Ó Sabedoria."
+    "pt": "De hoje até 23 de dezembro a Igreja reza as 'Antífonas do Ó'. Hoje: Ó Sabedoria.",
+    "es": "Del 17 al 23 de diciembre, la Iglesia reza las antífonas de la O. Hoy: «Oh Sabiduría».",
+    "ru": "С сегодняшнего дня до 23 декабря Церковь поёт антифоны «О». Сегодня — «О Премудрость»."
    }
   },
   {
@@ -411,9 +662,23 @@
     "question": "Qual plano não saiu como você esperava neste ano?",
     "prayer": "Deus, encontra-me no que não saiu como planejei, e diz-me de novo para não ter medo."
    },
+   "es": {
+    "title": "No tengas miedo",
+    "reflection": "Los planes de José se vinieron abajo, y en medio de la noche un ángel le dijo: «No tengas miedo». La Navidad no llegó a una vida ordenada. Llegó a una vida llena de dudas y de miedo.",
+    "question": "¿Qué plan no salió este año como esperabas?",
+    "prayer": "Señor, encuéntrame en lo que no salió como yo quería, y dime otra vez que no tenga miedo."
+   },
+   "ru": {
+    "title": "Не бойся",
+    "reflection": "Все планы Иосифа рухнули, и ночью ангел говорит ему: «Не бойся». Рождество пришло не в налаженную жизнь, а в жизнь, где всё пошло не так.",
+    "question": "Что в этом году пошло не так, как вы надеялись?",
+    "prayer": "Господи, Ты знаешь, где у меня всё пошло не по плану. Будь со мной и там."
+   },
    "catholic": {
     "en": "O Antiphon for today: O Lord (O Adonai).",
-    "pt": "Antífona do Ó de hoje: Ó Senhor (O Adonai)."
+    "pt": "Antífona do Ó de hoje: Ó Senhor (O Adonai).",
+    "es": "Antífona de la O de hoy: «Oh Adonai».",
+    "ru": "Антифон «О» на сегодня: «О Адонаи»."
    }
   },
   {
@@ -434,9 +699,23 @@
     "question": "O que na sua vida parece cortado, e ainda poderia crescer?",
     "prayer": "Deus, faz brotar vida nova do que parece acabado em mim."
    },
+   "es": {
+    "title": "Un brote nuevo",
+    "reflection": "Un tronco cortado parece algo acabado. Pero Isaías ve que de él brota vida nueva. Si algo en ti se siente derribado, aquí hay una promesa: Dios puede hacer que vuelva a reverdecer.",
+    "question": "¿Qué parece terminado en tu vida y todavía podría crecer?",
+    "prayer": "Dios mío, haz brotar vida nueva en lo que en mí parece terminado."
+   },
+   "ru": {
+    "title": "Новый росток",
+    "reflection": "Пень выглядит так, будто всё кончено. А Исаия видит, как из него пробивается новая ветвь. Если что-то в вашей жизни словно срублено под корень, Бог может дать ему прорасти снова.",
+    "question": "Что в вашей жизни кажется конченым, но, может быть, ещё оживёт?",
+    "prayer": "Боже, Ты даёшь жизнь там, где всё кончено. Оживи во мне то, на что больше нет надежды."
+   },
    "catholic": {
     "en": "O Antiphon for today: O Root of Jesse.",
-    "pt": "Antífona do Ó de hoje: Ó Raiz de Jessé."
+    "pt": "Antífona do Ó de hoje: Ó Raiz de Jessé.",
+    "es": "Antífona de la O de hoy: «Oh Renuevo de Jesé».",
+    "ru": "Антифон «О» на сегодня: «О Корень Иессеев»."
    }
   },
   {
@@ -457,9 +736,34 @@
     "question": "Onde você se sentiu amado neste ano, mesmo de um jeito pequeno?",
     "prayer": "Deus, eu te agradeço por amares o mundo, e por me amares nele."
    },
+   "es": {
+    "title": "Tanto amó Dios",
+    "reflection": "Hoy encendemos la cuarta vela, la del amor. Quizá este sea el versículo más conocido de la Biblia, y empieza con el amor de Dios, no con el nuestro. Toda la Navidad nace de ahí: Dios amó tanto al mundo.",
+    "question": "¿Dónde has recibido amor este año, aunque sea en algo pequeño?",
+    "prayer": "Señor, gracias por amar tanto al mundo, y por amarme a mí también."
+   },
+   "ru": {
+    "title": "Так возлюбил Бог",
+    "reflection": "Это, наверное, самый известный стих Библии, и начинается он с Божьей любви, а не с нашей. Из неё и выросло Рождество.",
+    "question": "Когда в этом году вы почувствовали, что вас любят, пусть даже в мелочи?",
+    "prayer": "Боже, благодарю Тебя за то, что Ты любишь этот мир — и меня тоже."
+   },
    "catholic": {
     "en": "O Antiphon for today: O Key of David.",
-    "pt": "Antífona do Ó de hoje: Ó Chave de Davi."
+    "pt": "Antífona do Ó de hoje: Ó Chave de Davi.",
+    "es": "Antífona de la O de hoy: «Oh Llave de David».",
+    "ru": "Антифон «О» на сегодня: «О Ключ Давидов»."
+   },
+   "orthodox": {
+    "en": {
+     "reflection": "This is perhaps the best-known verse in the Bible, and it begins with God's love, not ours. Everything in Christmas comes from that: God so loved."
+    },
+    "pt": {
+     "reflection": "Este talvez seja o versículo mais conhecido da Bíblia, e ele começa com o amor de Deus, não com o nosso. Tudo no Natal vem disso: Deus amou tanto."
+    },
+    "es": {
+     "reflection": "Quizá este sea el versículo más conocido de la Biblia, y empieza con el amor de Dios, no con el nuestro. Toda la Navidad nace de ahí: Dios amó tanto al mundo."
+    }
    }
   },
   {
@@ -481,9 +785,23 @@
     "question": "Quem você conhece que está nas trevas neste Natal?",
     "prayer": "Deus do amanhecer, brilha sobre os que estão nas trevas hoje e mostra-me como amá-los."
    },
+   "es": {
+    "title": "El sol naciente",
+    "reflection": "En estos días de espera, Zacarías canta a un sol que nace de lo alto. Aquí el amor es como un amanecer: alumbra a los que viven en tinieblas y guía sus pasos por el camino de la paz.",
+    "question": "¿Conoces a alguien que esté pasando por un momento oscuro en esta Navidad?",
+    "prayer": "Señor, sol que nace de lo alto, alumbra esta noche a los que viven en tinieblas, y enséñame a amarlos."
+   },
+   "ru": {
+    "title": "Рассвет",
+    "reflection": "В Северном полушарии это самая длинная ночь в году. А Захария поёт о заре, которая приходит свыше к сидящим во тьме. Божья любовь похожа на рассвет: она приходит тихо и выводит на дорогу мира.",
+    "question": "Кому из ваших знакомых сейчас темно и тяжело?",
+    "prayer": "Господи, будь рассветом для тех, кому сейчас темно. И покажи мне, как им помочь."
+   },
    "catholic": {
     "en": "O Antiphon for today: O Dayspring (O Rising Sun).",
-    "pt": "Antífona do Ó de hoje: Ó Sol nascente."
+    "pt": "Antífona do Ó de hoje: Ó Sol nascente.",
+    "es": "Antífona de la O de hoy: «Oh Sol naciente».",
+    "ru": "Антифон «О» на сегодня: «О Восток»."
    }
   },
   {
@@ -504,9 +822,23 @@
     "question": "Como você poderia amar alguém hoje de um jeito que custe um pouco?",
     "prayer": "Deus, tu me amaste primeiro. Ajuda-me a amar as pessoas ao meu redor hoje."
    },
+   "es": {
+    "title": "Él nos amó primero",
+    "reflection": "Nuestro amor a Dios siempre es una respuesta: él dio el primer paso. Eso nos quita un peso de encima. No tienes que ganarte tu lugar junto al pesebre.",
+    "question": "¿Cómo podrías amar hoy a alguien, aunque te cueste un poco?",
+    "prayer": "Señor, tú me amaste primero. Ayúdame a amar hoy a los que tengo cerca."
+   },
+   "ru": {
+    "title": "Он полюбил первым",
+    "reflection": "Наша любовь к Богу — всегда ответ. Первый шаг сделал Он. От этого становится легче: своё место у яслей не нужно заслуживать.",
+    "question": "Кому вы могли бы сегодня показать свою любовь, даже если это потребует усилий?",
+    "prayer": "Боже, Ты полюбил меня первым. Научи меня любить тех, кто рядом."
+   },
    "catholic": {
     "en": "O Antiphon for today: O King of the Nations.",
-    "pt": "Antífona do Ó de hoje: Ó Rei das Nações."
+    "pt": "Antífona do Ó de hoje: Ó Rei das Nações.",
+    "es": "Antífona de la O de hoy: «Oh Rey de las naciones».",
+    "ru": "Антифон «О» на сегодня: «О Царь народов»."
    }
   },
   {
@@ -527,9 +859,23 @@
     "question": "Onde você gostaria de lembrar que Deus está com você nesta semana?",
     "prayer": "Emanuel, fica comigo nos lugares onde me sinto mais só."
    },
+   "es": {
+    "title": "Dios con nosotros",
+    "reflection": "Emmanuel significa «Dios con nosotros». No un Dios lejano, ni un Dios que espera a que seamos mejores: con nosotros. Ese es el corazón de la Navidad, y es verdad para ti hoy, estés donde estés.",
+    "question": "¿En qué momento de esta semana te gustaría recordar que Dios está contigo?",
+    "prayer": "Emmanuel, quédate conmigo donde más siento la soledad."
+   },
+   "ru": {
+    "title": "С нами Бог",
+    "reflection": "Эммануил значит «с нами Бог». Не где-то высоко и не тогда, когда мы станем лучше, а с нами, здесь и сейчас. В этом сердце Рождества.",
+    "question": "Где на этой неделе вам особенно важно помнить, что Бог рядом?",
+    "prayer": "Господи, Ты с нами. Будь рядом, когда мне одиноко."
+   },
    "catholic": {
     "en": "O Antiphon for today: O Emmanuel.",
-    "pt": "Antífona do Ó de hoje: Ó Emanuel."
+    "pt": "Antífona do Ó de hoje: Ó Emanuel.",
+    "es": "Antífona de la O de hoy: «Oh Emmanuel».",
+    "ru": "Антифон «О» на сегодня: «О Эммануил»."
    }
   },
   {
@@ -550,6 +896,18 @@
     "reflection": "As primeiras pessoas a ouvir sobre Jesus foram pastores trabalhando no turno da noite. A notícia era para todo o povo, e começou com: não temais. Hoje à noite, do jeito que você passar, a boa notícia é para você também.",
     "question": "Com quem você poderia falar hoje à noite que talvez passe o Natal sozinho?",
     "prayer": "Deus, eu te agradeço pela boa notícia que chega a pessoas comuns em noites comuns. Que ela chegue a mim."
+   },
+   "es": {
+    "title": "Una gran alegría",
+    "reflection": "Los primeros en oír la noticia fueron unos pastores que cuidaban sus rebaños de noche. Era una noticia para todo el pueblo, y empezaba así: «No tengan miedo». Esta Nochebuena, la pases como la pases, esa buena noticia también es para ti.",
+    "question": "¿Hay alguien que quizá pase la Navidad sin compañía y a quien podrías llamar esta noche?",
+    "prayer": "Señor, tu buena noticia llegó a gente sencilla en una noche cualquiera. Que llegue también a mi corazón."
+   },
+   "ru": {
+    "title": "Добрая весть",
+    "reflection": "Первыми о Рождестве узнали пастухи, которые ночью стерегли стадо. Ангел начал со слов «не бойтесь» и сказал, что эта радость — для всех людей. Где бы вы ни были сейчас, эта весть и для вас.",
+    "question": "Кому из близких вы могли бы сегодня позвонить, чтобы ему было не так одиноко?",
+    "prayer": "Господи, благодарю Тебя за радостную весть о Твоём рождении. Пусть она дойдёт до каждого, кому сейчас одиноко."
    }
   },
   {
@@ -569,6 +927,29 @@
     "reflection": "Feliz Natal. Deus não mandou conselhos de longe; ele veio perto o bastante para ser carregado no colo. Seja como for este dia para você, cheio ou silencioso, Deus chegou perto.",
     "question": "O que você gostaria de dizer a Deus neste dia de Natal?",
     "prayer": "Jesus, sê bem-vindo. Eu te agradeço por vires para perto. Fica comigo."
+   },
+   "es": {
+    "title": "El Verbo se hizo carne",
+    "reflection": "¡Feliz Navidad! Dios no nos mandó consejos desde lejos: se hizo tan cercano que se le pudo cargar en brazos. Sea como sea tu día, con la casa llena o en silencio, Dios vino a estar cerca de ti.",
+    "question": "¿Qué le quieres decir a Dios en este día de Navidad?",
+    "prayer": "Jesús, bienvenido. Gracias por hacerte uno de nosotros. Quédate conmigo."
+   },
+   "ru": {
+    "title": "Слово стало плотью",
+    "reflection": "Сегодня многие христиане по всему миру празднуют Рождество, а для тех, кто встречает его 7 января, праздник ещё впереди. Бог не стал давать нам советы издалека: Он пришёл так близко, что Его можно было взять на руки.",
+    "question": "Что вы хотели бы сказать Богу, Который пришёл так близко?",
+    "prayer": "Господи Иисусе, слава Тебе! Благодарю Тебя, что Ты пришёл к нам. Останься со мной."
+   },
+   "orthodox": {
+    "en": {
+     "reflection": "Today many Christians around the world celebrate Christmas; for those who keep it on 7 January, the feast is still ahead. God did not send advice from a distance; he came close enough to be held."
+    },
+    "pt": {
+     "reflection": "Hoje muitos cristãos no mundo inteiro celebram o Natal; para quem o celebra em 7 de janeiro, a festa ainda está por vir. Deus não mandou conselhos de longe; ele veio perto o bastante para ser carregado no colo."
+    },
+    "es": {
+     "reflection": "Hoy muchos cristianos en todo el mundo celebran la Navidad; para quienes la celebran el 7 de enero, la fiesta todavía está por llegar. Dios no nos mandó consejos desde lejos: se hizo tan cercano que se le pudo cargar en brazos."
+    }
    }
   }
  ]

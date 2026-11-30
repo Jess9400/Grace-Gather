@@ -20,6 +20,9 @@ export type AdventDay = {
   verses: string[];
   editionVerses?: Record<string, string[]>;
   catholic?: Partial<Record<Language, string>>;
+  // Orthodox readers keep the Nativity Fast: on a few days (the Western
+  // wreath candles, Christmas on 25 December) they get their own wording.
+  orthodox?: Partial<Record<Language, Partial<AdventText>>>;
 } & Partial<Record<Language, AdventText>>;
 
 const days = data.days as AdventDay[];
@@ -66,8 +69,10 @@ export function weekName(week: AdventWeek, language: Language) {
   return names[language] ?? names.en ?? week;
 }
 
-export function adventText(day: AdventDay, language: Language): AdventText {
-  return (day[language] ?? day.en)!;
+export function adventText(day: AdventDay, language: Language, orthodox = false): AdventText {
+  const text = (day[language] ?? day.en)!;
+  const own = orthodox && day[language] ? day.orthodox?.[language] : undefined;
+  return own ? { ...text, ...own } : text;
 }
 
 // Orthodox Christians keep the Nativity Fast rather than "Advent"; Catholic

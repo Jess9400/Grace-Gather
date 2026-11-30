@@ -54,7 +54,8 @@ const adventLabel: Record<Language, string> = {
   en: "Advent · Day {n}",
   pt: "Advento · Dia {n}",
   es: "Adviento · Día {n}",
-  ru: "Адвент · День {n}",
+  // Most Russian readers keep the Nativity Fast, not "Advent".
+  ru: "Перед Рождеством · День {n}",
 };
 
 export type PlannedReminder = {
