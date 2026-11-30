@@ -227,9 +227,7 @@ export default function ProPaywall() {
                     ? c.adminStatus
                     : paid
                       ? c.active
-                      : reason === "membership" && member
-                        ? c.freeStatus
-                        : c.intro}
+                      : c.intro}
                 </Text>
                 {paid && !member?.admin && member?.expiresAt && (
                   <Text style={s.description}>

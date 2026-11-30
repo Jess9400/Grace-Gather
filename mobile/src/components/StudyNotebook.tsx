@@ -1,3 +1,4 @@
+import { eligibleNotePartners } from "../lib/reading-connections";
 import { Ionicons } from "@expo/vector-icons";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import { StudyAction as Button, StudyHeader } from "./StudyControls";
@@ -148,14 +149,7 @@ function Notebook({
       try {
         const invites = await studyNotebook<PlanInvite[]>("invitations");
         // A plan note can only go to the friend reading that plan.
-        setPartners(
-          invites.filter(
-            (invite) =>
-              invite.status === "accepted" &&
-              (note.kind !== "plan" ||
-                String(invite.plan) === String(note.context_id)),
-          ),
-        );
+        setPartners(eligibleNotePartners(note, invites));
       } catch {
         setShareError(true);
       } finally {
@@ -198,15 +192,15 @@ function Notebook({
       <KeyboardLift>
         <View style={s.shade}>
           <View style={s.sheet}>
+            <StudyHeader
+              title={c.myNotes}
+              closeLabel={p.close}
+              onClose={onClose}
+            />
             <SheetScroll
               contentContainerStyle={s.content}
               keyboardShouldPersistTaps="handled"
             >
-              <StudyHeader
-                title={c.myNotes}
-                closeLabel={p.close}
-                onClose={onClose}
-              />
               {selected ? (
                 <>
                   <Button
@@ -361,30 +355,51 @@ function Notebook({
                     ))}
                   </ScrollView>
                   {rows.map((note) => (
-                    <Pressable
-                      accessibilityRole="button"
-                      style={s.note}
+                    <View
                       key={`${note.shared ? "shared" : "own"}:${note.id ?? `${note.kind}:${note.context_id}:${note.verse}`}`}
-                      onPress={() => choose(note)}
+                      style={s.noteRow}
                     >
-                      <View style={s.noteTop}>
-                        <Text style={s.reference} numberOfLines={2}>
-                          {note.reference}
-                          {context(note) ? ` · ${context(note)}` : ""}
-                          {note.shared
-                            ? ` · ${labels.shared} · ${note.name}`
-                            : ""}
-                        </Text>
-                        {!!note.updated_at && (
-                          <Text style={s.small}>
-                            {friendlyDate(note.updated_at, language, c)}
+                      <Pressable
+                        accessibilityRole="button"
+                        style={[s.note, { flex: 1 }]}
+                        onPress={() => choose(note)}
+                      >
+                        <View style={s.noteTop}>
+                          <Text style={s.reference} numberOfLines={2}>
+                            {note.reference}
+                            {context(note) ? ` · ${context(note)}` : ""}
+                            {note.shared
+                              ? ` · ${labels.shared} · ${note.name}`
+                              : ""}
                           </Text>
-                        )}
-                      </View>
-                      <Text style={s.text} numberOfLines={3}>
-                        {note.body}
-                      </Text>
-                    </Pressable>
+                          {!!note.updated_at && (
+                            <Text style={s.small}>
+                              {friendlyDate(note.updated_at, language, c)}
+                            </Text>
+                          )}
+                        </View>
+                        <Text style={s.text} numberOfLines={3}>
+                          {note.body}
+                        </Text>
+                      </Pressable>
+                      {!note.shared && (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
+                          onPress={() => {
+                            choose(note);
+                            openShare(note);
+                          }}
+                          style={s.shareIcon}
+                        >
+                          <Ionicons
+                            name="share-outline"
+                            size={21}
+                            color={colors.goldInk}
+                          />
+                        </Pressable>
+                      )}
+                    </View>
                   ))}
                   {!busy && !error && !rows.length && (
                     <Body>{c.emptyNotes}</Body>
@@ -430,8 +445,16 @@ const s = StyleSheet.create({
     alignSelf: "center",
     backgroundColor: colors.paper,
     borderRadius: 24,
+    padding: 20,
   },
-  content: { padding: 22, gap: 16 },
+  content: { paddingVertical: 12, gap: 16 },
+  noteRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  shareIcon: {
+    width: 44,
+    height: 44,
+    justifyContent: "center",
+    alignItems: "center",
+  },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",

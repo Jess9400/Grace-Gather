@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Pressable, Share, StyleSheet, Switch, Text, View } from "react-native";
+import { Platform, Pressable, Share, StyleSheet, Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Screen,
@@ -30,6 +30,7 @@ import {
   type Message,
 } from "../lib/friends";
 import { friendCopy } from "../lib/friends-copy";
+import { friendShareContent } from "../lib/friend-share";
 import { discussionVerseId, getReadingVerse } from "../lib/bible";
 import { useBibleFor } from "../lib/use-bible";
 import {
@@ -272,10 +273,8 @@ function FriendsScreen({
         ? await friendInvite("reset")
         : await friendInvite("link");
       if (reset) setNotice("New link made. The old one no longer works.");
-      await Share.share({
-        message: c("Add me as a friend on Grace & Gather:") + " " + friendLinkUrl(token),
-      });
-      track("friend_link_shared", { newLink: reset });
+      const result = await Share.share(friendShareContent(Platform.OS, c("Add me as a friend on Grace & Gather:"), friendLinkUrl(token)));
+      if (result.action === Share.sharedAction) track("friend_link_shared", { newLink: reset });
     });
   }
   async function act(action: string, data: Record<string, unknown>) {

@@ -70,7 +70,13 @@
     "shareNoPartners": "To share a note, first read a plan with a friend.",
     "sharedWith": "Shared with {name}",
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "separatePartner": "Each invitation creates a separate shared space. Notes are shared only with the partner you choose.",
+    "noMorePartners": "All your friends already have an invitation for this plan.",
+    "friendsUnavailable": "Your reading plans are available. Friends could not load; try again shortly.",
+    "planOptions": "Plan options",
+    "leaveConfirm": "Leave this shared plan? You will stop sharing notes with this partner. Your private notes stay in your notebook.",
+    "keepReading": "Keep reading together"
   },
   "pt": {
     "back": "Voltar",
@@ -143,7 +149,13 @@
     "shareNoPartners": "Para compartilhar uma anotação, leia um plano com um amigo primeiro.",
     "sharedWith": "Compartilhada com {name}",
     "today": "Hoje",
-    "yesterday": "Ontem"
+    "yesterday": "Ontem",
+    "separatePartner": "Cada convite cria um espaço separado. Compartilhe anotações apenas com a pessoa que você escolher.",
+    "noMorePartners": "Todos os seus amigos já têm um convite para este plano.",
+    "friendsUnavailable": "Seus planos estão disponíveis. Não foi possível carregar seus amigos; tente novamente.",
+    "planOptions": "Opções do plano",
+    "leaveConfirm": "Sair deste plano compartilhado? Você deixará de compartilhar anotações com esta pessoa. Suas anotações privadas continuam no caderno.",
+    "keepReading": "Continuar lendo juntos"
   },
   "es": {
     "back": "Volver",
@@ -216,7 +228,13 @@
     "shareNoPartners": "Para compartir una nota, primero lee un plan con un amigo.",
     "sharedWith": "Compartida con {name}",
     "today": "Hoy",
-    "yesterday": "Ayer"
+    "yesterday": "Ayer",
+    "separatePartner": "Cada invitación crea un espacio separado. Comparte notas solo con la persona que elijas.",
+    "noMorePartners": "Todos tus amigos ya tienen una invitación para este plan.",
+    "friendsUnavailable": "Tus planes están disponibles. No se pudieron cargar tus amigos; inténtalo de nuevo.",
+    "planOptions": "Opciones del plan",
+    "leaveConfirm": "¿Salir de este plan compartido? Dejarás de compartir notas con esta persona. Tus notas privadas seguirán en tu cuaderno.",
+    "keepReading": "Seguir leyendo juntos"
   },
   "ru": {
     "back": "Назад",
@@ -289,6 +307,12 @@
     "shareNoPartners": "Чтобы поделиться заметкой, сначала начните читать план с другом.",
     "sharedWith": "Отправлено: {name}",
     "today": "Сегодня",
-    "yesterday": "Вчера"
+    "yesterday": "Вчера",
+    "separatePartner": "Каждое приглашение создаёт отдельное пространство. Делитесь заметками только с выбранным партнёром.",
+    "noMorePartners": "Все ваши друзья уже приглашены в этот план.",
+    "friendsUnavailable": "Ваши планы доступны. Друзей загрузить не удалось. Попробуйте ещё раз.",
+    "planOptions": "Действия с планом",
+    "leaveConfirm": "Выйти из совместного плана? Обмен заметками с этим партнёром прекратится. Личные заметки останутся в блокноте.",
+    "keepReading": "Продолжить читать вместе"
   }
 }

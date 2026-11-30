@@ -11,6 +11,36 @@
 - Prepared a retryable App Store plan-loading error and preserved prices when only trial eligibility fails. Unknown eligibility never promises a free trial.
 - Keep public payments and membership enforcement off. No build, purchase or public release is triggered by this fix.
 
+## Reading, sharing and recording follow-up
+
+- PR #291 merged on 30 November after reconciling #287–#293. The single badge
+  provider preserves the v3 friend-notification snapshot fallback. Its merge
+  validation passed 331 mobile tests, TypeScript and lint.
+- Daily and seven-day devotionals now use four readable stages with a clear
+  active step. Shared-note comments expand on demand; note/plan management is
+  tucked behind options. Sheet headings stay outside the scrolling content.
+- Read with a friend keeps existing rooms even if friend lookup fails, offers
+  a plan choice when empty, and supports inviting another partner into a
+  separate room. Leaving requires confirmation. Notebook notes have a direct
+  share control and an explicit accepted-partner selection.
+- iOS friend-link sharing separates the URL from its message and does not count
+  dismissing the share sheet as sharing. Journal text has no horizontal rules
+  behind it; the existing iPhone editor and scrolling behavior are preserved.
+- Confession audio mode replaces the empty text field with a recording panel,
+  elapsed time and start/stop controls. No automatic transcription is implied.
+- The live friend request/acceptance trigger and v3 snapshot passed a
+  transaction-only test; the test was rolled back. A separate three-account
+  test confirmed two partners can accept the same plan and a note shared with
+  one remains hidden from the other. No test notification was sent to a phone.
+- Physical follow-up: check native recording/preview/remove, long journal
+  typing with keyboard open, sharing/cancelling from the iPhone share sheet,
+  and receiving a new friend acceptance on another phone. Build 17 does not
+  contain these changes or the recently merged v3 friend-notification UI.
+- Follow-up validation: 335 mobile tests, TypeScript, Expo lint, both database
+  friend-notification integration tests, and an iOS production bundle export
+  passed. Browser checks covered the devotional stages, empty reading-room
+  action and notebook share chooser. No new TestFlight build was started.
+
 ## Scope
 
 Test the current app with payments and membership allowance enforcement OFF.

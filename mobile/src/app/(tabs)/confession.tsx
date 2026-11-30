@@ -661,6 +661,7 @@ export default function ConfessionRoom() {
                 {preview !== fingerprint && (
                   <>
                     <View style={{ gap: 8 }}>
+                      {(Platform.OS === "web" || (!audioOpen && !audio && !recording)) && (
                       <Field
                         label={t("cBody")}
                         hideLabel
@@ -676,9 +677,10 @@ export default function ConfessionRoom() {
                           borderColor: colors.line,
                         }}
                       />
+                      )}
                       {Platform.OS !== "web" && (
                         <Disclosure
-                          title={tr("Record instead")}
+                          title={audioOpen || audio ? t("cTextInstead") : tr("Record instead")}
                           open={audioOpen || recording || !!audio}
                           onToggle={() => setAudioOpen(!audioOpen)}
                           disabled={recording || !!audio}
@@ -701,6 +703,7 @@ export default function ConfessionRoom() {
                                     setAudio(undefined);
                                     setAIModerationConsent(false);
                                     setTextInstead(true);
+                                    setAudioOpen(false);
                                   });
                                 }}
                               />

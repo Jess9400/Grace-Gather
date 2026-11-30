@@ -1,3 +1,4 @@
+import DevotionalSteps from "./DevotionalSteps";
 import { requireProAction } from "../lib/membership";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
@@ -242,28 +243,12 @@ export default function DailyDevotional({
               </View>
             )}
             <Body>{today[language][1]}</Body>
-            <View
-              style={s.steps}
-              accessible
-              accessibilityLabel={cardSteps
-                .map((label, index) => (stepDone(index) ? `${label} ✓` : label))
-                .join(", ")}
-            >
-              {cardSteps.map((label, index) => (
-                <View key={label} style={[s.step, stepDone(index) && s.stepOn]}>
-                  {stepDone(index) && (
-                    <Ionicons
-                      name="checkmark"
-                      size={13}
-                      color={colors.goldInk}
-                    />
-                  )}
-                  <Text style={[s.stepText, stepDone(index) && s.stepTextOn]}>
-                    {label}
-                  </Text>
-                </View>
-              ))}
-            </View>
+            <DevotionalSteps
+              labels={cardSteps}
+              current={firstOpenStep}
+              completed={[0, 1, 2, 3].filter(stepDone)}
+              onChoose={(index) => open(today, index)}
+            />
             {!today.approved && <Body small>{c.draft}</Body>}
             <StudyAction
               title={
@@ -312,7 +297,7 @@ export default function DailyDevotional({
                 closeLabel={c.close}
                 onClose={() => setArchive(false)}
               />
-              <SheetScroll contentContainerStyle={s.stack}>
+              <SheetScroll style={{ flex: 1 }} contentContainerStyle={s.stack}>
                 <ScrollView horizontal>
                   <View style={s.months}>
                     {["", ...months].map((value) => (
@@ -384,7 +369,7 @@ export default function DailyDevotional({
                   setDone(false);
                 }}
               />
-              <SheetScroll contentContainerStyle={s.stack}>
+              <SheetScroll style={{ flex: 1 }} contentContainerStyle={s.stack}>
                 {done ? (
                   <View style={s.done}>
                     <View style={s.doneMark}>
@@ -399,28 +384,23 @@ export default function DailyDevotional({
                   </View>
                 ) : (
                   <>
-                    <Text style={[s.eyebrow, { color: colors.goldInk }]}>
-                      {study.stepOf
-                        .replace("{step}", String(step + 1))
-                        .replace("{total}", "4")}{" "}
-                      ·{" "}
-                      {
-                        [
-                          study.readStep,
-                          study.reflect,
-                          study.pray,
-                          study.action,
-                        ][step]
-                      }
+                    <Text style={s.eyebrow}>
+                      {selected ? friendlyDate(selected.date, language, w) : ""}
                     </Text>
-                    <View style={s.progress} accessible={false}>
-                      {[0, 1, 2, 3].map((index) => (
-                        <View
-                          key={index}
-                          style={[s.segment, index <= step && s.segmentOn]}
-                        />
-                      ))}
-                    </View>
+                    <DevotionalSteps
+                      labels={cardSteps}
+                      current={step}
+                      completed={[0, 1, 2, 3].filter(
+                        (index) =>
+                          !!(
+                            (selected ? (read(selected)?.steps ?? 0) : 0) &
+                            (1 << index)
+                          ),
+                      )}
+                    />
+                    <Text accessibilityRole="header" style={s.stageTitle}>
+                      {cardSteps[step]}
+                    </Text>
                     {step === 0 &&
                       (!verse && !verseError ? (
                         <ActivityIndicator color={colors.goldInk} />
@@ -445,7 +425,9 @@ export default function DailyDevotional({
                       ))}
                     {step === 1 && (
                       <>
-                        <Body>{selected?.[language][1]}</Body>
+                        <Text style={s.reflection}>
+                          {selected?.[language][1]}
+                        </Text>
                         {selected && verse && (
                           <VerseNotes
                             verse={verse.id}
@@ -458,7 +440,7 @@ export default function DailyDevotional({
                       </>
                     )}
                     {step === 2 && (
-                      <Body>
+                      <Text style={s.reflection}>
                         {selected?.[language][3] ??
                           {
                             en: "Speak to God in your own words, or spend a moment in silence.",
@@ -466,11 +448,13 @@ export default function DailyDevotional({
                             es: "Habla con Dios con tus palabras o pasa un momento en silencio.",
                             ru: "Обратитесь к Богу своими словами или побудьте немного в тишине.",
                           }[language]}
-                      </Body>
+                      </Text>
                     )}
                     {step === 3 && (
                       <Card>
-                        <Body>{selected?.[language][2]}</Body>
+                        <Text style={s.reflection}>
+                          {selected?.[language][2]}
+                        </Text>
                       </Card>
                     )}
                     {selected && !selected.approved && (
@@ -531,7 +515,14 @@ export default function DailyDevotional({
   );
 }
 const s = StyleSheet.create({
-  stack: { gap: 18, paddingBottom: 14 },
+  stack: { gap: 20, paddingBottom: 24 },
+  stageTitle: {
+    fontFamily: serif,
+    fontSize: 25,
+    lineHeight: 33,
+    color: colors.ink,
+  },
+  reflection: { color: colors.ink, fontSize: 19, lineHeight: 30 },
   shade: {
     flex: 1,
     backgroundColor: "#0009",
@@ -548,7 +539,7 @@ const s = StyleSheet.create({
     padding: 22,
     gap: 18,
   },
-  eyebrow: { fontSize: 12, color: colors.muted, paddingVertical: 6 },
+  eyebrow: { fontSize: 13, color: colors.muted, paddingVertical: 6 },
   months: { flexDirection: "row", gap: 10 },
   month: { padding: 12 },
   row: {
