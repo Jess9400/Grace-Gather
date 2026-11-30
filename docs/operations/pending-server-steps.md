@@ -204,3 +204,18 @@ No database change. Merge after the crisis-words PR (#261).
   "Request a prayer") and the domestic-violence line with Call/Text buttons for
   a US phone. Write "We argued again and my son won't talk to me": it keeps the
   ordinary conflict theme.
+
+## Alert at 70% of the daily AI budget
+
+Staff with moderator phone alerts get one push when the whole app passes 70%
+of the shared daily AI limit (350 of 500 calls) and one when the limit is
+reached. Once it is reached, journal replies use the simple fallback until
+00:00 UTC. The limit itself is unchanged. Alerts carry no user content.
+
+- [ ] **1. Apply the migration** `supabase/migrations/20261130120000_ai_budget_alert.sql`
+  (SQL editor, or `npx supabase db push`). It only replaces three functions
+  and adds one, so it is safe to run again.
+- [ ] **2. Check:** in the SQL editor, `select requests from private.ai_usage
+  where key like 'global:%' order by key desc limit 3;` shows today's count.
+  Make sure each staff phone has moderator alerts turned on (Admin screen),
+  or the alert has no one to reach.
