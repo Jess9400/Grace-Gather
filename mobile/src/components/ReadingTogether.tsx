@@ -16,6 +16,7 @@ import { Body, colors } from "./quiet-ui";
 import type { Language } from "../lib/content";
 import { useCommunity } from "../lib/discussion-state";
 import { friends, type Friend } from "../lib/friends";
+import { readingPlanLength } from "../lib/reading-plans";
 import {
   studyNotebook,
   type PlanInvite,
@@ -30,6 +31,7 @@ export default function ReadingTogether(props: {
   initialInvitation?: string;
   onClose: () => void;
   onReadPlan: (plan: number) => void;
+  onChoosePlan?: () => void;
 }) {
   const { userId } = useCommunity();
   return <Together key={userId} {...props} />;
@@ -40,12 +42,14 @@ function Together({
   initialInvitation,
   onClose,
   onReadPlan,
+  onChoosePlan,
 }: {
   language: Language;
   plan: number | null;
   initialInvitation?: string;
   onClose: () => void;
   onReadPlan: (plan: number) => void;
+  onChoosePlan?: () => void;
 }) {
   const c = copy[language];
   const p = proCopy[language];
@@ -310,9 +314,20 @@ function Together({
                             />
                           </View>
                           <View style={{ flex: 1, gap: 4 }}>
-                            <Text style={s.title}>{invite.name}</Text>
+                            <Text style={s.title}>
+                              {invite.status === "pending" && !invite.outgoing
+                                ? c.invitedYou
+                                    .replace("{name}", invite.name)
+                                    .replace(
+                                      "{plan}",
+                                      p.planTitles[invite.plan] ?? "",
+                                    )
+                                : invite.name}
+                            </Text>
                             <Text style={s.gold}>
-                              {p.planTitles[invite.plan]}
+                              {invite.status === "pending" && !invite.outgoing
+                                ? `${readingPlanLength(invite.plan)} ${p.days} · 5–10 min`
+                                : p.planTitles[invite.plan]}
                             </Text>
                           </View>
                         </View>
@@ -376,6 +391,18 @@ function Together({
                         )}
                       </View>
                     ))}
+                  {plan === null && !busy && !error && !invites.length && (
+                    <>
+                      <Body>{c.noInvites}</Body>
+                      {onChoosePlan && (
+                        <Button
+                          secondary
+                          title={c.choosePlan}
+                          onPress={onChoosePlan}
+                        />
+                      )}
+                    </>
+                  )}
                   {plan !== null && availablePeers.length > 0 && (
                     <>
                       <Text style={s.title}>{c.invite}</Text>
