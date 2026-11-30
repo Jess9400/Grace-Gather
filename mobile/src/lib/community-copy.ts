@@ -1183,6 +1183,30 @@ const words: Record<string, string[]> = {
     "Al entrar, saldrás de tu sala actual.",
     "Войдя сюда, вы выйдете из комнаты, в которой сейчас находитесь.",
   ],
+  youAreHosting: [
+    "You’re hosting",
+    "Você é o anfitrião",
+    "Eres el anfitrión",
+    "Вы ведущий",
+  ],
+  hostJoinNotice: [
+    "You’re the host. Your microphone switches on when you start, and you can mute it at any time. Welcome people, and let them speak when they raise a hand. Grace & Gather doesn’t record. This is peer support, not professional care.",
+    "Você é o anfitrião. Seu microfone liga quando você começa, e você pode desligá-lo a qualquer momento. Receba as pessoas e dê a palavra a quem levantar a mão. Grace & Gather não grava. Apoio entre pares, não atendimento profissional.",
+    "Eres el anfitrión. Tu micrófono se enciende al empezar y puedes apagarlo cuando quieras. Da la bienvenida y la palabra a quien levante la mano. Grace & Gather no graba. Apoyo entre pares, no atención profesional.",
+    "Вы ведущий. Микрофон включится, когда вы начнёте встречу; выключить его можно в любой момент. Встречайте участников и давайте слово тем, кто поднял руку. Grace & Gather не ведёт запись. Это взаимная поддержка, а не профессиональная помощь.",
+  ],
+  startGathering: [
+    "Start the gathering",
+    "Começar o encontro",
+    "Comenzar el encuentro",
+    "Начать встречу",
+  ],
+  hostStartsNote: [
+    "You can start at the time above.",
+    "Você pode começar no horário acima.",
+    "Puedes comenzar a la hora indicada arriba.",
+    "Начать можно в указанное выше время.",
+  ],
   joinMuted: [
     "Join with microphone off",
     "Entrar com microfone desligado",

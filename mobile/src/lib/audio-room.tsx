@@ -45,7 +45,13 @@ interface AudioContext {
   canSpeak: boolean;
   busy: boolean;
   playbackBlocked: boolean;
-  join: (id: string, invite?: string, speaker?: string) => Promise<void>;
+  /** `mic`: switch the microphone on once connected (the host starting their gathering). */
+  join: (
+    id: string,
+    invite?: string,
+    speaker?: string,
+    options?: { mic?: boolean },
+  ) => Promise<void>;
   leave: () => Promise<void>;
   mic: () => Promise<void>;
   hand: () => Promise<void>;
@@ -92,7 +98,12 @@ export function AudioRoomProvider({ children }: { children: ReactNode }) {
     }
     if (old) void gathering("leave", { id: old.id }).catch(() => {});
   }
-  async function join(id: string, invite?: string, speaker?: string) {
+  async function join(
+    id: string,
+    invite?: string,
+    speaker?: string,
+    options: { mic?: boolean } = {},
+  ) {
     if (busy) return;
     if (
       current.current?.id === id &&
@@ -171,6 +182,20 @@ export function AudioRoomProvider({ children }: { children: ReactNode }) {
       }
       setConnection(room.state);
       update();
+      // The host starts their own gathering speaking. If the microphone is
+      // refused they stay in the room and can switch it on later.
+      if (options.mic && access.canSpeak) {
+        try {
+          if (await platform.allowMicrophone())
+            await room.localParticipant.setMicrophoneEnabled(true);
+          else setNotice("micDenied");
+        } catch (e) {
+          setNotice(
+            (e as Error).name === "NotAllowedError" ? "micDenied" : "micError",
+          );
+        }
+        if (version === generation.current) update();
+      }
     } catch (e) {
       if (version === generation.current) {
         await room?.disconnect(true);
