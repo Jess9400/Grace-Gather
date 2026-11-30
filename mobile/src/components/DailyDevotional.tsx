@@ -451,11 +451,9 @@ export default function DailyDevotional({
                       </Text>
                     )}
                     {step === 3 && (
-                      <Card>
-                        <Text style={s.reflection}>
-                          {selected?.[language][2]}
-                        </Text>
-                      </Card>
+                      <Text style={s.reflection}>
+                        {selected?.[language][2]}
+                      </Text>
                     )}
                     {selected && !selected.approved && (
                       <Body small>{c.draft}</Body>
@@ -518,8 +516,8 @@ const s = StyleSheet.create({
   stack: { gap: 20, paddingBottom: 24 },
   stageTitle: {
     fontFamily: serif,
-    fontSize: 25,
-    lineHeight: 33,
+    fontSize: 32,
+    lineHeight: 40,
     color: colors.ink,
   },
   reflection: { color: colors.ink, fontSize: 19, lineHeight: 30 },
@@ -555,28 +553,6 @@ const s = StyleSheet.create({
     color: colors.ink,
     lineHeight: 39,
   },
-  steps: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  step: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  stepOn: { borderColor: colors.gold },
-  stepText: { fontSize: 12.5, color: colors.muted },
-  stepTextOn: { color: colors.goldInk },
-  progress: { flexDirection: "row", gap: 6 },
-  segment: {
-    flex: 1,
-    height: 4,
-    borderRadius: 4,
-    backgroundColor: colors.line,
-  },
-  segmentOn: { backgroundColor: colors.gold },
   done: { alignItems: "center", gap: 12, paddingVertical: 36 },
   doneTitle: {
     fontFamily: serif,

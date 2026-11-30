@@ -76,7 +76,16 @@
     "friendsUnavailable": "Your reading plans are available. Friends could not load; try again shortly.",
     "planOptions": "Plan options",
     "leaveConfirm": "Leave this shared plan? You will stop sharing notes with this partner. Your private notes stay in your notebook.",
-    "keepReading": "Keep reading together"
+    "keepReading": "Keep reading together",
+    "sharedReading": "Shared reading",
+    "sharedReadingHint": "Your reading partners and shared notes",
+    "inviteAnother": "Invite another person",
+    "partnerLabel": "Read with",
+    "allSharedPlans": "All shared plans",
+    "roomPrivacy": "Only notes shared with {name} appear here.",
+    "invitePlanHint": "You can invite different friends to the same plan. Each pair has its own shared notes.",
+    "shareNoteAction": "Share a note",
+    "openSharedNotes": "Open shared notes"
   },
   "pt": {
     "back": "Voltar",
@@ -155,7 +164,16 @@
     "friendsUnavailable": "Seus planos estão disponíveis. Não foi possível carregar seus amigos; tente novamente.",
     "planOptions": "Opções do plano",
     "leaveConfirm": "Sair deste plano compartilhado? Você deixará de compartilhar anotações com esta pessoa. Suas anotações privadas continuam no caderno.",
-    "keepReading": "Continuar lendo juntos"
+    "keepReading": "Continuar lendo juntos",
+    "sharedReading": "Leituras compartilhadas",
+    "sharedReadingHint": "Suas companhias de leitura e anotações compartilhadas",
+    "inviteAnother": "Convidar outra pessoa",
+    "partnerLabel": "Ler com",
+    "allSharedPlans": "Todas as leituras compartilhadas",
+    "roomPrivacy": "Aqui aparecem apenas as anotações compartilhadas com {name}.",
+    "invitePlanHint": "Convide diferentes amigos para o mesmo plano. Cada dupla tem suas próprias anotações compartilhadas.",
+    "shareNoteAction": "Compartilhar anotação",
+    "openSharedNotes": "Ver anotações compartilhadas"
   },
   "es": {
     "back": "Volver",
@@ -234,7 +252,16 @@
     "friendsUnavailable": "Tus planes están disponibles. No se pudieron cargar tus amigos; inténtalo de nuevo.",
     "planOptions": "Opciones del plan",
     "leaveConfirm": "¿Salir de este plan compartido? Dejarás de compartir notas con esta persona. Tus notas privadas seguirán en tu cuaderno.",
-    "keepReading": "Seguir leyendo juntos"
+    "keepReading": "Seguir leyendo juntos",
+    "sharedReading": "Lecturas compartidas",
+    "sharedReadingHint": "Tus compañeros de lectura y notas compartidas",
+    "inviteAnother": "Invitar a otra persona",
+    "partnerLabel": "Leer con",
+    "allSharedPlans": "Todas las lecturas compartidas",
+    "roomPrivacy": "Aquí solo aparecen las notas compartidas con {name}.",
+    "invitePlanHint": "Puedes invitar a varios amigos al mismo plan. Cada pareja tiene sus propias notas compartidas.",
+    "shareNoteAction": "Compartir una nota",
+    "openSharedNotes": "Ver notas compartidas"
   },
   "ru": {
     "back": "Назад",
@@ -313,6 +340,15 @@
     "friendsUnavailable": "Ваши планы доступны. Друзей загрузить не удалось. Попробуйте ещё раз.",
     "planOptions": "Действия с планом",
     "leaveConfirm": "Выйти из совместного плана? Обмен заметками с этим партнёром прекратится. Личные заметки останутся в блокноте.",
-    "keepReading": "Продолжить читать вместе"
+    "keepReading": "Продолжить читать вместе",
+    "sharedReading": "Совместное чтение",
+    "sharedReadingHint": "Партнёры по чтению и общие заметки",
+    "inviteAnother": "Пригласить ещё человека",
+    "partnerLabel": "Читать с",
+    "allSharedPlans": "Все совместные планы",
+    "roomPrivacy": "Здесь только заметки, которыми вы делитесь с {name}.",
+    "invitePlanHint": "Приглашайте разных друзей читать один план. У каждой пары свои общие заметки.",
+    "shareNoteAction": "Поделиться заметкой",
+    "openSharedNotes": "Открыть общие заметки"
   }
 }
