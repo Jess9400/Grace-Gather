@@ -43,9 +43,13 @@ test("nothing is shown until the founders approve it, and never a later day", ()
   assert.equal(advent.adventToday("en", at("2026-12-26"), true), null);
   assert.equal(advent.adventDayFor("2026-12-10", "en", at("2026-12-03"), true), null);
   assert.equal(advent.adventDayFor("2026-12-02", "en", at("2026-12-03"), true).number, 2);
-  // Spanish and Russian wait for their own text rather than showing English.
-  assert.equal(advent.adventToday("es", at("2026-12-03"), true), null);
-  assert.equal(advent.adventToday("ru", at("2026-12-03"), true), null);
+  // Spanish and Russian have their own text (drafted 30 Nov 2026).
+  assert.equal(advent.adventToday("es", at("2026-12-03"), true).number, 3);
+  assert.equal(advent.adventToday("ru", at("2026-12-03"), true).number, 3);
+  for (const day of data.days)
+    for (const lang of ["es", "ru"])
+      for (const key of ["title", "reflection", "question", "prayer"]) assert.ok(day[lang][key].trim(), `${day.date} ${lang} ${key}`);
+  for (const day of data.days.filter((d) => d.catholic)) assert.ok(day.catholic.es && day.catholic.ru, day.date);
   assert.equal(advent.adventApproved("true"), true);
   assert.equal(advent.adventApproved(undefined), true, "approved: shown without the preview switch");
 });
