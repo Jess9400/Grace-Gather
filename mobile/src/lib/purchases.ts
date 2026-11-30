@@ -9,6 +9,7 @@ export type StorePlan = {
   // The free introductory period, whatever its length; null without one.
   trial: Trial | null;
   trialEligible: boolean;
+  annualIntro?: { price: string; discountPercent: number } | null;
 };
 export async function storePlans(): Promise<StorePlan[]> {
   return [];

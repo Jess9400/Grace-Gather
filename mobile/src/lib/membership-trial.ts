@@ -74,3 +74,30 @@ export function trialTerms(
       return `Free for ${period}, then ${price} ${unit}.`;
   }
 }
+
+
+/** Only a single paid first-year offer; never advertise a monthly/repeating discount as a year. */
+export function annualIntroOffer(intro: { price: number; priceString: string; cycles: number; periodUnit: string; periodNumberOfUnits: number } | null | undefined, regular: number) {
+  const oneYear = intro && (intro.periodUnit === "YEAR" && intro.periodNumberOfUnits === 1 || intro.periodUnit === "MONTH" && intro.periodNumberOfUnits === 12);
+  if (!intro || !oneYear || intro.cycles !== 1 || !Number.isFinite(regular) || !Number.isFinite(intro.price) || intro.price <= 0 || intro.price >= regular || !intro.priceString) return null;
+  const discountPercent = Math.floor((1 - intro.price / regular) * 100 + 1e-8);
+  return discountPercent > 0 ? { price: intro.priceString, discountPercent } : null;
+}
+
+export function annualIntroLabel(language: Language, percent: number) {
+  switch (language) {
+    case "pt": return `${percent}% de desconto no primeiro ano`;
+    case "es": return `${percent}% de descuento el primer año`;
+    case "ru": return `Скидка ${percent}% на первый год`;
+    default: return `${percent}% off your first year`;
+  }
+}
+
+export function annualIntroTerms(language: Language, first: string, renewal: string) {
+  switch (language) {
+    case "pt": return `${first} pelo primeiro ano. Depois, ${renewal} por ano.`;
+    case "es": return `${first} el primer año. Después, ${renewal} al año.`;
+    case "ru": return `${first} за первый год. Затем ${renewal} в год.`;
+    default: return `${first} for the first year. Then ${renewal} per year.`;
+  }
+}

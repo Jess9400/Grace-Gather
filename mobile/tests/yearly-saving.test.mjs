@@ -36,7 +36,7 @@ test("nothing is claimed when there is no real saving or the prices cannot be co
 test("the paywall shows the saving on the yearly plan, in every language", () => {
   const paywall = read("src/components/ProPaywall.tsx");
   assert.match(paywall, /const saving = yearlySaving\(plans\);/);
-  assert.match(paywall, /plan\.kind === "yearly" && saving !== null/);
+  assert.match(paywall, /plan\.kind === "yearly" &&\s*saving !== null &&\s*!\(plan\.trialEligible && plan\.annualIntro\)/);
   const copy = JSON.parse(read("src/lib/membership-copy.json"));
   for (const lang of ["en", "pt", "es", "ru"]) assert.match(copy[lang].yearlySave, /\{n\}%/, lang);
   assert.match(read("src/lib/purchases.native.ts"), /amount: p\.product\.price,\s*currency: p\.product\.currencyCode,/);
