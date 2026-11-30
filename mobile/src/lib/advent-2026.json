@@ -246,6 +246,17 @@
     "brenton": [
      "ISA.9.5"
     ]
+   },
+   "orthodox": {
+    "en": {
+     "reflection": "The child Isaiah promises is given many names, and the last one is Prince of Peace. His peace does not wait for the world to calm down. It comes into the middle of it."
+    },
+    "pt": {
+     "reflection": "A criança que Isaías promete recebe muitos nomes, e o último é Príncipe da Paz. A paz dele não espera o mundo se acalmar. Ela entra no meio de tudo."
+    },
+    "es": {
+     "reflection": "Isaías le da muchos nombres al niño prometido, y el último es Príncipe de paz. Su paz no espera a que todo se calme: llega en medio del ruido."
+    }
    }
   },
   {
@@ -486,6 +497,17 @@
     "pt": "Domingo Gaudete: acende-se a vela rosa, e os sacerdotes podem usar vestes cor-de-rosa.",
     "es": "Domingo de Gaudete: se enciende la vela rosa, y el sacerdote puede usar ornamentos de color rosa.",
     "ru": "Воскресенье Gaudete: зажигают розовую свечу, и священник может служить в розовом облачении."
+   },
+   "orthodox": {
+    "en": {
+     "reflection": "Waiting is not only patience. Paul writes, \"Rejoice in the Lord always,\" because the one we wait for is already near. Joy here is not a mood you must produce; it is a gift you can receive."
+    },
+    "pt": {
+     "reflection": "Esperar não é só ter paciência. Paulo escreve: \"Alegrai-vos sempre no Senhor\", porque aquele que esperamos já está perto. A alegria aqui não é um humor que você precisa produzir; é um presente que você pode receber."
+    },
+    "es": {
+     "reflection": "Esperar no es solo tener paciencia. Pablo escribe: «Alégrense siempre en el Señor», porque el que esperamos ya está cerca. Esta alegría no es algo que tengas que fabricar; es un regalo que puedes recibir."
+    }
    }
   },
   {
@@ -580,6 +602,9 @@
     "reflection": "Мы привыкли думать о том, как нам радоваться Богу. А пророк говорит, что Бог радуется нам — и даже поёт от радости. Вы ещё ничего не успели сегодня сделать, а Он уже вам рад.",
     "question": "Как прошёл бы этот день, если бы вы поверили, что Бог вам рад?",
     "prayer": "Боже, успокой меня Своей любовью и дай почувствовать, что Ты мне рад."
+   },
+   "catholic": {
+    "es": "Hoy empiezan las Posadas: nueve noches para recordar cómo María y José buscaron posada en Belén."
    }
   },
   {
@@ -728,6 +753,17 @@
     "pt": "Antífona do Ó de hoje: Ó Chave de Davi.",
     "es": "Antífona de la O de hoy: «Oh Llave de David».",
     "ru": "Антифон «О» на сегодня: «О Ключ Давидов»."
+   },
+   "orthodox": {
+    "en": {
+     "reflection": "This is perhaps the best-known verse in the Bible, and it begins with God's love, not ours. Everything in Christmas comes from that: God so loved."
+    },
+    "pt": {
+     "reflection": "Este talvez seja o versículo mais conhecido da Bíblia, e ele começa com o amor de Deus, não com o nosso. Tudo no Natal vem disso: Deus amou tanto."
+    },
+    "es": {
+     "reflection": "Quizá este sea el versículo más conocido de la Biblia, y empieza con el amor de Dios, no con el nuestro. Toda la Navidad nace de ahí: Dios amó tanto al mundo."
+    }
    }
   },
   {
@@ -863,7 +899,7 @@
    },
    "es": {
     "title": "Una gran alegría",
-    "reflection": "Los primeros en oír la noticia fueron unos pastores que cuidaban sus rebaños de noche. Era una noticia para todo el pueblo, y empezaba así: «No tengan miedo». Esta noche, la pases como la pases, esa buena noticia también es para ti.",
+    "reflection": "Los primeros en oír la noticia fueron unos pastores que cuidaban sus rebaños de noche. Era una noticia para todo el pueblo, y empezaba así: «No tengan miedo». Esta Nochebuena, la pases como la pases, esa buena noticia también es para ti.",
     "question": "¿Hay alguien que quizá pase la Navidad sin compañía y a quien podrías llamar esta noche?",
     "prayer": "Señor, tu buena noticia llegó a gente sencilla en una noche cualquiera. Que llegue también a mi corazón."
    },
@@ -903,6 +939,17 @@
     "reflection": "Сегодня многие христиане по всему миру празднуют Рождество, а для тех, кто встречает его 7 января, праздник ещё впереди. Бог не стал давать нам советы издалека: Он пришёл так близко, что Его можно было взять на руки.",
     "question": "Что вы хотели бы сказать Богу, Который пришёл так близко?",
     "prayer": "Господи Иисусе, слава Тебе! Благодарю Тебя, что Ты пришёл к нам. Останься со мной."
+   },
+   "orthodox": {
+    "en": {
+     "reflection": "Today many Christians around the world celebrate Christmas; for those who keep it on 7 January, the feast is still ahead. God did not send advice from a distance; he came close enough to be held."
+    },
+    "pt": {
+     "reflection": "Hoje muitos cristãos no mundo inteiro celebram o Natal; para quem o celebra em 7 de janeiro, a festa ainda está por vir. Deus não mandou conselhos de longe; ele veio perto o bastante para ser carregado no colo."
+    },
+    "es": {
+     "reflection": "Hoy muchos cristianos en todo el mundo celebran la Navidad; para quienes la celebran el 7 de enero, la fiesta todavía está por llegar. Dios no nos mandó consejos desde lejos: se hizo tan cercano que se le pudo cargar en brazos."
+    }
    }
   }
  ]

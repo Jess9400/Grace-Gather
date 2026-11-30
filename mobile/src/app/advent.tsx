@@ -63,8 +63,8 @@ export default function Advent() {
         <Body>{adventCopy(lang, "unavailable")}</Body>
       </Screen>
     );
-  const text = adventText(current.day, lang);
   const framing = adventFraming(profile);
+  const text = adventText(current.day, lang, framing === "orthodox");
   const eyebrow = [
     framing === "orthodox" ? adventCopy(lang, "beforeChristmas") : adventCopy(lang, "advent"),
     adventCopy(lang, "dayOf").replace("{n}", String(current.number)),

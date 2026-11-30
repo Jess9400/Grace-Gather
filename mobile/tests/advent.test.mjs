@@ -49,7 +49,9 @@ test("nothing is shown until the founders approve it, and never a later day", ()
   for (const day of data.days)
     for (const lang of ["es", "ru"])
       for (const key of ["title", "reflection", "question", "prayer"]) assert.ok(day[lang][key].trim(), `${day.date} ${lang} ${key}`);
-  for (const day of data.days.filter((d) => d.catholic)) assert.ok(day.catholic.es && day.catholic.ru, day.date);
+  for (const day of data.days.filter((d) => d.catholic?.en)) assert.ok(day.catholic.es && day.catholic.ru, day.date);
+  // Las Posadas begin on 16 December: a note for Catholic readers in Spanish only.
+  assert.deepEqual(Object.keys(data.days.find((d) => d.date === "2026-12-16").catholic), ["es"]);
   assert.equal(advent.adventApproved("true"), true);
   assert.equal(advent.adventApproved(undefined), true, "approved: shown without the preview switch");
 });
@@ -91,4 +93,22 @@ test("Home shows the card, the journal takes the question, and the screen sits b
   const diary = read("src/components/DiaryPage.tsx");
   assert.match(diary, /useLocalSearchParams<\{ question\?: string \}>/);
   assert.doesNotMatch(diary, /copy\(lang, "prompt"\)\}/);
+});
+
+test("Orthodox readers get their own wording on the candle Sundays and Christmas Day", () => {
+  const day = (date) => data.days.find((d) => d.date === date);
+  for (const date of ["2026-12-06", "2026-12-13", "2026-12-20", "2026-12-25"]) {
+    for (const lang of ["en", "pt", "es"]) {
+      const own = advent.adventText(day(date), lang, true).reflection;
+      assert.notEqual(own, advent.adventText(day(date), lang).reflection, `${date} ${lang}`);
+      assert.doesNotMatch(own, /candle|vela|Merry Christmas|Feliz Natal|Feliz Navidad|Church has long paused/i, `${date} ${lang}`);
+    }
+  }
+  // Everyone else keeps the original; the title, question and prayer never change.
+  assert.match(advent.adventText(day("2026-12-06"), "en").reflection, /second candle/);
+  assert.equal(advent.adventText(day("2026-12-25"), "en", true).title, advent.adventText(day("2026-12-25"), "en").title);
+  // Russian is already written for the Nativity Fast.
+  assert.doesNotMatch(JSON.stringify(data.days.map((d) => d.ru)), /свеч|Адвент|С Рождеством/);
+  assert.match(read("src/app/advent.tsx"), /adventText\(current\.day, lang, framing === "orthodox"\)/);
+  assert.match(day("2026-12-24").es.reflection, /Nochebuena/);
 });

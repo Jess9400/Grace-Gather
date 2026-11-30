@@ -7,6 +7,8 @@ Written on 30 November 2026, then rewritten the same day in each language from t
   - It avoids the word «Адвент».
   - There are no Advent-wreath candles and no Gaudete Sunday.
   - Nothing says "Merry Christmas" on 25 December. That day notes that many Christians celebrate then, and that for those who keep 7 January the feast is still ahead.
+- **Orthodox readers in English, Portuguese and Spanish** get their own reflection on 6, 13 and 20 December (no wreath candles or Gaudete) and on 25 December (no "Merry Christmas", since many celebrate on 7 January). These are shown below each day.
+- **Spanish extras:** a Catholic note on 16 December when Las Posadas begin, and «Nochebuena» on 24 December.
 - **Prayers:** short, and none of them use a word that changes for a man or a woman.
 
 ## Weeks and notes
@@ -115,10 +117,14 @@ Today the second candle is lit: peace. The child Isaiah promises is given many n
 *Question:* Where do you most need peace this week: at home, at work, or inside?  
 *Prayer:* Prince of Peace, come into the noise of my life, and be my peace there.
 
+*Orthodox readers instead read:* The child Isaiah promises is given many names, and the last one is Prince of Peace. His peace does not wait for the world to calm down. It comes into the middle of it.
+
 **Español: Príncipe de paz**  
 Hoy encendemos la segunda vela, la de la paz. Isaías le da muchos nombres al niño prometido, y el último es Príncipe de paz. Su paz no espera a que todo se calme: llega en medio del ruido.  
 *Pregunta:* ¿Dónde necesitas más paz esta semana: en tu casa, en el trabajo o en tu corazón?  
 *Oración:* Jesús, Príncipe de paz, entra en el ruido de mi vida y sé tú mi paz.
+
+*Los lectores ortodoxos leen en su lugar:* Isaías le da muchos nombres al niño prometido, y el último es Príncipe de paz. Su paz no espera a que todo se calme: llega en medio del ruido.
 
 **Русский: Князь мира**  
 Исаия даёт обещанному Младенцу много имён, и последнее из них — Князь мира. Его мир не ждёт, пока вокруг всё стихнет: Он приходит в самую суету.  
@@ -246,12 +252,16 @@ Today the third candle is lit: joy. Halfway through the waiting, the Church has 
 *Question:* What is one small thing that brought you joy this week?  
 *Prayer:* God, thank you for the joys I nearly missed. Teach me to rejoice in you.
 
+*Orthodox readers instead read:* Waiting is not only patience. Paul writes, "Rejoice in the Lord always," because the one we wait for is already near. Joy here is not a mood you must produce; it is a gift you can receive.
+
 *Catholic note:* Gaudete Sunday: the rose candle is lit, and priests may wear rose vestments.
 
 **Español: Alégrense**  
 Hoy encendemos la tercera vela, la de la alegría. A mitad de la espera, la Iglesia se detiene desde hace siglos para alegrarse, porque el que esperamos ya está cerca. Esta alegría no es algo que tengas que fabricar; es un regalo que puedes recibir.  
 *Pregunta:* ¿Qué cosa pequeña te dio alegría esta semana?  
 *Oración:* Señor, gracias por las alegrías que casi no vi. Enséñame a alegrarme en ti.
+
+*Los lectores ortodoxos leen en su lugar:* Esperar no es solo tener paciencia. Pablo escribe: «Alégrense siempre en el Señor», porque el que esperamos ya está cerca. Esta alegría no es algo que tengas que fabricar; es un regalo que puedes recibir.
 
 *Nota católica:* Domingo de Gaudete: se enciende la vela rosa, y el sacerdote puede usar ornamentos de color rosa.
 
@@ -307,6 +317,8 @@ We often think of rejoicing in God. Here God rejoices over us, even sings over u
 Solemos pensar en alegrarnos en Dios. Aquí es al revés: Dios se alegra por nosotros, y hasta canta de alegría. Antes de que hagas nada hoy, Dios ya se alegra por ti.  
 *Pregunta:* ¿Cómo cambiaría tu día si creyeras que Dios se alegra de que existas?  
 *Oración:* Señor, calma mi corazón con tu amor y déjame sentir tu alegría por mí.
+
+*Nota católica:* Hoy empiezan las Posadas: nueve noches para recordar cómo María y José buscaron posada en Belén.
 
 **Русский: Бог вам рад**  
 Мы привыкли думать о том, как нам радоваться Богу. А пророк говорит, что Бог радуется нам — и даже поёт от радости. Вы ещё ничего не успели сегодня сделать, а Он уже вам рад.  
@@ -389,12 +401,16 @@ Today the fourth candle is lit: love. This is perhaps the best-known verse in th
 *Question:* Where have you felt loved this year, even in a small way?  
 *Prayer:* God, thank you for loving the world, and for loving me in it.
 
+*Orthodox readers instead read:* This is perhaps the best-known verse in the Bible, and it begins with God's love, not ours. Everything in Christmas comes from that: God so loved.
+
 *Catholic note:* O Antiphon for today: O Key of David.
 
 **Español: Tanto amó Dios**  
 Hoy encendemos la cuarta vela, la del amor. Quizá este sea el versículo más conocido de la Biblia, y empieza con el amor de Dios, no con el nuestro. Toda la Navidad nace de ahí: Dios amó tanto al mundo.  
 *Pregunta:* ¿Dónde has recibido amor este año, aunque sea en algo pequeño?  
 *Oración:* Señor, gracias por amar tanto al mundo, y por amarme a mí también.
+
+*Los lectores ortodoxos leen en su lugar:* Quizá este sea el versículo más conocido de la Biblia, y empieza con el amor de Dios, no con el nuestro. Toda la Navidad nace de ahí: Dios amó tanto al mundo.
 
 *Nota católica:* Antífona de la O de hoy: «Oh Llave de David».
 
@@ -482,7 +498,7 @@ The first people to hear about Jesus were shepherds working the night shift. The
 *Prayer:* God, thank you for good news that reaches ordinary people on ordinary nights. Let it reach me.
 
 **Español: Una gran alegría**  
-Los primeros en oír la noticia fueron unos pastores que cuidaban sus rebaños de noche. Era una noticia para todo el pueblo, y empezaba así: «No tengan miedo». Esta noche, la pases como la pases, esa buena noticia también es para ti.  
+Los primeros en oír la noticia fueron unos pastores que cuidaban sus rebaños de noche. Era una noticia para todo el pueblo, y empezaba así: «No tengan miedo». Esta Nochebuena, la pases como la pases, esa buena noticia también es para ti.  
 *Pregunta:* ¿Hay alguien que quizá pase la Navidad sin compañía y a quien podrías llamar esta noche?  
 *Oración:* Señor, tu buena noticia llegó a gente sencilla en una noche cualquiera. Que llegue también a mi corazón.
 
@@ -498,10 +514,14 @@ Merry Christmas. God did not send advice from a distance; he came close enough t
 *Question:* What would you like to say to God on this Christmas Day?  
 *Prayer:* Jesus, welcome. Thank you for coming close. Stay with me.
 
+*Orthodox readers instead read:* Today many Christians around the world celebrate Christmas; for those who keep it on 7 January, the feast is still ahead. God did not send advice from a distance; he came close enough to be held.
+
 **Español: El Verbo se hizo carne**  
 ¡Feliz Navidad! Dios no nos mandó consejos desde lejos: se hizo tan cercano que se le pudo cargar en brazos. Sea como sea tu día, con la casa llena o en silencio, Dios vino a estar cerca de ti.  
 *Pregunta:* ¿Qué le quieres decir a Dios en este día de Navidad?  
 *Oración:* Jesús, bienvenido. Gracias por hacerte uno de nosotros. Quédate conmigo.
+
+*Los lectores ortodoxos leen en su lugar:* Hoy muchos cristianos en todo el mundo celebran la Navidad; para quienes la celebran el 7 de enero, la fiesta todavía está por llegar. Dios no nos mandó consejos desde lejos: se hizo tan cercano que se le pudo cargar en brazos.
 
 **Русский: Слово стало плотью**  
 Сегодня многие христиане по всему миру празднуют Рождество, а для тех, кто встречает его 7 января, праздник ещё впереди. Бог не стал давать нам советы издалека: Он пришёл так близко, что Его можно было взять на руки.  
