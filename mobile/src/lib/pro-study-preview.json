@@ -196,7 +196,7 @@
     "inProgress": "In progress",
     "changePassage": "Change passage",
     "markDone": "Mark today done",
-    "doneToday": "Done for today",
+    "doneToday": "Done for today · read again",
     "dayDone": "Day {day} done",
     "nextTomorrow": "Day {day} will be here tomorrow.",
     "readNext": "Read day {day} now",
@@ -208,7 +208,15 @@
     "stepOf": "Step {step} of {total}",
     "journalInstead": "Write in my journal instead",
     "yourWeek": "Your week",
-    "weekSummary": "{count} of the last 7 days"
+    "weekSummary": "{count} of the last 7 days",
+    "begin": "Begin",
+    "continueStep": "Continue",
+    "actShort": "Act",
+    "devotionalDone": "Today’s devotional is done",
+    "devotionalTomorrow": "A new one will be here tomorrow.",
+    "backToToday": "Back to Today",
+    "tapVerse": "Tap any verse to study it.",
+    "historyError": "Couldn’t load your devotional history."
   },
   "pt": {
     "study": "Estudo bíblico",
@@ -407,7 +415,7 @@
     "inProgress": "Em andamento",
     "changePassage": "Trocar passagem",
     "markDone": "Concluir o dia",
-    "doneToday": "Concluído por hoje",
+    "doneToday": "Feito por hoje · ler de novo",
     "dayDone": "Dia {day} concluído",
     "nextTomorrow": "O dia {day} estará aqui amanhã.",
     "readNext": "Ler o dia {day} agora",
@@ -419,7 +427,15 @@
     "stepOf": "Passo {step} de {total}",
     "journalInstead": "Escrever no meu diário",
     "yourWeek": "Sua semana",
-    "weekSummary": "{count} dos últimos 7 dias"
+    "weekSummary": "{count} dos últimos 7 dias",
+    "begin": "Começar",
+    "continueStep": "Continuar",
+    "actShort": "Agir",
+    "devotionalDone": "O devocional de hoje está feito",
+    "devotionalTomorrow": "Amanhã chega um novo.",
+    "backToToday": "Voltar para Hoje",
+    "tapVerse": "Toque em um versículo para estudá-lo.",
+    "historyError": "Não foi possível carregar seu histórico de devocionais."
   },
   "es": {
     "study": "Estudio bíblico",
@@ -618,7 +634,7 @@
     "inProgress": "En curso",
     "changePassage": "Cambiar pasaje",
     "markDone": "Marcar hoy como hecho",
-    "doneToday": "Hecho por hoy",
+    "doneToday": "Hecho por hoy · leer de nuevo",
     "dayDone": "Día {day} completado",
     "nextTomorrow": "El día {day} estará aquí mañana.",
     "readNext": "Leer el día {day} ahora",
@@ -630,7 +646,15 @@
     "stepOf": "Paso {step} de {total}",
     "journalInstead": "Escribir en mi diario",
     "yourWeek": "Tu semana",
-    "weekSummary": "{count} de los últimos 7 días"
+    "weekSummary": "{count} de los últimos 7 días",
+    "begin": "Empezar",
+    "continueStep": "Continuar",
+    "actShort": "Actuar",
+    "devotionalDone": "El devocional de hoy está hecho",
+    "devotionalTomorrow": "Mañana llegará uno nuevo.",
+    "backToToday": "Volver a Hoy",
+    "tapVerse": "Toca un versículo para estudiarlo.",
+    "historyError": "No se pudo cargar tu historial de devocionales."
   },
   "ru": {
     "study": "Изучение Библии",
@@ -829,7 +853,7 @@
     "inProgress": "В процессе",
     "changePassage": "Сменить отрывок",
     "markDone": "Отметить день",
-    "doneToday": "На сегодня всё",
+    "doneToday": "На сегодня готово · прочитать снова",
     "dayDone": "День {day} пройден",
     "nextTomorrow": "День {day} будет ждать вас завтра.",
     "readNext": "Читать день {day} сейчас",
@@ -841,6 +865,14 @@
     "stepOf": "Шаг {step} из {total}",
     "journalInstead": "Написать в дневнике",
     "yourWeek": "Ваша неделя",
-    "weekSummary": "{count} из последних 7 дней"
+    "weekSummary": "{count} из последних 7 дней",
+    "begin": "Начать",
+    "continueStep": "Продолжить",
+    "actShort": "Действие",
+    "devotionalDone": "Размышление на сегодня завершено",
+    "devotionalTomorrow": "Завтра будет новое.",
+    "backToToday": "Вернуться в «Сегодня»",
+    "tapVerse": "Нажмите на стих, чтобы изучить его.",
+    "historyError": "Не удалось загрузить историю размышлений."
   }
 }

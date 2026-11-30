@@ -1,3 +1,4 @@
+import { KeyboardLift, SheetScroll } from "../../components/KeyboardSheet";
 import WidgetTip from "../../components/WidgetTip";
 import JournalGuidanceStatus from "../../components/JournalGuidanceStatus";
 import JournalConversation from "../../components/JournalConversation";
@@ -8,9 +9,7 @@ import {
   Text,
   Pressable,
   StyleSheet,
-  Platform,
   Modal,
-  ScrollView,
 } from "react-native";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -464,13 +463,11 @@ export default function EntryScreen() {
         animationType="slide"
         onRequestClose={() => setNoteOpen(false)}
       >
-        <View style={s.backdrop}>
-          <View style={s.sheet}>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
-              contentContainerStyle={{ gap: 16, padding: 24 }}
-            >
+        {/* The sheet rises with the keyboard, so the note and Save stay in view. */}
+        <KeyboardLift>
+          <View style={s.backdrop}>
+            <View style={s.sheet}>
+              <SheetScroll contentContainerStyle={{ gap: 16, padding: 24 }}>
               <TextAction
                 title={jc(lang, "close")}
                 icon="close"
@@ -501,9 +498,10 @@ export default function EntryScreen() {
                 title={jc(lang, "save")}
                 onPress={() => void saveNote()}
               />
-            </ScrollView>
+              </SheetScroll>
+            </View>
           </View>
-        </View>
+        </KeyboardLift>
       </Modal>
     </>
   );

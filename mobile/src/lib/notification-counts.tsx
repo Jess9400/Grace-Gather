@@ -3,6 +3,7 @@ import { AppState } from "react-native";
 import { backend } from "./backend";
 import { useCommunity } from "./discussion-state";
 import { createNotificationPoll } from "./notification-poll";
+import { activitySnapshot } from "./activity-notices";
 
 export type UnreadCounts = {
   prayers: number;
@@ -30,9 +31,7 @@ export function NotificationCountsProvider({ children }: { children: ReactNode }
         db.rpc("prayer_unread").abortSignal(signal),
         db.rpc("gathering_notifications").abortSignal(signal),
         db.rpc("friend_unread").abortSignal(signal),
-        Promise.resolve(db.rpc("activity_snapshot_v2").abortSignal(signal)).then((result) =>
-          result.error?.code === "PGRST202" && !signal.aborted
-            ? db.rpc("activity_snapshot").abortSignal(signal) : result),
+        activitySnapshot({ rpc: (name) => db.rpc(name).abortSignal(signal) }),
       ]);
       if (!active || signal.aborted) return false;
       setSnapshot((previous) => {

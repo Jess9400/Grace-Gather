@@ -72,9 +72,15 @@ export default function GatheringPage() {
       {item && (
         <>
           <Body>{storyText(item.description, profile.language)}</Body>
-          <Body small>
-            {item.host_name} · {item.topic} · {item.language.toUpperCase()}
-          </Body>
+          {item.hosting ? (
+            <Body small>
+              {c("youAreHosting")} · {item.topic} · {item.language.toUpperCase()}
+            </Body>
+          ) : (
+            <Body small>
+              {item.host_name} · {item.topic} · {item.language.toUpperCase()}
+            </Body>
+          )}
           <Body small>
             {{ en: "Ends", pt: "Termina", es: "Termina", ru: "Окончание:" }[profile.language]}{" "}
             {new Date(item.ends_at).toLocaleString(profile.language, { timeZoneName: "short" })}
@@ -163,10 +169,24 @@ export default function GatheringPage() {
                 })}
               </Body>
               <Notice text={c(audio.notice)} />
-              <Body>{c("joinNotice")}</Body>
+              <Body>{c(item.hosting ? "hostJoinNotice" : "joinNotice")}</Body>
               {audio.session && <Body small>{c("switchRoom")}</Body>}
               {item.status === "ended" || Date.parse(item.ends_at) <= now ? (
                 <Body>{c("ended")}</Body>
+              ) : item.hosting ? (
+                // The host starts their own gathering with the microphone on.
+                <>
+                  <Button
+                    title={c(audio.busy ? "connecting" : "startGathering")}
+                    disabled={audio.busy || Date.parse(item.starts_at) > now}
+                    onPress={() =>
+                      void audio.join(id, invite, speaker, { mic: true })
+                    }
+                  />
+                  {Date.parse(item.starts_at) > now && (
+                    <Body small>{c("hostStartsNote")}</Body>
+                  )}
+                </>
               ) : (
                 <Button
                   title={c(
@@ -182,7 +202,8 @@ export default function GatheringPage() {
               )}
             </>
           )}
-          <GatheringSafetyReport id={id} invite={invite} />
+          {/* Reporting a concern is for people attending, not the host. */}
+          {!item.hosting && <GatheringSafetyReport id={id} invite={invite} />}
         </>
       )}
       <SafetyFooter />
