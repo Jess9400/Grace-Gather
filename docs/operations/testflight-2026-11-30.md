@@ -129,3 +129,8 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
 - This preparation passed all 313 mobile tests, TypeScript, ESLint, inherited
   EAS build/submit profile validation and both app/widget signing-profile checks.
   Expo reports two free iOS builds remaining in the cycle ending 1 December.
+- Deployed `membership-sync` and `revenuecat-webhook` v4 with the sandbox tester
+  restriction. RevenueCat's authenticated TEST event received HTTP 200 from the
+  Supabase webhook. Server-wide enforcement was rechecked false. Four membership
+  database regression tests also passed. Actual purchase/restore still needs the
+  tester's device.
