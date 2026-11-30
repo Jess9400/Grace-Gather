@@ -1,26 +1,114 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useApp } from "../lib/state";
-import { adventFraming, adventText, adventToday, weekName } from "../lib/advent";
-import { adventCopy } from "../lib/advent-copy";
+import {
+  adventDayFor,
+  adventFraming,
+  adventText,
+  adventToday,
+  weekName,
+} from "../lib/advent";
+import { adventCopy, daysToChristmas } from "../lib/advent-copy";
+import { christmasMoment } from "../lib/christmas-season";
 import { serif } from "./quiet-ui";
 import AdventWreath from "./AdventWreath";
 import { adventWeekFor } from "../lib/church-calendar";
+import advent from "../lib/advent-2026.json";
 
-// On Home during Advent: today's reading, one tap away. Nothing shows outside
-// 1–25 December, before the founders approve the text, or in a language that
-// is not written yet.
+const TREE = require("../../assets/season/christmas-tree.png");
+// The last reading (Christmas Day, John 1:14), reopened while Orthodox
+// readers wait for 7 January.
+const CHRISTMAS_READING = advent.days[advent.days.length - 1].date;
+
+function Tree() {
+  return (
+    <Image
+      source={TREE}
+      style={{ width: 64, height: 48 }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    />
+  );
+}
+
+// On Home through the Christmas season, in one line above the prompt:
+// - 1–25 December: today's reading. Western readers see the Advent wreath
+//   with this week's candles; Orthodox readers, and everyone on Christmas
+//   Day, see a Christmas tree.
+// - After the readings: a New Year blessing on 1 January for everyone, and
+//   the Magi on 6 January, and for Orthodox readers a countdown to 7 January
+//   and the Christmas greeting.
+// Readings show only once approved and in a language already written.
 export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
   const { profile } = useApp();
-  const today = adventToday(profile.language);
-  if (!today) return null;
   const lang = profile.language;
-  const text = adventText(today.day, lang);
+  const now = new Date();
   const orthodox = adventFraming(profile) === "orthodox";
+  const today = adventToday(lang, now);
+  if (!today) {
+    const moment = christmasMoment(orthodox, now);
+    if (!moment) return null;
+    const greetings = {
+      newYear: ["newYear", "newYearBlessing", "newYearQuestion"],
+      epiphany: ["epiphany", "epiphanyTitle", "epiphanyQuestion"],
+      christmasJan7: ["christmasDay", "christmasGreeting", "christmasQuestion"],
+    } as const;
+    const line =
+      moment.kind === "comingJan7"
+        ? {
+            eyebrow: adventCopy(lang, "christmasJan7"),
+            title: daysToChristmas(lang, moment.days),
+            question: null,
+          }
+        : {
+            eyebrow: adventCopy(lang, greetings[moment.kind][0]),
+            title: adventCopy(lang, greetings[moment.kind][1]),
+            question: adventCopy(lang, greetings[moment.kind][2]),
+          };
+    // The countdown reopens the Christmas reading where it is written;
+    // the greetings open the journal with a question.
+    const reading =
+      moment.kind === "comingJan7" && adventDayFor(CHRISTMAS_READING, lang, now)
+        ? CHRISTMAS_READING
+        : null;
+    const open = line.question
+      ? () => router.push({ pathname: "/(tabs)/diary", params: { question: line.question } })
+      : reading
+        ? () => router.push({ pathname: "/advent", params: { date: reading } })
+        : null;
+    const body = (
+      <>
+        <Tree />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={s.eyebrow}>{line.eyebrow.toUpperCase()}</Text>
+          <Text style={s.title}>{line.title}</Text>
+        </View>
+        {open && <Ionicons name="chevron-forward" size={18} color="#E6CE99" />}
+      </>
+    );
+    return open ? (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${line.eyebrow}. ${line.title}.`}
+        onPress={() => {
+          onOpen?.();
+          open();
+        }}
+        style={({ pressed }) => [s.card, pressed && { opacity: 0.8 }]}
+      >
+        {body}
+      </Pressable>
+    ) : (
+      <View accessible accessibilityLabel={`${line.eyebrow}. ${line.title}.`} style={s.card}>
+        {body}
+      </View>
+    );
+  }
+  const text = adventText(today.day, lang);
   // Western Advent: the wreath with this week's candles lit (the rose candle
-  // for Catholic readers from Gaudete week). Orthodox readers keep the flame.
-  const week = orthodox ? 0 : adventWeekFor(profile, new Date());
+  // for Catholic readers from Gaudete week).
+  const week = orthodox ? 0 : adventWeekFor(profile, now);
   const eyebrow = [
     orthodox ? adventCopy(lang, "beforeChristmas") : adventCopy(lang, "advent"),
     adventCopy(lang, "day").replace("{n}", String(today.number)),
@@ -42,9 +130,7 @@ export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
       {week > 0 ? (
         <AdventWreath week={week} rose={adventFraming(profile) === "catholic" && week >= 3} width={64} />
       ) : (
-        <View style={s.candle} importantForAccessibility="no" accessibilityElementsHidden>
-          <Ionicons name="flame" size={18} color="#F2C478" />
-        </View>
+        <Tree />
       )}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={s.eyebrow}>{eyebrow}</Text>
@@ -66,14 +152,6 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#C9A45C66",
     backgroundColor: "#FFF8E914",
-  },
-  candle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#C9A45C26",
   },
   eyebrow: { color: "#D9B974", fontSize: 11, letterSpacing: 1.4, fontWeight: "600" },
   title: { color: "#FFF8E9", fontSize: 17, lineHeight: 22, fontFamily: serif },
