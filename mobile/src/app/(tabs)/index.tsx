@@ -66,6 +66,7 @@ import { StepCheckIn } from "../../components/SmallStep";
 import { useChurchPresence } from "../../lib/church-presence";
 import BrandMark from "../../components/BrandMark";
 import { track } from "../../lib/analytics";
+import { offerOnHome } from "../../lib/first-entry-offer";
 
 // The same church entrance with plain modern doors in a smooth wall, for
 // Protestants, to whom stone arches and iron-strapped doors feel pretentious.
@@ -335,6 +336,13 @@ export default function Home() {
   );
   // Exploration is optional and never runs underneath the welcome invitation.
   const touring = tour && focused && !entrance && !invitation;
+  // After a calm first journal entry, Pro is offered once, gently, when the
+  // person is back in the church (never during the doors or the tour).
+  useEffect(() => {
+    if (!focused || entrance || touring) return;
+    const wait = setTimeout(() => void offerOnHome().catch(() => {}), 1500);
+    return () => clearTimeout(wait);
+  }, [focused, entrance, touring]);
   useEffect(() => {
     if (entrance || !focused || dismissed || tour || eastern) return;
     const timer = setTimeout(() => setInvitation(true), reduced ? 0 : 1000);

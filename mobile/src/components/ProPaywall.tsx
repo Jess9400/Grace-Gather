@@ -23,6 +23,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../lib/state";
 import { track } from "../lib/analytics";
 import { trialButton, trialTerms, annualIntroLabel, annualIntroTerms } from "../lib/membership-trial";
+import { yearlySaving } from "../lib/yearly-saving";
 import {
   closeUpgrade,
   onUpgrade,
@@ -117,6 +118,7 @@ export default function ProPaywall() {
     return () => sub.remove();
   }, [reason, load]);
   const selected = plans.find((p) => p.id === chosen);
+  const saving = yearlySaving(plans);
   const limit =
     reason === "study_monthly_limit"
       ? c.studyLimit
@@ -235,13 +237,16 @@ export default function ProPaywall() {
                   </Text>
                 )}
                 <View style={s.benefits}>
-                  {[c.tools, c.journal, c.study].map((text, i) => (
+                  {/* What people come for (a daily devotional, reading with a
+                      friend), then the allowances. Only what Pro includes. */}
+                  {[c.devotional, c.together, c.journal, c.study].map((text, i) => (
                     <View key={text} style={s.benefit}>
                       <Ionicons
                         name={
                           (
                             [
-                              "library-outline",
+                              "sunny-outline",
+                              "people-outline",
                               "book-outline",
                               "chatbubbles-outline",
                             ] as const
@@ -271,6 +276,17 @@ export default function ProPaywall() {
                             <Text style={s.planLabel}>
                               {plan.kind === "monthly" ? c.monthly : c.yearly}
                             </Text>
+                            {/* The yearly saving against monthly, unless this person
+                                gets the first-year offer, which has its own label. */}
+                            {plan.kind === "yearly" &&
+                              saving !== null &&
+                              !(plan.trialEligible && plan.annualIntro) && (
+                                <View style={s.saving}>
+                                  <Text style={s.savingText}>
+                                    {c.yearlySave.replace("{n}", String(saving))}
+                                  </Text>
+                                </View>
+                              )}
                             <Text style={s.price}>{plan.trialEligible && plan.annualIntro ? plan.annualIntro.price : plan.price}</Text>
                             {plan.trialEligible && plan.annualIntro && <Text style={s.offer}>{annualIntroLabel(profile.language, plan.annualIntro.discountPercent)}</Text>}
                             <Text style={s.muted}>
@@ -326,7 +342,7 @@ export default function ProPaywall() {
             )}
             {billingEnabled && !view.paused && (
               <Text style={s.legal}>
-                {c.free} {c.keep}
+                {c.alwaysFree} {c.keep}
               </Text>
             )}
             <View style={s.links}>
@@ -433,6 +449,14 @@ const s = StyleSheet.create({
   },
   selected: { borderColor: colors.goldInk },
   planLabel: { color: colors.ink, fontSize: 14 },
+  saving: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.goldInk,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  savingText: { color: colors.paper, fontSize: 11.5, fontWeight: "700" },
   price: { color: colors.ink, fontSize: 22, fontWeight: "600" },
   offer: { color: colors.goldInk, fontSize: 12, fontWeight: "600" },
   muted: { color: colors.muted, fontSize: 12 },

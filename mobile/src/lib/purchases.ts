@@ -3,6 +3,9 @@ export type StorePlan = {
   id: string;
   kind: "monthly" | "yearly";
   price: string;
+  // The same price as a number, and its currency, to work out the saving.
+  amount: number;
+  currency: string;
   // The free introductory period, whatever its length; null without one.
   trial: Trial | null;
   trialEligible: boolean;

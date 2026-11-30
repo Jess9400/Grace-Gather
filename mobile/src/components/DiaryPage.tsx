@@ -1,3 +1,4 @@
+import { noteFirstEntry } from "../lib/first-entry-offer";
 import { upgradeForError } from "../lib/membership";
 import { unclearWriting, UNCLEAR_REPLY } from "../generated/unclear-writing";
 import { useCallback, useRef, useState } from "react";
@@ -194,6 +195,7 @@ export default function Diary() {
       // person's first entry, the moment they first receive a verse.
       const first = !entries.some((e) => e.id !== entry.id && !e.deletedAt);
       track("journal_entry_saved", { ai: entry.guidance === "ai", voice: !!entry.audio, edited: changed, first });
+      if (first) await noteFirstEntry(entry).catch(() => {});
       router.push({ pathname: "/entry/[id]", params: { id: entry.id } });
       // The saved page is finished. Whoever comes back here, by Back or by
       // "Talk to God", finds a fresh page; editing goes through Edit.
