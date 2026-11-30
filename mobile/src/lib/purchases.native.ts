@@ -49,6 +49,8 @@ export async function storePlans(): Promise<StorePlan[]> {
             ? ("yearly" as const)
             : ("monthly" as const),
         price: p.product.priceString,
+        amount: p.product.price,
+        currency: p.product.currencyCode,
         // Any free trial the store offers: days, weeks or months.
         trial: freeTrial(intro),
         trialEligible:

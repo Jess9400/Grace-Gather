@@ -23,6 +23,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../lib/state";
 import { track } from "../lib/analytics";
 import { trialButton, trialTerms } from "../lib/membership-trial";
+import { yearlySaving } from "../lib/yearly-saving";
 import {
   closeUpgrade,
   onUpgrade,
@@ -117,6 +118,7 @@ export default function ProPaywall() {
     return () => sub.remove();
   }, [reason, load]);
   const selected = plans.find((p) => p.id === chosen);
+  const saving = yearlySaving(plans);
   const limit =
     reason === "study_monthly_limit"
       ? c.studyLimit
@@ -271,6 +273,13 @@ export default function ProPaywall() {
                             <Text style={s.planLabel}>
                               {plan.kind === "monthly" ? c.monthly : c.yearly}
                             </Text>
+                            {plan.kind === "yearly" && saving !== null && (
+                              <View style={s.saving}>
+                                <Text style={s.savingText}>
+                                  {c.yearlySave.replace("{n}", String(saving))}
+                                </Text>
+                              </View>
+                            )}
                             <Text style={s.price}>{plan.price}</Text>
                             <Text style={s.muted}>
                               {plan.kind === "monthly"
@@ -431,6 +440,14 @@ const s = StyleSheet.create({
   },
   selected: { borderColor: colors.goldInk },
   planLabel: { color: colors.ink, fontSize: 14 },
+  saving: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.goldInk,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  savingText: { color: colors.paper, fontSize: 11.5, fontWeight: "700" },
   price: { color: colors.ink, fontSize: 22, fontWeight: "600" },
   muted: { color: colors.muted, fontSize: 12 },
   cta: {
