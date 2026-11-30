@@ -44,7 +44,8 @@
     "done": "Back to what you were doing",
     "preparing": "Pro memberships are being prepared. You can keep using the study tools for now.",
     "continueFree": "Continue free",
-    "freeChoice": "Pro is optional. You can keep using the free app."
+    "freeChoice": "Pro is optional. You can keep using the free app.",
+    "plansUnavailable": "The App Store plans couldn’t load. Try again, or continue free."
   },
   "pt": {
     "title": "Mais perto de Deus, um pouco a cada dia",
@@ -91,7 +92,8 @@
     "done": "Voltar ao que estava fazendo",
     "preparing": "As assinaturas Pro estão sendo preparadas. Por enquanto, você pode continuar usando as ferramentas de estudo.",
     "continueFree": "Continuar grátis",
-    "freeChoice": "O Pro é opcional. Você pode continuar usando o app gratuitamente."
+    "freeChoice": "O Pro é opcional. Você pode continuar usando o app gratuitamente.",
+    "plansUnavailable": "Não foi possível carregar os planos da App Store. Tente novamente ou continue grátis."
   },
   "es": {
     "title": "Más cerca de Dios, un poco cada día",
@@ -138,7 +140,8 @@
     "done": "Volver a lo que estabas haciendo",
     "preparing": "Estamos preparando las suscripciones Pro. Por ahora puedes seguir usando las herramientas de estudio.",
     "continueFree": "Continuar gratis",
-    "freeChoice": "Pro es opcional. Puedes seguir usando la app gratis."
+    "freeChoice": "Pro es opcional. Puedes seguir usando la app gratis.",
+    "plansUnavailable": "No se pudieron cargar los planes de App Store. Inténtalo de nuevo o continúa gratis."
   },
   "ru": {
     "title": "Ближе к Богу — понемногу каждый день",
@@ -185,6 +188,7 @@
     "done": "Вернуться к чтению",
     "preparing": "Подписки Pro готовятся к запуску. Пока можно продолжать пользоваться инструментами изучения.",
     "continueFree": "Продолжить бесплатно",
-    "freeChoice": "Подписка Pro необязательна. Приложением можно пользоваться бесплатно."
+    "freeChoice": "Подписка Pro необязательна. Приложением можно пользоваться бесплатно.",
+    "plansUnavailable": "Не удалось загрузить планы App Store. Попробуйте ещё раз или продолжите бесплатно."
   }
 }

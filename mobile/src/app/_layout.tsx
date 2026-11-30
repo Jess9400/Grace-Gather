@@ -11,6 +11,7 @@ import { AppProvider, useApp } from "../lib/state";
 import { Screen, Body, Button, External, colors } from "../components/ui";
 import { hasCompletedOnboarding } from "../lib/onboarding";
 import { CommunityProvider } from "../lib/discussion-state";
+import { NotificationCountsProvider } from "../lib/notification-counts";
 import { useSignedIn } from "../lib/account";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import ModeratorPushListener from "../components/ModeratorPushListener";
@@ -196,9 +197,11 @@ export default function Layout() {
       <AnalyticsAccount />
       <QuietProvider>
         <CommunityProvider>
-          <AudioRoomProvider>
-            <Routes />
-          </AudioRoomProvider>
+          <NotificationCountsProvider>
+            <AudioRoomProvider>
+              <Routes />
+            </AudioRoomProvider>
+          </NotificationCountsProvider>
         </CommunityProvider>
       </QuietProvider>
     </AppProvider>

@@ -71,13 +71,17 @@ export default function ProPaywall() {
       setMember(m);
       const p =
         Platform.OS === "ios" && !m.admin && m.plan !== "pro"
-          ? await storePlans().catch(() => [])
+          ? await storePlans().catch(() => { throw Error("plans_unavailable"); })
           : [];
       if (ticket !== sequence.current) return;
       setPlans(p);
       setChosen(p.find((x) => x.kind === "monthly")?.id ?? p[0]?.id ?? "");
-    } catch {
-      if (ticket === sequence.current) setNotice(c.statusUnavailable);
+      if (Platform.OS === "ios" && !m.admin && m.plan !== "pro" && !p.length)
+        setNotice(c.plansUnavailable);
+    } catch (error) {
+      if (ticket === sequence.current)
+        setNotice(error instanceof Error && error.message === "plans_unavailable"
+          ? c.plansUnavailable : c.statusUnavailable);
     } finally {
       if (ticket === sequence.current) setLoading(false);
     }
@@ -324,9 +328,6 @@ export default function ProPaywall() {
                             {c.renew}
                           </Text>
                         </>
-                      )}
-                      {!plans.length && (
-                        <Text style={s.description}>{c.unavailable}</Text>
                       )}
                     </>
                   )

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { requireUser, backend } from "./backend";
+import { requireUser } from "./backend";
 import { useCommunity } from "./discussion-state";
-import { activitySnapshot } from "./activity-notices";
+import { refreshPrayerBadges, useUnreadCounts } from "./notification-counts";
+export { refreshPrayerBadges, useUnreadCounts, type UnreadCounts } from "./notification-counts";
 export type Prayer = {
   id: string;
   theme: string;
@@ -33,82 +34,6 @@ export type PrayerSnapshot = {
   notices: PrayerNotice[];
   review: Prayer[];
 };
-const listeners = new Set<() => void>();
-export function refreshPrayerBadges() {
-  listeners.forEach((fn) => fn());
-}
-export type UnreadCounts = {
-  prayers: number;
-  gatherings: number;
-  messages: number;
-  activity: number;
-  moderation: number;
-};
-/** Unread counts per kind, or null until the first answer for this account. */
-export function useUnreadCounts(): UnreadCounts | null {
-  const { userId } = useCommunity();
-  const [count, setCount] = useState({
-    userId: "",
-    prayers: 0,
-    gatherings: 0,
-    messages: 0,
-    activity: 0,
-    moderation: 0,
-  });
-  useEffect(() => {
-    let active = true;
-    if (!userId) return;
-    const load = () => {
-      if (AppState.currentState !== "active") return;
-      if (!backend) return;
-      void Promise.all([
-        backend.rpc("prayer_unread"),
-        backend.rpc("gathering_notifications"),
-        backend.rpc("friend_unread"),
-        activitySnapshot(backend),
-      ])
-        .then(([prayers, gatherings, messages, activity]) => {
-          if (active)
-            setCount((previous) => {
-              const old =
-                previous.userId === userId
-                  ? previous
-                  : { prayers: 0, gatherings: 0, messages: 0, activity: 0, moderation: 0 };
-              return {
-                userId,
-                prayers: prayers.error
-                  ? old.prayers
-                  : Number(prayers.data) || 0,
-                gatherings: gatherings.error
-                  ? old.gatherings
-                  : Number(gatherings.data?.unread) || 0,
-                messages: messages.error
-                  ? old.messages
-                  : Number(messages.data) || 0,
-                activity: activity.error ? old.activity : Number(activity.data?.unread) || 0,
-                moderation: activity.error ? old.moderation : Number(activity.data?.pendingModeration) || 0,
-              };
-            });
-        })
-        .catch(() => {});
-    };
-    load();
-    listeners.add(load);
-    const timer = setInterval(load, 30000);
-    const sub = AppState.addEventListener("change", (s) => {
-      if (s === "active") load();
-    });
-    return () => {
-      active = false;
-      clearInterval(timer);
-      listeners.delete(load);
-      sub.remove();
-    };
-  }, [userId]);
-  if (!userId || count.userId !== userId) return null;
-  const { userId: _owner, ...counts } = count;
-  return counts;
-}
 export function usePrayerUnread() {
   const counts = useUnreadCounts();
   return counts
