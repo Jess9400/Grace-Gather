@@ -53,3 +53,19 @@ test("the paywall uses the store's trial and opens policy pages that exist on th
   assert.match(read("src/lib/purchases.native.ts"), /trial: freeTrial\(intro\)/);
   for (const page of ["terms.html", "privacy.html"]) assert.ok(read("../landing/public/" + page).length > 100, page);
 });
+
+const { annualIntroOffer, annualIntroLabel, annualIntroTerms } = load("src/lib/membership-trial.ts", { "./plural": plural });
+const annual = { price: 56, priceString: "$56.00", cycles: 1, periodUnit: "YEAR", periodNumberOfUnits: 1 };
+test("only a paid single-year discount is advertised as a first-year offer", () => {
+  assert.deepEqual({ ...annualIntroOffer(annual, 80) }, { price: "$56.00", discountPercent: 30 });
+  for (const intro of [null, { ...annual, price: 0 }, { ...annual, price: 80 }, { ...annual, cycles: 2 }, { ...annual, periodUnit: "MONTH", periodNumberOfUnits: 1 }]) assert.equal(annualIntroOffer(intro, 80), null);
+  assert.equal(annualIntroOffer(annual, NaN), null);
+  assert.equal(annualIntroOffer({ ...annual, price: 56.1 }, 80).discountPercent, 29);
+});
+test("annual offer copy discloses introductory and renewal totals in every supported language", () => {
+  for (const lang of ["en", "pt", "es", "ru"]) {
+    assert.match(annualIntroLabel(lang, 30), /30%/);
+    const text = annualIntroTerms(lang, "$56.00", "$80.00");
+    assert.ok(text.includes("$56.00") && text.includes("$80.00"));
+  }
+});
