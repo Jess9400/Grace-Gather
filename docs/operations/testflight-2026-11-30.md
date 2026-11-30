@@ -1,5 +1,14 @@
 # Next TestFlight build — 30 November 2026
 
+## Build 17 test findings (30 November)
+
+- Daily Verse widget works after adding it through the iPhone Home Screen widget gallery (Jessica confirmed).
+- Checkout is enabled in this TestFlight build, but Apple is not returning plans. Verified the EAS preview App Store SDK key matches RevenueCat, and the default offering maps both real Apple product IDs. Apple's Business page shows the **Paid Apps Agreement: New** and requires updated legal entity details before signing. Jessica must complete/review these details, agreement, tax and banking requirements; do not accept legal declarations on her behalf. Re-test build 17 once Apple's agreement is active, before spending another build. Subscription review screenshots are also still missing; a missing screenshot alone is not proof of the TestFlight fetch failure.
+- At 18:25–18:53 UTC, logs showed 8,211 badge requests across four authenticated accounts, mostly native iPhone requests; 504s and >100-second service waits occurred. By 18:54 UTC requests had recovered. Database reports healthy, with no blocked queries at inspection. Do not claim this proves the sole cause of the incident.
+- Prepared a shared notification-count provider above navigation. Retained headers no longer start independent polls; checks do not overlap, abort after 12 seconds, pause in background and back off after failures. This requires a new native build to affect installed build 17; no over-the-air update is configured here.
+- Prepared a retryable App Store plan-loading error and preserved prices when only trial eligibility fails. Unknown eligibility never promises a free trial.
+- Keep public payments and membership enforcement off. No build, purchase or public release is triggered by this fix.
+
 ## Scope
 
 Test the current app with payments and membership allowance enforcement OFF.

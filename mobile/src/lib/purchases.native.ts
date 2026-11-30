@@ -36,10 +36,13 @@ export async function storePlans(): Promise<StorePlan[]> {
     packages = (offer?.availablePackages ?? []).filter((p) =>
       ["MONTHLY", "ANNUAL"].includes(p.packageType),
     );
+    if (!packages.length) return [];
+    // Store eligibility is optional metadata: a failed lookup must not hide
+    // otherwise purchasable plans. Never promise a trial when it is unknown.
     const eligibility =
       await Purchases.checkTrialOrIntroductoryPriceEligibility(
         packages.map((p) => p.product.identifier),
-      );
+      ).catch(() => ({} as Awaited<ReturnType<typeof Purchases.checkTrialOrIntroductoryPriceEligibility>>));
     return packages.map((p) => {
       const intro = p.product.introPrice;
       return {
