@@ -9,7 +9,11 @@ import { isProtestant } from "../lib/church-calendar";
 import { Ionicons } from "@expo/vector-icons";
 import {
   activityDestination,
+  activitySnapshot,
+  friendNoticeLabel,
+  friendNoticeText,
   groupUnreadActivity,
+  isFriendNotice,
   type ActivityItem,
 } from "../lib/activity-notices";
 
@@ -90,12 +94,7 @@ export default function ActivityNotices({
       const load = () => {
         if (!backend) return;
         const version = ++loadVersion.current;
-        void Promise.resolve(backend.rpc("activity_snapshot_v2"))
-          .then((result) =>
-            result.error?.code === "PGRST202"
-              ? backend!.rpc("activity_snapshot")
-              : result,
-          )
+        void activitySnapshot(backend)
           .then(({ data, error }) => {
             if (!active || version !== loadVersion.current) return;
             setError(!!error);
@@ -185,7 +184,9 @@ export default function ActivityNotices({
           <Body small>
             <Ionicons
               name={
-                item.kind.startsWith("study_")
+                isFriendNotice(item.kind)
+                  ? "people-outline"
+                  : item.kind.startsWith("study_")
                   ? "book-outline"
                   : item.kind !== "discussion_reply"
                     ? "heart-outline"
@@ -195,7 +196,9 @@ export default function ActivityNotices({
               accessible={false}
             />
             {"  "}
-            {item.kind.startsWith("study_")
+            {isFriendNotice(item.kind)
+              ? friendNoticeLabel(profile.language)
+              : item.kind.startsWith("study_")
               ? collaborationCopy(profile.language).invitation
               : item.kind !== "discussion_reply"
                 ? isProtestant(profile)
@@ -219,7 +222,9 @@ export default function ActivityNotices({
                   }[profile.language]}
           </Body>
           <Body>
-            {item.kind === "study_invitation"
+            {isFriendNotice(item.kind)
+              ? friendNoticeText(profile.language, item)
+              : item.kind === "study_invitation"
               ? collaborationCopy(profile.language).inviteNotice
               : item.kind === "study_comment"
                 ? collaborationCopy(profile.language).commentNotice
