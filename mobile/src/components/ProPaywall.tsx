@@ -237,13 +237,16 @@ export default function ProPaywall() {
                   </Text>
                 )}
                 <View style={s.benefits}>
-                  {[c.tools, c.journal, c.study].map((text, i) => (
+                  {/* What people come for (a daily devotional, reading with a
+                      friend), then the allowances. Only what Pro includes. */}
+                  {[c.devotional, c.together, c.journal, c.study].map((text, i) => (
                     <View key={text} style={s.benefit}>
                       <Ionicons
                         name={
                           (
                             [
-                              "library-outline",
+                              "sunny-outline",
+                              "people-outline",
                               "book-outline",
                               "chatbubbles-outline",
                             ] as const
@@ -333,7 +336,7 @@ export default function ProPaywall() {
             )}
             {billingEnabled && !view.paused && (
               <Text style={s.legal}>
-                {c.free} {c.keep}
+                {c.alwaysFree} {c.keep}
               </Text>
             )}
             <View style={s.links}>
