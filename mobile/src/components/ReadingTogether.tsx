@@ -416,7 +416,7 @@ function Together({
                   )}
                 </>
               )}
-              {busy && <ActivityIndicator color={colors.goldInk} />}{" "}
+              {busy && <ActivityIndicator color={colors.goldInk} />}
               {error && <Body>{c.loadError}</Body>}
             </SheetScroll>
           </View>

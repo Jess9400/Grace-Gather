@@ -219,7 +219,7 @@ export default function StudyAskAI({
                 borderRadius: 14,
               }}
             />
-            {busy && <ActivityIndicator color={colors.goldInk} />}{" "}
+            {busy && <ActivityIndicator color={colors.goldInk} />}
             {error && <Body small>{c.error}</Body>}
             <StudyAction
               title={c.send}
