@@ -1,6 +1,6 @@
 import ProPaywall from "../components/ProPaywall";
 import JournalCleanupNotice from "../components/JournalCleanupNotice";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import BrandMark from "../components/BrandMark";
 import { AudioRoomProvider } from "../lib/audio-room";
 import ActiveRoomBar from "../components/ActiveRoomBar";
@@ -18,6 +18,7 @@ import AppRatingListener from "../components/AppRatingListener";
 import IntroHandoff from "../components/IntroHandoff";
 import { useVerseWidget } from "../lib/use-verse-widget";
 import { useEffect } from "react";
+import { christmasSeason } from "../lib/church-calendar";
 import type { Session } from "@supabase/supabase-js";
 import { backend } from "../lib/backend";
 import { identifyAccount, startAnalytics } from "../lib/analytics";
@@ -39,6 +40,20 @@ function Routes() {
   useEffect(() => {
     if (widgetProfileReady) void refreshReminder(profile.language).catch(() => {});
   }, [widgetProfileReady, profile.language]);
+  // On the website the browser tab wears the Christmas emblem in season.
+  useEffect(() => {
+    if (Platform.OS !== "web" || !christmasSeason(new Date())) return;
+    const page = globalThis.document;
+    if (!page) return;
+    let icon = page.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    if (!icon) {
+      icon = page.createElement("link");
+      icon.rel = "icon";
+      page.head.appendChild(icon);
+    }
+    icon.type = "image/png";
+    icon.href = "/favicon-christmas.png";
+  }, []);
   const legacy = useSegments().some((s) => s === "confession");
   const tr = useInterfaceCopy();
   if (error)
