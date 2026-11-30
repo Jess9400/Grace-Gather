@@ -3,6 +3,7 @@ import { AppState } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { requireUser, backend } from "./backend";
 import { useCommunity } from "./discussion-state";
+import { activitySnapshot } from "./activity-notices";
 export type Prayer = {
   id: string;
   theme: string;
@@ -64,8 +65,7 @@ export function useUnreadCounts(): UnreadCounts | null {
         backend.rpc("prayer_unread"),
         backend.rpc("gathering_notifications"),
         backend.rpc("friend_unread"),
-        Promise.resolve(backend.rpc("activity_snapshot_v2")).then((result) =>
-          result.error?.code === "PGRST202" ? backend!.rpc("activity_snapshot") : result),
+        activitySnapshot(backend),
       ])
         .then(([prayers, gatherings, messages, activity]) => {
           if (active)

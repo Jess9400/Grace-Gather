@@ -28,3 +28,25 @@ test('activity opens the actual discussion or the relevant private confession it
 test('reading invitations and shared note comments open Pro collaboration, not confession or friends',()=>{
  for(const kind of ['study_invitation','study_comment']) assert.deepEqual(activityDestination({kind,target:'invite-1'}),{pathname:'/pro',params:{together:'invite-1'}});
 });
+
+test('friend notices open Friends and name the person in every language', async () => {
+  const { friendNoticeText, isFriendNotice } = await import('../src/lib/activity-notices.ts');
+  for (const kind of ['friend_request', 'friend_accepted']) {
+    assert.ok(isFriendNotice(kind));
+    assert.deepEqual(activityDestination({ kind, target: 'link-1' }), { pathname: '/friends', params: { view: 'friends' } });
+    for (const language of ['en', 'pt', 'es', 'ru']) {
+      assert.match(friendNoticeText(language, { kind, name: 'Jess' }), /Jess/);
+      assert.doesNotMatch(friendNoticeText(language, { kind }), /\{name\}/);
+    }
+  }
+  assert.equal(friendNoticeText('en', { kind: 'friend_request', name: 'Jess' }), 'Jess sent you a friend request');
+  assert.equal(friendNoticeText('en', { kind: 'friend_accepted', name: 'Tanya' }), 'You and Tanya are now friends');
+});
+
+test('the newest activity snapshot is used, falling back on older servers', async () => {
+  const { activitySnapshot } = await import('../src/lib/activity-notices.ts');
+  const asked = [];
+  const old = { rpc: async (name) => { asked.push(name); return name === 'activity_snapshot_v2' ? { data: { unread: 2 }, error: null } : { data: null, error: { code: 'PGRST202' } }; } };
+  assert.deepEqual((await activitySnapshot(old)).data, { unread: 2 });
+  assert.deepEqual(asked, ['activity_snapshot_v3', 'activity_snapshot_v2']);
+});

@@ -12,7 +12,10 @@ import { backend } from "../lib/backend";
 import { useApp } from "../lib/state";
 import {
   activityDestination,
+  activitySnapshot,
+  friendNoticeText,
   groupUnreadActivity,
+  isFriendNotice,
   type ActivityItem,
 } from "../lib/activity-notices";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
@@ -87,17 +90,18 @@ async function newestItem(
       : null;
   }
   if (kind === "activity") {
-    const first = await db.rpc("activity_snapshot_v2");
-    const { data, error } =
-      first.error?.code === "PGRST202"
-        ? await db.rpc("activity_snapshot")
-        : first;
+    const { data, error } = await activitySnapshot(db);
     const group = error
       ? undefined
       : groupUnreadActivity((data?.items ?? []) as ActivityItem[])[0];
     if (!group) return null;
     return {
-      text: group.item.kind.startsWith("study_")
+      text: isFriendNotice(group.item.kind)
+        ? friendNoticeText(
+            language as import("../lib/content").Language,
+            group.item,
+          )
+        : group.item.kind.startsWith("study_")
         ? collaborationCopy(language as import("../lib/content").Language)
             .inviteNotice
         : tr(

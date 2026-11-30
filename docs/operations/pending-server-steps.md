@@ -224,3 +224,23 @@ reached. Once it is reached, journal replies use the simple fallback until
   enforcement remains off. Both local AI-budget tests pass.
 - [ ] **3. Physical delivery:** confirm each moderator's phone has moderator
   alerts enabled, and confirm receipt when a real threshold is reached.
+
+## Friend requests and accepted friendships in Notifications
+
+Friend requests and "you are now friends" now appear in Notifications and on
+Home, with the friend's name. Before, they only reached people who had switched
+on phone alerts, and someone whose friend link was used was never told. Phone
+alerts keep using the existing friendship alert. No edge function.
+
+- [ ] **1. Database migration.** Apply
+  `supabase/migrations/20261130150000_friend_notifications.sql` in the SQL
+  Editor. It also lists requests that are already waiting. Safe in either order
+  with the app: installed app versions never see the new notices, and the new
+  app falls back to the old list until the migration is applied. Check:
+  `select kind, count(*) from private.activity_notices where kind like 'friend_%' group by 1;`
+  shows the waiting requests.
+- [ ] **2. Check on the next app build** with two accounts: send a request and
+  the other account sees "… sent you a friend request" under Notifications;
+  accept it and the first account sees "You and … are now friends". Open a
+  friend link on a second account: its owner is told too. For phone alerts,
+  "Phone alerts" must be switched on in the receiving account.
