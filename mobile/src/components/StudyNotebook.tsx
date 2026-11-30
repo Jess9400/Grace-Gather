@@ -8,6 +8,7 @@ import {
   TextInput,
   Pressable,
   Text,
+  ScrollView,
   ActivityIndicator,
   StyleSheet,
 } from "react-native";
@@ -17,17 +18,26 @@ import { collaborationCopy } from "../lib/study-collaboration-copy";
 import VerseNotes from "./VerseNotes";
 import type { Language } from "../lib/content";
 import { useCommunity } from "../lib/discussion-state";
-import { studyNotebook, type StudyNote } from "../lib/study-notebook";
+import {
+  studyNotebook,
+  type PlanInvite,
+  type StudyNote,
+} from "../lib/study-notebook";
+import { requireProAction } from "../lib/membership";
+import { friendlyDate } from "../lib/friendly-date";
 import copy from "../lib/study-workspace-copy.json";
 import proCopy from "../lib/pro-study-preview.json";
+import originalCopy from "../lib/original-study-copy.json";
 export default function StudyNotebook({
   language,
   onClose,
   onOpenVerse,
+  onReadWithFriend,
 }: {
   language: Language;
   onClose: () => void;
   onOpenVerse: (verse: string) => void;
+  onReadWithFriend?: () => void;
 }) {
   const { userId } = useCommunity();
   return (
@@ -36,6 +46,7 @@ export default function StudyNotebook({
       language={language}
       onClose={onClose}
       onOpenVerse={onOpenVerse}
+      onReadWithFriend={onReadWithFriend}
     />
   );
 }
@@ -46,30 +57,37 @@ type NotebookNote = StudyNote & {
   name?: string;
   plan?: number;
 };
+type Kind = "all" | "personal" | "plan" | "devotional" | "shared";
+const PAGE = 10;
 function Notebook({
   language,
   onClose,
   onOpenVerse,
+  onReadWithFriend,
 }: {
   language: Language;
   onClose: () => void;
   onOpenVerse: (verse: string) => void;
+  onReadWithFriend?: () => void;
 }) {
   const c = copy[language];
+  const p = proCopy[language];
   const labels = collaborationCopy(language);
-  const [kind, setKind] = useState<
-    "personal" | "plan" | "devotional" | "shared"
-  >("personal");
+  const [kind, setKind] = useState<Kind>("all");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<NotebookNote[]>([]);
   const [selected, setSelected] = useState<NotebookNote | null>(null);
   const [busy, setBusy] = useState(true);
   const sequence = useRef(0);
-  const pageOffset = useRef(0);
+  const nextOffset = useRef(0);
   const [error, setError] = useState(false);
   const [more, setMore] = useState(false);
-  const [page, setPage] = useState(0);
+  // Sharing a note from the notebook: the friends you read a plan with.
+  const [partners, setPartners] = useState<PlanInvite[] | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [sharedWith, setSharedWith] = useState("");
+  const [shareError, setShareError] = useState(false);
   const load = useCallback(
     async (offset = 0) => {
       const ticket = ++sequence.current;
@@ -78,17 +96,19 @@ function Notebook({
       try {
         const next = await studyNotebook<NotebookNote[]>(
           kind === "shared" ? "shared_all" : "notes",
-          { ...(kind === "shared" ? {} : { kind }), search: query, offset },
+          {
+            ...(kind === "shared" || kind === "all" ? {} : { kind }),
+            search: query,
+            offset,
+          },
         );
         if (ticket === sequence.current) {
-          pageOffset.current = offset;
-          setPage(Math.floor(offset / 10));
-          setRows(
-            next
-              .slice(0, 10)
-              .map((n) => (kind === "shared" ? { ...n, shared: true } : n)),
-          );
-          setMore(next.length > 10 && offset < 5000);
+          const page = next
+            .slice(0, PAGE)
+            .map((n) => (kind === "shared" ? { ...n, shared: true } : n));
+          setRows((old) => (offset === 0 ? page : [...old, ...page]));
+          nextOffset.current = offset + PAGE;
+          setMore(next.length > PAGE && offset < 5000);
         }
       } catch {
         if (ticket === sequence.current) setError(true);
@@ -115,6 +135,64 @@ function Notebook({
       setQuery(next);
     }
   };
+  const choose = (note: NotebookNote | null) => {
+    setSelected(note);
+    setPartners(null);
+    setSharedWith("");
+    setShareError(false);
+  };
+  const openShare = (note: NotebookNote) =>
+    void requireProAction(async () => {
+      setSharing(true);
+      setShareError(false);
+      try {
+        const invites = await studyNotebook<PlanInvite[]>("invitations");
+        // A plan note can only go to the friend reading that plan.
+        setPartners(
+          invites.filter(
+            (invite) =>
+              invite.status === "accepted" &&
+              (note.kind !== "plan" ||
+                String(invite.plan) === String(note.context_id)),
+          ),
+        );
+      } catch {
+        setShareError(true);
+      } finally {
+        setSharing(false);
+      }
+    });
+  const share = async (note: NotebookNote, invite: PlanInvite) => {
+    setSharing(true);
+    setShareError(false);
+    try {
+      await studyNotebook("share", {
+        invitation: invite.id,
+        verse: note.verse,
+        kind: note.kind ?? "personal",
+        context: note.context_id ?? "",
+      });
+      setPartners(null);
+      setSharedWith(invite.name);
+    } catch {
+      setShareError(true);
+    } finally {
+      setSharing(false);
+    }
+  };
+  const context = (note: NotebookNote) =>
+    note.kind === "plan" && note.context_id
+      ? p.planTitles[Number(note.context_id)]
+      : note.kind === "devotional"
+        ? p.daily
+        : "";
+  const kinds: [Kind, string][] = [
+    ["all", originalCopy[language].all],
+    ["personal", labels.personal],
+    ["devotional", labels.devotional],
+    ["plan", labels.plan],
+    ["shared", labels.shared],
+  ];
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardLift>
@@ -126,7 +204,7 @@ function Notebook({
             >
               <StudyHeader
                 title={c.myNotes}
-                closeLabel={proCopy[language].close}
+                closeLabel={p.close}
                 onClose={onClose}
               />
               {selected ? (
@@ -134,7 +212,7 @@ function Notebook({
                   <Button
                     secondary
                     title={c.back}
-                    onPress={() => setSelected(null)}
+                    onPress={() => choose(null)}
                   />
                   <Body>{selected.reference}</Body>
                   {selected.shared && selected.invitation ? (
@@ -151,57 +229,81 @@ function Notebook({
                       />
                     </>
                   ) : (
-                    <VerseNotes
-                      verse={selected.verse}
-                      reference={selected.reference}
-                      language={language}
-                      kind={selected.kind}
-                      contextId={selected.context_id}
-                      onSaved={() => void load()}
-                    />
+                    <>
+                      <VerseNotes
+                        verse={selected.verse}
+                        reference={selected.reference}
+                        language={language}
+                        kind={selected.kind}
+                        contextId={selected.context_id}
+                        onSaved={() => void load()}
+                      />
+                      {!!sharedWith && (
+                        <Text style={s.gold}>
+                          {c.sharedWith.replace("{name}", sharedWith)}
+                        </Text>
+                      )}
+                      {partners === null ? (
+                        <Button
+                          secondary
+                          icon="people-outline"
+                          title={c.shareWithFriend}
+                          loading={sharing}
+                          disabled={sharing}
+                          onPress={() => openShare(selected)}
+                        />
+                      ) : partners.length ? (
+                        <View style={s.partners}>
+                          <Body small>{c.shareChoose}</Body>
+                          {partners.map((invite) => (
+                            <Pressable
+                              key={invite.id}
+                              accessibilityRole="button"
+                              disabled={sharing}
+                              onPress={() => void share(selected, invite)}
+                              style={({ pressed }) => [
+                                s.partner,
+                                pressed && { opacity: 0.7 },
+                              ]}
+                            >
+                              <Ionicons
+                                name="person-outline"
+                                size={20}
+                                color={colors.goldInk}
+                              />
+                              <View style={{ flex: 1, gap: 2 }}>
+                                <Text style={s.partnerName}>{invite.name}</Text>
+                                <Text style={s.small}>
+                                  {p.planTitles[invite.plan]}
+                                </Text>
+                              </View>
+                              <Text style={s.gold}>{c.share}</Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      ) : (
+                        <View style={s.partners}>
+                          <Body small>{c.shareNoPartners}</Body>
+                          {onReadWithFriend && (
+                            <Button
+                              secondary
+                              title={c.readingTogether}
+                              onPress={onReadWithFriend}
+                            />
+                          )}
+                        </View>
+                      )}
+                      {shareError && <Body small>{c.loadError}</Body>}
+                    </>
                   )}
                   <Button
                     secondary
-                    title={proCopy[language].readPassage}
+                    title={p.readPassage}
                     onPress={() => onOpenVerse(selected.verse)}
                   />
                 </>
               ) : (
                 <>
-                  <View
-                    style={{ flexDirection: "row", flexWrap: "wrap", gap: 18 }}
-                  >
-                    {(
-                      ["personal", "devotional", "plan", "shared"] as const
-                    ).map((value) => (
-                      <Pressable
-                        key={value}
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected: kind === value }}
-                        onPress={() => {
-                          setKind(value);
-                          setSelected(null);
-                          setRows([]);
-                          setPage(0);
-                          setBusy(true);
-                        }}
-                        style={{
-                          paddingVertical: 10,
-                          borderBottomWidth: kind === value ? 2 : 0,
-                          borderColor: colors.gold,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: kind === value ? colors.ink : colors.muted,
-                          }}
-                        >
-                          {labels[value]}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                  <Body small>{c.noteSearchHint}</Body>
                   <View style={s.searchBox}>
                     <Ionicons
                       name="search-outline"
@@ -224,36 +326,61 @@ function Notebook({
                       onPress={submitSearch}
                       style={s.searchAction}
                     >
-                      {busy ? (
-                        <ActivityIndicator
-                          size="small"
-                          color={colors.goldInk}
-                        />
-                      ) : (
-                        <Ionicons
-                          name="arrow-forward"
-                          size={19}
-                          color={colors.goldInk}
-                        />
-                      )}
+                      <Ionicons
+                        name="arrow-forward"
+                        size={19}
+                        color={colors.goldInk}
+                      />
                     </Pressable>
                   </View>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={s.chips}
+                  >
+                    {kinds.map(([value, label]) => (
+                      <Pressable
+                        key={value}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: kind === value }}
+                        onPress={() => {
+                          if (value === kind) return;
+                          setKind(value);
+                          choose(null);
+                          setRows([]);
+                          setBusy(true);
+                        }}
+                        style={[s.chip, kind === value && s.chipOn]}
+                      >
+                        <Text
+                          style={[s.chipText, kind === value && s.chipTextOn]}
+                        >
+                          {label}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
                   {rows.map((note) => (
                     <Pressable
                       accessibilityRole="button"
                       style={s.note}
-                      key={`${note.shared ? "shared" : "own"}:${note.id ?? note.verse}`}
-                      onPress={() => setSelected(note)}
+                      key={`${note.shared ? "shared" : "own"}:${note.id ?? `${note.kind}:${note.context_id}:${note.verse}`}`}
+                      onPress={() => choose(note)}
                     >
-                      <Text style={s.reference}>
-                        {note.reference}
-                        {note.kind === "plan" && note.context_id
-                          ? ` · ${proCopy[language].planTitles[Number(note.context_id)]}`
-                          : ""}
-                        {note.shared
-                          ? ` · ${labels.shared} · ${note.name}`
-                          : ""}
-                      </Text>
+                      <View style={s.noteTop}>
+                        <Text style={s.reference} numberOfLines={2}>
+                          {note.reference}
+                          {context(note) ? ` · ${context(note)}` : ""}
+                          {note.shared
+                            ? ` · ${labels.shared} · ${note.name}`
+                            : ""}
+                        </Text>
+                        {!!note.updated_at && (
+                          <Text style={s.small}>
+                            {friendlyDate(note.updated_at, language, c)}
+                          </Text>
+                        )}
+                      </View>
                       <Text style={s.text} numberOfLines={3}>
                         {note.body}
                       </Text>
@@ -262,32 +389,13 @@ function Notebook({
                   {!busy && !error && !rows.length && (
                     <Body>{c.emptyNotes}</Body>
                   )}
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 14,
-                    }}
-                  >
+                  {more && !busy && (
                     <Button
                       secondary
-                      title={labels.previous}
-                      disabled={busy || page === 0}
-                      onPress={() =>
-                        void load(Math.max(0, pageOffset.current - 10))
-                      }
+                      title={originalCopy[language].more}
+                      onPress={() => void load(nextOffset.current)}
                     />
-                    <Body small>
-                      {labels.page} {page + 1}
-                    </Body>
-                    <Button
-                      secondary
-                      title={labels.next}
-                      disabled={busy || !more}
-                      onPress={() => void load(pageOffset.current + 10)}
-                    />
-                  </View>
+                  )}
                 </>
               )}
               {busy && <ActivityIndicator color={colors.goldInk} />}
@@ -296,7 +404,7 @@ function Notebook({
                   <Body>{c.loadError}</Body>
                   <Button
                     secondary
-                    title={c.refresh}
+                    title={c.tryAgain}
                     onPress={() => void load()}
                   />
                 </>
@@ -345,7 +453,38 @@ const s = StyleSheet.create({
     color: colors.ink,
     fontSize: 16,
   },
-  note: { padding: 18, borderBottomWidth: 1, borderColor: colors.line, gap: 8 },
-  reference: { color: colors.goldInk, fontSize: 15 },
+  chips: { gap: 8, paddingVertical: 2 },
+  chip: {
+    minHeight: 40,
+    paddingHorizontal: 14,
+    justifyContent: "center",
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  chipOn: { backgroundColor: colors.green, borderColor: colors.green },
+  chipText: { color: colors.ink, fontSize: 14 },
+  chipTextOn: { color: colors.paper, fontWeight: "600" },
+  note: {
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+    gap: 8,
+  },
+  noteTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  reference: { flex: 1, color: colors.goldInk, fontSize: 15 },
+  small: { color: colors.muted, fontSize: 13 },
   text: { color: colors.ink, fontSize: 17, lineHeight: 25 },
+  gold: { color: colors.goldInk, fontSize: 15 },
+  partners: { gap: 10 },
+  partner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 56,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+  },
+  partnerName: { color: colors.ink, fontSize: 16 },
 });

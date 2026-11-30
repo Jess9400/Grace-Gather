@@ -77,7 +77,7 @@ import PlanSharedNotes from "../components/PlanSharedNotes";
 import VerseNotes from "../components/VerseNotes";
 import StudyNotebook from "../components/StudyNotebook";
 import ReadingTogether from "../components/ReadingTogether";
-import { studyNotebook } from "../lib/study-notebook";
+import { studyNotebook, type PlanInvite } from "../lib/study-notebook";
 import {
   studyStats,
   mergePlanProgress,
@@ -200,6 +200,26 @@ export default function StudyWorkspace() {
   const [notebook, setNotebook] = useState(false);
   const [together, setTogether] = useState<{ plan: number | null } | null>(
     null,
+  );
+  // A friend's invitation shows on Today, where it will be seen. Refreshed on
+  // each visit and after Read with a friend closes; a failure shows nothing.
+  const [invitations, setInvitations] = useState<PlanInvite[]>([]);
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      if (!together)
+        studyNotebook<PlanInvite[]>("invitations")
+          .then((rows) => {
+            if (live)
+              setInvitations(
+                rows.filter((row) => row.status === "pending" && !row.outgoing),
+              );
+          })
+          .catch(() => {});
+      return () => {
+        live = false;
+      };
+    }, [together]),
   );
 
   useEffect(() => {
@@ -728,6 +748,22 @@ export default function StudyWorkspace() {
             onFinished={() => saveToday([0, 1, 2], true)}
             onReadCount={setDailyCompleted}
           />
+          {invitations.map((invite) => (
+            <Card key={invite.id}>
+              <Text style={s.gold}>{n.readingTogether}</Text>
+              <Text style={s.title}>
+                {n.invitedYou
+                  .replace("{name}", invite.name)
+                  .replace("{plan}", c.planTitles[invite.plan] ?? "")}
+              </Text>
+              <Button
+                title={n.seeInvitation}
+                onPress={() => {
+                  void requireProAction(() => setTogether({ plan: null }));
+                }}
+              />
+            </Card>
+          ))}
           {!progressReady && <ActivityIndicator color={colors.goldInk} />}
           {progressReady &&
             (progress.started ?? (active !== null ? [active] : []))
@@ -1318,6 +1354,7 @@ export default function StudyWorkspace() {
                           {passageLabel(reading, readingPassages)}
                         </Heading>
                         <ScriptureText verses={reading} onVerse={studyVerse} />
+                        <Body small>{c.tapVerse}</Body>
                         <Body small>{reading[0].attribution}</Body>
                         <Text style={s.sectionLabel}>{c.question}</Text>
                         <VerseNotes
@@ -1452,7 +1489,14 @@ export default function StudyWorkspace() {
               )}
               {detail !== null && !planIntro && finished !== null && (
                 <View style={[s.sheetFooter, s.footerStack]}>
-                  <Button wide title={c.close} onPress={close} />
+                  <Button
+                    wide
+                    title={c.backToToday}
+                    onPress={() => {
+                      close();
+                      setTab(0);
+                    }}
+                  />
                   {finished < readingPlanLength(detail) && (
                     <Button
                       secondary
@@ -1494,6 +1538,10 @@ export default function StudyWorkspace() {
             setNotebook(false);
             setNoteRevision((n) => n + 1);
           }}
+          onReadWithFriend={() => {
+            setNotebook(false);
+            setTogether({ plan: null });
+          }}
           onOpenVerse={(id) => {
             const verse = getReadingVerse(id);
             if (verse) {
@@ -1516,6 +1564,10 @@ export default function StudyWorkspace() {
           plan={together.plan}
           initialInvitation={params.together}
           onClose={() => setTogether(null)}
+          onChoosePlan={() => {
+            setTogether(null);
+            setTab(1);
+          }}
           onReadPlan={(plan) => {
             setTogether(null);
             openPlan(plan);
