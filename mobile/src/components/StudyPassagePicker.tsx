@@ -1,9 +1,9 @@
 import { StudyAction as Button, StudyHeader } from "./StudyControls";
+import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import { useState } from "react";
 import {
   Modal,
   View,
-  ScrollView,
   Pressable,
   Text,
   TextInput,
@@ -44,98 +44,100 @@ export default function StudyPassagePicker({
       : curated;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View style={s.shade}>
-        <View style={s.sheet}>
-          <StudyHeader
-            title={c.passage}
-            closeLabel={c.close}
-            onClose={onClose}
-          />
+      <KeyboardLift>
+        <View style={s.shade}>
+          <View style={s.sheet}>
+            <StudyHeader
+              title={c.passage}
+              closeLabel={c.close}
+              onClose={onClose}
+            />
 
-          {(book !== null || chapter !== null) && (
-            <Button
-              secondary
-              title={c.back}
-              onPress={() =>
-                chapter !== null ? setChapter(null) : setBook(null)
-              }
-            />
-          )}
-          {book === null && index && (
-            <TextInput
-              accessibilityLabel={c.searchBooks}
-              placeholder={c.searchBooks}
-              placeholderTextColor={colors.muted}
-              value={search}
-              onChangeText={setSearch}
-              style={s.field}
-            />
-          )}
-          <ScrollView
-            contentContainerStyle={s.content}
-            keyboardShouldPersistTaps="handled"
-          >
-            {book === null && index ? (
-              index.books.map(
-                (item, i) =>
-                  item.name
-                    .toLocaleLowerCase()
-                    .includes(search.toLocaleLowerCase()) && (
-                    <Pressable
-                      accessibilityRole="button"
-                      key={item.code}
-                      style={s.row}
-                      onPress={() => {
-                        setBook(i);
-                        setSearch("");
-                      }}
-                    >
-                      <Text style={s.text}>{item.name}</Text>
-                      <Text style={s.gold}>›</Text>
-                    </Pressable>
-                  ),
-              )
-            ) : chapter === null && index && book !== null ? (
-              <>
-                <Body>
-                  {index.books[book].name} · {c.chapter}
-                </Body>
-                <View style={s.grid}>
-                  {Array.from(
-                    { length: index.books[book].chapters },
-                    (_, i) => (
+            {(book !== null || chapter !== null) && (
+              <Button
+                secondary
+                title={c.back}
+                onPress={() =>
+                  chapter !== null ? setChapter(null) : setBook(null)
+                }
+              />
+            )}
+            {book === null && index && (
+              <TextInput
+                accessibilityLabel={c.searchBooks}
+                placeholder={c.searchBooks}
+                placeholderTextColor={colors.muted}
+                value={search}
+                onChangeText={setSearch}
+                style={s.field}
+              />
+            )}
+            <SheetScroll
+              contentContainerStyle={s.content}
+              keyboardShouldPersistTaps="handled"
+            >
+              {book === null && index ? (
+                index.books.map(
+                  (item, i) =>
+                    item.name
+                      .toLocaleLowerCase()
+                      .includes(search.toLocaleLowerCase()) && (
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`${index.books[book].name} ${i + 1}`}
-                        key={i}
-                        onPress={() => setChapter(i + 1)}
-                        style={s.number}
+                        key={item.code}
+                        style={s.row}
+                        onPress={() => {
+                          setBook(i);
+                          setSearch("");
+                        }}
                       >
-                        <Text style={s.text}>{i + 1}</Text>
+                        <Text style={s.text}>{item.name}</Text>
+                        <Text style={s.gold}>›</Text>
                       </Pressable>
                     ),
-                  )}
-                </View>
-              </>
-            ) : (
-              <>
-                {rows.map((verse) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    key={verse.id}
-                    onPress={() => onSelect(verse)}
-                    style={s.verse}
-                  >
-                    <Text style={s.gold}>{verse.reference}</Text>
-                    <Text style={s.text}>{verse.text}</Text>
-                  </Pressable>
-                ))}
-                {!rows.length && <Body>{c.unavailable}</Body>}
-              </>
-            )}
-          </ScrollView>
+                )
+              ) : chapter === null && index && book !== null ? (
+                <>
+                  <Body>
+                    {index.books[book].name} · {c.chapter}
+                  </Body>
+                  <View style={s.grid}>
+                    {Array.from(
+                      { length: index.books[book].chapters },
+                      (_, i) => (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${index.books[book].name} ${i + 1}`}
+                          key={i}
+                          onPress={() => setChapter(i + 1)}
+                          style={s.number}
+                        >
+                          <Text style={s.text}>{i + 1}</Text>
+                        </Pressable>
+                      ),
+                    )}
+                  </View>
+                </>
+              ) : (
+                <>
+                  {rows.map((verse) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={verse.id}
+                      onPress={() => onSelect(verse)}
+                      style={s.verse}
+                    >
+                      <Text style={s.gold}>{verse.reference}</Text>
+                      <Text style={s.text}>{verse.text}</Text>
+                    </Pressable>
+                  ))}
+                  {!rows.length && <Body>{c.unavailable}</Body>}
+                </>
+              )}
+            </SheetScroll>
+          </View>
         </View>
-      </View>
+      </KeyboardLift>
     </Modal>
   );
 }
