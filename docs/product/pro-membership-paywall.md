@@ -177,10 +177,23 @@ Configuration audit, 30 November:
   Review notes were saved for both products. Both currently report MISSING_METADATA:
   no subscription review screenshot is attached. Use the actual approved card from
   the next build, not a mockup, before submitting the subscriptions with that build.
-- Apple production and sandbox subscription status notification URLs are currently
-  empty; connect RevenueCat's designated endpoint before purchase lifecycle testing.
+- Apple production and sandbox subscription status notification URLs were connected
+  to RevenueCat using V2 on 30 November. Apple test notifications succeeded in both
+  environments and RevenueCat displays the receipt time. Purchase lifecycle tests
+  remain pending.
 - PostHog integration is saved Active with EU routing; delivery and analytics opt-out
   coverage require purchase testing. Do not confuse saved configuration with verified
   transactions.
 - Backend `private.pro_rollout.enforced=false` was verified live. Payments remain off.
 - No new native build or subscription review submission was started.
+
+### TestFlight-only checkout preparation, 30 November
+
+The `testflight-payments` profile enables checkout in a testing binary without
+changing the normal TestFlight/web defaults or activating server-wide quotas.
+Sandbox verification can be allowed for named server-configured user IDs using
+`PRO_SANDBOX_TEST_USER_IDS`; ordinary users still cannot grant themselves paid
+access. Keep `PRO_ALLOW_SANDBOX=false` on the shared backend. The selected test
+account is a normal member; admin accounts do not show purchase controls.
+See `docs/operations/testflight-2026-11-30.md` for the device test and screenshot
+checklist. No purchase is considered tested merely because configuration saved.

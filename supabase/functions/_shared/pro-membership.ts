@@ -1,4 +1,5 @@
 import { admin } from "./http.ts";
+import { acceptsSandboxMembership } from "./sandbox-membership.js";
 type Service = ReturnType<typeof admin>;
 type MemberClient = {
   rpc: (name: string) => PromiseLike<{ data: any; error: any }>;
@@ -78,7 +79,11 @@ export async function syncMembership(service: Service, user: string) {
     Number.isFinite(until) &&
     until > Date.now() &&
     !subscription?.refunded_at &&
-    (!sandbox || Deno.env.get("PRO_ALLOW_SANDBOX") === "true");
+    (!sandbox || acceptsSandboxMembership(
+      user,
+      Deno.env.get("PRO_ALLOW_SANDBOX"),
+      Deno.env.get("PRO_SANDBOX_TEST_USER_IDS"),
+    ));
   const source = Date.parse(data.request_date ?? "");
   if (!Number.isFinite(source)) throw Error("invalid_billing_snapshot");
   const { error } = await service.rpc("sync_pro_entitlement", {
