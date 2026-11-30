@@ -3,8 +3,15 @@
 ## Scope
 
 Test the current app with payments and membership allowance enforcement OFF.
-Do not treat this build as a ready-to-sell subscription release. Do not start
-another build automatically; Jessica requested a readiness check first.
+Do not treat this build as a ready-to-sell subscription release. Jessica
+authorized TestFlight-only checkout testing after the readiness check.
+
+Use the explicit `testflight-payments` build/submit profile for that test. It
+inherits the existing TestFlight identity and signing configuration and enables
+checkout only in that binary. Normal TestFlight, production and web defaults
+are unchanged. Do not submit this test build to public App Review automatically.
+Server-wide membership enforcement stays off, so allowance counts and store
+entitlements can be inspected, but live quota rejection is not yet exercised.
 
 ## Verified before building
 
@@ -41,11 +48,18 @@ another build automatically; Jessica requested a readiness check first.
 - Filled the previously empty privacyPolicyUrl in release/readiness.json.
   Other legal/device review flags are not automatically ticked: several are old
   release gates that still require current evidence, not build-configuration errors.
-- App Store privacy label inspected: Product Interaction, User ID, Device ID and
-  Sensitive Info are declared linked to identity, but Analytics is absent from
-  their stated purposes. Prepare/review those purposes before submitting this update.
-  Add/review Purchase History for the release that enables subscriptions. No
-  privacy attestation was published during this audit.
+- Updated and published the App Store privacy label on 30 November 2026:
+  Product Interaction, User ID, Device ID and Sensitive Info now include Analytics.
+  Verified the product-page preview classifies them as linked to identity, with
+  no advertising/tracking use. Existing functionality/personalization purposes
+  were preserved.
+- Purchase History added and published on 30 November 2026 at Jessica's request:
+  App Functionality and Analytics, linked to identity, no tracking. Verified
+  Purchases appears in the product-page preview under Data Linked to You.
+- Rechecked current GitHub main: #285 is the latest merge and its Cloudflare
+  checks passed. Live gathering-token v13, llm-journey v29, bible-study v8,
+  membership-sync v2 and revenuecat-webhook v2 are ACTIVE. Server enforcement
+  remains false; moderator sending and reply-cache cleanup cron jobs are active.
 
 ## Test on iPhone after installing
 
@@ -76,7 +90,10 @@ another build automatically; Jessica requested a readiness check first.
 - [ ] Use the actual final paywall screenshot as the review screenshot for both
       Apple products (currently MISSING_METADATA). Localizations and review notes
       are saved. First subscriptions must be submitted with the app update.
-- [ ] Connect Apple production/sandbox status notification URLs to RevenueCat.
+- [x] Connected both Apple status notification URLs to RevenueCat using V2 on
+      30 November. Apple test-notification results report SUCCESS for production
+      and sandbox; RevenueCat displays the receipt time. This is a connection
+      test, not a purchase/renewal test.
 - [ ] Complete sandbox purchases, restore, cancellation, expiry/refund, account
       switch and two-device checks; current verified setup is not a purchase test.
 - [ ] Ensure server-side RevenueCat → PostHog events respect the analytics opt-out;
@@ -86,9 +103,34 @@ another build automatically; Jessica requested a readiness check first.
       approved. No redeemable code exists. Do not advertise redemption as live.
 - [ ] Verify discounted annual offer redemption and regular renewal terms after
       approval; never promise a code discount on the ordinary Subscribe route.
-- [ ] Review/publish updated Apple privacy purposes and Purchase History as needed.
+- [x] Publish and verify the current Apple analytics privacy purposes.
+- [x] Add, publish and verify Purchase History with linked functionality/analytics use.
 - [ ] Recheck Small Business approval/effective date; do not assume the 15% fee.
 - [ ] Enable client billing and server quotas only with Jessica's launch approval
       after the approved version and tested purchases are available.
 
-No new EAS build or App Store submission was started by this audit.
+## TestFlight purchase test
+
+- General sandbox entitlement acceptance remains disabled. The backend setting
+  `PRO_SANDBOX_TEST_USER_IDS` permits only the selected regular-member account
+  to receive Pro from verified sandbox purchases. Test account identifiers stay
+  out of Git. Clearing the setting revokes future sandbox verification.
+- Sign in using the selected Apple account, open Profile → Membership and choose
+  a plan. Complete only the TestFlight sandbox purchase, then verify Membership
+  shows Pro, restore on a second device and test cancellation/expiry. Keep the
+  live App Store installation separate from the test.
+- After installing, capture the real upgrade card and attach it to both Apple
+  subscription review records. They currently have descriptions/review notes
+  in all four languages but no review screenshots.
+- Test both plans; a repeat test purchase may not be trial eligible. Inspect the
+  Apple purchase sheet for current trial and renewal terms. The annual offer-code
+  campaign still cannot issue codes until Apple approves the subscription.
+- Record actual purchase/webhook/restore results before considering billing live.
+- This preparation passed all 313 mobile tests, TypeScript, ESLint, inherited
+  EAS build/submit profile validation and both app/widget signing-profile checks.
+  Expo reports two free iOS builds remaining in the cycle ending 1 December.
+- Deployed `membership-sync` and `revenuecat-webhook` v4 with the sandbox tester
+  restriction. RevenueCat's authenticated TEST event received HTTP 200 from the
+  Supabase webhook. Server-wide enforcement was rechecked false. Four membership
+  database regression tests also passed. Actual purchase/restore still needs the
+  tester's device.

@@ -37,3 +37,12 @@ test('TestFlight profile targets the existing app and keeps the production relea
   assert.equal(eas.build.production.env.RELEASE_BUILD,'true');
   assert.equal(eas.submit.testflight.ios.ascAppId,'6833897169');
 });
+
+test('purchase testing is an explicit profile without activating normal builds', () => {
+  const eas=JSON.parse(readFileSync(new URL('../eas.json',import.meta.url),'utf8'));
+  assert.equal(eas.build['testflight-payments'].extends,'testflight');
+  assert.equal(eas.build['testflight-payments'].env.EXPO_PUBLIC_PRO_BILLING_ENABLED,'true');
+  assert.notEqual(eas.build.testflight.env.EXPO_PUBLIC_PRO_BILLING_ENABLED,'true');
+  assert.notEqual(eas.build.production.env.EXPO_PUBLIC_PRO_BILLING_ENABLED,'true');
+  assert.equal(eas.submit['testflight-payments'].extends,'testflight');
+});

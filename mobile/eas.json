@@ -42,6 +42,12 @@
         "EXPO_PUBLIC_APPLE_SIGN_IN_ENABLED": "true"
       }
     },
+    "testflight-payments": {
+      "extends": "testflight",
+      "env": {
+        "EXPO_PUBLIC_PRO_BILLING_ENABLED": "true"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "node": "24.22.2",
@@ -56,6 +62,9 @@
         "ascAppId": "6833897169",
         "appleTeamId": "G33RFPTNBA"
       }
+    },
+    "testflight-payments": {
+      "extends": "testflight"
     },
     "production": {}
   }
