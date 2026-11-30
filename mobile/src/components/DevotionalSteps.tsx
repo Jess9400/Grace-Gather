@@ -1,8 +1,7 @@
-import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "./quiet-ui";
 
-/** Four readable stages, with a clear current step and room for larger text. */
+/** A quiet progress line; the reading itself gets the prominent stage title. */
 export default function DevotionalSteps({
   labels,
   current,
@@ -15,63 +14,59 @@ export default function DevotionalSteps({
   onChoose?: (index: number) => void;
 }) {
   return (
-    <View style={s.steps}>
-      {labels.map((label, index) => (
-        <Pressable
-          key={label}
-          accessibilityRole={onChoose ? "button" : "text"}
-          accessibilityLabel={`${index + 1}. ${label}`}
-          accessibilityState={{
-            selected: current === index,
-            disabled: !onChoose,
-          }}
-          disabled={!onChoose}
-          onPress={() => onChoose?.(index)}
-          style={[s.step, current === index && s.current]}
-        >
-          <View style={[s.number, current === index && s.numberOn]}>
-            {completed.includes(index) ? (
-              <Ionicons
-                name="checkmark"
-                size={16}
-                color={current === index ? colors.paper : colors.goldInk}
-              />
-            ) : (
-              <Text style={[s.numberText, current === index && s.numberTextOn]}>
-                {index + 1}
-              </Text>
-            )}
-          </View>
-          <Text style={[s.label, current === index && s.labelOn]}>{label}</Text>
-        </Pressable>
-      ))}
+    <View
+      style={s.steps}
+      accessible={!onChoose}
+      accessibilityLabel={
+        !onChoose ? `${current + 1}. ${labels[current]}` : undefined
+      }
+    >
+      {labels.map((label, index) =>
+        onChoose ? (
+          <Pressable
+            key={label}
+            accessibilityRole="button"
+            accessibilityLabel={`${index + 1}. ${label}`}
+            accessibilityState={{ selected: current === index }}
+            onPress={() => onChoose(index)}
+            style={s.link}
+          >
+            <Text
+              style={[
+                s.label,
+                (current === index || completed.includes(index)) && s.active,
+              ]}
+            >
+              {label}
+              {completed.includes(index) ? " ✓" : ""}
+            </Text>
+            <View
+              style={[
+                s.segment,
+                (current === index || completed.includes(index)) && s.segmentOn,
+              ]}
+            />
+          </Pressable>
+        ) : (
+          <View
+            key={label}
+            style={[
+              s.segment,
+              s.grow,
+              (index <= current || completed.includes(index)) && s.segmentOn,
+            ]}
+          />
+        ),
+      )}
     </View>
   );
 }
 const s = StyleSheet.create({
-  steps: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  step: {
-    flexBasis: "45%",
-    flexGrow: 1,
-    minHeight: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    padding: 9,
-    borderRadius: 12,
-  },
-  current: { backgroundColor: colors.pale },
-  number: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.white,
-  },
-  numberOn: { backgroundColor: colors.goldInk },
-  numberText: { fontSize: 14, color: colors.muted },
-  numberTextOn: { color: colors.paper, fontWeight: "600" },
-  label: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.muted },
-  labelOn: { color: colors.ink, fontWeight: "600" },
+  steps: { flexDirection: "row", gap: 8, alignItems: "center" },
+  link: { flex: 1, minHeight: 44, justifyContent: "center", gap: 10 },
+  label: { color: colors.muted, fontSize: 14, textAlign: "center" },
+  active: { color: colors.goldInk },
+  grow: { flex: 1 },
+  segment: { height: 3, borderRadius: 2, backgroundColor: colors.line },
+  segmentOn: { backgroundColor: colors.gold },
 });

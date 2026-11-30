@@ -18,6 +18,7 @@ import {
   ActivityIndicator,
   Linking,
   AppState,
+  useWindowDimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../lib/state";
@@ -44,6 +45,8 @@ import {
 import copy from "../lib/membership-copy.json";
 import { colors, serif } from "./quiet-ui";
 export default function ProPaywall() {
+  const { width, fontScale } = useWindowDimensions();
+  const stackedPlans = width < 360 || fontScale > 1.3;
   const { profile } = useApp();
   const c = copy[profile.language];
   const billingEnabled = proBillingUIEnabled();
@@ -267,7 +270,7 @@ export default function ProPaywall() {
                 ) : (
                   view.showOffers && (
                     <>
-                      <View style={s.plans}>
+                      <View style={[s.plans, stackedPlans && s.plansStacked]}>
                         {plans.map((plan) => (
                           <Pressable
                             key={plan.id}
@@ -279,6 +282,13 @@ export default function ProPaywall() {
                             <Text style={s.planLabel}>
                               {plan.kind === "monthly" ? c.monthly : c.yearly}
                             </Text>
+                            <Text style={s.price}>{plan.trialEligible && plan.annualIntro ? plan.annualIntro.price : plan.price}</Text>
+                            <Text style={s.muted}>
+                              {plan.kind === "monthly"
+                                ? c.monthlyUnit
+                                : c.yearlyUnit}
+                            </Text>
+                            <View style={s.planOffer}>
                             {/* The yearly saving against monthly, unless this person
                                 gets the first-year offer, which has its own label. */}
                             {plan.kind === "yearly" &&
@@ -290,13 +300,8 @@ export default function ProPaywall() {
                                   </Text>
                                 </View>
                               )}
-                            <Text style={s.price}>{plan.trialEligible && plan.annualIntro ? plan.annualIntro.price : plan.price}</Text>
                             {plan.trialEligible && plan.annualIntro && <Text style={s.offer}>{annualIntroLabel(profile.language, plan.annualIntro.discountPercent)}</Text>}
-                            <Text style={s.muted}>
-                              {plan.kind === "monthly"
-                                ? c.monthlyUnit
-                                : c.yearlyUnit}
-                            </Text>
+                            </View>
                           </Pressable>
                         ))}
                       </View>
@@ -454,8 +459,10 @@ const s = StyleSheet.create({
   benefit: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
   benefitText: { color: colors.ink, fontSize: 15, lineHeight: 22, flex: 1 },
   plans: { flexDirection: "row", gap: 12 },
+  plansStacked: { flexDirection: "column" },
   plan: {
     flex: 1,
+    minWidth: 0,
     padding: 16,
     borderRadius: 18,
     borderWidth: 1,
@@ -473,7 +480,8 @@ const s = StyleSheet.create({
     paddingVertical: 3,
   },
   savingText: { color: colors.paper, fontSize: 11.5, fontWeight: "700" },
-  price: { color: colors.ink, fontSize: 22, fontWeight: "600" },
+  price: { color: colors.ink, fontSize: 22, lineHeight: 30, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  planOffer: { minHeight: 26, justifyContent: "flex-start", marginTop: 3 },
   offer: { color: colors.goldInk, fontSize: 12, fontWeight: "600" },
   muted: { color: colors.muted, fontSize: 12 },
   cta: {

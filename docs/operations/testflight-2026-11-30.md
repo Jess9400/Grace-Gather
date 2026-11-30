@@ -43,6 +43,24 @@
 
 ## Scope
 
+### Design corrections after #294
+
+- Restore the journal rules below each complete text line, with the same line
+  height and scroll offset as the native editor. Font scaling is applied once
+  to both the font and the ruled spacing; keep the existing keyboard viewport.
+- Replace the devotional tile grid with a quiet progress line. Give Pray and
+  Act prominent serif headings and keep their instructions in the main sheet.
+- Add a visible Shared reading entry above the progress dashboard, accepted
+  partner selectors for each plan, and Invite another person beside them.
+  Notes/comments stay scoped to the chosen pair, including within a plan.
+- Align price, billing period and offer rows on monthly/yearly cards. Put the
+  savings badge below the price and stack cards on narrow/large-text screens.
+  No price, trial, payment switch or membership allowance is changed.
+- Validation: 335 mobile tests, TypeScript and Expo lint pass. Browser checked
+  journal text against restored rules, devotional Pray, and the Shared reading
+  entrance. Native scroll/font alignment and real checkout still need the next
+  iPhone check; the prototype uses sample partners and sends no invitations.
+
 Test the current app with payments and membership allowance enforcement OFF.
 Do not treat this build as a ready-to-sell subscription release. Jessica
 authorized TestFlight-only checkout testing after the readiness check.

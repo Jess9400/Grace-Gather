@@ -15,6 +15,7 @@ import {
   Pressable,
   Text,
   ActivityIndicator,
+  ScrollView,
   StyleSheet,
 } from "react-native";
 import { Body, colors } from "./quiet-ui";
@@ -191,7 +192,7 @@ function Together({
         <View style={s.shade}>
           <View style={s.sheet}>
             <StudyHeader
-              title={c.readingTogether}
+              title={c.sharedReading}
               closeLabel={p.close}
               onClose={onClose}
             />
@@ -202,7 +203,7 @@ function Together({
                     <Button
                       secondary
                       icon="chevron-back"
-                      title={c.back}
+                      title={c.allSharedPlans}
                       onPress={() => {
                         setSelected(null);
                         setPrivateNotes(null);
@@ -231,27 +232,102 @@ function Together({
                     <Text style={s.planTitle}>
                       {p.planTitles[selected.plan]}
                     </Text>
-                    <View style={s.person}>
-                      <Ionicons
-                        name="people-outline"
-                        size={19}
-                        color={colors.goldInk}
-                      />
-                      <Text style={s.title}>{selected.name}</Text>
-                    </View>
+                    <Text style={s.gold}>{c.partnerLabel}</Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                    >
+                      <View style={s.partners}>
+                        {invites
+                          .filter(
+                            (row) =>
+                              row.plan === selected.plan &&
+                              row.status === "accepted",
+                          )
+                          .map((row) => (
+                            <Pressable
+                              key={row.id}
+                              accessibilityRole="button"
+                              accessibilityState={{
+                                selected: row.id === selected.id,
+                              }}
+                              onPress={() => void run(() => open(row))}
+                              disabled={busy}
+                              style={[
+                                s.partner,
+                                row.id === selected.id && s.partnerSelected,
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  s.partnerText,
+                                  row.id === selected.id &&
+                                    s.partnerTextSelected,
+                                ]}
+                              >
+                                {row.name}
+                              </Text>
+                            </Pressable>
+                          ))}
+                      </View>
+                    </ScrollView>
+                    <Button
+                      secondary
+                      icon="person-add-outline"
+                      title={c.inviteAnother}
+                      onPress={() => setInviteOpen(!inviteOpen)}
+                    />
+                    {inviteOpen && (
+                      <View style={s.inviteList}>
+                        <Body small>{c.invitePlanHint}</Body>
+                        {availablePeers.map((peer) => (
+                          <View key={peer.id} style={s.person}>
+                            <Text style={[s.title, { flex: 1 }]}>
+                              {peer.name}
+                            </Text>
+                            <Button
+                              secondary
+                              title={c.inviteAction}
+                              disabled={busy}
+                              onPress={() => invitePeer(peer)}
+                            />
+                          </View>
+                        ))}
+                        {!availablePeers.length && !friendsUnavailable && (
+                          <Body small>
+                            {peers.length ? c.noMorePartners : c.friendsEmpty}
+                          </Body>
+                        )}
+                      </View>
+                    )}
+                    <Body small>
+                      {c.roomPrivacy.replace("{name}", selected.name)}
+                    </Body>
                   </View>
-                  <Button
-                    secondary
-                    icon="book-outline"
-                    title={p.continue}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={p.continue}
                     onPress={() => onReadPlan(selected.plan)}
-                  />
+                    style={s.continueRow}
+                  >
+                    <Ionicons
+                      name="book-outline"
+                      size={18}
+                      color={colors.goldInk}
+                    />
+                    <Text style={[s.text, { flex: 1 }]}>{p.continue}</Text>
+                    <Ionicons
+                      name="arrow-forward"
+                      size={18}
+                      color={colors.goldInk}
+                    />
+                  </Pressable>
                   <View style={s.toolbar}>
                     <Text style={s.title}>{c.sharedNotes}</Text>
                     <Button
                       secondary
                       icon="add"
-                      title={c.share}
+                      title={c.shareNoteAction}
                       disabled={busy}
                       onPress={() =>
                         void run(async () =>
@@ -268,12 +344,20 @@ function Together({
                   </View>
                   {notes.map((note) => (
                     <View key={note.id} style={s.note}>
-                      <Text style={s.gold}>
-                        {note.reference} · {note.name}
-                      </Text>
+                      <View style={s.authorRow}>
+                        <View style={s.noteAvatar}>
+                          <Text style={s.gold}>
+                            {Array.from(note.name.trim())[0] ?? "?"}
+                          </Text>
+                        </View>
+                        <View style={{ flex: 1, gap: 3 }}>
+                          <Text style={s.noteAuthor}>{note.name}</Text>
+                          <Text style={s.gold}>{note.reference}</Text>
+                        </View>
+                      </View>
                       <Body>{note.body}</Body>
                       <SharedNoteThread
-                        key={note.id}
+                        key={`${selected.id}:${note.id}`}
                         note={note}
                         onUnshare={
                           note.mine
@@ -335,33 +419,6 @@ function Together({
                     <View style={s.inviteList}>
                       <Button
                         secondary
-                        icon="person-add-outline"
-                        title={c.invite}
-                        onPress={() => setInviteOpen(!inviteOpen)}
-                      />
-                      {inviteOpen && (
-                        <View style={s.inviteList}>
-                          <Body small>{c.separatePartner}</Body>
-                          {availablePeers.map((peer) => (
-                            <View key={peer.id} style={s.person}>
-                              <Text style={[s.title, { flex: 1 }]}>
-                                {peer.name}
-                              </Text>
-                              <Button
-                                secondary
-                                title={c.inviteAction}
-                                disabled={busy}
-                                onPress={() => invitePeer(peer)}
-                              />
-                            </View>
-                          ))}
-                          {!availablePeers.length && (
-                            <Body small>{c.noMorePartners}</Body>
-                          )}
-                        </View>
-                      )}
-                      <Button
-                        secondary
                         title={c.leave}
                         disabled={busy}
                         onPress={() => setLeaving(true)}
@@ -397,7 +454,7 @@ function Together({
                 </>
               ) : (
                 <>
-                  <Body small>{c.consent}</Body>
+                  <Body small>{c.invitePlanHint}</Body>
                   {invites
                     .filter((invite) => plan === null || invite.plan === plan)
                     .map((invite) => (
@@ -431,7 +488,8 @@ function Together({
                         {invite.status === "accepted" ? (
                           <Button
                             secondary
-                            title={c.sharedNotes}
+                            title={c.openSharedNotes}
+                            icon="chatbubbles-outline"
                             disabled={busy}
                             onPress={() => void run(() => open(invite))}
                           />
@@ -494,7 +552,8 @@ function Together({
                       {onChoosePlan && (
                         <Button
                           secondary
-                          title={c.choosePlan}
+                          icon="person-add-outline"
+                          title={c.inviteAnother}
                           onPress={onChoosePlan}
                         />
                       )}
@@ -502,7 +561,7 @@ function Together({
                   )}
                   {plan !== null && availablePeers.length > 0 && (
                     <>
-                      <Text style={s.title}>{c.invite}</Text>
+                      <Text style={s.title}>{c.inviteAnother}</Text>
                       {availablePeers.map((peer) => (
                         <View key={peer.id} style={s.person}>
                           <View style={s.personIcon}>
@@ -573,7 +632,39 @@ const s = StyleSheet.create({
     padding: 20,
   },
   content: { paddingVertical: 12, gap: 18 },
-  roomIdentity: { gap: 6 },
+  roomIdentity: { gap: 12 },
+  continueRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 52,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+  },
+  authorRow: { flexDirection: "row", alignItems: "center", gap: 9 },
+  noteAvatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.pale,
+  },
+  noteAuthor: { color: colors.ink, fontSize: 14, fontWeight: "600" },
+  partners: { flexDirection: "row", gap: 8 },
+  partner: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 22,
+    backgroundColor: colors.white,
+    justifyContent: "center",
+  },
+  partnerSelected: { backgroundColor: colors.green },
+  partnerText: { fontSize: 16, color: colors.ink },
+  partnerTextSelected: { color: colors.paper, fontWeight: "600" },
   planTitle: {
     color: colors.ink,
     fontSize: 22,

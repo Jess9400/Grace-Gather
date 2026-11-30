@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { View, Pressable, Text } from "react-native";
+import { View, Pressable, Text, ScrollView } from "react-native";
 import { Body, colors } from "./quiet-ui";
 import { StudyAction } from "./StudyControls";
 import SharedNoteThread from "./SharedNoteThread";
@@ -9,6 +9,7 @@ import {
   type SharedStudyNote,
 } from "../lib/study-notebook";
 import { collaborationCopy } from "../lib/study-collaboration-copy";
+import workspace from "../lib/study-workspace-copy.json";
 import type { Language } from "../lib/content";
 export default function PlanSharedNotes({
   plan,
@@ -26,6 +27,8 @@ export default function PlanSharedNotes({
   onManage?: () => void;
 }) {
   const c = collaborationCopy(language);
+  const w = workspace[language];
+  const [partner, setPartner] = useState<string | null>(null);
   const [invites, setInvites] = useState<PlanInvite[]>([]),
     [notes, setNotes] = useState<(SharedStudyNote & { invitation: string })[]>(
       [],
@@ -46,6 +49,9 @@ export default function PlanSharedNotes({
       ),
     );
     setInvites(accepted);
+    setPartner((old) =>
+      accepted.some((i) => i.id === old) ? old : (accepted[0]?.id ?? null),
+    );
     setNotes(shared.flat());
   }, [plan]);
   useEffect(() => {
@@ -73,6 +79,7 @@ export default function PlanSharedNotes({
       setBusy(false);
     }
   }
+  const partnerNotes = notes.filter((note) => note.invitation === partner);
   return (
     <View style={{ gap: 14 }}>
       <Pressable
@@ -88,32 +95,76 @@ export default function PlanSharedNotes({
       >
         <Text style={{ color: colors.goldInk, fontWeight: "600" }}>
           {c.shared}
-          {notes.length ? ` · ${notes.length}` : ""}
+          {partnerNotes.length ? ` · ${partnerNotes.length}` : ""}
         </Text>
         <Text style={{ color: colors.muted }}>{expanded ? "⌃" : "⌄"}</Text>
       </Pressable>
       {expanded && (
         <>
           {onManage && (
-            <StudyAction secondary title={c.invitation} onPress={onManage} />
+            <StudyAction
+              secondary
+              icon="people-outline"
+              title={w.sharedReading}
+              onPress={onManage}
+            />
+          )}
+          {invites.length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                {invites.map((invite) => (
+                  <Pressable
+                    key={invite.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: partner === invite.id }}
+                    onPress={() => {
+                      setPartner(invite.id);
+                      setSaved(false);
+                    }}
+                    style={{
+                      minHeight: 44,
+                      justifyContent: "center",
+                      paddingHorizontal: 16,
+                      borderRadius: 22,
+                      backgroundColor:
+                        partner === invite.id ? colors.green : colors.white,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color:
+                          partner === invite.id ? colors.paper : colors.ink,
+                      }}
+                    >
+                      {invite.name}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </ScrollView>
           )}
           <Body small>
             {reference} · {c.private}
           </Body>
-          {!notes.length && <Body small>{c.noShared}</Body>}
-          {invites.map((i) => (
-            <StudyAction
-              key={i.id}
-              secondary
-              title={`${c.share} · ${i.name}`}
-              loading={busy}
-              onPress={() => void share(i)}
-            />
-          ))}
+          {!partnerNotes.length && <Body small>{c.noShared}</Body>}
+          {invites
+            .filter((i) => i.id === partner)
+            .map((i) => (
+              <StudyAction
+                key={i.id}
+                secondary
+                title={`${c.share} · ${i.name}`}
+                loading={busy}
+                onPress={() => void share(i)}
+              />
+            ))}
           {saved && <Body small>{c.saved}</Body>}
           {error && <Body small>{c.error}</Body>}
-          {notes.map((n) => (
-            <View key={n.id} style={{ gap: 10, paddingVertical: 14 }}>
+          {partnerNotes.map((n) => (
+            <View
+              key={`${n.invitation}:${n.id}`}
+              style={{ gap: 10, paddingVertical: 14 }}
+            >
               <Body small>
                 {n.reference} · {n.name}
               </Body>

@@ -211,10 +211,7 @@ export default function StudyWorkspace() {
       if (!together)
         studyNotebook<PlanInvite[]>("invitations")
           .then((rows) => {
-            if (live)
-              setInvitations(
-                rows.filter((row) => row.status === "pending" && !row.outgoing),
-              );
+            if (live) setInvitations(rows);
           })
           .catch(() => {});
       return () => {
@@ -743,22 +740,24 @@ export default function StudyWorkspace() {
             onFinished={() => saveToday([0, 1, 2], true)}
             onReadCount={setDailyCompleted}
           />
-          {invitations.map((invite) => (
-            <Card key={invite.id}>
-              <Text style={s.gold}>{n.readingTogether}</Text>
-              <Text style={s.title}>
-                {n.invitedYou
-                  .replace("{name}", invite.name)
-                  .replace("{plan}", c.planTitles[invite.plan] ?? "")}
-              </Text>
-              <Button
-                title={n.seeInvitation}
-                onPress={() => {
-                  void requireProAction(() => setTogether({ plan: null }));
-                }}
-              />
-            </Card>
-          ))}
+          {invitations
+            .filter((invite) => invite.status === "pending" && !invite.outgoing)
+            .map((invite) => (
+              <Card key={invite.id}>
+                <Text style={s.gold}>{n.readingTogether}</Text>
+                <Text style={s.title}>
+                  {n.invitedYou
+                    .replace("{name}", invite.name)
+                    .replace("{plan}", c.planTitles[invite.plan] ?? "")}
+                </Text>
+                <Button
+                  title={n.seeInvitation}
+                  onPress={() => {
+                    void requireProAction(() => setTogether({ plan: null }));
+                  }}
+                />
+              </Card>
+            ))}
           {!progressReady && <ActivityIndicator color={colors.goldInk} />}
           {progressReady &&
             (progress.started ?? (active !== null ? [active] : []))
@@ -840,6 +839,42 @@ export default function StudyWorkspace() {
               ))}
             </Card>
           )}
+          <View style={s.list}>
+            <StudyLink
+              title={n.myNotes}
+              icon="document-text-outline"
+              onPress={() => setNotebook(true)}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={n.sharedReading}
+              onPress={() =>
+                void requireProAction(() => setTogether({ plan: null }))
+              }
+              style={s.sharedEntry}
+            >
+              <Ionicons
+                name="people-outline"
+                size={24}
+                color={colors.goldInk}
+              />
+              <View style={s.grow}>
+                <Text style={s.title}>{n.sharedReading}</Text>
+                <Text style={s.small}>
+                  {invitations.some((i) => i.status === "accepted")
+                    ? [
+                        ...new Set(
+                          invitations
+                            .filter((i) => i.status === "accepted")
+                            .map((i) => i.name),
+                        ),
+                      ].join(" · ")
+                    : n.sharedReadingHint}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+            </Pressable>
+          </View>
           {quietDays.length > 0 && (
             <View
               style={s.weekRow}
@@ -891,20 +926,6 @@ export default function StudyWorkspace() {
               </View>
             </>
           )}
-          <View style={s.list}>
-            <StudyLink
-              title={n.myNotes}
-              icon="document-text-outline"
-              onPress={() => setNotebook(true)}
-            />
-            <StudyLink
-              title={n.readingTogether}
-              icon="people-outline"
-              onPress={() => {
-                void requireProAction(() => setTogether({ plan: null }));
-              }}
-            />
-          </View>
         </>
       )}
       {tab === 1 && (
@@ -1248,11 +1269,9 @@ export default function StudyWorkspace() {
                     {devStep === 2 && <Text style={s.prayer}>{daily[2]}</Text>}
                     {devStep === 3 && (
                       <>
-                        <Card>
-                          <Text style={s.actionText}>
-                            {c.devotionalActions[devotionalIndex]}
-                          </Text>
-                        </Card>
+                        <Text style={s.actionText}>
+                          {c.devotionalActions[devotionalIndex]}
+                        </Text>
                         <Body small>{c.originalDevotional}</Body>
                       </>
                     )}
@@ -1346,6 +1365,7 @@ export default function StudyWorkspace() {
                           onSaved={() => setNoteRevision((n) => n + 1)}
                         />
                         <PlanSharedNotes
+                          key={detail}
                           onManage={() => {
                             const plan = detail;
                             close();
@@ -1558,10 +1578,18 @@ export default function StudyWorkspace() {
   );
 }
 const s = StyleSheet.create({
+  sharedEntry: {
+    flexDirection: "row",
+    gap: 14,
+    alignItems: "center",
+    paddingVertical: 18,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+  },
   devotionalStageTitle: {
     color: colors.ink,
-    fontSize: 25,
-    lineHeight: 33,
+    fontSize: 32,
+    lineHeight: 40,
     fontFamily: serif,
   },
   titleRow: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
