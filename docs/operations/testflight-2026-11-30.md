@@ -279,3 +279,24 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
 - From the author's note options, turn it into a public discussion draft; verify private comments are absent and do not publish test content.
 - Leave the group and confirm access is revoked. If its creator leaves, confirm the warning explains that the group closes for everyone. The original private notebook notes remain.
 - Confirm invitation/acceptance/comment notices and actual iPhone push delivery. Database tests verify eligibility, not a physical notification banner.
+
+## Reading-plan grouping and notebook scope — 1 December
+
+- Read Together lists each plan once, with participants beneath it, including
+  pending participants. Opening a plan preserves its accepted groups and older
+  private conversations; existing one-to-one notes are not silently disclosed
+  to other readers. Further invitations reuse the owner's accepted group for
+  that plan. When starting a new group from older private readings, accepted
+  friends are preselected; sending and each recipient's acceptance remain explicit.
+- My study notebook contains All, Personal study, Devotionals and Reading plans.
+  It lists only the account's original notes. Shared notes and comments live
+  in Read Together; sharing a notebook note opens the selected reading's Shared
+  notes view. Existing shared-comment notification links open that view too.
+- TypeScript, Expo lint and 341 mobile tests pass. Signed-in browser checks
+  confirm Ruth appears once with Taya and Jay, pending invitations remain visible,
+  the notebook has no Shared notes tab, and its share audience chooser still works.
+  No real invitation, note sharing or comment was submitted during browser checks.
+- No database migration or Edge Function deployment is needed for this change.
+- Next TestFlight: verify sharing into one accepted group, comments from two other
+  members, a shared-comment notification opening Read Together, and continued
+  isolation of older private conversations. No new native build was created here.

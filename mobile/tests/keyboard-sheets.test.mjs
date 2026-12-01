@@ -21,7 +21,7 @@ test("every pop-up sheet with a text field rises above the iPhone keyboard", () 
     const text = read(file);
     return /<Modal\b/.test(text) && typing.test(text);
   });
-  // Read Together is now invitations only; its note editor lives in the notebook.
+  // Read Together embeds private comment fields; note editing stays in the notebook.
   assert.ok(sheets.length >= 7, sheets.join(", "));
   for (const file of sheets) {
     const text = read(file);
