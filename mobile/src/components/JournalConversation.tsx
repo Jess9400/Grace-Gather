@@ -1,5 +1,5 @@
 import { upgradeForError } from "../lib/membership";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -14,8 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ComponentRef, ReactNode } from "react";
 import { router } from "expo-router";
 import { randomUUID } from "expo-crypto";
-import PreviewDialog from "./PreviewDialog";
-import { Screen, Notice, colors, Subheading, Button } from "./quiet-ui";
+import { Screen, Notice, colors } from "./quiet-ui";
 import { TextAction } from "./CommunityControls";
 import { useApp } from "../lib/state";
 import { backend } from "../lib/backend";
@@ -53,18 +52,20 @@ export default function JournalConversation({
   const [focused, setFocused] = useState(false);
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [permissionOpen, setPermissionOpen] = useState(false);
-  const [feedback, setFeedback] = useState(false);
+  // "Amen · close my journal": a short goodbye, then Home.
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (!closing) return;
+    // The same way the top bar's Home button goes Home, wherever the entry
+    // was opened from.
+    const timer = setTimeout(() => router.navigate("/(tabs)"), 1600);
+    return () => clearTimeout(timer);
+  }, [closing]);
   const [open, setOpen] = useState(false);
   const [olderOpen, setOlderOpen] = useState(false);
   const [scrollKey, setScrollKey] = useState<string>();
   const lock = useRef(false);
   const composerRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const resumeChat = useRef(false);
-  function focusChat() {
-    if (!resumeChat.current) return;
-    resumeChat.current = false;
-    composerRef.current?.focus();
-  }
   const lang = profile.language,
     messages = entry.conversation ?? [];
   const pending = messages.at(-1)?.role === "user";
@@ -226,7 +227,9 @@ export default function JournalConversation({
             value={text}
             onChangeText={setText}
             onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
+            // The page below the box (the help line) returns a moment after
+            // leaving it, so a tap on "Amen" lands before anything moves.
+            onBlur={() => setTimeout(() => setFocused(false), 250)}
             editable={!busy && !pending && !full}
             style={s.input}
           />
@@ -298,31 +301,30 @@ export default function JournalConversation({
           }}
         />
       )}
+      {/* The way to finish sits where people are when they are done. Hidden
+          while a message is typed but not sent, so nothing is lost. */}
+      {closing ? (
+        <Text accessibilityLiveRegion="polite" style={s.goodbye}>
+          {chatCopy(lang, "goInPeace")}
+        </Text>
+      ) : (
+        !text.trim() &&
+        !busy && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setClosing(true)}
+            style={({ pressed }) => [s.amen, pressed && { opacity: 0.6 }]}
+          >
+            <Text style={s.amenText}>{chatCopy(lang, "amen")}</Text>
+          </Pressable>
+        )
+      )}
     </View>
   );
   return (
     <Screen back home keyboard scrollToEndKey={scrollKey}>
       <JournalAIPermissionDialog visible={permissionOpen} onClose={() => setPermissionOpen(false)} onAllowed={(next) => { setPermissionOpen(false); void send(next); }} />
       {children}
-      {!entry.safety && (
-        <>
-          <TextAction title={chatCopy(lang, "helped")} onPress={() => setFeedback(true)} />
-          <PreviewDialog onDismiss={focusChat} visible={feedback} onClose={() => setFeedback(false)} closeLabel={chatCopy(lang, "close")}>
-            <Subheading>{chatCopy(lang, "helped")}</Subheading>
-            <Button title={chatCopy(lang, "homeAfter")} onPress={() => {
-              setFeedback(false);
-              router.dismissTo("/(tabs)");
-            }} />
-            <TextAction title={chatCopy(lang, "open")} onPress={() => {
-              setFeedback(false);
-              resumeChat.current = true;
-              setOpen(true);
-              setScrollKey(randomUUID());
-              if (Platform.OS !== "ios") requestAnimationFrame(focusChat);
-            }} />
-          </PreviewDialog>
-        </>
-      )}
       {messages.length > 0 && (
         <View style={s.conversation}>
           <Pressable
@@ -462,6 +464,22 @@ const s = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   metaRow: { flexDirection: "row", alignItems: "center", paddingLeft: 8 },
+  amen: {
+    alignSelf: "center",
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    marginTop: 4,
+  },
+  amenText: { fontSize: 15, fontWeight: "600", color: colors.goldInk },
+  goodbye: {
+    alignSelf: "center",
+    textAlign: "center",
+    marginTop: 8,
+    fontSize: 16,
+    lineHeight: 24,
+    color: colors.ink,
+  },
   meta: { fontSize: 12, lineHeight: 18, color: colors.muted },
   info: {
     minWidth: 44,

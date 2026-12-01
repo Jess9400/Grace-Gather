@@ -1,18 +1,23 @@
 import type { Language } from "./content";
 const words = {
-  helped: ["Did this help?", "Isso ajudou?", "¿Te ayudó?", "Вам это помогло?"],
-  homeAfter: ["Yes, back to Home", "Sim, voltar ao início", "Sí, volver al inicio", "Да, на главную"],
+  // The gentle way to finish: under the message box, then Home.
+  amen: [
+    "Amen · close my journal",
+    "Amém · fechar meu diário",
+    "Amén · cerrar mi diario",
+    "Аминь · закрыть дневник",
+  ],
+  goInPeace: [
+    "Your words are kept. Go in peace.",
+    "Suas palavras estão guardadas. Vá em paz.",
+    "Tus palabras están guardadas. Ve en paz.",
+    "Ваши слова сохранены. Идите с миром.",
+  ],
   prompt: [
     "Did this help, or would you like to keep talking?",
     "Isso ajudou ou você gostaria de continuar conversando?",
     "¿Te ayudó o te gustaría seguir hablando?",
     "Это помогло? Хотите поговорить ещё?",
-  ],
-  open: [
-    "Continue talking",
-    "Continuar conversando",
-    "Seguir hablando",
-    "Продолжить разговор",
   ],
   reflection: [
     "Your reflection",
@@ -31,12 +36,6 @@ const words = {
     "A resposta está demorando mais que o normal. Sua mensagem foi salva. Tente novamente em breve.",
     "La respuesta está tardando más de lo habitual. Tu mensaje está guardado. Inténtalo de nuevo en un momento.",
     "Ответ готовится дольше обычного. Сообщение сохранено. Попробуйте чуть позже.",
-  ],
-  close: [
-    "Close conversation",
-    "Fechar conversa",
-    "Cerrar conversación",
-    "Закрыть разговор",
   ],
   intro: [
     "What felt missing, or what is still on your heart?",
