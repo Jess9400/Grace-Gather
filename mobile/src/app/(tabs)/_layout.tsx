@@ -35,6 +35,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Keep the same icon-over-label layout on phones, tablets and web.
+        tabBarLabelPosition: "below-icon",
         // One dark espresso tab bar across the church and its rooms, so moving
         // between them never flips the chrome.
         tabBarActiveTintColor: "#FFF8E9",

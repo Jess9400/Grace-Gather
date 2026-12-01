@@ -12,19 +12,30 @@ export type ActivityItem = {
   is_read: boolean;
   /** The friend's public name, on friend notices. */
   name?: string;
+  plan?: number;
+  event?: "invited" | "accepted" | "comment";
 };
 
 type Snapshot = {
-  data: { items?: ActivityItem[]; unread?: number; pendingModeration?: number } | null;
+  data: {
+    items?: ActivityItem[];
+    unread?: number;
+    pendingModeration?: number;
+  } | null;
   error: { code?: string } | null;
 };
-// The newest snapshot the server has: v3 adds friend notices, and an older
-// server answers PGRST202 (no such function) for it.
+// v4 adds reading activity context. An older server answers PGRST202
+// for an unknown function; do not mask other failures as an empty inbox.
 export async function activitySnapshot(db: {
   rpc: (name: string) => PromiseLike<Snapshot>;
 }): Promise<Snapshot> {
   let result: Snapshot = { data: null, error: null };
-  for (const name of ["activity_snapshot_v3", "activity_snapshot_v2", "activity_snapshot"]) {
+  for (const name of [
+    "activity_snapshot_v4",
+    "activity_snapshot_v3",
+    "activity_snapshot_v2",
+    "activity_snapshot",
+  ]) {
     result = await db.rpc(name);
     if (result.error?.code !== "PGRST202") break;
   }
@@ -32,10 +43,30 @@ export async function activitySnapshot(db: {
 }
 
 const FRIEND_COPY = {
-  en: { label: "Friends", request: "{name} sent you a friend request", accepted: "You and {name} are now friends", someone: "Someone" },
-  pt: { label: "Amigos", request: "{name} enviou um pedido de amizade", accepted: "Você e {name} agora são amigos", someone: "Alguém" },
-  es: { label: "Amigos", request: "{name} te envió una solicitud de amistad", accepted: "Tú y {name} ahora son amigos", someone: "Alguien" },
-  ru: { label: "Друзья", request: "{name} хочет добавить вас в друзья", accepted: "{name} теперь у вас в друзьях", someone: "Кто-то" },
+  en: {
+    label: "Friends",
+    request: "{name} sent you a friend request",
+    accepted: "You and {name} are now friends",
+    someone: "Someone",
+  },
+  pt: {
+    label: "Amigos",
+    request: "{name} enviou um pedido de amizade",
+    accepted: "Você e {name} agora são amigos",
+    someone: "Alguém",
+  },
+  es: {
+    label: "Amigos",
+    request: "{name} te envió una solicitud de amistad",
+    accepted: "Tú y {name} ahora son amigos",
+    someone: "Alguien",
+  },
+  ru: {
+    label: "Друзья",
+    request: "{name} хочет добавить вас в друзья",
+    accepted: "{name} теперь у вас в друзьях",
+    someone: "Кто-то",
+  },
 };
 export function isFriendNotice(kind: ActivityItem["kind"]) {
   return kind === "friend_request" || kind === "friend_accepted";
@@ -60,7 +91,7 @@ export function groupUnreadActivity(items: ActivityItem[]) {
   const groups = new Map<string, { item: ActivityItem; ids: string[] }>();
   for (const item of items) {
     if (item.is_read) continue;
-    const key = JSON.stringify([item.kind, item.target]);
+    const key = JSON.stringify([item.kind, item.target, item.event ?? ""]);
     const group = groups.get(key);
     if (group) group.ids.push(item.id);
     else groups.set(key, { item, ids: [item.id] });
@@ -72,7 +103,13 @@ export function activityDestination(
   item: Pick<ActivityItem, "kind" | "target">,
 ) {
   if (isFriendNotice(item.kind))
-    return { pathname: "/friends" as const, params: { view: "friends", ...(item.kind === "friend_request" ? { requests: "1" } : {}) } };
+    return {
+      pathname: "/friends" as const,
+      params: {
+        view: "friends",
+        ...(item.kind === "friend_request" ? { requests: "1" } : {}),
+      },
+    };
   if (item.kind === "study_comment")
     return { pathname: "/pro" as const, params: { sharedNotes: item.target } };
   if (item.kind === "study_invitation")
@@ -87,4 +124,57 @@ export function activityDestination(
     pathname: "/confession" as const,
     params: { view: "detail", item: item.target },
   };
+}
+
+const STUDY_COPY = {
+  en: {
+    someone: "Someone",
+    plan: "your reading plan",
+    updated: "An update in {plan}",
+    invited: "{name} invited you to read {plan}",
+    accepted: "{name} accepted your invitation to {plan}",
+    comment: "{name} commented on a shared note in {plan}",
+  },
+  pt: {
+    someone: "Alguém",
+    plan: "seu plano de leitura",
+    updated: "Uma novidade em {plan}",
+    invited: "{name} convidou você para ler {plan}",
+    accepted: "{name} aceitou seu convite para {plan}",
+    comment: "{name} comentou em uma nota compartilhada em {plan}",
+  },
+  es: {
+    someone: "Alguien",
+    plan: "tu plan de lectura",
+    updated: "Una novedad en {plan}",
+    invited: "{name} te invitó a leer {plan}",
+    accepted: "{name} aceptó tu invitación a {plan}",
+    comment: "{name} comentó una nota compartida en {plan}",
+  },
+  ru: {
+    someone: "Кто-то",
+    plan: "ваш план чтения",
+    updated: "Новое в плане «{plan}»",
+    invited: "{name} приглашает вас читать «{plan}»",
+    accepted: "{name} принимает приглашение читать «{plan}»",
+    comment: "{name} комментирует общую заметку в плане «{plan}»",
+  },
+};
+export function studyNoticeText(
+  language: keyof typeof STUDY_COPY,
+  item: Pick<ActivityItem, "kind" | "name" | "event">,
+  planName?: string,
+) {
+  const t = STUDY_COPY[language];
+  const event =
+    item.kind === "study_comment"
+      ? "comment"
+      : item.event === "accepted"
+        ? "accepted"
+        : item.event === "invited"
+          ? "invited"
+          : "updated";
+  return t[event]
+    .replace("{name}", item.name?.trim() || t.someone)
+    .replace("{plan}", planName?.trim() || t.plan);
 }

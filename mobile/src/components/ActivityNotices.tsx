@@ -1,10 +1,12 @@
+import studyCopy from "../lib/pro-study-preview.json";
+import { TextAction } from "./CommunityControls";
 import { collaborationCopy } from "../lib/study-collaboration-copy";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { backend } from "../lib/backend";
 import { useApp } from "../lib/state";
 import { refreshPrayerBadges } from "../lib/prayers";
-import { Body, Button, Card, Notice } from "./quiet-ui";
+import { Body, Card, Notice } from "./quiet-ui";
 import { isProtestant } from "../lib/church-calendar";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -12,6 +14,7 @@ import {
   activitySnapshot,
   friendNoticeLabel,
   friendNoticeText,
+  studyNoticeText,
   groupUnreadActivity,
   isFriendNotice,
   type ActivityItem,
@@ -180,11 +183,7 @@ export default function ActivityNotices({
               {t.moderation} · {pending}
             </Body>
           )}
-          <Button
-            secondary
-            title={t.admin}
-            onPress={() => router.push("/admin")}
-          />
+          <TextAction title={t.admin} onPress={() => router.push("/admin")} />
         </Card>
       )}
       {filter === "friends" && (
@@ -201,8 +200,7 @@ export default function ActivityNotices({
               }
             </Body>
           )}
-          <Button
-            secondary
+          <TextAction
             title={
               {
                 en: "Manage friend requests",
@@ -265,17 +263,22 @@ export default function ActivityNotices({
           <Body>
             {isFriendNotice(item.kind)
               ? friendNoticeText(profile.language, item)
-              : item.kind === "study_invitation"
-                ? collaborationCopy(profile.language).inviteNotice
-                : item.kind === "study_comment"
-                  ? collaborationCopy(profile.language).commentNotice
-                  : item.kind === "confession_thanks"
-                    ? thanks
-                    : item.kind === "confession_reply"
-                      ? isProtestant(profile)
-                        ? burdenReply
-                        : t.confession
-                      : t.discussion}
+              : item.kind === "study_invitation" ||
+                  item.kind === "study_comment"
+                ? studyNoticeText(
+                    profile.language,
+                    item,
+                    item.plan !== undefined
+                      ? studyCopy[profile.language].planTitles[item.plan]
+                      : undefined,
+                  )
+                : item.kind === "confession_thanks"
+                  ? thanks
+                  : item.kind === "confession_reply"
+                    ? isProtestant(profile)
+                      ? burdenReply
+                      : t.confession
+                    : t.discussion}
           </Body>
           {ids.length > 1 && (
             <Body small>
@@ -290,8 +293,8 @@ export default function ActivityNotices({
             </Body>
           )}
           <Body small>{t.unread}</Body>
-          <Button
-            secondary
+          <TextAction
+            icon="arrow-forward"
             title={t.open}
             disabled={opening}
             onPress={() => void openActivity(item, ids)}

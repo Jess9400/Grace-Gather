@@ -15,6 +15,7 @@ import {
   useInteractions,
 } from "../lib/discover";
 import { copy } from "../lib/content";
+import { storyExcerpt } from "../lib/publisher-prose";
 export function StoryActions({
   item,
   interactions,
@@ -96,7 +97,6 @@ export default function DiscoverPost({
     c = (k: string) => communityCopy(profile.language, k);
   const open = () =>
     router.push({ pathname: "/story/[id]", params: { id: item.id } });
-  const read = open;
   const body = storyText(item.summary, profile.language);
   // Some publisher imports contain only an identical attribution sentence,
   // not an actual summary. Show the credited author in the byline instead.
@@ -148,7 +148,7 @@ export default function DiscoverPost({
           </Text>
           <Text style={{ color: colors.inactive, fontSize: 11, marginTop: 3 }}>
             {item.origin === "publisher"
-              ? c("publisherStory")
+              ? item.author || c("publisherStory")
               : item.origin === "community"
                 ? c("communityTestimony")
                 : item.origin === "news"
@@ -162,14 +162,13 @@ export default function DiscoverPost({
               ? " · " +
                 new Date(item.publishedAt).toLocaleDateString(profile.language)
               : ""}
-            {attributionOnly && item.author ? ` · ${item.author}` : ""}
           </Text>
         </View>
       </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={storyText(item.title, profile.language)}
-        onPress={read}
+        onPress={open}
       >
         <Text
           style={{
@@ -183,7 +182,10 @@ export default function DiscoverPost({
         </Text>
       </Pressable>
       {!attributionOnly &&
-        excerpt(body).map((p, i) => (
+        (item.origin === "publisher"
+          ? [storyExcerpt(body)]
+          : excerpt(body)
+        ).map((p, i) => (
           <Text
             key={i}
             style={{ color: colors.ink, fontSize: 16, lineHeight: 25 }}
@@ -194,7 +196,6 @@ export default function DiscoverPost({
       {!!item.tags?.length && (
         <Body small>{item.tags.slice(0, 2).join(" · ")}</Body>
       )}
-      <TextAction title={c("readDeeper")} icon="arrow-forward" onPress={read} />
       <StoryActions item={item} interactions={interactions} />
     </View>
   );

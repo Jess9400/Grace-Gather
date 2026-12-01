@@ -1,5 +1,6 @@
 import { admin, apiKey, json, serve } from "../_shared/http.ts";
 import { extractPublisherText, publisherUrl, readBounded } from "../_shared/publisher-reader.ts";
+import { publisherExcerpt } from "../_shared/publisher-excerpt.ts";
 
 // Only published catalogue items can be read. The upstream URL cannot be
 // supplied by the caller; redirects, large files and excessive pages are rejected.
@@ -16,7 +17,8 @@ serve(async (req) => {
   if (typeof id !== "string" || !/^publisher-[a-f0-9]{32}$/.test(id)) return json({ error: "not_found" }, 404);
   const record = await admin().from("content_items").select("data").eq("id", id).eq("kind", "feed").eq("published", true).maybeSingle();
   if (record.error || record.data?.data?.origin !== "publisher") return json({ error: "not_found" }, 404);
-  const url = publisherUrl(record.data.data.url);
+  const story = record.data.data;
+  const url = publisherUrl(story.url);
   if (!url) return json({ error: "not_found" }, 404);
   const hit = cache.get(url);
   if (hit && hit.until > Date.now()) return json({ pages: hit.pages });
@@ -27,6 +29,10 @@ serve(async (req) => {
       if (!response.ok || !response.headers.get("content-type")?.toLowerCase().includes("application/pdf")) throw Error("unavailable");
       const bytes = await readBounded(response.body, 2_000_000);
       const pages = await extractPublisherText(bytes);
+      // Older catalogue cards acquire an excerpt when read. The service-only
+      // RPC updates just the summary, preserving simultaneous editorial edits.
+      const excerpt = publisherExcerpt(pages,story.title?.en ?? "");
+      if (excerpt && (!story.summary?.en || /^A devotional story by .+, shared by .+\.$/i.test(story.summary.en))) await admin().rpc("story_set_excerpt",{p_id:id,p_url:url,p_excerpt:excerpt});
       if (cache.size >= 50) cache.delete(cache.keys().next().value!);
       cache.set(url, { pages, until: Date.now() + 3_600_000 });
       return pages;

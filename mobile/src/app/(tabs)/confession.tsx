@@ -50,9 +50,7 @@ import { journalReturnId } from "../../lib/journal-navigation";
 import Recorder from "../../components/Recorder";
 import AudioPlayback from "../../components/AudioPlayback";
 import ConfessionAudio from "../../components/ConfessionAudio";
-import ConfessionArrival, {
-  ConfessionLattice,
-} from "../../components/ConfessionArrival";
+import { ConfessionLattice } from "../../components/ConfessionArrival";
 import { confessionColors as room } from "../../lib/confession-theme";
 import { communityCopy } from "../../lib/community-copy";
 import PreviewDialog from "../../components/PreviewDialog";
@@ -60,7 +58,10 @@ import CommunityAIPermission from "../../components/CommunityAIPermission";
 import SafetyFooter from "../../components/SafetyFooter";
 import { needsPriorityReview } from "../../lib/urgent-review";
 import { safetyCopy } from "../../lib/safety-copy";
-import { SafetyReviewUnavailable, useSafetyReviewIds } from "../../components/SafetyReviewBadge";
+import {
+  SafetyReviewUnavailable,
+  useSafetyReviewIds,
+} from "../../components/SafetyReviewBadge";
 type Page =
   "room" | "share" | "list" | "mine" | "detail" | "success" | "review";
 const themes = [
@@ -74,10 +75,45 @@ const themes = [
   ],
   responses = ["listen", "encouragement", "prayer"];
 const reviewMessages = {
-  en: { self: "Another moderator must review your own submission.", forbidden: "This account cannot moderate. Sign in with an authorized moderator account.", note: "To keep it hidden, write a short reason (at least 5 characters).", noteLabel: "Review note (optional to approve, needed to keep hidden)", approved: "Approved and shared.", rejected: "Kept hidden. It is off the review list." },
-  pt: { self: "Outro moderador precisa revisar seu próprio envio.", forbidden: "Esta conta não pode moderar. Entre com uma conta de moderador autorizada.", note: "Para manter oculto, escreva um motivo curto (pelo menos 5 caracteres).", noteLabel: "Nota da revisão (opcional para aprovar, necessária para manter oculto)", approved: "Aprovado e compartilhado.", rejected: "Mantido oculto. Saiu da lista de revisão." },
-  es: { self: "Otro moderador debe revisar tu propio envío.", forbidden: "Esta cuenta no puede moderar. Inicia sesión con una cuenta de moderador autorizada.", note: "Para mantenerlo oculto, escribe un motivo breve (al menos 5 caracteres).", noteLabel: "Nota de revisión (opcional al aprobar, necesaria para mantener oculto)", approved: "Aprobado y compartido.", rejected: "Se mantiene oculto. Ya no está en la lista de revisión." },
-  ru: { self: "Ваше сообщение должен проверить другой модератор.", forbidden: "У этого аккаунта нет доступа к модерации. Войдите как модератор.", note: "Чтобы скрыть сообщение, коротко напишите причину (не меньше 5 символов).", noteLabel: "Заметка о проверке (для одобрения необязательна, чтобы скрыть — нужна)", approved: "Одобрено и опубликовано.", rejected: "Скрыто. Сообщение убрано из списка проверки." },
+  en: {
+    self: "Another moderator must review your own submission.",
+    forbidden:
+      "This account cannot moderate. Sign in with an authorized moderator account.",
+    note: "To keep it hidden, write a short reason (at least 5 characters).",
+    noteLabel: "Review note (optional to approve, needed to keep hidden)",
+    approved: "Approved and shared.",
+    rejected: "Kept hidden. It is off the review list.",
+  },
+  pt: {
+    self: "Outro moderador precisa revisar seu próprio envio.",
+    forbidden:
+      "Esta conta não pode moderar. Entre com uma conta de moderador autorizada.",
+    note: "Para manter oculto, escreva um motivo curto (pelo menos 5 caracteres).",
+    noteLabel:
+      "Nota da revisão (opcional para aprovar, necessária para manter oculto)",
+    approved: "Aprovado e compartilhado.",
+    rejected: "Mantido oculto. Saiu da lista de revisão.",
+  },
+  es: {
+    self: "Otro moderador debe revisar tu propio envío.",
+    forbidden:
+      "Esta cuenta no puede moderar. Inicia sesión con una cuenta de moderador autorizada.",
+    note: "Para mantenerlo oculto, escribe un motivo breve (al menos 5 caracteres).",
+    noteLabel:
+      "Nota de revisión (opcional al aprobar, necesaria para mantener oculto)",
+    approved: "Aprobado y compartido.",
+    rejected: "Se mantiene oculto. Ya no está en la lista de revisión.",
+  },
+  ru: {
+    self: "Ваше сообщение должен проверить другой модератор.",
+    forbidden:
+      "У этого аккаунта нет доступа к модерации. Войдите как модератор.",
+    note: "Чтобы скрыть сообщение, коротко напишите причину (не меньше 5 символов).",
+    noteLabel:
+      "Заметка о проверке (для одобрения необязательна, чтобы скрыть — нужна)",
+    approved: "Одобрено и опубликовано.",
+    rejected: "Скрыто. Сообщение убрано из списка проверки.",
+  },
 };
 const reviewedElsewhere = {
   en: "Another moderator already reviewed this item. The list has been refreshed.",
@@ -86,10 +122,38 @@ const reviewedElsewhere = {
   ru: "Другой модератор уже проверил эту запись. Список обновлён.",
 };
 const safetyReviewCopy = {
-  en: { priority: "Safety flag or report · review first", guide: "How to review a safety concern", steps: "1. Read or listen to the whole submission. A flag can be wrong.\n2. If an appropriate way to contact the person is available, encourage them to contact local emergency services or someone they trust.\n3. If you have a credible reason to think someone is in immediate danger, contact the appropriate local emergency service and share only relevant information already available to you.\n4. Record your decision briefly without copying private details. Never promise immediate help or automatically contact authorities based on an AI flag.", limits: "Private journals are not monitored. Alerts can be missed or delayed. Ask another moderator to review your own submission." },
-  pt: { priority: "Alerta ou denúncia de segurança · revise primeiro", guide: "Como revisar uma situação de segurança", steps: "1. Leia ou ouça todo o envio. Um alerta pode estar errado.\n2. Se houver uma forma adequada de falar com a pessoa, incentive-a a procurar a emergência local ou alguém de confiança.\n3. Se houver motivo confiável para acreditar que alguém corre perigo imediato, contate o serviço de emergência local apropriado e compartilhe apenas informações relevantes já disponíveis.\n4. Registre a decisão brevemente sem copiar detalhes privados. Não prometa ajuda imediata nem contate autoridades automaticamente por causa de um alerta de IA.", limits: "Diários privados não são monitorados. Alertas podem falhar ou atrasar. Peça a outro moderador para revisar seu próprio envio." },
-  es: { priority: "Aviso o denuncia de seguridad · revisar primero", guide: "Cómo revisar una situación de seguridad", steps: "1. Lee o escucha todo el envío. Un aviso puede ser incorrecto.\n2. Si existe una forma adecuada de contactar a la persona, anímala a contactar con emergencias locales o alguien de confianza.\n3. Si existe una razón creíble para creer que hay peligro inmediato, contacta con el servicio de emergencias apropiado y comparte solo la información relevante que ya tengas.\n4. Registra tu decisión brevemente sin copiar detalles privados. No prometas ayuda inmediata ni contactes automáticamente a las autoridades por un aviso de IA.", limits: "Los diarios privados no se supervisan. Las alertas pueden fallar o retrasarse. Pide a otro moderador que revise tu propio envío." },
-  ru: { priority: "Сигнал или жалоба · проверьте в первую очередь", guide: "Как проверять тревожные сигналы и жалобы", steps: "1. Прочитайте или прослушайте сообщение целиком. Сигнал может быть ошибочным.\n2. Если есть подходящий способ связаться с человеком, предложите ему обратиться в местную экстренную службу или к тому, кому он доверяет.\n3. Если есть веские основания полагать, что человеку угрожает непосредственная опасность, свяжитесь с соответствующей местной экстренной службой и сообщите только те необходимые сведения, которые у вас уже есть.\n4. Кратко запишите решение, не копируя личные сведения. Не обещайте немедленной помощи и не обращайтесь к властям автоматически из-за сигнала ИИ.", limits: "Личные дневники не отслеживаются. Уведомления могут не прийти или задержаться. Попросите другого модератора проверить ваше сообщение." },
+  en: {
+    priority: "Safety flag or report · review first",
+    guide: "How to review a safety concern",
+    steps:
+      "1. Read or listen to the whole submission. A flag can be wrong.\n2. If an appropriate way to contact the person is available, encourage them to contact local emergency services or someone they trust.\n3. If you have a credible reason to think someone is in immediate danger, contact the appropriate local emergency service and share only relevant information already available to you.\n4. Record your decision briefly without copying private details. Never promise immediate help or automatically contact authorities based on an AI flag.",
+    limits:
+      "Private journals are not monitored. Alerts can be missed or delayed. Ask another moderator to review your own submission.",
+  },
+  pt: {
+    priority: "Alerta ou denúncia de segurança · revise primeiro",
+    guide: "Como revisar uma situação de segurança",
+    steps:
+      "1. Leia ou ouça todo o envio. Um alerta pode estar errado.\n2. Se houver uma forma adequada de falar com a pessoa, incentive-a a procurar a emergência local ou alguém de confiança.\n3. Se houver motivo confiável para acreditar que alguém corre perigo imediato, contate o serviço de emergência local apropriado e compartilhe apenas informações relevantes já disponíveis.\n4. Registre a decisão brevemente sem copiar detalhes privados. Não prometa ajuda imediata nem contate autoridades automaticamente por causa de um alerta de IA.",
+    limits:
+      "Diários privados não são monitorados. Alertas podem falhar ou atrasar. Peça a outro moderador para revisar seu próprio envio.",
+  },
+  es: {
+    priority: "Aviso o denuncia de seguridad · revisar primero",
+    guide: "Cómo revisar una situación de seguridad",
+    steps:
+      "1. Lee o escucha todo el envío. Un aviso puede ser incorrecto.\n2. Si existe una forma adecuada de contactar a la persona, anímala a contactar con emergencias locales o alguien de confianza.\n3. Si existe una razón creíble para creer que hay peligro inmediato, contacta con el servicio de emergencias apropiado y comparte solo la información relevante que ya tengas.\n4. Registra tu decisión brevemente sin copiar detalles privados. No prometas ayuda inmediata ni contactes automáticamente a las autoridades por un aviso de IA.",
+    limits:
+      "Los diarios privados no se supervisan. Las alertas pueden fallar o retrasarse. Pide a otro moderador que revise tu propio envío.",
+  },
+  ru: {
+    priority: "Сигнал или жалоба · проверьте в первую очередь",
+    guide: "Как проверять тревожные сигналы и жалобы",
+    steps:
+      "1. Прочитайте или прослушайте сообщение целиком. Сигнал может быть ошибочным.\n2. Если есть подходящий способ связаться с человеком, предложите ему обратиться в местную экстренную службу или к тому, кому он доверяет.\n3. Если есть веские основания полагать, что человеку угрожает непосредственная опасность, свяжитесь с соответствующей местной экстренной службой и сообщите только те необходимые сведения, которые у вас уже есть.\n4. Кратко запишите решение, не копируя личные сведения. Не обещайте немедленной помощи и не обращайтесь к властям автоматически из-за сигнала ИИ.",
+    limits:
+      "Личные дневники не отслеживаются. Уведомления могут не прийти или задержаться. Попросите другого модератора проверить ваше сообщение.",
+  },
 };
 const confessionAICopy = {
   en: {
@@ -130,7 +194,12 @@ const confessionAICopy = {
   },
 };
 
-function AIReviewConsent({ language, checked, onToggle, hasAudio = false }: {
+function AIReviewConsent({
+  language,
+  checked,
+  onToggle,
+  hasAudio = false,
+}: {
   language: keyof typeof confessionAICopy;
   checked: boolean;
   onToggle: () => void;
@@ -175,7 +244,6 @@ export default function ConfessionRoom() {
   const [communityPrompt, setCommunityPrompt] = useState<"share" | "reply" | null>(null);
   const [checkingAI, setCheckingAI] = useState(false);
   const [page, setPage] = useState<Page>("room"),
-    [entering, setEntering] = useState(false),
     [body, setBody] = useState(""),
     [theme, setTheme] = useState(""),
     [responseType, setResponseType] = useState("listen"),
@@ -203,7 +271,10 @@ export default function ConfessionRoom() {
     [successItem, setSuccessItem] = useState<Confession | null>(null),
     [support, setSupport] = useState(false);
   const successId = successItem?.id;
-  const { ids: priorityIds, failed: priorityFailed } = useSafetyReviewIds("confessions", page === "review");
+  const { ids: priorityIds, failed: priorityFailed } = useSafetyReviewIds(
+    "confessions",
+    page === "review",
+  );
   const successStatus = successItem?.status;
   useEffect(() => {
     if (page !== "success" || !successId || successStatus !== "pending") return;
@@ -216,7 +287,9 @@ export default function ConfessionRoom() {
         const result = await confessionAPI("read", { id });
         if (cancelled) return;
         if (result.item && result.item.status !== "pending") {
-          setSuccessItem((current) => current?.id === id ? result.item : current);
+          setSuccessItem((current) =>
+            current?.id === id ? result.item : current,
+          );
           return;
         }
       } catch {
@@ -227,23 +300,9 @@ export default function ConfessionRoom() {
     timer = setTimeout(checkStatus, 1500);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [page, successId, successStatus]);
-  // The first page opens with its corner of the church across the top.
-  const enterRoom = useCallback(
-    (record = false) => {
-      setAudioOpen(record);
-      setEntering(false);
-      setPage("share");
-    },
-    [setPage],
-  );
-  const cancelEntrance = useCallback(() => {
-    setEntering(false);
-    setPage("room");
-  }, [setPage]);
   useFocusEffect(
     useCallback(
       () => () => {
-        setEntering(false);
         (
           navigation.setParams as unknown as (params: {
             returnEntry?: string;
@@ -253,9 +312,9 @@ export default function ConfessionRoom() {
       [navigation],
     ),
   );
-  function startEntrance() {
+  function startSharing() {
     setPage("share");
-    setEntering(true);
+    setAudioOpen(false);
   }
   useEffect(() => {
     navigation.setOptions({
@@ -309,8 +368,14 @@ export default function ConfessionRoom() {
         .finally(() => { pending = false; });
     };
     const timer = setInterval(refresh, 10000);
-    const listener = AppState.addEventListener("change", state => { if (state === "active") refresh(); });
-    return () => { active = false; clearInterval(timer); listener.remove(); };
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "active") refresh();
+    });
+    return () => {
+      active = false;
+      clearInterval(timer);
+      listener.remove();
+    };
   }, [page, language, busy]);
   async function run(fn: () => Promise<void>) {
     if (busy || recording || (view === "review" && page !== "review")) return;
@@ -331,7 +396,11 @@ export default function ConfessionRoom() {
         return;
       }
       if (page === "review" && (msg === "self_review" || msg === "forbidden")) {
-        setError(reviewMessages[language][msg === "self_review" ? "self" : "forbidden"]);
+        setError(
+          reviewMessages[language][
+            msg === "self_review" ? "self" : "forbidden"
+          ],
+        );
         return;
       }
       if (page === "review" && msg === "already_reviewed") {
@@ -452,7 +521,20 @@ export default function ConfessionRoom() {
     }
     const r = await confessionAPI(
       "share",
-      { body, theme, responseType, language, consent, aiModerationConsent: aiModerationConsent ? "confession-ai-2026-11-16" : null, audioModerationConsent: audio && aiModerationConsent ? "confession-audio-ai-2026-11-16" : null },
+      {
+        body,
+        theme,
+        responseType,
+        language,
+        consent,
+        aiModerationConsent: aiModerationConsent
+          ? "confession-ai-2026-11-16"
+          : null,
+        audioModerationConsent:
+          audio && aiModerationConsent
+            ? "confession-audio-ai-2026-11-16"
+            : null,
+      },
       audio,
     );
     if (audio) await removeAudio(audio);
@@ -470,7 +552,7 @@ export default function ConfessionRoom() {
   const btn = (key: string, onPress: () => void, quiet = false) => (
     <Button
       title={t(key)}
-      disabled={busy || (view === "review" && page !== "review") || recording || entering}
+      disabled={busy || (view === "review" && page !== "review") || recording}
       onPress={onPress}
       secondary={quiet}
     />
@@ -509,7 +591,11 @@ export default function ConfessionRoom() {
       {x.hasAudio && <ConfessionAudio id={x.id} language={language} />}
       <View>{status(x)}</View>
       {page === "review" && (
-        <Body small>{priorityIds.includes(x.id) || needsPriorityReview(x, reviewReports) ? safetyReviewCopy[language].priority : (x.signals?.join(" · ") || "Routine review")}</Body>
+        <Body small>
+          {priorityIds.includes(x.id) || needsPriorityReview(x, reviewReports)
+            ? safetyReviewCopy[language].priority
+            : x.signals?.join(" · ") || "Routine review"}
+        </Body>
       )}
     </Card>
   );
@@ -529,15 +615,8 @@ export default function ConfessionRoom() {
   }
   return (
     <>
-      <StatusBar
-        style="light"
-      />
-      <View
-        style={{ flex: 1 }}
-        accessibilityElementsHidden={entering}
-        importantForAccessibility={entering ? "no-hide-descendants" : "auto"}
-        aria-hidden={entering}
-      >
+      <StatusBar style="light" />
+      <View style={{ flex: 1 }}>
         <SurfaceTheme palette={page === "share" ? room : null}>
           <Screen
             quiet={page === "share"}
@@ -550,7 +629,6 @@ export default function ConfessionRoom() {
                 icon="arrow-back"
                 disabled={busy || view === "review" || recording}
                 onPress={() => {
-                  setEntering(false);
                   setPage("room");
                   setReport(null);
                 }}
@@ -560,7 +638,7 @@ export default function ConfessionRoom() {
               <TextAction
                 title={jc(language, "backToJournal")}
                 icon="arrow-back"
-                disabled={busy || recording || entering}
+                disabled={busy || recording}
                 onPress={() => {
                   (
                     navigation.setParams as unknown as (params: {
@@ -608,7 +686,7 @@ export default function ConfessionRoom() {
                     variant="row"
                     emphasis
                     disabled={busy || view === "review" || recording}
-                    onPress={startEntrance}
+                    onPress={startSharing}
                   />
                   <ActionCard
                     title={t("cOffer")}
@@ -641,7 +719,7 @@ export default function ConfessionRoom() {
                     accessibilityRole="header"
                     style={[s.title, { color: room.ink }]}
                   >
-                    {tr("Begin wherever you are.")}
+                    {tr("What’s weighing on your heart?")}
                   </Text>
                   <Body small>{d("audienceSummary")}</Body>
                   <Disclosure
@@ -661,56 +739,78 @@ export default function ConfessionRoom() {
                 {preview !== fingerprint && (
                   <>
                     <View style={{ gap: 8 }}>
-                      {(Platform.OS === "web" || (!audioOpen && !audio && !recording)) && (
-                      <Field
-                        label={t("cBody")}
-                        hideLabel
-                        value={body}
-                        onChangeText={setBody}
-                        multiline
-                        maxLength={3000}
-                        placeholder={tr("I’ve been carrying…")}
-                        style={{
-                          minHeight: 220,
-                          lineHeight: 26,
-                          borderRadius: 18,
-                          borderColor: colors.line,
-                        }}
-                      />
+                      {Platform.OS !== "web" && !audio && !recording && (
+                        <Row>
+                          <Chip
+                            title={tr("Put it into words")}
+                            selected={!audioOpen}
+                            onPress={() => setAudioOpen(false)}
+                          />
+                          <Chip
+                            title={tr("Record instead")}
+                            selected={audioOpen}
+                            onPress={() => setAudioOpen(true)}
+                          />
+                        </Row>
+                      )}
+                      {(Platform.OS === "web" ||
+                        (!audioOpen && !audio && !recording)) && (
+                        <Field
+                          label={t("cBody")}
+                          hideLabel
+                          value={body}
+                          onChangeText={setBody}
+                          multiline
+                          maxLength={3000}
+                          placeholder={tr("I’ve been carrying…")}
+                          style={{
+                            minHeight: 220,
+                            lineHeight: 26,
+                            borderRadius: 18,
+                            borderColor: colors.line,
+                          }}
+                        />
                       )}
                       {Platform.OS !== "web" && (
-                        <Disclosure
-                          title={audioOpen || audio ? t("cTextInstead") : tr("Record instead")}
-                          open={audioOpen || recording || !!audio}
-                          onToggle={() => setAudioOpen(!audioOpen)}
-                          disabled={recording || !!audio}
-                        >
-                          <Body small>{t("cAudioNotice")}</Body>
-                          <Recorder
-                            language={language}
-                            value={audio}
-                            onChange={(value) => { setAudio(value); setAIModerationConsent(false); }}
-                            onBusyChange={setRecording}
-                          />
-                          {audio && (
+                        <View>
+                          {(audioOpen || recording || !!audio) && (
                             <>
-                              <AudioPlayback id={audio} language={language} />
-                              <TextAction
-                                title={t("cTextInstead")}
-                                icon="create-outline"
-                                onPress={() => {
-                                  void removeAudio(audio).then(() => {
-                                    setAudio(undefined);
-                                    setAIModerationConsent(false);
-                                    setTextInstead(true);
-                                    setAudioOpen(false);
-                                  });
+                              <Body small>{t("cAudioNotice")}</Body>
+                              <Recorder
+                                language={language}
+                                value={audio}
+                                onChange={(value) => {
+                                  setAudio(value);
+                                  setAIModerationConsent(false);
                                 }}
+                                onBusyChange={setRecording}
                               />
+                              {audio && (
+                                <>
+                                  <AudioPlayback
+                                    id={audio}
+                                    language={language}
+                                  />
+                                  <TextAction
+                                    title={t("cTextInstead")}
+                                    icon="create-outline"
+                                    onPress={() => {
+                                      void removeAudio(audio).then(() => {
+                                        setAudio(undefined);
+                                        setAIModerationConsent(false);
+                                        setTextInstead(true);
+                                        setAudioOpen(false);
+                                      });
+                                    }}
+                                  />
+                                </>
+                              )}
+                              {textInstead && (
+                                <Body small>{t("cTextHelp")}</Body>
+                              )}
                             </>
                           )}
-                          {textInstead && <Body small>{t("cTextHelp")}</Body>}
-                        </Disclosure>
+                        </View>
                       )}
                     </View>
                     <View>
@@ -802,29 +902,37 @@ export default function ConfessionRoom() {
                     </View>
                   </>
                 )}
-                <PreviewDialog visible={preview === fingerprint} busy={busy} onClose={() => setPreview("")} closeLabel={tr("Close preview")}>
-                    <Text accessibilityRole="header" style={s.title}>{protestant ? t("previewBurden") : tr("Preview confession")}</Text>
-                    <Notice text={error} />
-                    <Body small>{d("audienceSummary")}</Body>
-                    <Body small>
-                      {communityCopy(language, "responseNotGuaranteed")}
-                    </Body>
-                    {!!body.trim() && <Body>{body.trim()}</Body>}
-                    {!!audio && (
-                      <AudioPlayback id={audio} language={language} />
-                    )}
-                    <Body small>
-                      {t("c_" + theme)} · {t("c_" + responseType)}
-                    </Body>
-                    <Button title={busy ? tr("Sending…") : t("cSubmit")} disabled={busy} loading={busy} onPress={() => void run(share)} />
-                    <TextAction
-                      title={
-                        protestant ? t("editBurden") : tr("Edit confession")
-                      }
-                      icon="create-outline"
-                      disabled={busy}
-                      onPress={() => setPreview("")}
-                    />
+                <PreviewDialog
+                  visible={preview === fingerprint}
+                  busy={busy}
+                  onClose={() => setPreview("")}
+                  closeLabel={tr("Close preview")}
+                >
+                  <Text accessibilityRole="header" style={s.title}>
+                    {protestant ? t("previewBurden") : tr("Preview confession")}
+                  </Text>
+                  <Notice text={error} />
+                  <Body small>{d("audienceSummary")}</Body>
+                  <Body small>
+                    {communityCopy(language, "responseNotGuaranteed")}
+                  </Body>
+                  {!!body.trim() && <Body>{body.trim()}</Body>}
+                  {!!audio && <AudioPlayback id={audio} language={language} />}
+                  <Body small>
+                    {t("c_" + theme)} · {t("c_" + responseType)}
+                  </Body>
+                  <Button
+                    title={busy ? tr("Sending…") : t("cSubmit")}
+                    disabled={busy}
+                    loading={busy}
+                    onPress={() => void run(share)}
+                  />
+                  <TextAction
+                    title={protestant ? t("editBurden") : tr("Edit confession")}
+                    icon="create-outline"
+                    disabled={busy}
+                    onPress={() => setPreview("")}
+                  />
                 </PreviewDialog>
               </>
             )}
@@ -838,7 +946,13 @@ export default function ConfessionRoom() {
                 )}
                 <Text style={s.note}>
                   {successItem && successItem.status !== "pending"
-                    ? t(successItem.status === "approved" ? "cApproved" : successItem.status === "reported" ? "cReported" : "cRejected")
+                    ? t(
+                        successItem.status === "approved"
+                          ? "cApproved"
+                          : successItem.status === "reported"
+                            ? "cReported"
+                            : "cRejected",
+                      )
                     : confessionAICopy[language].pending}
                 </Text>
                 {support && <Text style={s.note}>{t("cSupport")}</Text>}
@@ -887,28 +1001,43 @@ export default function ConfessionRoom() {
                   (["confession", "reply"] as const).map((kind) => {
                     const section = items.filter((x) => x.kind === kind);
                     if (!section.length) return null;
-                    const title = kind === "confession"
-                      ? { en: "What I shared", pt: "O que compartilhei", es: "Lo que compartí", ru: "Мои сообщения" }[language]
-                      : { en: "Comfort I offered", pt: "Conforto que ofereci", es: "Consuelo que ofrecí", ru: "Мои слова поддержки" }[language];
-                    return <View key={kind} style={{ gap: 12 }}>
-                    <Text style={s.subheading}>{title}</Text>
-                    {section.map((x) => (
-                    <Pressable
-                      key={x.id}
-                      accessibilityRole="button"
-                      onPress={() => void run(() => open(x.id))}
-                    >
-                      <Card>
-                        {meta(x)}
-                        <Text style={s.subheading}>
-                          {t(x.kind === "reply" ? "cOffer" : "cShare")}
-                        </Text>
-                        {status(x)}
-                        {x.thanked && <Body small>{t("cReceivedThanks")}</Body>}
-                      </Card>
-                    </Pressable>
-                    ))}
-                    </View>;
+                    const title =
+                      kind === "confession"
+                        ? {
+                            en: "What I shared",
+                            pt: "O que compartilhei",
+                            es: "Lo que compartí",
+                            ru: "Мои сообщения",
+                          }[language]
+                        : {
+                            en: "Comfort I offered",
+                            pt: "Conforto que ofereci",
+                            es: "Consuelo que ofrecí",
+                            ru: "Мои слова поддержки",
+                          }[language];
+                    return (
+                      <View key={kind} style={{ gap: 12 }}>
+                        <Text style={s.subheading}>{title}</Text>
+                        {section.map((x) => (
+                          <Pressable
+                            key={x.id}
+                            accessibilityRole="button"
+                            onPress={() => void run(() => open(x.id))}
+                          >
+                            <Card>
+                              {meta(x)}
+                              <Text style={s.subheading}>
+                                {t(x.kind === "reply" ? "cOffer" : "cShare")}
+                              </Text>
+                              {status(x)}
+                              {x.thanked && (
+                                <Body small>{t("cReceivedThanks")}</Body>
+                              )}
+                            </Card>
+                          </Pressable>
+                        ))}
+                      </View>
+                    );
                   })
                 ) : (
                   <Text style={s.note}>{t("cNoMine")}</Text>
@@ -919,18 +1048,47 @@ export default function ConfessionRoom() {
             {page === "detail" && detail && (
               <>
                 {detail.mine && detail.kind === "confession" && (
-                  <Text style={s.subheading}>{{ en: "What I shared", pt: "O que compartilhei", es: "Lo que compartí", ru: "Моё сообщение" }[language]}</Text>
+                  <Text style={s.subheading}>
+                    {
+                      {
+                        en: "What I shared",
+                        pt: "O que compartilhei",
+                        es: "Lo que compartí",
+                        ru: "Моё сообщение",
+                      }[language]
+                    }
+                  </Text>
                 )}
                 {detail.mine && detail.kind === "reply" && (
-                  <Text style={s.subheading}>{{ en: "Comfort I offered", pt: "Conforto que ofereci", es: "Consuelo que ofrecí", ru: "Мои слова поддержки" }[language]}</Text>
+                  <Text style={s.subheading}>
+                    {
+                      {
+                        en: "Comfort I offered",
+                        pt: "Conforto que ofereci",
+                        es: "Consuelo que ofrecí",
+                        ru: "Мои слова поддержки",
+                      }[language]
+                    }
+                  </Text>
                 )}
                 {card(detail)}
-                {detail.mine && detail.kind === "reply" && detail.thanked && <Body>{t("cReceivedThanks")}</Body>}
+                {detail.mine && detail.kind === "reply" && detail.thanked && (
+                  <Body>{t("cReceivedThanks")}</Body>
+                )}
                 {detail.mine && detail.kind === "confession" ? (
                   <>
                     {reply && (
                       <>
-                        <Text style={s.subheading}>{{ en: "Comfort received", pt: "Conforto recebido", es: "Consuelo recibido", ru: "Ответ слушателя" }[language]}</Text>
+                        <Text style={s.subheading}>
+                          {
+                            {
+                              en: "Comfort received",
+                              pt: "Conforto recebido",
+                              es: "Consuelo recibido",
+                              ru: "Ответ слушателя",
+                            }[language]
+                          }
+                        </Text>
                         {card(reply)}
                         {reply.status === "approved" && (
                           <>
@@ -1023,18 +1181,33 @@ export default function ConfessionRoom() {
             )}
             {blockTarget && (
               <Card>
-                <Body>{tr("Block this person? You will no longer be matched in this room.")}</Body>
-                <Button title={tr("Block")} disabled={busy} onPress={() => void run(async () => {
-                  const target = blockTarget;
-                  await confessionAPI("block", { id: target });
-                  setBlockTarget(null);
-                  if (!detail?.mine) {
-                    setDraft("");
-                    await load("list");
+                <Body>
+                  {tr(
+                    "Block this person? You will no longer be matched in this room.",
+                  )}
+                </Body>
+                <Button
+                  title={tr("Block")}
+                  disabled={busy}
+                  onPress={() =>
+                    void run(async () => {
+                      const target = blockTarget;
+                      await confessionAPI("block", { id: target });
+                      setBlockTarget(null);
+                      if (!detail?.mine) {
+                        setDraft("");
+                        await load("list");
+                      }
+                      setError(t("cBlocked"));
+                    })
                   }
-                  setError(t("cBlocked"));
-                })} />
-                <Button secondary title={tr("Cancel")} disabled={busy} onPress={() => setBlockTarget(null)} />
+                />
+                <Button
+                  secondary
+                  title={tr("Cancel")}
+                  disabled={busy}
+                  onPress={() => setBlockTarget(null)}
+                />
               </Card>
             )}
             {report && (
@@ -1077,49 +1250,79 @@ export default function ConfessionRoom() {
                   <Body small>{safetyReviewCopy[language].limits}</Body>
                   <TextAction title={safetyCopy(language).link} icon="arrow-forward" onPress={() => router.push("/help")} />
                 </Disclosure>
-                {[...items].sort((a, b) => Number(priorityIds.includes(b.id) || needsPriorityReview(b, reviewReports)) - Number(priorityIds.includes(a.id) || needsPriorityReview(a, reviewReports))).map((x) => (
-                  <View key={x.id}>
-                    {card(x)}
-                    <Card>
-                      <Field
-                        label={reviewMessages[language].noteLabel}
-                        value={notes[x.id] || ""}
-                        onChangeText={(value) => {
-                          setNotes((n) => ({ ...n, [x.id]: value }));
-                          if (reviewHint.id === x.id) setReviewHint({ id: "", text: "" });
-                        }}
-                      />
-                      {reviewHint.id === x.id && <Notice text={reviewHint.text} />}
-                      {["approved", "rejected"].map((decision) => (
-                        <Button
-                          key={decision}
-                          secondary
-                          title={t(
-                            decision === "approved" ? "cApprove" : "cReject",
-                          )}
-                          onPress={() =>
-                            void run(async () => {
-                              const note = confessionReviewNote(decision, notes[x.id] || "");
-                              if (!note) {
-                                // Shown beside this card, where the tap was.
-                                setReviewHint({ id: x.id, text: reviewMessages[language].note });
-                                return;
-                              }
-                              await confessionAPI("moderate", {
-                                id: x.id,
-                                decision,
-                                note,
-                              });
-                              setReviewHint({ id: "", text: reviewMessages[language][decision === "approved" ? "approved" : "rejected"] });
-                              await load("review");
-                            })
-                          }
+                {[...items]
+                  .sort(
+                    (a, b) =>
+                      Number(
+                        priorityIds.includes(b.id) ||
+                          needsPriorityReview(b, reviewReports),
+                      ) -
+                      Number(
+                        priorityIds.includes(a.id) ||
+                          needsPriorityReview(a, reviewReports),
+                      ),
+                  )
+                  .map((x) => (
+                    <View key={x.id}>
+                      {card(x)}
+                      <Card>
+                        <Field
+                          label={reviewMessages[language].noteLabel}
+                          value={notes[x.id] || ""}
+                          onChangeText={(value) => {
+                            setNotes((n) => ({ ...n, [x.id]: value }));
+                            if (reviewHint.id === x.id)
+                              setReviewHint({ id: "", text: "" });
+                          }}
                         />
-                      ))}
-                    </Card>
-                  </View>
-                ))}
-                {!reviewHint.id && !!reviewHint.text && <Notice text={reviewHint.text} />}
+                        {reviewHint.id === x.id && (
+                          <Notice text={reviewHint.text} />
+                        )}
+                        {["approved", "rejected"].map((decision) => (
+                          <Button
+                            key={decision}
+                            secondary
+                            title={t(
+                              decision === "approved" ? "cApprove" : "cReject",
+                            )}
+                            onPress={() =>
+                              void run(async () => {
+                                const note = confessionReviewNote(
+                                  decision,
+                                  notes[x.id] || "",
+                                );
+                                if (!note) {
+                                  // Shown beside this card, where the tap was.
+                                  setReviewHint({
+                                    id: x.id,
+                                    text: reviewMessages[language].note,
+                                  });
+                                  return;
+                                }
+                                await confessionAPI("moderate", {
+                                  id: x.id,
+                                  decision,
+                                  note,
+                                });
+                                setReviewHint({
+                                  id: "",
+                                  text: reviewMessages[language][
+                                    decision === "approved"
+                                      ? "approved"
+                                      : "rejected"
+                                  ],
+                                });
+                                await load("review");
+                              })
+                            }
+                          />
+                        ))}
+                      </Card>
+                    </View>
+                  ))}
+                {!reviewHint.id && !!reviewHint.text && (
+                  <Notice text={reviewHint.text} />
+                )}
                 {btn("cRefresh", () => void run(() => load("review")), true)}
               </>
             )}
@@ -1127,17 +1330,27 @@ export default function ConfessionRoom() {
           </Screen>
         </SurfaceTheme>
       </View>
-      {entering && (
-        <ConfessionArrival onEntered={enterRoom} onCancel={cancelEntrance} />
-      )}
-      <PreviewDialog visible={communityPrompt !== null} onClose={() => setCommunityPrompt(null)} closeLabel={t("cancel")}>
-        <Text style={s.subheading}>{confessionAICopy[language].permissionPrompt}</Text>
-        <CommunityAIPermission language={language} onEnabled={() => {
-          if (communityPrompt === "share") setAIModerationConsent(true);
-          if (communityPrompt === "reply") setReplyAIConsent(true);
-          setCommunityPrompt(null);
-        }} />
-        <Button secondary title={t("cancel")} onPress={() => setCommunityPrompt(null)} />
+      <PreviewDialog
+        visible={communityPrompt !== null}
+        onClose={() => setCommunityPrompt(null)}
+        closeLabel={t("cancel")}
+      >
+        <Text style={s.subheading}>
+          {confessionAICopy[language].permissionPrompt}
+        </Text>
+        <CommunityAIPermission
+          language={language}
+          onEnabled={() => {
+            if (communityPrompt === "share") setAIModerationConsent(true);
+            if (communityPrompt === "reply") setReplyAIConsent(true);
+            setCommunityPrompt(null);
+          }}
+        />
+        <Button
+          secondary
+          title={t("cancel")}
+          onPress={() => setCommunityPrompt(null)}
+        />
       </PreviewDialog>
     </>
   );
@@ -1173,7 +1386,23 @@ const s = StyleSheet.create({
     minHeight: 49,
   },
   consent: { flex: 1, fontSize: 13, lineHeight: 22, color: room.ink },
-  aiDetailsButton: { alignSelf: "flex-start", paddingLeft: 35, paddingVertical: 6, minHeight: 36, justifyContent: "center" },
-  aiDetailsLink: { color: room.muted, fontSize: 12, textDecorationLine: "underline" },
-  aiDetails: { color: room.muted, fontSize: 12, lineHeight: 20, paddingLeft: 35, paddingBottom: 10 },
+  aiDetailsButton: {
+    alignSelf: "flex-start",
+    paddingLeft: 35,
+    paddingVertical: 6,
+    minHeight: 36,
+    justifyContent: "center",
+  },
+  aiDetailsLink: {
+    color: room.muted,
+    fontSize: 12,
+    textDecorationLine: "underline",
+  },
+  aiDetails: {
+    color: room.muted,
+    fontSize: 12,
+    lineHeight: 20,
+    paddingLeft: 35,
+    paddingBottom: 10,
+  },
 });

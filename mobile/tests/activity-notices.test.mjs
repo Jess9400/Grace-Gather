@@ -49,5 +49,19 @@ test('the newest activity snapshot is used, falling back on older servers', asyn
   const asked = [];
   const old = { rpc: async (name) => { asked.push(name); return name === 'activity_snapshot_v2' ? { data: { unread: 2 }, error: null } : { data: null, error: { code: 'PGRST202' } }; } };
   assert.deepEqual((await activitySnapshot(old)).data, { unread: 2 });
-  assert.deepEqual(asked, ['activity_snapshot_v3', 'activity_snapshot_v2']);
+  assert.deepEqual(asked, ['activity_snapshot_v4', 'activity_snapshot_v3', 'activity_snapshot_v2']);
+});
+
+test('reading notices distinguish invitations, acceptances and comments in all languages', async()=> {
+ const {studyNoticeText}=await import('../src/lib/activity-notices.ts');
+ for(const language of ['en','pt','es','ru']) {
+  const invited=studyNoticeText(language,{kind:'study_invitation',name:'Taya',event:'invited'},'Ruth');
+  const accepted=studyNoticeText(language,{kind:'study_invitation',name:'Taya',event:'accepted'},'Ruth');
+  const comment=studyNoticeText(language,{kind:'study_comment',name:'Taya'},'Ruth');
+  for(const text of [invited,accepted,comment]) { assert.match(text,/Taya/); assert.match(text,/Ruth/); assert.doesNotMatch(text,/undefined|\{name\}|\{plan\}/); }
+  assert.notEqual(invited,accepted); assert.notEqual(comment,accepted);
+ }
+ const common={kind:'study_invitation',target:'room',is_read:false};
+ assert.equal(groupUnreadActivity([{...common,id:'invite',event:'invited'},{...common,id:'accepted',event:'accepted'}]).length,2);
+ assert.equal(studyNoticeText('en',{kind:'study_comment'}),'Someone commented on a shared note in your reading plan');
 });

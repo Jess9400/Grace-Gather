@@ -57,7 +57,9 @@ export function Disclosure({
   open: controlled,
   onToggle,
   disabled = false,
+  compact = false,
 }: {
+  compact?: boolean;
   title: string;
   summary?: string;
   children: React.ReactNode;
@@ -86,7 +88,13 @@ export function Disclosure({
         ]}
       >
         <View style={{ flex: 1, gap: 3 }}>
-          <Text style={[styles.actionText, { color: surface.ink }]}>
+          <Text
+            style={[
+              styles.actionText,
+              { color: compact ? surface.muted : surface.ink },
+              compact && { fontSize: 13, fontWeight: "400" },
+            ]}
+          >
             {title}
           </Text>
           {!!summary && (

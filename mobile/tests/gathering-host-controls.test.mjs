@@ -95,8 +95,8 @@ test("the create form explains its fields and says what is missing", () => {
   assert.match(create, /const missingFields = gatheringFieldsToCheck\(/);
   assert.match(create, /missingFields\.map\(c\)\.join/);
   assert.match(create, /<Notice text=\{error \|\| \(attempted && audioIssue\) \|\| validation\}/);
-  // Field explanations, the description counter and topic suggestions.
-  for (const key of ["titleHint", "descriptionHint", "descriptionCount", "topicHint", "hostNameHint", "topicPrayer"])
+  // Validation still explains limits after an attempt; topic suggestions stay available.
+  for (const key of ["titleHint", "descriptionCount", "topicPrayer"])
     assert.match(create, new RegExp(`"${key}"`), key);
   // Server messages are shown in the reader's language, next to the button.
   assert.match(create, /setError\(c\(serverProblem\(\(e as Error\)\.message\)\)\)/);

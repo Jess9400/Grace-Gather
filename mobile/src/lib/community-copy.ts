@@ -745,12 +745,10 @@ const words: Record<string, string[]> = {
     "Проверьте поля: {fields}.",
   ],
   gatheringTitleLabel: [
-    "Title (at least 3 characters)", "Título (mínimo de 3 caracteres)",
-    "Título (mínimo 3 caracteres)", "Название (от 3 символов)",
+    "Title", "Título", "Título", "Название",
   ],
   gatheringDescriptionLabel: [
-    "Short description (at least 10 characters)", "Breve descrição (mínimo de 10 caracteres)",
-    "Descripción breve (mínimo 10 caracteres)", "Краткое описание (от 10 символов)",
+    "Description", "Descrição", "Descripción", "Описание",
   ],
   checkingGatheringAudio: [
     "Checking live audio…", "Verificando o áudio ao vivo…",
@@ -950,12 +948,7 @@ const words: Record<string, string[]> = {
     "Toca a una persona para dejarla hablar, hacerla invitada o quitarla.",
     "Нажмите на участника, чтобы дать ему слово, сделать спикером или удалить.",
   ],
-  titleHint: [
-    "A short name people will see, for example \"Evening prayer\".",
-    "Um nome curto que as pessoas vão ver, por exemplo \"Oração da noite\".",
-    "Un nombre corto que verán las personas, por ejemplo \"Oración de la noche\".",
-    "Короткое название, которое увидят люди, например «Вечерняя молитва».",
-  ],
+  titleHint: ["Use at least 3 characters.", "Use pelo menos 3 caracteres.", "Usa al menos 3 caracteres.", "Введите не меньше 3 символов."],
   descriptionHint: [
     "Say what will happen and who it is for. At least 10 characters.",
     "Conte o que vai acontecer e para quem é. Pelo menos 10 caracteres.",
@@ -963,10 +956,10 @@ const words: Record<string, string[]> = {
     "Расскажите, что будет на встрече и для кого она. Не меньше 10 символов.",
   ],
   descriptionCount: [
-    "({n} of 10)",
-    "({n} de 10)",
-    "({n} de 10)",
-    "({n} из 10)",
+    "Use at least 10 characters ({n}/10).",
+    "Use pelo menos 10 caracteres ({n}/10).",
+    "Usa al menos 10 caracteres ({n}/10).",
+    "Введите не меньше 10 символов ({n}/10).",
   ],
   topicHint: [
     "One or two words that help people find it. Choose one or write your own.",

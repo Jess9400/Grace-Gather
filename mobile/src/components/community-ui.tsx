@@ -393,13 +393,13 @@ export const s = StyleSheet.create({
   small: { fontSize: 13, lineHeight: 20, color: colors.muted },
   card: {
     backgroundColor: colors.white,
-    borderColor: colors.gold,
+    borderColor: colors.line,
     borderWidth: 1,
     borderRadius: 22,
     padding: 21,
     gap: 14,
   },
-  accentCard: { borderTopWidth: 3 },
+  accentCard: { borderColor: colors.gold },
   button: {
     minHeight: 49,
     borderRadius: 25,

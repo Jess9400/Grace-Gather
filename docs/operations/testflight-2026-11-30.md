@@ -1,5 +1,33 @@
 # Next TestFlight build — 30 November 2026
 
+## Interface cleanup follow-up — 1 December
+
+- Discover: publisher cards show a real opening excerpt and one title link;
+  no repeated "Read deeper" action or attribution pretending to be a summary.
+  Verify old cards after the backfill described in pending server steps.
+- Story reading: paragraphs and source headings remain readable; the PDF
+  cover title is not repeated above the story body. Sources remain accessible.
+- Notifications: Settings opens separately from inbox categories. After v4
+  deployment, test invitation/acceptance/comment wording with person + plan.
+- Unburden: Share opens the composer directly with wood artwork retained.
+  On iPhone, switch between writing and recording, preview audio, remove it,
+  then return to text. Permission and sharing checks must still be present.
+- Gathering creation: short title/description labels; limits appear for an
+  invalid attempt. Topic suggestions, date/time and host speaking choices work.
+- Study: Simple/Deeper reference lists start collapsed. Opening the footnote
+  must expose full attribution and working source links.
+- Preferences: change Community AI and another preference, leave without
+  saving, and verify neither changed. Repeat and use Save changes; verify both
+  persist. Privacy details remain readable under their disclosure.
+- Navigation: labels stay below their icons on wide screens and phones;
+  nothing spreads sideways across a tab.
+- Cards: quiet outlines, compact secondary actions, readable text in both
+  normal and large-text settings. Check recording/keyboard behavior on a
+  physical phone; the browser cannot verify those native interactions.
+
+This cleanup leaves payments, memberships, church animations and journal
+editing behavior as they were. No new TestFlight build is started by it.
+
 ## Build 17 test findings (30 November)
 
 - Daily Verse widget works after adding it through the iPhone Home Screen widget gallery (Jessica confirmed).
