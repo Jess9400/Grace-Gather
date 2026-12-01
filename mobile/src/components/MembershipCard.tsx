@@ -61,7 +61,7 @@ export default function MembershipCard({ language }: { language: Language }) {
       {/* Free members: the same promise as the Pro screen, then what it brings. */}
       {!!member && !pro && !member.admin && (
         <View style={s.pitch}>
-          <Text style={s.headline}>{c.title}</Text>
+          <Text style={s.headline}>{c.cardTitle}</Text>
           <Text style={s.benefits}>{c.cardPitch}</Text>
         </View>
       )}
