@@ -200,6 +200,10 @@ export default function StudyWorkspace() {
     null,
   );
   const [notebook, setNotebook] = useState(false);
+  const [notebookForSharing, setNotebookForSharing] = useState(false);
+  const [notebookShareRoom, setNotebookShareRoom] = useState<
+    string | undefined
+  >();
   const [together, setTogether] = useState<{ plan: number | null } | null>(
     null,
   );
@@ -852,7 +856,9 @@ export default function StudyWorkspace() {
             <StudyLink
               title={n.readingTogether}
               icon="people-outline"
-              onPress={() => void requireProAction(() => setTogether({ plan: null }))}
+              onPress={() =>
+                void requireProAction(() => setTogether({ plan: null }))
+              }
             />
           </View>
           {quietDays.length > 0 && (
@@ -1514,9 +1520,14 @@ export default function StudyWorkspace() {
       {notebook && (
         <StudyNotebook
           language={profile.language}
-          initialInvitation={params.sharedNotes}
+          initialInvitation={
+            notebookForSharing ? undefined : params.sharedNotes
+          }
+          shareRoom={notebookShareRoom}
           onClose={() => {
             setNotebook(false);
+            setNotebookShareRoom(undefined);
+            setNotebookForSharing(false);
             setNoteRevision((n) => n + 1);
           }}
           onReadWithFriend={() => {
@@ -1545,9 +1556,11 @@ export default function StudyWorkspace() {
           plan={together.plan}
           initialInvitation={params.together}
           onClose={() => setTogether(null)}
-          onChoosePlan={() => {
+          onNotebook={(invitation) => {
             setTogether(null);
-            setTab(1);
+            setNotebookShareRoom(invitation);
+            setNotebookForSharing(true);
+            setNotebook(true);
           }}
           onReadPlan={(plan) => {
             setTogether(null);

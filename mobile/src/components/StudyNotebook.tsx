@@ -37,12 +37,14 @@ export default function StudyNotebook({
   onOpenVerse,
   onReadWithFriend,
   initialInvitation,
+  shareRoom,
 }: {
   language: Language;
   onClose: () => void;
   onOpenVerse: (verse: string) => void;
   onReadWithFriend?: () => void;
   initialInvitation?: string;
+  shareRoom?: string;
 }) {
   const { userId } = useCommunity();
   return (
@@ -53,6 +55,7 @@ export default function StudyNotebook({
       onOpenVerse={onOpenVerse}
       onReadWithFriend={onReadWithFriend}
       initialInvitation={initialInvitation}
+      shareRoom={shareRoom}
     />
   );
 }
@@ -72,12 +75,14 @@ function Notebook({
   onOpenVerse,
   onReadWithFriend,
   initialInvitation,
+  shareRoom,
 }: {
   language: Language;
   onClose: () => void;
   onOpenVerse: (verse: string) => void;
   onReadWithFriend?: () => void;
   initialInvitation?: string;
+  shareRoom?: string;
 }) {
   const c = copy[language];
   const p = proCopy[language];
@@ -190,7 +195,11 @@ function Notebook({
       try {
         const invites = await studyNotebook<PlanInvite[]>("invitations");
         if (ticket === shareSequence.current)
-          setPartners(eligibleNotePartners(note, invites));
+          setPartners(
+            eligibleNotePartners(note, invites).filter(
+              (invite) => !shareRoom || invite.id === shareRoom,
+            ),
+          );
       } catch {
         if (ticket === shareSequence.current) setShareError(true);
       } finally {
@@ -291,7 +300,11 @@ function Notebook({
                         color={colors.goldInk}
                       />
                       <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={s.partnerName}>{invite.name}</Text>
+                        <Text style={s.partnerName}>
+                          {invite.group
+                            ? `${c.readingGroup} · ${invite.name}`
+                            : invite.name}
+                        </Text>
                         <Text style={s.small}>{p.planTitles[invite.plan]}</Text>
                       </View>
                       <Text style={s.gold}>{c.share}</Text>

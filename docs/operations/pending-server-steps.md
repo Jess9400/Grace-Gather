@@ -267,3 +267,11 @@ No edge function.
   get asked to choose a username, pick a taken one and see free alternatives,
   save, and see the search run. The other account sees your @username on the
   request, and "@yourname" in search finds only you.
+
+## Accepted reading groups and direct invitations (1 December 2026)
+
+- [x] Applied `20261201110252_accepted_reading_groups.sql` to production on 1 December 2026. New groups require every invitee to accept; no existing private rooms were combined. The authenticated invoker RPC and private access checks deny pending users, strangers, blocks and revoked members.
+- [x] Live rollback-only three-account check passed: invite, accept, share, comment both ways, recipient notices and leaving. No synthetic users or test invitations remain. Four new tables have RLS and no direct client grants. Advisor WARN findings unchanged; no new exposed definer RPC. Payment enforcement remains false.
+- [x] Disposable database checks cover group retry idempotency, old pair-room isolation, shared-note pagination/search, author-only deletion, former-Pro leaving, invitation/comment notice eligibility and grants. No new Edge Function is required.
+- [ ] After merging the UI, test three real consenting accounts: Read together → Invite someone → choose a plan → choose friends → Send invitations. Accept on the other accounts; share a saved note from the notebook to the named group, then comment in Read together → Shared notes. Confirm the generic in-app notice and physical iPhone push on both receiving phones.
+- [ ] A note's options can create a public discussion draft from the author's own note. Posting is explicit; private replies are never copied. Verify on the new app build without publishing test notes.
