@@ -19,6 +19,8 @@
 - Preferences: change Community AI and another preference, leave without
   saving, and verify neither changed. Repeat and use Save changes; verify both
   persist. Privacy details remain readable under their disclosure.
+- Navigation: labels stay below their icons on wide screens and phones;
+  nothing spreads sideways across a tab.
 - Cards: quiet outlines, compact secondary actions, readable text in both
   normal and large-text settings. Check recording/keyboard behavior on a
   physical phone; the browser cannot verify those native interactions.
