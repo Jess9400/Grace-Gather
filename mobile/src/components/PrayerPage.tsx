@@ -325,7 +325,7 @@ function PrayerRoom({
   }
   if (!userId)
     return (
-      <Screen back place={mode === "requests" ? "altar" : undefined}>
+      <Screen back home place={mode === "requests" ? "altar" : undefined}>
         <Heading>{tr(pageTitle)}</Heading>
         {mode === "notifications" && <JournalCleanupNotice />}
         <Body>
@@ -340,7 +340,7 @@ function PrayerRoom({
     );
   if (mode === "review" && !data?.moderator)
     return (
-      <Screen back>
+      <Screen back home>
         <Heading>{tr("Moderation")}</Heading>
         <Notice
           text={
@@ -354,7 +354,7 @@ function PrayerRoom({
       </Screen>
     );
   return (
-    <Screen back place={mode === "requests" ? "altar" : undefined}>
+    <Screen back home place={mode === "requests" ? "altar" : undefined}>
       <Heading>{tr(pageTitle)}</Heading>
       {mode === "notifications" && <JournalCleanupNotice />}
       {mode !== "notifications" && <Notice text={tr(error || notice)} />}

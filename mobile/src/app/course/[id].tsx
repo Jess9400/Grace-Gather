@@ -31,18 +31,18 @@ export default function Course() {
   }, [id, profile.language]);
   if (loading)
     return (
-      <Screen back>
+      <Screen back home>
         <Busy />
       </Screen>
     );
   if (!item)
     return (
-      <Screen back>
+      <Screen back home>
         <Body>{t("noResults")}</Body>
       </Screen>
     );
   return (
-    <Screen back>
+    <Screen back home>
       <Body small>
         {item.provider} · {item.lang} · {t("free")}
       </Body>

@@ -59,7 +59,7 @@ export default function Advent() {
   }, [key]);
   if (!current)
     return (
-      <Screen back>
+      <Screen back home>
         <Body>{adventCopy(lang, "unavailable")}</Body>
       </Screen>
     );
@@ -80,7 +80,7 @@ export default function Advent() {
     : "";
   const until = localDate(new Date());
   return (
-    <Screen back>
+    <Screen back home>
       <Text style={s.eyebrow}>{eyebrow}</Text>
       <Heading>{text.title}</Heading>
       {framing === "orthodox" && <Body small>{orthodoxNote(lang)}</Body>}

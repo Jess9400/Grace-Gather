@@ -48,7 +48,7 @@ import { track } from "../lib/analytics";
 export default function Friends() {
   const { verse } = useLocalSearchParams<{ verse?: string }>();
   const ready = useBibleFor(verse);
-  return ready ? <FriendsForAccount /> : <Screen back>{null}</Screen>;
+  return ready ? <FriendsForAccount /> : <Screen back home>{null}</Screen>;
 }
 function FriendsForAccount() {
   const { userId, moderator } = useCommunity();
@@ -314,7 +314,7 @@ function FriendsScreen({
   }
   if (!signedIn)
     return (
-      <Screen back>
+      <Screen back home>
         <Heading>{c("Your people")}</Heading>
         <Body>{c("Sign in to find friends and chat.")}</Body>
         <Button title={c("Sign in")} onPress={() => router.push("/sign-in")} />
@@ -457,7 +457,7 @@ function FriendsScreen({
   const pending = links.filter((l) => l.status === "pending"),
     accepted = links.filter((l) => l.status === "accepted");
   return (
-    <Screen back>
+    <Screen back home>
       <View style={{ gap: 6 }}>
         <Heading>{c("Your people")}</Heading>
         <Text style={s.lede}>

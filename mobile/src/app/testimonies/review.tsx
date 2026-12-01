@@ -70,7 +70,7 @@ export default function Review() {
     }
   }
   return (
-    <Screen back keyboardAware>
+    <Screen back home keyboardAware>
       <Heading>Testimony review</Heading>
       <Body small>
         Review the author’s words, privacy, safety and source claims. Approval

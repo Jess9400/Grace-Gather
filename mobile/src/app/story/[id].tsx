@@ -269,20 +269,20 @@ export default function Story() {
   }
   if (loading)
     return (
-      <Screen back>
+      <Screen back home>
         <Busy />
       </Screen>
     );
   if (readError)
     return (
-      <Screen back>
+      <Screen back home>
         <Notice text={c(readError)} />
         <Button title={l("retry")} onPress={() => void loadStory()} />
       </Screen>
     );
   if (!item || (item.tradition && item.tradition !== profile.tradition))
     return (
-      <Screen back>
+      <Screen back home>
         <Body>{l("notFound")}</Body>
       </Screen>
     );

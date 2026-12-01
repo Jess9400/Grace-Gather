@@ -98,7 +98,7 @@ export default function Study({
         ).includes(needle),
     );
   return (
-    <Screen back={!embedded}>
+    <Screen back={!embedded} home>
       <Heading>{tr("Bible Study")}</Heading>
       <Button
         secondary

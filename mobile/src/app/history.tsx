@@ -101,7 +101,7 @@ export default function History() {
     }
   }
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{t("journal")}</Heading>
       {legacyJournalAvailable && (
         <View style={{ gap: 8, marginBottom: 16 }}>

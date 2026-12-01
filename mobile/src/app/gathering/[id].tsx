@@ -63,7 +63,7 @@ export default function GatheringPage() {
     };
   }, [id, invite]);
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>
         {item ? storyText(item.title, profile.language) : c("gatherings")}
       </Heading>

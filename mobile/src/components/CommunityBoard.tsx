@@ -363,7 +363,7 @@ function CommunityScreen({
   }
   if (!feed && params.compose === "1" && !userId) {
     return (
-      <Screen back>
+      <Screen back home>
         <Heading>{tr("Create a discussion")}</Heading>
         <Body>
           {tr(

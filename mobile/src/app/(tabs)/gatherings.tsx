@@ -136,7 +136,7 @@ export default function Gatherings() {
     />
   );
   return (
-    <Screen place="gather" back={!!journalReturnId(returnEntry, entries)}>
+    <Screen place="gather" back={!!journalReturnId(returnEntry, entries)} home>
       <Heading>{c("gatherings")}</Heading>
       <Body>{c("gatherIntro")}</Body>
       {journalMatch === "none" && (

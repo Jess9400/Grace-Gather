@@ -183,7 +183,7 @@ export default function Giving({ review = false }: { review?: boolean }) {
     );
   }
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{jc(profile.language, "pay")}</Heading>
       <Notice text={notice} />
       {review && priorityFailed && <SafetyReviewUnavailable />}
