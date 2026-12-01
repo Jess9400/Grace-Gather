@@ -1,3 +1,4 @@
+import { notificationTime } from "../lib/notification-time";
 import JournalCleanupNotice from "./JournalCleanupNotice";
 import SafetyFooter from "./SafetyFooter";
 import SafetyReviewBadge, {
@@ -38,7 +39,8 @@ export default function PrayerPage({
   mode?: "requests" | "notifications" | "review";
 }) {
   const { userId } = useCommunity();
-  return <PrayerRoom key={`${userId ?? "guest"}:${mode}`} mode={mode} />;
+  const { settings } = useLocalSearchParams<{ settings?: string }>();
+  return <PrayerRoom key={`${userId ?? "guest"}:${mode}:${settings ?? ""}`} mode={mode} />;
 }
 function PrayerRoom({
   mode,
@@ -113,8 +115,9 @@ function PrayerRoom({
       "Настройки",
     ],
   }[profile.language];
+  const { compose, tab: initial, settings } = useLocalSearchParams<{ compose?: string; tab?: string; settings?: string }>();
   const [noticeFilter, setNoticeFilter] = useState("all");
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(settings === "1");
   const [retry, setRetry] = useState(0);
   const [notificationErrors, setNotificationErrors] = useState({
     activity: false,
@@ -158,10 +161,6 @@ function PrayerRoom({
     es: "No se pudieron cargar algunas notificaciones. Inténtalo de nuevo.",
     ru: "Не удалось загрузить некоторые уведомления. Попробуйте ещё раз.",
   }[profile.language];
-  const { compose, tab: initial } = useLocalSearchParams<{
-    compose?: string;
-    tab?: string;
-  }>();
   const [tab, setTab] = useState(
       mode === "requests" ? (initial === "mine" ? "mine" : "requests") : mode,
     ),
@@ -556,7 +555,7 @@ function PrayerRoom({
                                 : "A prayer invitation",
                           )}
                         </Body>
-                        {!n.is_read && <Body small>{tr("Unread")}</Body>}
+                        <Body small>{[!n.is_read ? tr("Unread") : "", notificationTime(n.created_at, profile.language)].filter(Boolean).join(" · ")}</Body>
                         {card(n.request)}
                         {!n.is_read && (
                           <Button

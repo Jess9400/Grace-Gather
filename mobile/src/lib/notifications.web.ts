@@ -24,3 +24,7 @@ export async function registerMemberPush(_language: Language) { throw new Error(
 export async function disableMemberPush() {}
 export async function memberPushEnabled() { return false; }
 export async function forgetMemberPush() {}
+
+export async function memberPushPermission() {
+  return { granted: false, canAskAgain: false };
+}

@@ -8,7 +8,10 @@ import { colors, serif } from "./quiet-ui";
 // The iPhone has a "Daily verse" Home Screen widget, but apps cannot add a
 // widget themselves, so this card shows how. In Profile it is always there;
 // after a reading it is offered once, and "Got it" hides it for good.
-const WORDS: Record<Language, { title: string; how: string; hide: string; steps: string[] }> = {
+const WORDS: Record<
+  Language,
+  { title: string; how: string; hide: string; steps: string[] }
+> = {
   en: {
     title: "Add today's verse to your Home Screen",
     how: "Show me how",
@@ -56,7 +59,15 @@ export function widgetTipCopy(language: Language) {
   return WORDS[language] ?? WORDS.en;
 }
 
-export default function WidgetTip({ language, once = false }: { language: Language; once?: boolean }) {
+export default function WidgetTip({
+  language,
+  once = false,
+  showOnWeb = false,
+}: {
+  language: Language;
+  once?: boolean;
+  showOnWeb?: boolean;
+}) {
   const words = widgetTipCopy(language);
   const [open, setOpen] = useState(false);
   // The one-time version waits until we know it was not dismissed before.
@@ -73,7 +84,11 @@ export default function WidgetTip({ language, once = false }: { language: Langua
       active = false;
     };
   }, [once]);
-  if (Platform.OS !== "ios" || hidden) return null;
+  if (
+    (Platform.OS !== "ios" && !(showOnWeb && Platform.OS === "web")) ||
+    hidden
+  )
+    return null;
   return (
     <View style={s.card}>
       <Pressable
@@ -82,12 +97,20 @@ export default function WidgetTip({ language, once = false }: { language: Langua
         onPress={() => setOpen(!open)}
         style={s.row}
       >
-        <Ionicons name="phone-portrait-outline" size={22} color={colors.goldInk} />
+        <Ionicons
+          name="phone-portrait-outline"
+          size={22}
+          color={colors.goldInk}
+        />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={s.title}>{words.title}</Text>
           <Text style={s.how}>{words.how}</Text>
         </View>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={colors.goldInk} />
+        <Ionicons
+          name={open ? "chevron-up" : "chevron-down"}
+          size={18}
+          color={colors.goldInk}
+        />
       </Pressable>
       {open && (
         <View style={s.steps}>
@@ -130,5 +153,10 @@ const s = StyleSheet.create({
   step: { flexDirection: "row", gap: 10 },
   number: { color: colors.goldInk, fontSize: 14, fontWeight: "700", width: 16 },
   stepText: { color: colors.ink, fontSize: 15, lineHeight: 22, flex: 1 },
-  hide: { alignSelf: "flex-end", minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
+  hide: {
+    alignSelf: "flex-end",
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
 });

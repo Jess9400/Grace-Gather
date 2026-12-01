@@ -1023,7 +1023,9 @@ export function StudyPage({
           }
           style={s.proEntry}
         >
-          <Ionicons name="sparkles" size={27} color={colors.goldInk} />
+          <View style={s.optionIcon}>
+            <Ionicons name="sparkles" size={27} color={colors.goldInk} />
+          </View>
           <View style={{ flex: 1, gap: 5 }}>
             <Text style={s.optionTitle}>{studyWorkspaceCopy[lang].words}</Text>
             <Text style={s.optionHint}>{studyWorkspaceCopy[lang].proHint}</Text>
@@ -1110,10 +1112,13 @@ function StudyAction({
 }
 const s = StyleSheet.create({
   proEntry: {
+    marginTop: 16,
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    padding: 22,
+    paddingVertical: 18,
+    paddingLeft: 0,
+    paddingRight: 18,
     borderRadius: 20,
     backgroundColor: colors.pale,
     borderWidth: 1,

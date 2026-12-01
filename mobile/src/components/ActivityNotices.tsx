@@ -1,3 +1,4 @@
+import { notificationTime } from "../lib/notification-time";
 import studyCopy from "../lib/pro-study-preview.json";
 import { TextAction } from "./CommunityControls";
 import { collaborationCopy } from "../lib/study-collaboration-copy";
@@ -292,7 +293,11 @@ export default function ActivityNotices({
               }
             </Body>
           )}
-          <Body small>{t.unread}</Body>
+          <Body small>
+            {[t.unread, notificationTime(item.created_at, profile.language)]
+              .filter(Boolean)
+              .join(" · ")}
+          </Body>
           <TextAction
             icon="arrow-forward"
             title={t.open}

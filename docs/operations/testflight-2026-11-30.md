@@ -328,3 +328,22 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
 - Next TestFlight: verify sharing into one accepted group, comments from two other
   members, a shared-comment notification opening Read Together, and continued
   isolation of older private conversations. No new native build was created here.
+
+## Notification time, shared-note alerts and visible Profile tools
+
+- Notifications show their local date/time. Grouped updates use the newest
+  timestamp while preserving the exact unread IDs to clear.
+- A newly shared note alerts each accepted group member except the author;
+  legacy accepted pairs work too. Pending, blocked, revoked and suspended
+  readers cannot see the note alert. Editing an existing shared copy does not
+  generate duplicates. Unsharing revokes both inbox and pending push eligibility.
+- Shared-note alerts use the existing discreet phone-alert queue, with no note
+  content in the payload. On a physical iPhone, verify delivery then opening
+  Read Together → Shared notes. No historical-share notification backfill.
+- Profile has compact Phone alerts, Journal backup & export and Restore links.
+  Rating, widget instructions and evening-reminder information are visible on
+  the website as well. iPhone settings remain device-only, clearly identified.
+- Phone alerts has an explicit on/off status; denied permission offers iPhone
+  Settings. Returning from Settings refreshes the status. No permission prompt
+  is triggered merely by opening the page.
+- Study tools has space above its card and shares the list's icon/text alignment.
