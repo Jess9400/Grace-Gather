@@ -95,7 +95,10 @@
     "startReadingGroup": "Start a group for this plan",
     "inviteSomeone": "Invite someone",
     "leaveGroupConfirm": "Leave this reading group? Your shared notes will be removed from the group. Your private notebook stays yours. If you created the group, leaving closes it for everyone.",
-    "groupLimit": "A group supports up to 12 people, including you."
+    "groupLimit": "A group supports up to 12 people, including you.",
+    "chooseReadingRoom": "Choose a conversation to open its shared notes.",
+    "noAcceptedReading": "Shared notes open once the invitation is accepted.",
+    "earlierPrivateReadings": "Earlier one-to-one notes stay private. Start a group to share new notes with everyone."
   },
   "pt": {
     "back": "Voltar",
@@ -193,7 +196,10 @@
     "startReadingGroup": "Criar grupo para este plano",
     "inviteSomeone": "Convidar alguém",
     "leaveGroupConfirm": "Sair deste grupo? Suas anotações compartilhadas serão removidas do grupo. Seu caderno pessoal será mantido. Se você criou o grupo, sair o encerra para todos.",
-    "groupLimit": "Um grupo comporta até 12 pessoas, incluindo você."
+    "groupLimit": "Um grupo comporta até 12 pessoas, incluindo você.",
+    "chooseReadingRoom": "Escolha uma conversa para ver as notas compartilhadas.",
+    "noAcceptedReading": "As notas compartilhadas ficam disponíveis após aceitar o convite.",
+    "earlierPrivateReadings": "As notas das conversas individuais continuam privadas. Crie um grupo para compartilhar novas notas com todos."
   },
   "es": {
     "back": "Volver",
@@ -291,7 +297,10 @@
     "startReadingGroup": "Crear un grupo para este plan",
     "inviteSomeone": "Invitar a alguien",
     "leaveGroupConfirm": "¿Salir del grupo? Tus notas compartidas se retirarán del grupo. Tu cuaderno personal se conservará. Si creaste el grupo, salir lo cierra para todos.",
-    "groupLimit": "Un grupo admite hasta 12 personas, incluyéndote."
+    "groupLimit": "Un grupo admite hasta 12 personas, incluyéndote.",
+    "chooseReadingRoom": "Elige una conversación para ver sus notas compartidas.",
+    "noAcceptedReading": "Las notas compartidas estarán disponibles al aceptar la invitación.",
+    "earlierPrivateReadings": "Las notas de conversaciones individuales siguen siendo privadas. Crea un grupo para compartir nuevas notas con todos."
   },
   "ru": {
     "back": "Назад",
@@ -389,6 +398,9 @@
     "startReadingGroup": "Создать группу для этого плана",
     "inviteSomeone": "Пригласить участника",
     "leaveGroupConfirm": "Покинуть группу? Ваши общие заметки будут удалены из группы. Личный блокнот сохранится. Если вы создали группу, выход закроет её для всех.",
-    "groupLimit": "В группе может быть до 12 человек, включая вас."
+    "groupLimit": "В группе может быть до 12 человек, включая вас.",
+    "chooseReadingRoom": "Выберите беседу, чтобы открыть общие заметки.",
+    "noAcceptedReading": "Общие заметки доступны после принятия приглашения.",
+    "earlierPrivateReadings": "Заметки прежних личных бесед остаются приватными. Создайте группу, чтобы делиться новыми заметками со всеми."
   }
 }

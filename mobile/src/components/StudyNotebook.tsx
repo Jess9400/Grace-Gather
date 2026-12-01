@@ -14,7 +14,6 @@ import {
   StyleSheet,
 } from "react-native";
 import { Body, colors } from "./quiet-ui";
-import SharedNoteThread from "./SharedNoteThread";
 import { NoteBox } from "./NoteBox";
 import { collaborationCopy } from "../lib/study-collaboration-copy";
 import VerseNotes from "./VerseNotes";
@@ -24,7 +23,6 @@ import {
   studyNotebook,
   type PlanInvite,
   type StudyNote,
-  type SharedStudyNote,
 } from "../lib/study-notebook";
 import { requireProAction } from "../lib/membership";
 import { friendlyDate } from "../lib/friendly-date";
@@ -36,58 +34,51 @@ export default function StudyNotebook({
   onClose,
   onOpenVerse,
   onReadWithFriend,
-  initialInvitation,
+  onShared,
   shareRoom,
 }: {
   language: Language;
   onClose: () => void;
   onOpenVerse: (verse: string) => void;
   onReadWithFriend?: () => void;
-  initialInvitation?: string;
+  onShared: (invitation: string) => void;
   shareRoom?: string;
 }) {
   const { userId } = useCommunity();
   return (
     <Notebook
-      key={`${userId}:${initialInvitation ?? ""}`}
+      key={userId}
       language={language}
       onClose={onClose}
       onOpenVerse={onOpenVerse}
       onReadWithFriend={onReadWithFriend}
-      initialInvitation={initialInvitation}
+      onShared={onShared}
       shareRoom={shareRoom}
     />
   );
 }
-type NotebookNote = StudyNote & {
-  shared?: boolean;
-  invitation?: string;
-  mine?: boolean;
-  name?: string;
-  plan?: number;
-  partnerName?: string;
-};
-type Kind = "all" | "personal" | "plan" | "devotional" | "shared";
+type NotebookNote = StudyNote;
+type Kind = "all" | "personal" | "plan" | "devotional";
 const PAGE = 10;
 function Notebook({
   language,
   onClose,
   onOpenVerse,
   onReadWithFriend,
-  initialInvitation,
+  onShared,
   shareRoom,
 }: {
   language: Language;
   onClose: () => void;
   onOpenVerse: (verse: string) => void;
   onReadWithFriend?: () => void;
-  initialInvitation?: string;
+  onShared: (invitation: string) => void;
   shareRoom?: string;
 }) {
   const c = copy[language];
   const p = proCopy[language];
   const labels = collaborationCopy(language);
-  const [kind, setKind] = useState<Kind>(initialInvitation ? "shared" : "all");
+  const [kind, setKind] = useState<Kind>("all");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<NotebookNote[]>([]);
@@ -109,40 +100,13 @@ function Notebook({
       setBusy(true);
       setError(false);
       try {
-        const [next, invites] = await Promise.all([
-          studyNotebook<NotebookNote[]>(
-            kind === "shared"
-              ? initialInvitation
-                ? "shared"
-                : "shared_all"
-              : "notes",
-            {
-              ...(kind === "shared" || kind === "all" ? {} : { kind }),
-              ...(kind === "shared" && initialInvitation
-                ? { invitation: initialInvitation }
-                : {}),
-              search: query,
-              offset,
-            },
-          ),
-          kind === "shared"
-            ? studyNotebook<PlanInvite[]>("invitations").catch(() => [])
-            : Promise.resolve([]),
-        ]);
+        const next = await studyNotebook<NotebookNote[]>("notes", {
+          ...(kind === "all" ? {} : { kind }),
+          search: query,
+          offset,
+        });
         if (ticket === sequence.current) {
-          const page = next.slice(0, PAGE).map((n) =>
-            kind === "shared"
-              ? {
-                  ...n,
-                  shared: true,
-                  invitation: n.invitation ?? initialInvitation,
-                  partnerName: invites.find(
-                    (invite) =>
-                      invite.id === (n.invitation ?? initialInvitation),
-                  )?.name,
-                }
-              : n,
-          );
+          const page = next.slice(0, PAGE);
           setRows((old) => (offset === 0 ? page : [...old, ...page]));
           nextOffset.current = offset + PAGE;
           setMore(next.length > PAGE && offset < 5000);
@@ -153,7 +117,7 @@ function Notebook({
         if (ticket === sequence.current) setBusy(false);
       }
     },
-    [query, kind, sequence, initialInvitation],
+    [query, kind, sequence],
   );
   useEffect(() => {
     let live = true;
@@ -217,28 +181,7 @@ function Notebook({
         kind: note.kind ?? "personal",
         context: note.context_id ?? "",
       });
-      // Open the shared copy's private comments, not the original note editor.
-      const copies = await studyNotebook<SharedStudyNote[]>("shared", {
-        invitation: invite.id,
-      });
-      const shared = copies.find(
-        (row) =>
-          row.mine &&
-          row.verse === note.verse &&
-          (row.kind ?? "personal") === (note.kind ?? "personal") &&
-          (row.context_id ?? "") === (note.context_id ?? ""),
-      );
-      if (!shared) throw Error("shared_note_unavailable");
-      if (ticket === shareSequence.current) {
-        setShareNote(null);
-        setPartners(null);
-        setSelected({
-          ...shared,
-          shared: true,
-          invitation: invite.id,
-          partnerName: invite.name,
-        });
-      }
+      if (ticket === shareSequence.current) onShared(invite.id);
     } catch {
       if (ticket === shareSequence.current) setShareError(true);
     } finally {
@@ -256,7 +199,6 @@ function Notebook({
     ["personal", labels.personal],
     ["devotional", labels.devotional],
     ["plan", labels.plan],
-    ["shared", labels.shared],
   ];
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -302,7 +244,9 @@ function Notebook({
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={s.partnerName}>
                           {invite.group
-                            ? `${c.readingGroup} · ${invite.name}`
+                            ? invite.name
+                              ? `${c.readingGroup} · ${invite.name}`
+                              : c.readingGroup
                             : invite.name}
                         </Text>
                         <Text style={s.small}>{p.planTitles[invite.plan]}</Text>
@@ -340,43 +284,21 @@ function Notebook({
                     title={c.back}
                     onPress={() => choose(null)}
                   />
-                  {selected.shared && selected.invitation ? (
-                    <>
-                      <SharedNoteThread
-                        key={`${selected.invitation}:${selected.id}`}
-                        initiallyExpanded
-                        detail={
-                          selected.mine && selected.partnerName
-                            ? `${selected.reference} · ${c.sharedWith.replace("{name}", selected.partnerName)}`
-                            : selected.reference
-                        }
-                        note={
-                          selected as import("../lib/study-notebook").SharedStudyNote
-                        }
-                        invitation={selected.invitation}
-                        language={language}
-                        onPublic={onClose}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <Body>{selected.reference}</Body>
-                      <VerseNotes
-                        verse={selected.verse}
-                        reference={selected.reference}
-                        language={language}
-                        kind={selected.kind}
-                        contextId={selected.context_id}
-                        onSaved={() => void load()}
-                      />
-                      <Button
-                        secondary
-                        icon="share-outline"
-                        title={c.shareWithFriend}
-                        onPress={() => openShare(selected)}
-                      />
-                    </>
-                  )}
+                  <Body>{selected.reference}</Body>
+                  <VerseNotes
+                    verse={selected.verse}
+                    reference={selected.reference}
+                    language={language}
+                    kind={selected.kind}
+                    contextId={selected.context_id}
+                    onSaved={() => void load()}
+                  />
+                  <Button
+                    secondary
+                    icon="share-outline"
+                    title={c.shareWithFriend}
+                    onPress={() => openShare(selected)}
+                  />
                   <Button
                     secondary
                     title={p.readPassage}
@@ -443,7 +365,10 @@ function Notebook({
                   </ScrollView>
                   {rows.map((note) => (
                     <NoteBox
-                      key={`${note.shared ? "shared" : "own"}:${note.id ?? `${note.kind}:${note.context_id}:${note.verse}`}`}
+                      key={
+                        note.id ??
+                        `${note.kind}:${note.context_id}:${note.verse}`
+                      }
                       style={s.noteBox}
                     >
                       <Pressable
@@ -461,42 +386,22 @@ function Notebook({
                       </Pressable>
                       <View style={s.noteFooter}>
                         <Text style={[s.small, { flex: 1 }]} numberOfLines={1}>
-                          {[
-                            note.updated_at
-                              ? friendlyDate(note.updated_at, language, c)
-                              : "",
-                            note.shared
-                              ? note.mine && note.partnerName
-                                ? c.sharedWith.replace(
-                                    "{name}",
-                                    note.partnerName,
-                                  )
-                                : note.name
-                              : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
+                          {note.updated_at
+                            ? friendlyDate(note.updated_at, language, c)
+                            : ""}
                         </Text>
-                        {note.shared ? (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
+                          onPress={() => openShare(note)}
+                          style={s.shareIcon}
+                        >
                           <Ionicons
-                            name="chatbubbles-outline"
-                            size={18}
-                            color={colors.muted}
+                            name="share-outline"
+                            size={20}
+                            color={colors.goldInk}
                           />
-                        ) : (
-                          <Pressable
-                            accessibilityRole="button"
-                            accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
-                            onPress={() => openShare(note)}
-                            style={s.shareIcon}
-                          >
-                            <Ionicons
-                              name="share-outline"
-                              size={20}
-                              color={colors.goldInk}
-                            />
-                          </Pressable>
-                        )}
+                        </Pressable>
                       </View>
                     </NoteBox>
                   ))}

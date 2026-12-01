@@ -38,3 +38,47 @@ export function availableReadingPeers(
           ),
       );
 }
+
+/** One plan in the list, without changing any room's membership or note access. */
+export function readingPlanGroups(invites: PlanInvite[], self?: string | null) {
+  const plans = new Map<
+    number,
+    {
+      plan: number;
+      rooms: PlanInvite[];
+      people: { peer: string; name: string; status: "accepted" | "pending" }[];
+    }
+  >();
+  for (const room of invites) {
+    let plan = plans.get(room.plan);
+    if (!plan) {
+      plan = { plan: room.plan, rooms: [], people: [] };
+      plans.set(room.plan, plan);
+    }
+    if (plan.rooms.some((other) => other.id === room.id)) continue;
+    plan.rooms.push(room);
+    const members = room.group
+      ? (room.members ?? [])
+      : [{ peer: room.peer, name: room.name, status: room.status }];
+    for (const member of members) {
+      if (member.peer === self) continue;
+      const previous = plan.people.find(
+        (person) => person.peer === member.peer,
+      );
+      if (!previous) plan.people.push({ ...member });
+      else if (member.status === "accepted") previous.status = "accepted";
+    }
+  }
+  return [...plans.values()];
+}
+
+/** Further invitations to a plan extend its owned group, instead of starting a pair/group per friend. */
+export function ownedReadingGroup(invites: PlanInvite[], plan: number | null) {
+  return invites.find(
+    (room) =>
+      room.group &&
+      room.owner &&
+      room.status === "accepted" &&
+      room.plan === plan,
+  );
+}

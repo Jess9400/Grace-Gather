@@ -200,13 +200,14 @@ export default function StudyWorkspace() {
     null,
   );
   const [notebook, setNotebook] = useState(false);
-  const [notebookForSharing, setNotebookForSharing] = useState(false);
   const [notebookShareRoom, setNotebookShareRoom] = useState<
     string | undefined
   >();
-  const [together, setTogether] = useState<{ plan: number | null } | null>(
-    null,
-  );
+  const [together, setTogether] = useState<{
+    plan: number | null;
+    invitation?: string;
+    notes?: boolean;
+  } | null>(null);
   // A friend's invitation shows on Today, where it will be seen. Refreshed on
   // each visit and after Read with a friend closes; a failure shows nothing.
   const [invitations, setInvitations] = useState<PlanInvite[]>([]);
@@ -238,7 +239,14 @@ export default function StudyWorkspace() {
     };
   }, [params.together]);
   useEffect(() => {
-    if (params.sharedNotes) void requireProAction(() => setNotebook(true));
+    if (params.sharedNotes)
+      void requireProAction(() =>
+        setTogether({
+          plan: null,
+          invitation: params.sharedNotes,
+          notes: true,
+        }),
+      );
   }, [params.sharedNotes]);
   const [dailyCompleted, setDailyCompleted] = useState(0);
   const [noteCount, setNoteCount] = useState<number | null>(null);
@@ -1520,14 +1528,16 @@ export default function StudyWorkspace() {
       {notebook && (
         <StudyNotebook
           language={profile.language}
-          initialInvitation={
-            notebookForSharing ? undefined : params.sharedNotes
-          }
           shareRoom={notebookShareRoom}
+          onShared={(invitation) => {
+            setNotebook(false);
+            setNotebookShareRoom(undefined);
+            setNoteRevision((n) => n + 1);
+            setTogether({ plan: null, invitation, notes: true });
+          }}
           onClose={() => {
             setNotebook(false);
             setNotebookShareRoom(undefined);
-            setNotebookForSharing(false);
             setNoteRevision((n) => n + 1);
           }}
           onReadWithFriend={() => {
@@ -1554,12 +1564,12 @@ export default function StudyWorkspace() {
         <ReadingTogether
           language={profile.language}
           plan={together.plan}
-          initialInvitation={params.together}
+          initialInvitation={together.invitation ?? params.together}
+          initialTab={together.notes ? "notes" : "readings"}
           onClose={() => setTogether(null)}
           onNotebook={(invitation) => {
             setTogether(null);
             setNotebookShareRoom(invitation);
-            setNotebookForSharing(true);
             setNotebook(true);
           }}
           onReadPlan={(plan) => {
