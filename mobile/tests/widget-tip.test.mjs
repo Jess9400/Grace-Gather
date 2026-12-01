@@ -8,7 +8,8 @@ const read = (file) => readFileSync(root + file, "utf8");
 
 test("the Home Screen widget is explained on iPhone: always in Profile, once after a reading", () => {
   const tip = read("src/components/WidgetTip.tsx");
-  assert.match(tip, /if \(Platform\.OS !== "ios" \|\| hidden\) return null;/);
+  assert.match(tip, /showOnWeb && Platform\.OS === "web"/);
+  assert.match(tip, /showOnWeb = false/);
   assert.match(tip, /const \[hidden, setHidden\] = useState\(once\);/, "the one-time card waits for the saved choice");
   for (const words of ["Add today's verse to your Home Screen", "Coloque o versículo do dia na sua Tela de Início", "Pon el versículo del día en tu pantalla de inicio", "Стих дня на экране «Домой»"])
     assert.ok(tip.includes(words), words);
@@ -16,6 +17,6 @@ test("the Home Screen widget is explained on iPhone: always in Profile, once aft
   for (const name of ["“Daily verse”", "“Versículo do dia”", "“Versículo del día”", "«Стих дня»"])
     assert.ok(tip.includes(name), name);
   assert.match(read("targets/DailyVerse/DailyVerse.swift"), /\.configurationDisplayName\("Daily verse"\)/);
-  assert.match(read("src/app/profile.tsx"), /<WidgetTip language=\{profile\.language\} \/>/);
+  assert.match(read("src/app/profile.tsx"), /<WidgetTip language=\{profile\.language\} showOnWeb \/>/);
   assert.match(read("src/app/entry/[id].tsx"), /entries\.filter\(\(e\) => !e\.deletedAt\)\.length >= 3 && \(\s*<WidgetTip language=\{lang\} once \/>/);
 });

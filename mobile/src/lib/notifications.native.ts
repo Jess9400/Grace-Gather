@@ -157,3 +157,11 @@ export async function memberPushEnabled() {
   return data === true;
 }
 export async function forgetMemberPush() { await removeItem("member-push-token"); }
+
+export async function memberPushPermission() {
+  const permission = await Notifications.getPermissionsAsync();
+  return {
+    granted: permission.status === "granted",
+    canAskAgain: permission.canAskAgain,
+  };
+}

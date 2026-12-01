@@ -1,3 +1,4 @@
+import { AccountMenuRow } from "../components/AccountMenuContent";
 import WidgetTip from "../components/WidgetTip";
 import FriendSearchCard from "../components/FriendSearchCard";
 import MembershipCard from "../components/MembershipCard";
@@ -203,8 +204,38 @@ export default function Profile() {
           )}
         </Card>
       </Disclosure>
-      {/* iPhone only: how to add the "Daily verse" Home Screen widget. */}
-      <WidgetTip language={profile.language} />
+      <Card>
+        <AccountMenuRow
+          title={
+            {
+              en: "Phone alerts",
+              pt: "Alertas no celular",
+              es: "Alertas en el teléfono",
+              ru: "Уведомления на телефоне",
+            }[profile.language]
+          }
+          icon="notifications-outline"
+          route={{ pathname: "/notifications", params: { settings: "1" } }}
+        />
+        <AccountMenuRow
+          title={
+            {
+              en: "Journal backup & export",
+              pt: "Exportar e fazer backup do diário",
+              es: "Exportar y respaldar el diario",
+              ru: "Экспорт и резервная копия дневника",
+            }[profile.language]
+          }
+          icon="download-outline"
+          route="/journal-export"
+        />
+        <AccountMenuRow
+          title={l("restore")}
+          icon="refresh-outline"
+          route="/restore"
+        />
+      </Card>
+      <WidgetTip language={profile.language} showOnWeb />
       {Platform.OS !== "web" && (
         <Card>
           <Subheading>{l("reminder")}</Subheading>
@@ -237,22 +268,19 @@ export default function Profile() {
             )}
         </Card>
       )}
-      {Platform.OS !== "web" && (
-        <Card>
-          <Subheading>{t("privacyTitle")}</Subheading>
-          <Body small>{l("device")}</Body>
-          <Button
-            secondary
-            disabled={busy}
-            title={l("backup")}
-            onPress={() => router.push("/journal-export")}
-          />
-          <Button
-            secondary
-            title={l("restore")}
-            onPress={() => router.push("/restore")}
-          />
-        </Card>
+      {Platform.OS === "web" && (
+        <Disclosure title={l("reminder")}>
+          <Body small>
+            {
+              {
+                en: "Set your evening reminder in the iPhone app.",
+                pt: "Ative seu lembrete da noite no app para iPhone.",
+                es: "Activa tu recordatorio nocturno en la app para iPhone.",
+                ru: "Вечернее напоминание можно настроить в приложении для iPhone.",
+              }[profile.language]
+            }
+          </Body>
+        </Disclosure>
       )}
       {/* Anonymous usage data, which anyone can switch off. */}
       {analyticsAvailable() && (
@@ -379,7 +407,7 @@ export default function Profile() {
           )}
         </Card>
       </Disclosure>
-      {Platform.OS === "ios" && (
+      {(Platform.OS === "ios" || Platform.OS === "web") && (
         <External
           title={
             {

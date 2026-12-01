@@ -65,3 +65,15 @@ test('reading notices distinguish invitations, acceptances and comments in all l
  assert.equal(groupUnreadActivity([{...common,id:'invite',event:'invited'},{...common,id:'accepted',event:'accepted'}]).length,2);
  assert.equal(studyNoticeText('en',{kind:'study_comment'}),'Someone commented on a shared note in your reading plan');
 });
+test('shared-note notices have distinct copy and grouping in every language', async()=>{
+ const {studyNoticeText}=await import('../src/lib/activity-notices.ts');
+ for(const language of ['en','pt','es','ru']) {
+  const shared=studyNoticeText(language,{kind:'study_comment',name:'Taya',event:'shared'},'Ruth');
+  assert.match(shared,/Taya/); assert.match(shared,/Ruth/);
+  assert.notEqual(shared,studyNoticeText(language,{kind:'study_comment',name:'Taya',event:'comment'},'Ruth'));
+ }
+ const common={kind:'study_comment',target:'group',is_read:false};
+ const groups=groupUnreadActivity([{...common,id:'one',event:'shared',created_at:'2026-12-01T10:00:00Z'},{...common,id:'two',event:'shared',created_at:'2026-12-01T11:00:00Z'},{...common,id:'comment',event:'comment'}]);
+ assert.equal(groups.length,2); assert.equal(groups[0].item.id,'two'); assert.deepEqual(groups[0].ids,['one','two']);
+ assert.deepEqual(activityDestination(groups[0].item),{pathname:'/pro',params:{sharedNotes:'group'}});
+});

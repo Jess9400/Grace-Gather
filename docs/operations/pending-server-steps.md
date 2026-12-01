@@ -5,6 +5,18 @@ Supabase does not deploy from GitHub automatically: migrations and edge
 functions are applied by hand. When a step is done, tick it and add the date
 and who did it. Remove an item once it is done and verified.
 
+## Shared-note alerts (new follow-up)
+
+- [x] Applied `20261201164019_shared_note_activity.sql` on 1 Dec 2026 by Codex
+  at Jessica's request. No Edge Function deployment is required. Verified both
+  insert-only sharing triggers, private function grants and the existing push
+  visibility recheck for accepted groups and older private pairs. Security
+  advisors are unchanged from the pre-deployment baseline.
+- [ ] Check a new explicit note share with consenting accounts. No past shares
+  are backfilled and no private note text enters the notification payload.
+- Local isolated checks cover recipient filtering, duplicate suppression on
+  updates, unsharing, leaving, blocks, older pair rooms and private-text exclusion.
+
 ## Interface polish — notification context and publisher excerpts (1 Dec 2026)
 
 Deployed on 1 Dec 2026 by Codex at Jessica's request after merging #305.

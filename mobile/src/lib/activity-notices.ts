@@ -8,12 +8,13 @@ export type ActivityItem = {
     | "study_comment"
     | "friend_request"
     | "friend_accepted";
+  created_at?: string;
   target: string;
   is_read: boolean;
   /** The friend's public name, on friend notices. */
   name?: string;
   plan?: number;
-  event?: "invited" | "accepted" | "comment";
+  event?: "invited" | "accepted" | "comment" | "shared";
 };
 
 type Snapshot = {
@@ -93,8 +94,15 @@ export function groupUnreadActivity(items: ActivityItem[]) {
     if (item.is_read) continue;
     const key = JSON.stringify([item.kind, item.target, item.event ?? ""]);
     const group = groups.get(key);
-    if (group) group.ids.push(item.id);
-    else groups.set(key, { item, ids: [item.id] });
+    if (group) {
+      group.ids.push(item.id);
+      if (
+        Date.parse(item.created_at ?? "") >
+          Date.parse(group.item.created_at ?? "") ||
+        (!group.item.created_at && item.created_at)
+      )
+        group.item = item;
+    } else groups.set(key, { item, ids: [item.id] });
   }
   return [...groups.values()];
 }
@@ -134,6 +142,7 @@ const STUDY_COPY = {
     invited: "{name} invited you to read {plan}",
     accepted: "{name} accepted your invitation to {plan}",
     comment: "{name} commented on a shared note in {plan}",
+    shared: "{name} shared a note in {plan}",
   },
   pt: {
     someone: "Alguém",
@@ -142,6 +151,7 @@ const STUDY_COPY = {
     invited: "{name} convidou você para ler {plan}",
     accepted: "{name} aceitou seu convite para {plan}",
     comment: "{name} comentou em uma nota compartilhada em {plan}",
+    shared: "{name} compartilhou uma nota em {plan}",
   },
   es: {
     someone: "Alguien",
@@ -150,6 +160,7 @@ const STUDY_COPY = {
     invited: "{name} te invitó a leer {plan}",
     accepted: "{name} aceptó tu invitación a {plan}",
     comment: "{name} comentó una nota compartida en {plan}",
+    shared: "{name} compartió una nota en {plan}",
   },
   ru: {
     someone: "Кто-то",
@@ -158,6 +169,7 @@ const STUDY_COPY = {
     invited: "{name} приглашает вас читать «{plan}»",
     accepted: "{name} принимает приглашение читать «{plan}»",
     comment: "{name} комментирует общую заметку в плане «{plan}»",
+    shared: "{name} делится заметкой в плане «{plan}»",
   },
 };
 export function studyNoticeText(
@@ -167,13 +179,15 @@ export function studyNoticeText(
 ) {
   const t = STUDY_COPY[language];
   const event =
-    item.kind === "study_comment"
-      ? "comment"
-      : item.event === "accepted"
-        ? "accepted"
-        : item.event === "invited"
-          ? "invited"
-          : "updated";
+    item.event === "shared"
+      ? "shared"
+      : item.kind === "study_comment"
+        ? "comment"
+        : item.event === "accepted"
+          ? "accepted"
+          : item.event === "invited"
+            ? "invited"
+            : "updated";
   return t[event]
     .replace("{name}", item.name?.trim() || t.someone)
     .replace("{plan}", planName?.trim() || t.plan);
