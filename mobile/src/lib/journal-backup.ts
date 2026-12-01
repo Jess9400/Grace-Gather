@@ -69,7 +69,7 @@ export function validateJournalEntries(
       if (
         e.suggestedReflection !== undefined &&
         (typeof e.suggestedReflection !== "string" ||
-          e.suggestedReflection.length > 320)
+          e.suggestedReflection.length > 900)
       )
         return true;
       if (
@@ -119,7 +119,7 @@ export function validateJournalEntries(
             typeof e.response.actionPrompt !== "string") ||
           (e.response.reflection !== undefined &&
             (typeof e.response.reflection !== "string" ||
-              e.response.reflection.length > 320)) ||
+              e.response.reflection.length > 900)) ||
           (e.response.verse &&
             [
               "id",

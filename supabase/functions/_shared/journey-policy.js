@@ -57,10 +57,22 @@ export function reflectionGuide(language) {
   const portuguese = language === 'pt' ? ' Write it in natural Brazilian Portuguese, the way a friend from church would, never translated from English; use "você", and "rezar" for Catholic readers but "orar" for Protestant readers. Avoid the same stock phrases in Portuguese, such as "parece que você", "você não está sozinho", "jornada", "autocuidado" and "considere".' : '';
   return `reflection: one or two short sentences, under 280 characters, written to the person as a caring friend who read every word. Use one concrete word or detail from what they wrote. Name the feeling plainly; if it fits, add one gentle, practical turn. Match their length: a very short entry gets a very short reply. No preaching, Bible quotations, verse references, questions, dashes or speaking as God. Avoid stock phrases such as "it sounds like", "I hear you", "completely understandable", "you are not alone", "journey", "take a moment", "self-care", "it's important to", "consider" and "God has a plan". ${portuguese} Examples (entry => reflection): ${examples.map(([e,r])=>JSON.stringify(e)+' => '+JSON.stringify(r)).join(' | ')}`;
 }
+// A reply that runs long is still a real reply: it is never dropped for its
+// length. Line breaks become spaces, and only a very long one is ended at its
+// last full sentence before the limit.
+export const REFLECTION_LIMIT = 900;
+export function tidyReflection(value) {
+  if (typeof value !== 'string') return '';
+  const text = value.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+  if (text.length <= REFLECTION_LIMIT) return text;
+  const cut = text.slice(0, REFLECTION_LIMIT);
+  const sentences = cut.match(/^[\s\S]*[.!…](?=\s|$)/);
+  return sentences ? sentences[0] : cut.replace(/\s+\S*$/, '') + '…';
+}
 export function reflectionIssue(value) {
-  if (typeof value !== 'string' || !value.trim()) return 'missing';
-  const text = value.trim();
-  if (text.length > 320 || /[\r\n<>]|https?:\/\/|www\./i.test(text)) return 'format';
+  const text = tidyReflection(value);
+  if (!text) return 'missing';
+  if (/[<>]|https?:\/\/|www\./i.test(text)) return 'format';
   return GENERIC_PHRASES.some(p=>p.test(text)) ? 'generic' : undefined;
 }
 export const MOODS = ['grateful','peaceful','hopeful','anxious','lonely','sad','overwhelmed','hopeless','unsure'];
@@ -110,7 +122,7 @@ export function recommendations(value, preferences, catalog, connectedActions = 
     ? {...theme, main:value.actionId} : theme;
   const suggestedAction = theme ? chooseJournalAction(selectedTheme, options) : undefined;
   const explanation = suggestedAction && value.actionId === suggestedAction ? safeActionExplanation(value.actionExplanation) : undefined;
-  return {path:value.path,passageIds:passages.map(v=>v.id),actionIds:path.actions.slice(0,1),support:false, ...(theme ? {themeId:theme.id,suggestedAction} : {}), ...(explanation ? {actionExplanation:explanation} : {}), ...(reflectionLanguage(preferences.language) && !reflectionIssue(value.reflection) ? {reflection:value.reflection.trim()} : {})};
+  return {path:value.path,passageIds:passages.map(v=>v.id),actionIds:path.actions.slice(0,1),support:false, ...(theme ? {themeId:theme.id,suggestedAction} : {}), ...(explanation ? {actionExplanation:explanation} : {}), ...(reflectionLanguage(preferences.language) && !reflectionIssue(value.reflection) ? {reflection:tidyReflection(value.reflection)} : {})};
 }
 export async function readBounded(req, limit) {
   if (Number(req.headers.get('content-length')) > limit) throw Error('too_large');

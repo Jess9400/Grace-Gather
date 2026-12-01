@@ -15,9 +15,10 @@ test("the personal reply is saved with the entry and shown above the verse", () 
   assert.match(read("src/components/DiaryPage.tsx"), /suggestedReflection: undefined/);
   assert.match(read("src/lib/journal-response.ts"), /reflection: safeReflection\(entry\.suggestedReflection\)/);
   const page = read("src/app/entry/[id].tsx");
-  assert.ok(page.indexOf("displayResponse.reflection") < page.indexOf('jc(lang, "wordForYou")'));
+  assert.ok(page.indexOf("{replyWords}") > 0);
+  assert.ok(page.indexOf("{replyWords}") < page.indexOf('jc(lang, "wordForYou")'));
   assert.match(read("src/lib/journal-export.ts"), /response\?\.reflection && !entry\.safety/);
   const backup = read("src/lib/journal-backup.ts");
-  assert.match(backup, /e\.suggestedReflection\.length > 320/);
-  assert.match(backup, /e\.response\.reflection\.length > 320/);
+  assert.match(backup, /e\.suggestedReflection\.length > 900/);
+  assert.match(backup, /e\.response\.reflection\.length > 900/);
 });

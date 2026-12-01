@@ -317,11 +317,13 @@ No edge function.
 - [ ] After merging the UI, test three real consenting accounts: Read together → Invite someone → choose a plan → choose friends → Send invitations. Accept on the other accounts; share a saved note from the notebook to the named group, then comment in Read together → Shared notes. Confirm the generic in-app notice and physical iPhone push on both receiving phones.
 - [ ] A note's options can create a public discussion draft from the author's own note. Posting is explicit; private replies are never copied. Verify on the new app build without publishing test notes.
 
-## Journal reply: retry a missing personal paragraph
+## Journal reply: keep long paragraphs, retry missing ones
 
-The personal paragraph above the verse was only retried when it read as
-machine-written; a missing or too-long one was silently dropped, leaving only
-the verse. It is now asked for once more in every one of those cases. (The app
+The personal paragraph above the verse was dropped when it ran over 320
+characters or had a line break, and a missing one was never asked for again,
+leaving only the verse. Now a long paragraph is kept (line breaks become
+spaces; only one over 900 characters ends at its last full sentence), and a
+missing one is asked for once more. (The app
 also opens the reply with a few warm words for the feeling whenever no
 paragraph comes, so this step improves replies but nothing breaks without it.)
 No database change.

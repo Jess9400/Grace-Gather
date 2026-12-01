@@ -78,13 +78,23 @@ export function validateSuggestion(
     actionIds: candidate.actionIds.slice(0, 1),
   };
 }
-/** A reply sentence the server already checked; kept only if it is plain text. */
+/** The longest personal reply kept; the server uses the same limit. */
+export const REFLECTION_LIMIT = 900;
+/**
+ * A reply the server already checked, as plain text. A long reply is still a
+ * real reply: line breaks become spaces, and only a very long one ends at its
+ * last full sentence. Links and markup are never shown.
+ */
 export function safeReflection(value: unknown) {
   if (typeof value !== "string") return undefined;
-  const text = value.trim();
-  return text && text.length <= 320 && !/[\r\n<>]|https?:\/\/|www\./i.test(text)
-    ? text
-    : undefined;
+  let text = value.replace(/\s*[\r\n]+\s*/g, " ").trim();
+  if (text.length > REFLECTION_LIMIT) {
+    const cut = text.slice(0, REFLECTION_LIMIT);
+    text =
+      cut.match(/^[\s\S]*[.!…](?=\s|$)/)?.[0] ??
+      cut.replace(/\s+\S*$/, "") + "…";
+  }
+  return text && !/[<>]|https?:\/\/|www\./i.test(text) ? text : undefined;
 }
 export function maySendToLLM(request: JourneyRequest) {
   return (
