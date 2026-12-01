@@ -51,7 +51,8 @@
     "restoreHelp": "Already subscribed with this Apple Account? Restore access without paying again.",
     "plan": "Plan",
     "proStatus": "Pro",
-    "seePro": "See what Pro includes"
+    "seePro": "See what Pro includes",
+    "cardPitch": "A devotional every morning · Read with friends · Ask about any verse"
   },
   "pt": {
     "title": "Mais perto de Deus, um pouco a cada dia",
@@ -105,7 +106,8 @@
     "restoreHelp": "Já assinou com esta Conta Apple? Restaure seu acesso sem pagar novamente.",
     "plan": "Plano",
     "proStatus": "Pro",
-    "seePro": "Ver o que o Pro inclui"
+    "seePro": "Ver o que o Pro inclui",
+    "cardPitch": "Um devocional toda manhã · Leia com amigos · Pergunte sobre qualquer versículo"
   },
   "es": {
     "title": "Más cerca de Dios, un poco cada día",
@@ -159,7 +161,8 @@
     "restoreHelp": "¿Ya te suscribiste con esta cuenta de Apple? Recupera el acceso sin volver a pagar.",
     "plan": "Plan",
     "proStatus": "Pro",
-    "seePro": "Ver qué incluye Pro"
+    "seePro": "Ver qué incluye Pro",
+    "cardPitch": "Un devocional cada mañana · Lee con amigos · Pregunta sobre cualquier versículo"
   },
   "ru": {
     "title": "Ближе к Богу — понемногу каждый день",
@@ -213,6 +216,7 @@
     "restoreHelp": "Уже оформили подписку с этим Аккаунтом Apple? Восстановите доступ без повторной оплаты.",
     "plan": "Тариф",
     "proStatus": "Pro",
-    "seePro": "Что входит в Pro"
+    "seePro": "Что входит в Pro",
+    "cardPitch": "Размышление каждое утро · Чтение с друзьями · Ответы о любом стихе"
   }
 }
