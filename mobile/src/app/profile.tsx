@@ -139,7 +139,7 @@ export default function Profile() {
       : []),
   ];
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{tr("Profile")}</Heading>
       <Notice text={notice} />
       <Card>

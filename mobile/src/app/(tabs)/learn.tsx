@@ -90,7 +90,7 @@ function Library({
     );
   }
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{q(profile.language, "library")}</Heading>
       <View accessibilityRole="tablist" style={s.tabs}>
         {(["courses", "books"] as const).map((mode) => (

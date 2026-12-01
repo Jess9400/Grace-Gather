@@ -118,7 +118,7 @@ export default function Explore() {
     </>
   );
   return (
-    <Screen place="window" back={!!journalReturnId(returnEntry, entries)}>
+    <Screen place="window" back={!!journalReturnId(returnEntry, entries)} home>
       {discoverHeader}
       {category === "discussions" ? (
         <PublicDiscussions query={query} />

@@ -121,7 +121,7 @@ export default function CreateGathering() {
     }
   }
   return (
-    <Screen back keyboardAware>
+    <Screen back home keyboardAware>
       <Heading>{c("createGathering")}</Heading>
       <Body small>{c("createIntro")}</Body>
       <Field

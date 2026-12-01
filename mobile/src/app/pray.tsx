@@ -64,7 +64,7 @@ export default function Pray() {
     );
 
   return (
-    <Screen back keyboard>
+    <Screen back home keyboard>
       <Heading>{t("title")}</Heading>
       <Body>{t("intro")}</Body>
 

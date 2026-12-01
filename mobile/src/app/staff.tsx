@@ -89,7 +89,7 @@ export default function Staff() {
     return () => { clearInterval(timer); listener.remove(); };
   }, [allowed, load]);
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>Editorial & moderation</Heading>
       <Notice text={notice} />
       {allowed && (

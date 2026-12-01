@@ -15,7 +15,7 @@ export default function Organizations() {
     orgs = localOrganizations(profile),
     t = (k: string) => copy(profile.language, k);
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{t("pNearYou")}</Heading>
       <Body>
         {[profile.city, profile.region].filter(Boolean).join(" · ") ||

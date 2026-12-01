@@ -69,7 +69,7 @@ export default function Practices() {
   }
   const lighting = profile.churchLighting ?? "auto";
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{tr("Church preferences")}</Heading>
       <Card>
         <Text style={s.title}>{tr("Tradition")}</Text>

@@ -37,7 +37,7 @@ export default function MyTestimonies() {
     }, [load]),
   );
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{t("mine")}</Heading>
       <Button
         title={t("share")}

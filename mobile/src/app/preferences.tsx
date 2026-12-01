@@ -85,7 +85,7 @@ export default function Preferences() {
   }
 
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{tr("Profile and preferences")}</Heading>
 
       <Card>

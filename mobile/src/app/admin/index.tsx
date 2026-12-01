@@ -150,7 +150,7 @@ export default function AdminDashboard() {
       </>
     );
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{tr("Admin dashboard")}</Heading>
       <Notice text={notice ? tr(notice) : ""} />
       {checking && <Body>{tr("Checking access…")}</Body>}

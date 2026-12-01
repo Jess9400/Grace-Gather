@@ -144,7 +144,7 @@ export default function JournalExport() {
   // Safari does not block it after an asynchronous scripture lookup.
   const html = prepared ? journalExportHtml(prepared, profile.language) : "";
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{t("exportTitle")}</Heading>
       <JournalDateField
         label={t("from")}

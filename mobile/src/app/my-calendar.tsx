@@ -74,7 +74,7 @@ export default function MyCalendar() {
     (g) => !selected || key(new Date(g.starts_at)) === selected,
   );
   return (
-    <Screen back>
+    <Screen back home>
       <Heading>{tr("My calendar")}</Heading>
       <Body small>
         {tr("Gatherings you’ve reserved or are hosting, in your local time.")}

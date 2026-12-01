@@ -127,7 +127,7 @@ export default function EntryScreen() {
   }, [entry?.id, entry?.response]);
   if (!entry)
     return (
-      <Screen back>
+      <Screen back home>
         <Body>{copy(lang, "emptySub")}</Body>
       </Screen>
     );

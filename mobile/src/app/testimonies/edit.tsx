@@ -99,7 +99,7 @@ export default function EditTestimony() {
   }
   if (done)
     return (
-      <Screen back>
+      <Screen back home>
         <Heading>{t("sent")}</Heading>
         <Body>{t("sentNote")}</Body>
         <Button
@@ -109,7 +109,7 @@ export default function EditTestimony() {
       </Screen>
     );
   return (
-    <Screen back keyboardAware scrollRef={scroll}>
+    <Screen back home keyboardAware scrollRef={scroll}>
       <Heading>{t(draft ? "edit" : "share")}</Heading>
       <Notice text={error} />
       {!signedIn && (
