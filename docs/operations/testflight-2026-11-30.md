@@ -62,6 +62,19 @@
   iPhone check; the prototype uses sample partners and sends no invitations.
 
 Test the current app with payments and membership allowance enforcement OFF.
+
+### Friends screen cleanup — 1 December
+
+- One search field beside Share my friend link; the magnifying glass is inside
+  the field and both tapping it and the keyboard Search action submit a query.
+- My Friends contains accepted friends and opens their private chats. Friend
+  Requests contains incoming and outgoing requests with the existing controls.
+- A sent request leaves search results and appears once under Friend Requests;
+  accepting moves the person into My Friends. No duplicate sent-request toast.
+- Public-name/findability settings remain available from Friend search settings.
+  No migration, function deployment or notification behavior changes.
+- Browser checked search and both lists without sending/cancelling a request.
+  Check narrow iPhone layout and incoming accept/decline on the next build.
 Do not treat this build as a ready-to-sell subscription release. Jessica
 authorized TestFlight-only checkout testing after the readiness check.
 
@@ -193,3 +206,65 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
   Supabase webhook. Server-wide enforcement was rechecked false. Four membership
   database regression tests also passed. Actual purchase/restore still needs the
   tester's device.
+
+
+## Friends, reading invitations and daily-verse widget — 1 December
+
+- [x] One top friend search beside Share my friend link, with the search control
+  inside the field; separate My Friends and Friend Requests lists.
+- [x] Notifications has a Friend requests filter, including received requests and
+  acceptance updates. Opening a request selects the pending-request list.
+- [x] Read together restored beside My study notebook with matching row typography.
+  Shared reading and invitations live inside it; the selected reading screen no
+  longer fetches or displays shared notes/comment editors.
+- [x] Notebook share opens a recipient chooser directly, then the shared copy's
+  private comments. Only accepted reading partners are offered; plan notes stay
+  with partners on the matching plan. Shared rows name the reading partner.
+- [x] Shared-note comment notifications open the notebook's shared notes for that
+  reading pair, rather than the invitation screen.
+- [x] Daily-verse widget redesigned with a candlelit gradient, subtle sanctuary
+  arches, serif verse, clearer reference/footer; existing daily timeline,
+  preferred Bible, offline verses and church tap destination preserved.
+- [x] Local browser checked Read together, selected reading, direct notebook
+  sharing chooser and Friend requests filter without sending any real invitations
+  or notes. App tests (335), friend-notification SQL tests (2), TypeScript, lint
+  and iPhone SDK widget type-check passed. No simulator or new build was used.
+- [x] Live database checked: friend notice and push triggers enabled. There were
+  no pending friendships at inspection; existing request/acceptance notices were
+  already read. No migration/function deploy is required by this UI change.
+- [ ] On the next iPhone build: send a fresh friend request between two regular
+  accounts. Verify the bell, Friend requests filter, correct destination and an
+  actual iPhone banner with phone-alert permission enabled. Database queue tests
+  do not establish APNs delivery.
+- [ ] On the next iPhone build: inspect both widget sizes, long verse wrapping,
+  larger text, midnight refresh and tap-to-church.
+- [ ] Read the same plan with two accepted partners. Share from the notebook to
+  each pair, check comments and notification destination, and confirm one pair
+  cannot read the other's notes. Pending invitations must not permit sharing.
+
+## Membership card and gate recheck — 1 December
+
+- [x] Larger gold Membership links (16 pt, at least 44 pt touch targets) and more
+  readable renewal/legal text; Manage subscription continues to open Apple's
+  subscription controls.
+- [x] Upgrade prompts no longer show Restore purchases. Profile → Membership
+  keeps it inside Help with an existing purchase; restoring remains distinct
+  from cancellation and does not start another subscription.
+- [x] Pro benefits explicitly include theology, historical background and cultural
+  context with sources, in English, Portuguese, Spanish and Russian.
+- [x] The chosen regular-member TestFlight account has a verified Pro entitlement
+  in the live database. Global `pro_rollout.enforced` remained false on inspection;
+  this task did not activate live gates or quotas.
+- [x] All 335 mobile tests and five database membership tests pass, including
+  free/expired write and Ask AI rejection, verified Pro/admin access, and open
+  access when rollout is off. TypeScript and lint pass.
+- [ ] Before enabling restrictions: test a regular free account with enforcement
+  enabled in the test environment. Enter Pro, dismiss the offer, browse previews,
+  and tap devotionals, reading plans, word tools, maps/context and Ask AI; each
+  protected action should reopen the closeable offer. Public discussions remain
+  free, and existing saved writing remains readable.
+- [ ] Complete TestFlight checkout from a blocked action, return to that tool,
+  verify access and confirm Profile → Membership shows Pro and Manage subscription.
+  Test restore from purchase help, then expiry/cancellation and a different app
+  account without an entitlement. Cancelling in Apple should retain access until
+  its actual expiry; app sign-out must not cancel the Apple subscription.

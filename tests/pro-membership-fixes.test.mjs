@@ -78,3 +78,20 @@ test("hourly cleanup keeps any row that may still be today somewhere", async () 
   const kept = (await db.query("select request_key from private.journal_allowance_requests where user_id=$1", [friend])).rows.map((r) => r.request_key);
   assert.deepEqual(kept, [key(3)]);
 });
+
+test("Pro tools reject free and expired accounts, admit verified Pro and admins, and stay open while rollout is off", async () => {
+  const note = JSON.stringify({ verse: "web:JHN.1.1", reference: "John 1:1", body: "Gate regression check" });
+  await assert.rejects(as(friend, "select public.study_notebook('save',$1) r", [note]), /pro_required/);
+  assert.equal((await db.query("select public.reserve_journal_allowance($1,'study',$2) r", [friend, key(5)])).rows[0].r.error, "pro_required");
+  await db.query("select public.sync_pro_entitlement($1,true,now()+interval '1 day','production',now())", [member]);
+  assert.equal((await as(member, "select public.study_notebook('save',$1) r", [note])).r.saved, true);
+  assert.equal((await db.query("select public.reserve_journal_allowance($1,'study',$2) r", [member, key(6)])).rows[0].r.allowed, true);
+  assert.equal((await as(member, "select public.membership_status() r")).r.plan, "pro");
+  await db.query("update private.pro_entitlements set expires_at=now()-interval '1 minute' where user_id=$1", [member]);
+  await assert.rejects(as(member, "select public.study_notebook('save',$1) r", [note]), /pro_required/);
+  await db.query("insert into private.staff(user_id,role) values($1,'admin')", [member]);
+  assert.equal((await as(member, "select public.study_notebook('save',$1) r", [note])).r.saved, true);
+  assert.equal((await as(member, "select public.membership_status() r")).r.admin, true);
+  await db.exec("update private.pro_rollout set enforced=false");
+  assert.equal((await as(friend, "select public.study_notebook('save',$1) r", [note])).r.saved, true);
+});

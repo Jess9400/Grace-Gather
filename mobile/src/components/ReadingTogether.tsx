@@ -3,7 +3,6 @@ import {
   availableReadingPeers,
 } from "../lib/reading-connections";
 import { refreshPrayerBadges } from "../lib/prayers";
-import SharedNoteThread from "./SharedNoteThread";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import { Ionicons } from "@expo/vector-icons";
 import { StudyAction as Button, StudyHeader } from "./StudyControls";
@@ -23,12 +22,7 @@ import type { Language } from "../lib/content";
 import { useCommunity } from "../lib/discussion-state";
 import { friends, type Friend } from "../lib/friends";
 import { readingPlanLength } from "../lib/reading-plans";
-import {
-  studyNotebook,
-  type PlanInvite,
-  type SharedStudyNote,
-  type StudyNote,
-} from "../lib/study-notebook";
+import { studyNotebook, type PlanInvite } from "../lib/study-notebook";
 import copy from "../lib/study-workspace-copy.json";
 import proCopy from "../lib/pro-study-preview.json";
 export default function ReadingTogether(props: {
@@ -62,11 +56,8 @@ function Together({
   const [invites, setInvites] = useState<PlanInvite[]>([]);
   const [peers, setPeers] = useState<Friend[]>([]);
   const [selected, setSelected] = useState<PlanInvite | null>(null);
-  const [notes, setNotes] = useState<SharedStudyNote[]>([]);
-  const [privateNotes, setPrivateNotes] = useState<StudyNote[] | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(false);
-  const [more, setMore] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -107,11 +98,6 @@ function Together({
           );
           if (invited) {
             setSelected(invited);
-            void studyNotebook<SharedStudyNote[]>("shared", {
-              invitation: invited.id,
-            })
-              .then(setNotes)
-              .catch(() => setError(true));
           }
           setPeers(people);
         }
@@ -141,22 +127,10 @@ function Together({
               )
             ) {
               setSelected(null);
-              setNotes([]);
             }
           }
         })
         .catch(() => {});
-      if (selected)
-        void studyNotebook<SharedStudyNote[]>("shared", {
-          invitation: selected.id,
-        })
-          .then((rows) => {
-            if (active) {
-              setNotes(rows);
-              setMore(rows.length === 50);
-            }
-          })
-          .catch(() => {});
     }, 30000);
     return () => {
       active = false;
@@ -173,18 +147,11 @@ function Together({
       await load();
       refreshPrayerBadges();
     });
-  async function open(invite: PlanInvite, offset = 0) {
-    const rows = await studyNotebook<SharedStudyNote[]>("shared", {
-      invitation: invite.id,
-      offset,
-    });
+  async function open(invite: PlanInvite) {
     setSelected(invite);
     setInviteOpen(false);
     setOptionsOpen(false);
     setLeaving(false);
-    setNotes((old) => (offset ? [...old, ...rows] : rows));
-    setMore(rows.length === 50);
-    setPrivateNotes(null);
   }
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -192,7 +159,7 @@ function Together({
         <View style={s.shade}>
           <View style={s.sheet}>
             <StudyHeader
-              title={c.sharedReading}
+              title={c.readingTogether}
               closeLabel={p.close}
               onClose={onClose}
             />
@@ -206,7 +173,6 @@ function Together({
                       title={c.allSharedPlans}
                       onPress={() => {
                         setSelected(null);
-                        setPrivateNotes(null);
                       }}
                     />
                     <Pressable
@@ -279,6 +245,7 @@ function Together({
                     />
                     {inviteOpen && (
                       <View style={s.inviteList}>
+                        <Text style={s.title}>{c.sharedReading}</Text>
                         <Body small>{c.invitePlanHint}</Body>
                         {availablePeers.map((peer) => (
                           <View key={peer.id} style={s.person}>
@@ -300,9 +267,7 @@ function Together({
                         )}
                       </View>
                     )}
-                    <Body small>
-                      {c.roomPrivacy.replace("{name}", selected.name)}
-                    </Body>
+                    <Body small>{c.readingPrivacy}</Body>
                   </View>
                   <Pressable
                     accessibilityRole="button"
@@ -322,99 +287,6 @@ function Together({
                       color={colors.goldInk}
                     />
                   </Pressable>
-                  <View style={s.toolbar}>
-                    <Text style={s.title}>{c.sharedNotes}</Text>
-                    <Button
-                      secondary
-                      icon="add"
-                      title={c.shareNoteAction}
-                      disabled={busy}
-                      onPress={() =>
-                        void run(async () =>
-                          setPrivateNotes(
-                            (await studyNotebook<StudyNote[]>("notes")).filter(
-                              (note) =>
-                                note.kind !== "plan" ||
-                                note.context_id === String(selected.plan),
-                            ),
-                          ),
-                        )
-                      }
-                    />
-                  </View>
-                  {notes.map((note) => (
-                    <View key={note.id} style={s.note}>
-                      <View style={s.authorRow}>
-                        <View style={s.noteAvatar}>
-                          <Text style={s.gold}>
-                            {Array.from(note.name.trim())[0] ?? "?"}
-                          </Text>
-                        </View>
-                        <View style={{ flex: 1, gap: 3 }}>
-                          <Text style={s.noteAuthor}>{note.name}</Text>
-                          <Text style={s.gold}>{note.reference}</Text>
-                        </View>
-                      </View>
-                      <Body>{note.body}</Body>
-                      <SharedNoteThread
-                        key={`${selected.id}:${note.id}`}
-                        note={note}
-                        onUnshare={
-                          note.mine
-                            ? () =>
-                                void run(async () => {
-                                  await studyNotebook("unshare", {
-                                    invitation: selected.id,
-                                    note: note.id,
-                                  });
-                                  await open(selected);
-                                })
-                            : undefined
-                        }
-                        invitation={selected.id}
-                        language={language}
-                        onPublic={onClose}
-                      />
-                    </View>
-                  ))}
-                  {!notes.length && !busy && <Body>{c.emptyShared}</Body>}
-                  {more && (
-                    <Button
-                      secondary
-                      title={c.more}
-                      disabled={busy}
-                      onPress={() =>
-                        void run(() => open(selected, notes.length))
-                      }
-                    />
-                  )}
-                  {privateNotes?.map((note) => (
-                    <Pressable
-                      accessibilityRole="button"
-                      disabled={busy}
-                      key={note.id ?? note.verse}
-                      style={s.note}
-                      onPress={() =>
-                        void run(async () => {
-                          await studyNotebook("share", {
-                            invitation: selected.id,
-                            verse: note.verse,
-                            kind: note.kind,
-                            context: note.context_id,
-                          });
-                          await open(selected);
-                        })
-                      }
-                    >
-                      <Text style={s.gold}>{note.reference}</Text>
-                      <Text style={s.text} numberOfLines={2}>
-                        {note.body}
-                      </Text>
-                      <Text style={s.gold}>{c.share} →</Text>
-                    </Pressable>
-                  ))}
-                  {privateNotes?.length === 0 && <Body>{c.emptyNotes}</Body>}
-
                   {optionsOpen && (
                     <View style={s.inviteList}>
                       <Button
@@ -454,6 +326,7 @@ function Together({
                 </>
               ) : (
                 <>
+                  <Text style={s.title}>{c.sharedReading}</Text>
                   <Body small>{c.invitePlanHint}</Body>
                   {invites
                     .filter((invite) => plan === null || invite.plan === plan)
@@ -488,8 +361,8 @@ function Together({
                         {invite.status === "accepted" ? (
                           <Button
                             secondary
-                            title={c.openSharedNotes}
-                            icon="chatbubbles-outline"
+                            title={c.openReading}
+                            icon="book-outline"
                             disabled={busy}
                             onPress={() => void run(() => open(invite))}
                           />

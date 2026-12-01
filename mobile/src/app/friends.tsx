@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Platform, Pressable, Share, StyleSheet, Switch, Text, View } from "react-native";
+import { Platform, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Screen,
@@ -89,6 +89,7 @@ function FriendsScreen({
     const timer = setTimeout(() => setSavedFlash(false), 3000);
     return () => clearTimeout(timer);
   }, [savedFlash]);
+  const [friendTab, setFriendTab] = useState<"friends" | "requests">("friends");
   const [query, setQuery] = useState(""),
     [results, setResults] = useState<{ peer: string; name: string }[] | null>(
       null,
@@ -105,6 +106,7 @@ function FriendsScreen({
     compose?: string;
     topic?: string;
     view?: string;
+    requests?: string;
     from?: string;
     chat?: string;
     // A friend link: the token of the member who shared it.
@@ -126,6 +128,16 @@ function FriendsScreen({
     [topic, setTopic] = useState<string | null>(params.topic ?? null),
     [starting, setStarting] = useState(params.compose === "1"),
     [finding, setFinding] = useState(params.view === "find");
+  useEffect(() => {
+    let live = true;
+    void Promise.resolve().then(() => {
+      if (live && params.requests === "1") {
+        setFriendTab("requests");
+        setView("friends");
+      }
+    });
+    return () => { live = false; };
+  }, [params.requests]);
   const load = useCallback(async () => {
     const data = await friends("list");
     setLinks(data.links);
@@ -277,9 +289,21 @@ function FriendsScreen({
       if (result.action === Share.sharedAction) track("friend_link_shared", { newLink: reset });
     });
   }
+  function searchPeople() {
+    if (busy || query.trim().length < 2) return;
+    void run(async () => {
+      const found = await friends("search", { query: query.trim() });
+      setResults(found);
+      if (found.length && found.every((person: { peer: string }) => links.some((link) => link.peer === person.peer))) {
+        if (found.some((person: { peer: string }) => links.some((link) => link.peer === person.peer && link.status === "pending"))) setFriendTab("requests");
+        else setFriendTab("friends");
+      }
+    });
+  }
   async function act(action: string, data: Record<string, unknown>) {
     await friends(action, data);
     await load();
+    if (action === "accept") setFriendTab("friends");
   }
   async function open(friend: Friend) {
     const data = await friends("messages", { id: friend.id });
@@ -537,28 +561,26 @@ function FriendsScreen({
               <TextAction title={c("Close")} onPress={closeInvitation} />
             </View>
           )}
-          {/* Finding and inviting sit above the list, so they stay one tap
-              away however many friends someone has. */}
+          {/* One search field and one share action, above both friend lists. */}
           <View style={s.topActions}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: finding }}
-              onPress={() => setFinding(!finding)}
-              style={({ pressed }) => [s.topAction, finding && s.topActionOn, pressed && { opacity: 0.7 }]}
-            >
-              <Ionicons name="search" size={17} color={finding ? colors.paper : colors.ink} />
-              <Text style={[s.topActionText, finding && { color: colors.paper }]}>{c("Find friends")}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={() => void shareFriendLink()}
-              style={({ pressed }) => [s.topAction, pressed && { opacity: 0.7 }]}
-            >
-              <Ionicons name="share-outline" size={17} color={colors.ink} />
+            <View style={s.searchBar}>
+              <Pressable accessibilityRole="button" accessibilityLabel={c("Search")}
+                disabled={busy || query.trim().length < 2} onPress={searchPeople} style={s.searchIcon}>
+                <Ionicons name="search" size={20} color={colors.muted} />
+              </Pressable>
+              <TextInput accessibilityLabel={c("Find friends")} placeholder={c("Find friends")}
+                placeholderTextColor={colors.muted} value={query} maxLength={60}
+                onChangeText={(value) => { setQuery(value); setResults(null); }}
+                returnKeyType="search" onSubmitEditing={searchPeople} autoCorrect={false}
+                style={s.searchInput} />
+            </View>
+            <Pressable accessibilityRole="button" disabled={busy} onPress={() => void shareFriendLink()}
+              style={({ pressed }) => [s.shareLink, pressed && { opacity: 0.7 }]}>
+              <Ionicons name="share-outline" size={18} color={colors.goldInk} />
               <Text style={s.topActionText}>{c("Share my friend link")}</Text>
             </Pressable>
           </View>
+          <TextAction title={c("Friend search settings")} onPress={() => setFinding(!finding)} />
           {finding && (
             <>
               {hasName && !editingFindable ? (
@@ -627,76 +649,32 @@ function FriendsScreen({
                   )}
                 </View>
               )}
-              {!hasName && (
-                <Body small>
-                  {c(
-                    "Save a public name to add friends.",
-                  )}
-                </Body>
-              )}
-              <Field
-                label={c("Find friends")}
-                placeholder={c("Search by public name")}
-                value={query}
-                onChangeText={setQuery}
-                maxLength={60}
-              />
-              <TextAction
-                icon="search"
-                title={c("Search")}
-                disabled={busy || query.trim().length < 2}
-                onPress={() =>
-                  void run(async () =>
-                    setResults(await friends("search", { query })),
-                  )
-                }
-              />
-              {results?.length === 0 && (
-                <Body>
-                  {c(
-                    "No one found with that name. They may not have turned on “Let members find me” yet.",
-                  )}
-                </Body>
-              )}
-              {results?.map((p) => {
-                const existing = links.find((l) => l.peer === p.peer);
-                return (
-                  <Card key={p.peer}>
-                    <Body>{p.name}</Body>
-                    {existing ? (
-                      <Body small>
-                        {c(
-                          existing.status === "accepted"
-                            ? "Friends"
-                            : existing.outgoing
-                              ? "Request sent"
-                              : "Requests",
-                        )}
-                      </Body>
-                    ) : (
-                      <TextAction
-                        icon="person-add-outline"
-                        title={c("Add friend")}
-                        disabled={busy || !hasName}
-                        onPress={() =>
-                          void run(async () => {
-                            await act("request", { peer: p.peer });
-                            track("friend_request_sent");
-                          }).then((ok) => ok && setNotice("Request sent"))
-                        }
-                      />
-                    )}
-                  </Card>
-                );
-              })}
-              <Text style={s.note}>
-                {c(
-                  "People appear here only if they chose to be findable, and both of you said yes.",
-                )}
-              </Text>
             </>
           )}
-          {pending.map((l) => (
+          {results?.length === 0 && <Body>{c("No one found with that name. They may not have turned on “Let members find me” yet.")}</Body>}
+          {results?.filter((person) => !links.some((link) => link.peer === person.peer)).map((person) => (
+            <Card key={person.peer}>
+              <Body>{person.name}</Body>
+              <TextAction icon="person-add-outline" title={c("Add friend")} disabled={busy || !hasName}
+                onPress={() => void run(async () => {
+                  await act("request", { peer: person.peer });
+                  track("friend_request_sent");
+                  setFriendTab("requests");
+                })} />
+            </Card>
+          ))}
+          <View accessibilityRole="tablist" style={s.friendTabs}>
+            <Pressable accessibilityRole="tab" accessibilityState={{ selected: friendTab === "friends" }}
+              onPress={() => setFriendTab("friends")} style={[s.friendTab, friendTab === "friends" && s.friendTabOn]}>
+              <Text style={[s.tabText, friendTab === "friends" && { color: colors.ink }]}>{c("My Friends")}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="tab" accessibilityState={{ selected: friendTab === "requests" }}
+              onPress={() => setFriendTab("requests")} style={[s.friendTab, friendTab === "requests" && s.friendTabOn]}>
+              <Text style={[s.tabText, friendTab === "requests" && { color: colors.ink }]}>{c("Friend Requests")}{pending.length ? ` (${pending.length})` : ""}</Text>
+            </Pressable>
+          </View>
+          {friendTab === "requests" && !pending.length && <Body>{c("No friend requests.")}</Body>}
+          {friendTab === "requests" && pending.map((l) => (
             <Card key={l.id}>
               <Body>{l.name}</Body>
               <Body small>{c(l.outgoing ? "Request sent" : "Requests")}</Body>
@@ -721,7 +699,7 @@ function FriendsScreen({
               </View>
             </Card>
           ))}
-          {accepted.length ? (
+          {friendTab === "friends" && (accepted.length ? (
             <View style={s.list}>
               {accepted.map((l, i) => (
                 <Pressable
@@ -752,7 +730,7 @@ function FriendsScreen({
             <Body>
               {c("No friends yet.")}
             </Body>
-          )}
+          ))}
           {!!blocked.length && (
             <Disclosure title={c("Blocked members")}>
               {blocked.map((p) => (
@@ -853,23 +831,15 @@ const s = StyleSheet.create({
   avatarText: { fontSize: 16, fontWeight: "700", color: colors.ink },
   rowName: { flex: 1, fontSize: 16, fontWeight: "600", color: colors.ink },
   note: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  topActions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  topAction: {
-    flexGrow: 1,
-    flexBasis: 150,
-    minHeight: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingHorizontal: 14,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.gold,
-    backgroundColor: colors.white,
-  },
-  topActionOn: { backgroundColor: colors.green, borderColor: colors.green },
-  topActionText: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  topActions: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center" },
+  searchBar: { flex: 1, flexBasis: 0, minWidth: 120, flexDirection: "row", alignItems: "center", minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 18, backgroundColor: colors.white, paddingRight: 12 },
+  searchIcon: { width: 44, minHeight: 48, alignItems: "center", justifyContent: "center" },
+  searchInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 16, paddingVertical: 12, backgroundColor: "transparent" },
+  shareLink: { flexDirection: "row", gap: 8, alignItems: "center", minHeight: 48, maxWidth: "42%" },
+  topActionText: { flexShrink: 1, fontSize: 14, lineHeight: 20, fontWeight: "500", color: colors.goldInk },
+  friendTabs: { flexDirection: "row", borderBottomWidth: 1, borderColor: colors.line },
+  friendTab: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", paddingHorizontal: 8, paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: "transparent" },
+  friendTabOn: { borderBottomColor: colors.gold },
   findable: {
     gap: 10,
     padding: 16,

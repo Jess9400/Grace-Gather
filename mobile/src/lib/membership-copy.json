@@ -45,7 +45,10 @@
     "preparing": "Pro memberships are being prepared. You can keep using the study tools for now.",
     "continueFree": "Continue free",
     "freeChoice": "Pro is optional. You can keep using the free app.",
-    "plansUnavailable": "The App Store plans couldn’t load. Try again, or continue free."
+    "plansUnavailable": "The App Store plans couldn’t load. Try again, or continue free.",
+    "context": "Theology, historical background and cultural context, with sources",
+    "purchaseHelp": "Help with an existing purchase",
+    "restoreHelp": "Already subscribed with this Apple Account? Restore access without paying again."
   },
   "pt": {
     "title": "Mais perto de Deus, um pouco a cada dia",
@@ -93,7 +96,10 @@
     "preparing": "As assinaturas Pro estão sendo preparadas. Por enquanto, você pode continuar usando as ferramentas de estudo.",
     "continueFree": "Continuar grátis",
     "freeChoice": "O Pro é opcional. Você pode continuar usando o app gratuitamente.",
-    "plansUnavailable": "Não foi possível carregar os planos da App Store. Tente novamente ou continue grátis."
+    "plansUnavailable": "Não foi possível carregar os planos da App Store. Tente novamente ou continue grátis.",
+    "context": "Teologia, contexto histórico e costumes da época, com fontes",
+    "purchaseHelp": "Ajuda com uma compra existente",
+    "restoreHelp": "Já assinou com esta Conta Apple? Restaure seu acesso sem pagar novamente."
   },
   "es": {
     "title": "Más cerca de Dios, un poco cada día",
@@ -141,7 +147,10 @@
     "preparing": "Estamos preparando las suscripciones Pro. Por ahora puedes seguir usando las herramientas de estudio.",
     "continueFree": "Continuar gratis",
     "freeChoice": "Pro es opcional. Puedes seguir usando la app gratis.",
-    "plansUnavailable": "No se pudieron cargar los planes de App Store. Inténtalo de nuevo o continúa gratis."
+    "plansUnavailable": "No se pudieron cargar los planes de App Store. Inténtalo de nuevo o continúa gratis.",
+    "context": "Teología, contexto histórico y costumbres de la época, con fuentes",
+    "purchaseHelp": "Ayuda con una compra existente",
+    "restoreHelp": "¿Ya te suscribiste con esta cuenta de Apple? Recupera el acceso sin volver a pagar."
   },
   "ru": {
     "title": "Ближе к Богу — понемногу каждый день",
@@ -189,6 +198,9 @@
     "preparing": "Подписки Pro готовятся к запуску. Пока можно продолжать пользоваться инструментами изучения.",
     "continueFree": "Продолжить бесплатно",
     "freeChoice": "Подписка Pro необязательна. Приложением можно пользоваться бесплатно.",
-    "plansUnavailable": "Не удалось загрузить планы App Store. Попробуйте ещё раз или продолжите бесплатно."
+    "plansUnavailable": "Не удалось загрузить планы App Store. Попробуйте ещё раз или продолжите бесплатно.",
+    "context": "Богословие, исторический и культурный контекст с источниками",
+    "purchaseHelp": "Помощь с существующей покупкой",
+    "restoreHelp": "Уже оформили подписку с этим Аккаунтом Apple? Восстановите доступ без повторной оплаты."
   }
 }

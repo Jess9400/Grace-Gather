@@ -57,11 +57,13 @@ export default function ProPaywall() {
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(""),
     [loading, setLoading] = useState(false);
+  const [purchaseHelp, setPurchaseHelp] = useState(false);
   const sequence = useRef(0);
   const load = useCallback(async () => {
     const ticket = ++sequence.current;
     setLoading(true);
     setNotice("");
+    setPurchaseHelp(false);
     setMember(null);
     setPlans([]);
     if (!billingEnabled) {
@@ -245,7 +247,7 @@ export default function ProPaywall() {
                 <View style={s.benefits}>
                   {/* What people come for (a daily devotional, reading with a
                       friend), then the allowances. Only what Pro includes. */}
-                  {[c.devotional, c.together, c.journal, c.study].map((text, i) => (
+                  {[c.devotional, c.together, c.journal, c.study, c.context].map((text, i) => (
                     <View key={text} style={s.benefit}>
                       <Ionicons
                         name={
@@ -255,6 +257,7 @@ export default function ProPaywall() {
                               "people-outline",
                               "book-outline",
                               "chatbubbles-outline",
+                              "library-outline",
                             ] as const
                           )[i]
                         }
@@ -362,24 +365,17 @@ export default function ProPaywall() {
                         : managePurchases()
                     ).catch(() => setNotice(c.failed))
                   }
+                  style={s.linkControl}
                   accessibilityRole="button"
                 >
                   <Text style={s.link}>{c.manage}</Text>
-                </Pressable>
-              )}
-              {view.showRestore && (
-                <Pressable
-                  disabled={busy}
-                  onPress={() => void purchase(true)}
-                  accessibilityRole="button"
-                >
-                  <Text style={s.link}>{c.restore}</Text>
                 </Pressable>
               )}
               {!!notice && (
                 <Pressable
                   disabled={loading || busy}
                   onPress={() => void load()}
+                  style={s.linkControl}
                   accessibilityRole="button"
                 >
                   <Text style={s.link}>{c.retry}</Text>
@@ -389,6 +385,7 @@ export default function ProPaywall() {
                 onPress={() =>
                   void Linking.openURL("https://www.graceandgather.online/terms.html")
                 }
+                style={s.linkControl}
                 accessibilityRole="link"
               >
                 <Text style={s.link}>{c.terms}</Text>
@@ -397,11 +394,30 @@ export default function ProPaywall() {
                 onPress={() =>
                   void Linking.openURL("https://www.graceandgather.online/privacy.html")
                 }
+                style={s.linkControl}
                 accessibilityRole="link"
               >
                 <Text style={s.link}>{c.privacy}</Text>
               </Pressable>
             </View>
+            {view.showRestore && (
+              <View style={s.recovery}>
+                <Pressable accessibilityRole="button" accessibilityState={{ expanded: purchaseHelp }}
+                  onPress={() => setPurchaseHelp((open) => !open)} style={s.recoveryToggle}>
+                  <Text style={s.link}>{c.purchaseHelp}</Text>
+                  <Ionicons name={purchaseHelp ? "chevron-up" : "chevron-down"} size={17} color={colors.goldInk} />
+                </Pressable>
+                {purchaseHelp && (
+                  <>
+                    <Text style={s.legal}>{c.restoreHelp}</Text>
+                    <Pressable disabled={busy} onPress={() => void purchase(true)}
+                      style={s.linkControl} accessibilityRole="button">
+                      <Text style={s.link}>{c.restore}</Text>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            )}
           </ScrollView>
           {!paid && (
             <View style={s.freeFooter}>
@@ -491,12 +507,16 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   ctaLabel: { color: colors.paper, fontWeight: "600", fontSize: 16 },
-  legal: { color: colors.muted, fontSize: 12, lineHeight: 19 },
-  links: { flexDirection: "row", gap: 18, flexWrap: "wrap" },
+  legal: { color: colors.muted, fontSize: 14, lineHeight: 22 },
+  links: { flexDirection: "row", columnGap: 24, rowGap: 4, flexWrap: "wrap", alignItems: "center" },
+  linkControl: { minHeight: 44, paddingVertical: 10, justifyContent: "center", alignSelf: "flex-start" },
+  recovery: { gap: 6, borderTopWidth: 1, borderColor: colors.line, paddingTop: 8 },
+  recoveryToggle: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   link: {
-    color: colors.muted,
-    fontSize: 12,
+    color: colors.goldInk,
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: "500",
     textDecorationLine: "underline",
-    paddingVertical: 8,
   },
 });

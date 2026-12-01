@@ -21,7 +21,8 @@ test("every pop-up sheet with a text field rises above the iPhone keyboard", () 
     const text = read(file);
     return /<Modal\b/.test(text) && typing.test(text);
   });
-  assert.ok(sheets.length >= 8, sheets.join(", "));
+  // Read Together is now invitations only; its note editor lives in the notebook.
+  assert.ok(sheets.length >= 7, sheets.join(", "));
   for (const file of sheets) {
     const text = read(file);
     assert.equal(

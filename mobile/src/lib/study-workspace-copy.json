@@ -16,7 +16,7 @@
     "emptyNotes": "No notes yet.",
     "more": "Load more",
     "privateNotice": "Private to you. Share a note only when you choose.",
-    "readingTogether": "Read with a friend",
+    "readingTogether": "Read together",
     "invite": "Invite a friend",
     "inviteSent": "Invitation sent",
     "pending": "Awaiting acceptance",
@@ -66,7 +66,7 @@
     "noInvites": "No invitations yet. Open a plan and tap “Invite a friend”.",
     "choosePlan": "Choose a plan",
     "shareWithFriend": "Share with a friend",
-    "shareChoose": "Choose who sees this note. It appears in the plan you read together.",
+    "shareChoose": "Choose a reading partner. Only this note is shared; your other notes stay private.",
     "shareNoPartners": "To share a note, first read a plan with a friend.",
     "sharedWith": "Shared with {name}",
     "today": "Today",
@@ -83,9 +83,11 @@
     "partnerLabel": "Read with",
     "allSharedPlans": "All shared plans",
     "roomPrivacy": "Only notes shared with {name} appear here.",
-    "invitePlanHint": "You can invite different friends to the same plan. Each pair has its own shared notes.",
+    "invitePlanHint": "Read the same plan with different friends. Each invitation is accepted separately.",
     "shareNoteAction": "Share a note",
-    "openSharedNotes": "Open shared notes"
+    "openSharedNotes": "Open shared notes",
+    "openReading": "Open reading",
+    "readingPrivacy": "Shared notes and private comments are in My study notebook."
   },
   "pt": {
     "back": "Voltar",
@@ -104,7 +106,7 @@
     "emptyNotes": "Ainda não há anotações.",
     "more": "Carregar mais",
     "privateNotice": "Só você pode ver. Compartilhe uma anotação apenas quando quiser.",
-    "readingTogether": "Ler com um amigo",
+    "readingTogether": "Ler juntos",
     "invite": "Convidar um amigo",
     "inviteSent": "Convite enviado",
     "pending": "Aguardando aceitação",
@@ -154,7 +156,7 @@
     "noInvites": "Ainda não há convites. Abra um plano e toque em “Convidar um amigo”.",
     "choosePlan": "Escolher um plano",
     "shareWithFriend": "Compartilhar com um amigo",
-    "shareChoose": "Escolha quem vê esta anotação. Ela aparece no plano que vocês leem juntos.",
+    "shareChoose": "Escolha uma companhia de leitura. Só esta anotação será compartilhada; as outras continuam privadas.",
     "shareNoPartners": "Para compartilhar uma anotação, leia um plano com um amigo primeiro.",
     "sharedWith": "Compartilhada com {name}",
     "today": "Hoje",
@@ -171,9 +173,11 @@
     "partnerLabel": "Ler com",
     "allSharedPlans": "Todas as leituras compartilhadas",
     "roomPrivacy": "Aqui aparecem apenas as anotações compartilhadas com {name}.",
-    "invitePlanHint": "Convide diferentes amigos para o mesmo plano. Cada dupla tem suas próprias anotações compartilhadas.",
+    "invitePlanHint": "Leia o mesmo plano com diferentes amigos. Cada convite é aceito separadamente.",
     "shareNoteAction": "Compartilhar anotação",
-    "openSharedNotes": "Ver anotações compartilhadas"
+    "openSharedNotes": "Ver anotações compartilhadas",
+    "openReading": "Abrir leitura",
+    "readingPrivacy": "Anotações compartilhadas e comentários privados estão no Meu caderno de estudo."
   },
   "es": {
     "back": "Volver",
@@ -192,7 +196,7 @@
     "emptyNotes": "Aún no hay notas.",
     "more": "Cargar más",
     "privateNotice": "Solo tú puedes verlo. Comparte una nota solo cuando quieras.",
-    "readingTogether": "Leer con un amigo",
+    "readingTogether": "Leer juntos",
     "invite": "Invitar a un amigo",
     "inviteSent": "Invitación enviada",
     "pending": "Esperando aceptación",
@@ -242,7 +246,7 @@
     "noInvites": "Aún no hay invitaciones. Abre un plan y toca «Invitar a un amigo».",
     "choosePlan": "Elegir un plan",
     "shareWithFriend": "Compartir con un amigo",
-    "shareChoose": "Elige quién ve esta nota. Aparece en el plan que leen juntos.",
+    "shareChoose": "Elige un compañero de lectura. Solo se comparte esta nota; las demás siguen siendo privadas.",
     "shareNoPartners": "Para compartir una nota, primero lee un plan con un amigo.",
     "sharedWith": "Compartida con {name}",
     "today": "Hoy",
@@ -259,9 +263,11 @@
     "partnerLabel": "Leer con",
     "allSharedPlans": "Todas las lecturas compartidas",
     "roomPrivacy": "Aquí solo aparecen las notas compartidas con {name}.",
-    "invitePlanHint": "Puedes invitar a varios amigos al mismo plan. Cada pareja tiene sus propias notas compartidas.",
+    "invitePlanHint": "Lee el mismo plan con distintos amigos. Cada invitación se acepta por separado.",
     "shareNoteAction": "Compartir una nota",
-    "openSharedNotes": "Ver notas compartidas"
+    "openSharedNotes": "Ver notas compartidas",
+    "openReading": "Abrir lectura",
+    "readingPrivacy": "Las notas compartidas y los comentarios privados están en Mi cuaderno de estudio."
   },
   "ru": {
     "back": "Назад",
@@ -280,7 +286,7 @@
     "emptyNotes": "Заметок пока нет.",
     "more": "Загрузить ещё",
     "privateNotice": "Видно только вам. Делитесь заметкой только по своему желанию.",
-    "readingTogether": "Читать с другом",
+    "readingTogether": "Читать вместе",
     "invite": "Пригласить друга",
     "inviteSent": "Приглашение отправлено",
     "pending": "Ожидает принятия",
@@ -330,7 +336,7 @@
     "noInvites": "Приглашений пока нет. Откройте план и нажмите «Пригласить друга».",
     "choosePlan": "Выбрать план",
     "shareWithFriend": "Поделиться с другом",
-    "shareChoose": "Выберите, кто увидит эту заметку. Она появится в плане, который вы читаете вместе.",
+    "shareChoose": "Выберите партнёра по чтению. Вы делитесь только этой заметкой; остальные остаются личными.",
     "shareNoPartners": "Чтобы поделиться заметкой, сначала начните читать план с другом.",
     "sharedWith": "Отправлено: {name}",
     "today": "Сегодня",
@@ -347,8 +353,10 @@
     "partnerLabel": "Читать с",
     "allSharedPlans": "Все совместные планы",
     "roomPrivacy": "Здесь только заметки, которыми вы делитесь с {name}.",
-    "invitePlanHint": "Приглашайте разных друзей читать один план. У каждой пары свои общие заметки.",
+    "invitePlanHint": "Читайте один план с разными друзьями. Каждое приглашение принимается отдельно.",
     "shareNoteAction": "Поделиться заметкой",
-    "openSharedNotes": "Открыть общие заметки"
+    "openSharedNotes": "Открыть общие заметки",
+    "openReading": "Открыть чтение",
+    "readingPrivacy": "Общие заметки и личные комментарии находятся в Моей учебной тетради."
   }
 }

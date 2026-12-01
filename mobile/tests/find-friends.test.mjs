@@ -39,11 +39,12 @@ test("saving the find-me settings folds them into one line with a short Saved", 
   assert.match(page, /onPress=\{\(\) => setEditingFindable\(true\)\}/);
 });
 
-test("Find friends and Share my friend link sit above the list of friends", () => {
+test("one search field and the share link stay above the separate friend/request tabs", () => {
   const actions = page.indexOf("<View style={s.topActions}>");
-  assert.ok(actions > 0);
-  assert.ok(actions < page.indexOf("{pending.map((l) => ("), "above requests");
-  assert.ok(actions < page.indexOf("{accepted.length ? ("), "above friends");
-  // The search opens right under the buttons, before the list.
-  assert.ok(page.indexOf("{finding && (") < page.indexOf("{accepted.length ? ("));
+  const requests = page.indexOf('friendTab === "requests" && pending.map');
+  const accepted = page.indexOf('friendTab === "friends" && (accepted.length');
+  assert.ok(actions > 0 && requests > actions && accepted > actions);
+  assert.match(page, /<View style=\{s.searchBar\}>[\s\S]*?accessibilityLabel=\{c\("Search"\)\}[\s\S]*?<TextInput accessibilityLabel=\{c\("Find friends"\)\}/);
+  assert.doesNotMatch(page, /label=\{c\("Find friends"\)\}|setNotice\("Request sent"\)/);
+  assert.match(page, /results\?\.filter\(\(person\) => !links\.some/);
 });

@@ -21,12 +21,14 @@ export default function SharedNoteThread({
   language,
   onPublic,
   onUnshare,
+  initiallyExpanded = false,
 }: {
   note: SharedStudyNote;
   invitation: string;
   language: Language;
   onPublic?: () => void;
   onUnshare?: () => void;
+  initiallyExpanded?: boolean;
 }) {
   const c = collaborationCopy(language);
   const [rows, setRows] = useState<StudyComment[]>([]),
@@ -35,7 +37,7 @@ export default function SharedNoteThread({
     [error, setError] = useState(false),
     [more, setMore] = useState(false),
     [publish, setPublish] = useState(false),
-    [expanded, setExpanded] = useState(false),
+    [expanded, setExpanded] = useState(initiallyExpanded),
     [menu, setMenu] = useState(false);
   const load = useCallback(
     async (offset = 0) => {

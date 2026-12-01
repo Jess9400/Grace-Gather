@@ -26,14 +26,15 @@ test('activity opens the actual discussion or the relevant private confession it
 });
 
 test('reading invitations and shared note comments open Pro collaboration, not confession or friends',()=>{
- for(const kind of ['study_invitation','study_comment']) assert.deepEqual(activityDestination({kind,target:'invite-1'}),{pathname:'/pro',params:{together:'invite-1'}});
+ assert.deepEqual(activityDestination({kind:'study_invitation',target:'invite-1'}),{pathname:'/pro',params:{together:'invite-1'}});
+ assert.deepEqual(activityDestination({kind:'study_comment',target:'invite-1'}),{pathname:'/pro',params:{sharedNotes:'invite-1'}});
 });
 
 test('friend notices open Friends and name the person in every language', async () => {
   const { friendNoticeText, isFriendNotice } = await import('../src/lib/activity-notices.ts');
   for (const kind of ['friend_request', 'friend_accepted']) {
     assert.ok(isFriendNotice(kind));
-    assert.deepEqual(activityDestination({ kind, target: 'link-1' }), { pathname: '/friends', params: { view: 'friends' } });
+    assert.deepEqual(activityDestination({ kind, target: 'link-1' }), { pathname: '/friends', params: { view: 'friends', ...(kind === 'friend_request' ? { requests: '1' } : {}) } });
     for (const language of ['en', 'pt', 'es', 'ru']) {
       assert.match(friendNoticeText(language, { kind, name: 'Jess' }), /Jess/);
       assert.doesNotMatch(friendNoticeText(language, { kind }), /\{name\}/);
