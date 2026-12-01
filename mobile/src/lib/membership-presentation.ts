@@ -20,7 +20,7 @@ export function membershipPresentation(
     paused: enabled && paid && limit,
     showBenefits: enabled && (!limit || !paid),
     showOffers: billing && !paid && platform === "ios",
-    showRestore: billing && platform === "ios" && !(paid && limit),
+    showRestore: billing && reason === "membership" && platform === "ios" && !limit,
     showManage: billing && paid && !limit,
     showWebNotice: billing && !paid && platform !== "ios",
   };

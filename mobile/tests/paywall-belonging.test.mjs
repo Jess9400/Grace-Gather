@@ -33,10 +33,10 @@ test("the offer is once, never with purchases off or for Pro members, and waits 
 test("the paywall leads with what people come for, says what stays free, in every language", () => {
   const copy = JSON.parse(read("src/lib/membership-copy.json"));
   for (const lang of ["en", "pt", "es", "ru"])
-    for (const key of ["title", "intro", "devotional", "together", "journal", "study", "alwaysFree"]) assert.ok(copy[lang][key]?.trim(), `${lang} ${key}`);
+    for (const key of ["title", "intro", "devotional", "together", "journal", "study", "context", "alwaysFree"]) assert.ok(copy[lang][key]?.trim(), `${lang} ${key}`);
   assert.equal(copy.en.title, "Grow closer to God, a little each day");
   assert.match(copy.en.alwaysFree, /^Always free: your journal, Advent, prayer, candles and community/);
   const paywall = read("src/components/ProPaywall.tsx");
-  assert.match(paywall, /\[c\.devotional, c\.together, c\.journal, c\.study\]/);
+  assert.match(paywall, /\[c\.devotional, c\.together, c\.journal, c\.study, c\.context\]/);
   assert.match(paywall, /\{c\.alwaysFree\} \{c\.keep\}/);
 });

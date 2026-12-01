@@ -241,3 +241,30 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
 - [ ] Read the same plan with two accepted partners. Share from the notebook to
   each pair, check comments and notification destination, and confirm one pair
   cannot read the other's notes. Pending invitations must not permit sharing.
+
+## Membership card and gate recheck — 1 December
+
+- [x] Larger gold Membership links (16 pt, at least 44 pt touch targets) and more
+  readable renewal/legal text; Manage subscription continues to open Apple's
+  subscription controls.
+- [x] Upgrade prompts no longer show Restore purchases. Profile → Membership
+  keeps it inside Help with an existing purchase; restoring remains distinct
+  from cancellation and does not start another subscription.
+- [x] Pro benefits explicitly include theology, historical background and cultural
+  context with sources, in English, Portuguese, Spanish and Russian.
+- [x] The chosen regular-member TestFlight account has a verified Pro entitlement
+  in the live database. Global `pro_rollout.enforced` remained false on inspection;
+  this task did not activate live gates or quotas.
+- [x] All 335 mobile tests and five database membership tests pass, including
+  free/expired write and Ask AI rejection, verified Pro/admin access, and open
+  access when rollout is off. TypeScript and lint pass.
+- [ ] Before enabling restrictions: test a regular free account with enforcement
+  enabled in the test environment. Enter Pro, dismiss the offer, browse previews,
+  and tap devotionals, reading plans, word tools, maps/context and Ask AI; each
+  protected action should reopen the closeable offer. Public discussions remain
+  free, and existing saved writing remains readable.
+- [ ] Complete TestFlight checkout from a blocked action, return to that tool,
+  verify access and confirm Profile → Membership shows Pro and Manage subscription.
+  Test restore from purchase help, then expiry/cancellation and a different app
+  account without an entitlement. Cancelling in Apple should retain access until
+  its actual expiry; app sign-out must not cancel the Apple subscription.

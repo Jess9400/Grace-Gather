@@ -129,6 +129,8 @@ test("membership controls distinguish iPhone purchases, web access, and admins",
     pro = { plan: "pro", admin: false };
   assert.equal(view("membership", free, "ios").showOffers, true);
   assert.equal(view("membership", free, "ios").showRestore, true);
+  for (const reason of ["pro", "first_entry", "journal_entry_limit", "journal_followup_limit", "study_monthly_limit"])
+    assert.equal(view(reason, free, "ios").showRestore, false, "restore lives in account Membership, not the upgrade pitch");
   assert.equal(view("membership", free, "web").showOffers, false);
   assert.equal(view("membership", free, "web").showRestore, false);
   assert.equal(view("membership", free, "web").showWebNotice, true);
