@@ -1,6 +1,9 @@
 import type { Language } from "./content";
 // Each entry is [pt, es, ru], keyed by the English the screens pass in.
 const words: Record<string, string[]> = {
+  "My Friends": ["Meus amigos", "Mis amigos", "Мои друзья"],
+  "Friend Requests": ["Solicitações de amizade", "Solicitudes de amistad", "Запросы в друзья"],
+  "No friend requests.": ["Nenhuma solicitação de amizade.", "No hay solicitudes de amistad.", "Запросов в друзья пока нет."],
   "Join discussion": [
     "Participar da discussão",
     "Participar en la conversación",

@@ -62,6 +62,19 @@
   iPhone check; the prototype uses sample partners and sends no invitations.
 
 Test the current app with payments and membership allowance enforcement OFF.
+
+### Friends screen cleanup — 1 December
+
+- One search field beside Share my friend link; the magnifying glass is inside
+  the field and both tapping it and the keyboard Search action submit a query.
+- My Friends contains accepted friends and opens their private chats. Friend
+  Requests contains incoming and outgoing requests with the existing controls.
+- A sent request leaves search results and appears once under Friend Requests;
+  accepting moves the person into My Friends. No duplicate sent-request toast.
+- Public-name/findability settings remain available from Friend search settings.
+  No migration, function deployment or notification behavior changes.
+- Browser checked search and both lists without sending/cancelling a request.
+  Check narrow iPhone layout and incoming accept/decline on the next build.
 Do not treat this build as a ready-to-sell subscription release. Jessica
 authorized TestFlight-only checkout testing after the readiness check.
 
