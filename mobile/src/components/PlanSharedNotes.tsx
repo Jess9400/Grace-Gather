@@ -161,21 +161,13 @@ export default function PlanSharedNotes({
           {saved && <Body small>{c.saved}</Body>}
           {error && <Body small>{c.error}</Body>}
           {partnerNotes.map((n) => (
-            <View
+            <SharedNoteThread
               key={`${n.invitation}:${n.id}`}
-              style={{ gap: 10, paddingVertical: 14 }}
-            >
-              <Body small>
-                {n.reference} · {n.name}
-              </Body>
-              <Body>{n.body}</Body>
-              <SharedNoteThread
-                note={n}
-                invitation={n.invitation}
-                language={language}
-                onPublic={onPublic}
-              />
-            </View>
+              note={n}
+              invitation={n.invitation}
+              language={language}
+              onPublic={onPublic}
+            />
           ))}
         </>
       )}

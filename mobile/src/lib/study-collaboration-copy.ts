@@ -33,6 +33,8 @@ const rows = {
     leave: "Unshare",
     empty: "No comments yet.",
     selected: "Selected passage",
+    you: "You",
+    deleteComment: "Delete comment",
   },
   pt: {
     previous: "Anterior",
@@ -68,6 +70,8 @@ const rows = {
     leave: "Parar de compartilhar",
     empty: "Nenhum comentário ainda.",
     selected: "Passagem selecionada",
+    you: "Você",
+    deleteComment: "Excluir comentário",
   },
   es: {
     previous: "Anterior",
@@ -103,6 +107,8 @@ const rows = {
     leave: "Dejar de compartir",
     empty: "Aún no hay comentarios.",
     selected: "Pasaje seleccionado",
+    you: "Tú",
+    deleteComment: "Eliminar comentario",
   },
   ru: {
     previous: "Назад",
@@ -137,6 +143,8 @@ const rows = {
     leave: "Отменить общий доступ",
     empty: "Комментариев пока нет.",
     selected: "Выбранный отрывок",
+    you: "Вы",
+    deleteComment: "Удалить комментарий",
   },
 };
 export const collaborationCopy = (language: Language) => rows[language];

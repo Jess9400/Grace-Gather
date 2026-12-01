@@ -92,6 +92,7 @@ export default function CandleScreen() {
     // phone: the page moves down to them.
     <Screen
       back
+      home
       place="candles"
       scrollToEndKey={phase === "choosing" ? `choosing-${round}` : undefined}
     >
