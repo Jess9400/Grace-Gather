@@ -1,6 +1,9 @@
 import JournalCleanupNotice from "./JournalCleanupNotice";
 import SafetyFooter from "./SafetyFooter";
-import SafetyReviewBadge, { SafetyReviewUnavailable, useSafetyReviewIds } from "./SafetyReviewBadge";
+import SafetyReviewBadge, {
+  SafetyReviewUnavailable,
+  useSafetyReviewIds,
+} from "./SafetyReviewBadge";
 import GatheringReminders from "../components/GatheringReminders";
 import FriendUnreadNotice from "./FriendUnreadNotice";
 import ActivityNotices from "./ActivityNotices";
@@ -9,7 +12,7 @@ import PrayerSchedule from "../components/PrayerSchedule";
 import PreviewDialog from "./PreviewDialog";
 import HelpLine from "./HelpLine";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
 import { useCommunity } from "../lib/discussion-state";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
@@ -21,6 +24,7 @@ import {
   Button,
   Field,
   Notice,
+  colors,
 } from "../components/quiet-ui";
 import { FilterStrip } from "../components/CommunityControls";
 import { usePrayers, type Prayer } from "../lib/prayers";
@@ -44,7 +48,9 @@ function PrayerRoom({
   const { data, error, busy, userId, load, act } = usePrayers();
   // Praying answers the invitation: its notifications need no "Mark read".
   const answered = (id: string) =>
-    (data?.notices ?? []).filter((n) => !n.is_read && n.kind !== "prayed" && n.request?.id === id);
+    (data?.notices ?? []).filter(
+      (n) => !n.is_read && n.kind !== "prayed" && n.request?.id === id,
+    );
   async function pray(id: string) {
     if (!(await act("pray", id))) return;
     track("prayed_for_someone");
@@ -62,7 +68,10 @@ function PrayerRoom({
       for (const n of stale) await act("read", n.id);
     })();
   }, [data, busy, act]);
-  const { ids: priorityIds, failed: priorityFailed } = useSafetyReviewIds("prayers", mode === "review");
+  const { ids: priorityIds, failed: priorityFailed } = useSafetyReviewIds(
+    "prayers",
+    mode === "review",
+  );
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 10000);
@@ -71,12 +80,41 @@ function PrayerRoom({
   const { profile } = useApp(),
     tr = useInterfaceCopy();
   const notificationLabels = {
-    en: ["All", "Activity", "Friend requests", "Prayers", "Gatherings", "Settings"],
-    pt: ["Todas", "Atividade", "Pedidos de amizade", "Orações", "Encontros", "Configurações"],
-    es: ["Todas", "Actividad", "Solicitudes de amistad", "Oraciones", "Encuentros", "Ajustes"],
-    ru: ["Все", "Активность", "Запросы в друзья", "Молитвы", "Встречи", "Настройки"],
+    en: [
+      "All",
+      "Activity",
+      "Friend requests",
+      "Prayers",
+      "Gatherings",
+      "Settings",
+    ],
+    pt: [
+      "Todas",
+      "Atividade",
+      "Pedidos de amizade",
+      "Orações",
+      "Encontros",
+      "Configurações",
+    ],
+    es: [
+      "Todas",
+      "Actividad",
+      "Solicitudes de amistad",
+      "Oraciones",
+      "Encuentros",
+      "Ajustes",
+    ],
+    ru: [
+      "Все",
+      "Активность",
+      "Запросы в друзья",
+      "Молитвы",
+      "Встречи",
+      "Настройки",
+    ],
   }[profile.language];
   const [noticeFilter, setNoticeFilter] = useState("all");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [retry, setRetry] = useState(0);
   const [notificationErrors, setNotificationErrors] = useState({
     activity: false,
@@ -105,12 +143,13 @@ function PrayerRoom({
     [],
   );
   const noticesFailed =
-    ((noticeFilter === "all" ||
-      noticeFilter === "prayers" ||
-      noticeFilter === "settings") &&
+    ((noticeFilter === "all" || noticeFilter === "prayers" || settingsOpen) &&
       !!error) ||
-    ((noticeFilter === "all" || noticeFilter === "activity" || noticeFilter === "friends") &&
-      (notificationErrors.activity || (noticeFilter !== "friends" && notificationErrors.messages))) ||
+    ((noticeFilter === "all" ||
+      noticeFilter === "activity" ||
+      noticeFilter === "friends") &&
+      (notificationErrors.activity ||
+        (noticeFilter !== "friends" && notificationErrors.messages))) ||
     ((noticeFilter === "all" || noticeFilter === "gatherings") &&
       notificationErrors.gatherings);
   const notificationsError = {
@@ -194,9 +233,7 @@ function PrayerRoom({
       setReason("");
       setPreview("");
       setTab("mine");
-      setNotice(
-        "Your prayer request is saved. You’ll find it in My requests.",
-      );
+      setNotice("Your prayer request is saved. You’ll find it in My requests.");
     }
   }
   function card(p: Prayer, review = false) {
@@ -217,12 +254,18 @@ function PrayerRoom({
                 ? tr("Shared with the community. We'll let you know when someone prays for you.")
                 : p.count === 1
                   ? tr("1 person prayed for you")
-                  : tr("{count} people prayed for you").replace("{count}", String(p.count))
+                  : tr("{count} people prayed for you").replace(
+                      "{count}",
+                      String(p.count),
+                    )
               : p.count === 0
                 ? tr("Be the first to pray for this.")
                 : p.count === 1
                   ? tr("1 person has prayed")
-                  : tr("{count} people have prayed").replace("{count}", String(p.count))}
+                  : tr("{count} people have prayed").replace(
+                      "{count}",
+                      String(p.count),
+                    )}
           </Body>
         )}
         {p.own && (
@@ -355,7 +398,59 @@ function PrayerRoom({
     );
   return (
     <Screen back home place={mode === "requests" ? "altar" : undefined}>
-      <Heading>{tr(pageTitle)}</Heading>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Heading>{tr(pageTitle)}</Heading>
+        </View>
+        {mode === "notifications" && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={notificationLabels[5]}
+            onPress={() => setSettingsOpen(true)}
+            style={{
+              width: 44,
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ionicons name="settings-outline" size={23} color={colors.ink} />
+          </Pressable>
+        )}
+      </View>
+      <PreviewDialog
+        visible={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        closeLabel={tr("Close")}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Heading>{notificationLabels[5]}</Heading>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("Close")}
+            onPress={() => setSettingsOpen(false)}
+            style={{
+              width: 44,
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ionicons name="close" size={23} color={colors.ink} />
+          </Pressable>
+        </View>
+        <MemberPhoneAlerts />
+        <Notice text={tr(error)} />
+        <Check
+          label={tr("Receive prayer notifications in the app")}
+          value={data?.enabled ?? false}
+          onChange={(value) => {
+            if (!busy) void act("preferences", null, { enabled: value });
+          }}
+        />
+      </PreviewDialog>
       {mode === "notifications" && <JournalCleanupNotice />}
       {mode !== "notifications" && <Notice text={tr(error || notice)} />}
       {!writing && (
@@ -380,7 +475,6 @@ function PrayerRoom({
                 "friends",
                 "prayers",
                 "gatherings",
-                "settings",
               ].map((value, index) => ({
                 value,
                 label: notificationLabels[index],
@@ -396,18 +490,6 @@ function PrayerRoom({
                 onPress={() => {
                   void load();
                   setRetry((value) => value + 1);
-                }}
-              />
-            </>
-          )}
-          {mode === "notifications" && noticeFilter === "settings" && (
-            <>
-              <MemberPhoneAlerts />
-              <Check
-                label={tr("Receive prayer notifications in the app")}
-                value={data?.enabled ?? false}
-                onChange={(v) => {
-                  if (!busy) void act("preferences", null, { enabled: v });
                 }}
               />
             </>
@@ -452,37 +534,39 @@ function PrayerRoom({
                       onPress={() => void act("read")}
                     />
                   )}{" "}
-                  {data?.notices.filter((n) => !n.is_read).map((n) => (
-                    <Card key={n.id}>
-                      <Body small>
-                        <Ionicons
-                          name="heart-outline"
-                          size={15}
-                          accessible={false}
-                        />
-                        {"  "}
-                        {notificationLabels[2]}
-                      </Body>
-                      <Body>
-                        {tr(
-                          n.kind === "time"
-                            ? "It is time to pray together"
-                            : n.kind === "prayed"
-                              ? "Someone prayed for you"
-                              : "A prayer invitation",
+                  {data?.notices
+                    .filter((n) => !n.is_read)
+                    .map((n) => (
+                      <Card key={n.id}>
+                        <Body small>
+                          <Ionicons
+                            name="heart-outline"
+                            size={15}
+                            accessible={false}
+                          />
+                          {"  "}
+                          {notificationLabels[3]}
+                        </Body>
+                        <Body>
+                          {tr(
+                            n.kind === "time"
+                              ? "It is time to pray together"
+                              : n.kind === "prayed"
+                                ? "Someone prayed for you"
+                                : "A prayer invitation",
+                          )}
+                        </Body>
+                        {!n.is_read && <Body small>{tr("Unread")}</Body>}
+                        {card(n.request)}
+                        {!n.is_read && (
+                          <Button
+                            secondary
+                            title={tr("Mark read")}
+                            onPress={() => void act("read", n.id)}
+                          />
                         )}
-                      </Body>
-                      {!n.is_read && <Body small>{tr("Unread")}</Body>}
-                      {card(n.request)}
-                      {!n.is_read && (
-                        <Button
-                          secondary
-                          title={tr("Mark read")}
-                          onPress={() => void act("read", n.id)}
-                        />
-                      )}
-                    </Card>
-                  ))}
+                      </Card>
+                    ))}
                   {noticeFilter === "prayers" &&
                     data &&
                     !error &&
@@ -500,7 +584,15 @@ function PrayerRoom({
               : tab === "review"
                 ? data?.review
                 : data?.requests.filter((p) => !p.own)
-            )?.slice().sort((a, b) => tab === "review" ? Number(priorityIds.includes(b.id)) - Number(priorityIds.includes(a.id)) : 0).map((p) => card(p, tab === "review"))}
+            )
+              ?.slice()
+              .sort((a, b) =>
+                tab === "review"
+                  ? Number(priorityIds.includes(b.id)) -
+                    Number(priorityIds.includes(a.id))
+                  : 0,
+              )
+              .map((p) => card(p, tab === "review"))}
           {data &&
             tab !== "notifications" &&
             !(

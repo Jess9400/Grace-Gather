@@ -45,7 +45,9 @@ export default function CreateGathering() {
     [error, setError] = useState(""),
     [attempted, setAttempted] = useState(false),
     [now, setNow] = useState(false),
-    [configured, setConfigured] = useState<boolean | null>(backend ? null : false);
+    [configured, setConfigured] = useState<boolean | null>(
+      backend ? null : false,
+    );
   useEffect(() => {
     if (!backend) return;
     void backend.functions.invoke("gathering-token", { method: "GET" }).then(
@@ -102,7 +104,12 @@ export default function CreateGathering() {
         repeat: !now && weekly ? "weekly" : "none",
         occurrences: !now && weekly ? Number(occurrences) : 1,
       });
-      track("gathering_created", { weekly: !now && weekly, startNow: now, everyoneSpeaks, visibility });
+      track("gathering_created", {
+        weekly: !now && weekly,
+        startNow: now,
+        everyoneSpeaks,
+        visibility,
+      });
       // New gatherings let only invited people speak; open the floor if chosen.
       if (everyoneSpeaks && configured)
         await audioCommand("speak_mode", {
@@ -130,7 +137,9 @@ export default function CreateGathering() {
         onChangeText={setTitle}
         maxLength={120}
       />
-      <Body small>{c("titleHint")}</Body>
+      {attempted && title.trim().length < 3 && (
+        <Body small>{c("titleHint")}</Body>
+      )}
       <Field
         label={c("gatheringDescriptionLabel")}
         value={description}
@@ -138,22 +147,28 @@ export default function CreateGathering() {
         multiline
         maxLength={1000}
       />
-      {/* The ten-character minimum is visible while typing, not discovered later. */}
-      <Body small>
-        {c("descriptionHint")}
-        {description.trim().length < 10
-          ? " " + c("descriptionCount").replace("{n}", String(description.trim().length))
-          : ""}
-      </Body>
+      {attempted && description.trim().length < 10 && (
+        <Body small>
+          {c("descriptionCount").replace(
+            "{n}",
+            String(description.trim().length),
+          )}
+        </Body>
+      )}
       <Field
         label={c("topic")}
         value={topic}
         onChangeText={setTopic}
         maxLength={60}
       />
-      <Body small>{c("topicHint")}</Body>
       <Row>
-        {["topicPrayer", "topicBible", "topicWorship", "topicSupport", "topicTestimony"].map((key) => (
+        {[
+          "topicPrayer",
+          "topicBible",
+          "topicWorship",
+          "topicSupport",
+          "topicTestimony",
+        ].map((key) => (
           <Chip
             key={key}
             title={c(key)}
@@ -168,7 +183,6 @@ export default function CreateGathering() {
         onChangeText={setName}
         maxLength={60}
       />
-      <Body small>{c("hostNameHint")}</Body>
       <Body small>{c("language")}</Body>
       <Row>
         {Object.entries(languages).map(([key, name]) => (
@@ -307,7 +321,8 @@ export default function CreateGathering() {
 function serverProblem(message: string) {
   if (message === "hosts_only") return "hosts_only";
   if (/timezone/i.test(message)) return "badTimezone";
-  if (/future date|clocks change|requested format/i.test(message)) return "needFutureTime";
+  if (/future date|clocks change|requested format/i.test(message))
+    return "needFutureTime";
   if (/Daily gathering limit/i.test(message)) return "dailyLimit";
   if (/title|description/i.test(message)) return "needDescription";
   if (/duration/i.test(message)) return "needDuration";

@@ -31,7 +31,10 @@ import {
 } from "../lib/content";
 import { q } from "../lib/quiet-copy";
 import { interfaceCopy } from "../lib/interface-copy";
-import CommunityAIPermission from "../components/CommunityAIPermission";
+import {
+  CommunityAIChoice,
+  useCommunityAIPreference,
+} from "../components/CommunityAIPermission";
 import CountryPicker from "../components/CountryPicker";
 
 const TRADITIONS: Tradition[] = ["catholic", "protestant", "orthodox"];
@@ -53,7 +56,12 @@ export default function Preferences() {
     setError("");
     setP(normalizeProfile({ ...p, ...v }));
   };
-  const changed = JSON.stringify(p) !== JSON.stringify(profile);
+  const community = useCommunityAIPreference(p.language);
+  const [communityDraft, setCommunityDraft] = useState<boolean | null>(null);
+  const communityChanged =
+    communityDraft !== null && communityDraft !== community.allowed;
+  const changed =
+    communityChanged || JSON.stringify(p) !== JSON.stringify(profile);
   const editions = editionsFor(p);
 
   async function save() {
@@ -70,6 +78,7 @@ export default function Preferences() {
         city: p.city.trim(),
         email: p.email.trim(),
       };
+      if (communityChanged) await community.save(communityDraft!);
       await saveProfile(next);
       setP(normalizeProfile(next));
       setSaved(true);
@@ -100,17 +109,50 @@ export default function Preferences() {
 
       <Card>
         <Subheading>{jc(p.language, "aiSetting")}</Subheading>
-        <Body small>{jc(p.language, "aiSettingInfo")}</Body>
+        <Body small>
+          {
+            {
+              en: "A verse and a small step chosen for what you write. Uses an external AI service when enabled.",
+              pt: "Um versículo e um pequeno passo para o que você escreve. Usa um serviço externo de IA quando ativado.",
+              es: "Un versículo y un pequeño paso para lo que escribes. Usa un servicio externo de IA cuando está activado.",
+              ru: "Стих и маленький шаг в ответ на вашу запись. При включении используется внешний сервис ИИ.",
+            }[p.language]
+          }
+        </Body>
         <Disclosure title={jc(p.language, "aiPrivacy")}>
           <Body small>{aiCopy(p.language, "consent")}</Body>
         </Disclosure>
         <Chip
-          title={jc(p.language, p.journalAIConsentVersion === AI_CONSENT_VERSION ? "aiDisable" : "aiEnable")}
+          title={jc(
+            p.language,
+            p.journalAIConsentVersion === AI_CONSENT_VERSION
+              ? "aiDisable"
+              : "aiEnable",
+          )}
           selected={p.journalAIConsentVersion === AI_CONSENT_VERSION}
-          onPress={() => update({ journalAIConsentVersion: p.journalAIConsentVersion === AI_CONSENT_VERSION ? undefined : AI_CONSENT_VERSION })}
+          onPress={() =>
+            update({
+              journalAIConsentVersion:
+                p.journalAIConsentVersion === AI_CONSENT_VERSION
+                  ? undefined
+                  : AI_CONSENT_VERSION,
+            })
+          }
         />
       </Card>
-      <CommunityAIPermission language={p.language} />
+      <CommunityAIChoice
+        compact
+        language={p.language}
+        allowed={communityDraft ?? community.allowed}
+        busy={busy || community.busy || !community.loaded}
+        error={community.error}
+        onRetry={community.onRetry}
+        onChange={() => {
+          setCommunityDraft(!(communityDraft ?? community.allowed));
+          setSaved(false);
+          setError("");
+        }}
+      />
 
       <Card>
         <Subheading>{tr("Your language")}</Subheading>
@@ -120,7 +162,12 @@ export default function Preferences() {
               key={k}
               title={v}
               selected={p.language === k}
-              onPress={() => update({ language: k as Language, scriptureLanguage: k as Language })}
+              onPress={() =>
+                update({
+                  language: k as Language,
+                  scriptureLanguage: k as Language,
+                })
+              }
             />
           ))}
         </Row>
@@ -168,7 +215,11 @@ export default function Preferences() {
 
       <Card>
         <Subheading>{tr("Location")}</Subheading>
-        <CountryPicker language={p.language} value={p.country} onChange={(country) => update({ country })} />
+        <CountryPicker
+          language={p.language}
+          value={p.country}
+          onChange={(country) => update({ country })}
+        />
         <Field
           label={t("pCity")}
           value={p.city}
@@ -199,18 +250,19 @@ export default function Preferences() {
             }
           />
         </View>
-        <Body small>
-          {journalCopy(
-            p.language,
-            automaticCleanupSupported ? "cleanupInfo" : "cleanupUnavailable",
-          )}
-        </Body>
+        {automaticCleanupSupported ? (
+          <Disclosure compact title={jc(p.language, "aiPrivacy")}>
+            <Body small>{journalCopy(p.language, "cleanupInfo")}</Body>
+          </Disclosure>
+        ) : (
+          <Body small>{journalCopy(p.language, "cleanupUnavailable")}</Body>
+        )}
       </Card>
       <Notice text={error} />
       {saved && !changed && <Notice text={tr("Saved.")} />}
       <Button
         title={tr("Save changes")}
-        disabled={busy || !changed}
+        disabled={busy || community.busy || !changed}
         onPress={() => void save()}
       />
     </Screen>

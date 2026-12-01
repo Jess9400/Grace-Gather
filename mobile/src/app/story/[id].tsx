@@ -48,6 +48,7 @@ import {
 } from "../../lib/conversation-translations";
 import { TranslatedText } from "../../components/TranslatedText";
 import { commentsReadyForJump } from "../../lib/story-comment-navigation";
+import { publisherBlocks } from "../../lib/publisher-prose";
 interface Comment {
   id: string;
   user_id: string;
@@ -93,7 +94,11 @@ export default function Story() {
   const commentTranslations = useConversationTranslations(
     comments
       .filter((comment) => comment.user_id !== uid)
-      .map((comment) => ({ id: comment.id, text: comment.body, source: "comment" as const })),
+      .map((comment) => ({
+        id: comment.id,
+        text: comment.body,
+        source: "comment" as const,
+      })),
     profile.language,
   );
   useEffect(() => {
@@ -203,7 +208,14 @@ export default function Story() {
       active = false;
     };
   }, [id, item?.id, item?.origin, inlinePublisher, publisherRetry]);
-  const commentsReady = commentsReadyForJump({ item, id, loading, inlinePublisher, publisherFinished, publisherRetry });
+  const commentsReady = commentsReadyForJump({
+    item,
+    id,
+    loading,
+    inlinePublisher,
+    publisherFinished,
+    publisherRetry,
+  });
   const jumpToComments = useCallback(() => {
     if (!commentsReady || jump !== "1" || jumped.current || commentsY.current === null) return;
     if (Platform.OS === "web") {
@@ -359,7 +371,9 @@ export default function Story() {
                 onPress={() => void Linking.openURL(item.url!)}
               />
             )}
-            {!!item.license && !item.body.pt.includes(item.license) && <Body small>{item.license}</Body>}
+            {!!item.license && !item.body.pt.includes(item.license) && (
+              <Body small>{item.license}</Body>
+            )}
             {!!item.licenseUrl && /^https:\/\//.test(item.licenseUrl) && (
               <External title={c("reuseTerms")} url={item.licenseUrl} />
             )}
@@ -382,9 +396,16 @@ export default function Story() {
           )}
           {publisherPages.length > 0 && (
             <Card>
-              {publisherPages.map((page, index) => (
-                <Body key={index}>{page}</Body>
-              ))}
+              {publisherBlocks(
+                publisherPages,
+                item.title.en || storyText(item.title, profile.language),
+              ).map((block, index) =>
+                block.kind === "heading" ? (
+                  <Subheading key={index}>{block.text}</Subheading>
+                ) : (
+                  <Body key={index}>{block.text}</Body>
+                ),
+              )}
             </Card>
           )}
           {!!item.url &&
@@ -497,7 +518,9 @@ export default function Story() {
       </View>
       <Notice text={notice} />
       <Notice text={commentError ? c(commentError) : ""} />
-      {commentTranslations.unavailable && <Body small>{translationCopy(profile.language, "unavailable")}</Body>}
+      {commentTranslations.unavailable && (
+        <Body small>{translationCopy(profile.language, "unavailable")}</Body>
+      )}
       {!!commentError && (
         <Button
           secondary
@@ -590,20 +613,31 @@ export default function Story() {
                         p_body: body,
                       });
                       if (r.error) throw r.error;
-                      if (typeof r.data === "string") void client.functions.invoke("content-moderate", { body: { kind: "comment", postId: r.data } }).catch(() => undefined);
+                      if (typeof r.data === "string")
+                        void client.functions
+                          .invoke("content-moderate", {
+                            body: { kind: "comment", postId: r.data },
+                          })
+                          .catch(() => undefined);
                       setBody("");
                       setNotice(l("pending"));
                     }).finally(() => setSendingComment(false));
                   }}
                 >
-                  {sendingComment ? <ActivityIndicator size="small" color={colors.ink} /> : <Ionicons
-                    name="arrow-up-circle"
-                    size={28}
-                    color={colors.ink}
-                  />}
+                  {sendingComment ? (
+                    <ActivityIndicator size="small" color={colors.ink} />
+                  ) : (
+                    <Ionicons
+                      name="arrow-up-circle"
+                      size={28}
+                      color={colors.ink}
+                    />
+                  )}
                 </Pressable>
               </View>
-              {sendingComment && <Body small>{interfaceCopy(profile.language, "Sending…")}</Body>}
+              {sendingComment && (
+                <Body small>{interfaceCopy(profile.language, "Sending…")}</Body>
+              )}
               {!!body.trim() && !editAlias && !!alias.trim() && (
                 <Pressable
                   accessibilityRole="button"
@@ -710,7 +744,14 @@ export default function Story() {
                   <>
                     <Button
                       secondary
-                      title={{ en: "Report comment", pt: "Denunciar comentário", es: "Denunciar comentario", ru: "Пожаловаться на комментарий" }[profile.language]}
+                      title={
+                        {
+                          en: "Report comment",
+                          pt: "Denunciar comentário",
+                          es: "Denunciar comentario",
+                          ru: "Пожаловаться на комментарий",
+                        }[profile.language]
+                      }
                       onPress={() => setReport({ comment: comment.id })}
                     />
                     <Button
@@ -773,7 +814,14 @@ export default function Story() {
       <Disclosure title={c("guidelines")}>
         <Body small>{l("communityRules")}</Body>
         <TextAction
-          title={{ en: "Report story", pt: "Denunciar publicação", es: "Denunciar publicación", ru: "Пожаловаться на публикацию" }[profile.language]}
+          title={
+            {
+              en: "Report story",
+              pt: "Denunciar publicação",
+              es: "Denunciar publicación",
+              ru: "Пожаловаться на публикацию",
+            }[profile.language]
+          }
           icon="flag-outline"
           onPress={() => {
             setStoryReportNotice("");

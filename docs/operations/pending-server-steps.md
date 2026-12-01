@@ -5,6 +5,38 @@ Supabase does not deploy from GitHub automatically: migrations and edge
 functions are applied by hand. When a step is done, tick it and add the date
 and who did it. Remove an item once it is done and verified.
 
+## Interface polish — notification context and publisher excerpts (1 Dec 2026)
+
+Prepared and tested locally; not deployed by this PR. Apply before checking
+the richer reading notices and excerpts on workers.dev:
+
+- [ ] Apply `supabase/migrations/20261201133826_activity_notice_context.sql`.
+  It adds a v4 snapshot that enriches already-authorized reading notifications
+  with the actor's public name, plan number and event. Older clients keep v3;
+  newer clients fall back on older snapshots until deployment. Anonymous
+  confession replies remain anonymous.
+- [ ] Deploy `daily-stories` and `story-reader` from the same revision, using
+  the existing project configuration and JWT settings. New publisher stories
+  get a short quotation from their actual opening. Existing stories also gain
+  an excerpt when opened; the app reflows the text without rewriting it.
+- [ ] Backfill existing publisher cards once with
+  `supabase/scripts/backfill-story-excerpts.ts`. Supply `SUPABASE_URL` and
+  `SUPABASE_SERVICE_ROLE_KEY` through the environment, never command-line
+  literals or source control. Run with Deno's `--node-modules-dir=none`,
+  `--allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY`, `--allow-read`, and
+  `--allow-net=<project-host>,christianfaithstories.org`. It reads at most 100
+  published publisher items, skips real summaries, and updates only English
+  summary fields for matching source URLs. Retry any reported failures.
+- [ ] With two test accounts, check that a new invitation, acceptance and
+  shared-note comment show the right person and localized plan title. Open
+  one and confirm only that activity clears. Check a confession reply still
+  protects the responder's identity.
+
+Local validation: disposable PostgreSQL checks cover recipient isolation,
+revoked visibility, anonymous denial and service-only excerpt updates; no
+production data or real notifications were changed. Public-story extraction
+was checked against one real PDF. No native build is triggered here.
+
 ## Gathering host controls (#223, merged 23 Nov 2026)
 
 Lets the host choose who can speak, mute everyone, and see raised hands first.

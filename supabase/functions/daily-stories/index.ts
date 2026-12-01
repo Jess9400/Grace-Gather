@@ -1,5 +1,7 @@
 import { admin, json, serve } from '../_shared/http.ts';
 import { catalog } from '../_shared/christian-stories.js';
+import { extractPublisherText, publisherUrl, readBounded } from '../_shared/publisher-reader.ts';
+import { publisherExcerpt } from '../_shared/publisher-excerpt.ts';
 
 // A public trigger cannot choose content. The service-only database lease keeps
 // repeated requests from causing repeated work or publisher requests.
@@ -36,7 +38,25 @@ serve(async req => {
   }));
   const available=pending.data.filter((_:unknown,i:number)=>checks[i]);
   if(!available.length)return json({error:'stories_unavailable'},503);
-  const result=await db.rpc('story_import_daily',{p_items:available});
-  if(result.error) return json({error:'import_failed'},503);
-  return json(result.data);
+  // Resolve the first usable document before publishing, so a new feed card
+  // starts with real content. This shares the existing bounded daily lease.
+  for (const item of available.slice(0,2) as {url:string;title:string;excerpt?:string}[]) {
+    try {
+      const url = publisherUrl(item.url);
+      if (!url) continue;
+      const r = await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000)});
+      if (!r.ok || !r.headers.get('content-type')?.toLowerCase().includes('application/pdf')) continue;
+      item.excerpt = publisherExcerpt(await extractPublisherText(await readBounded(r.body,2_000_000)),item.title);
+      if (item.excerpt) {
+        const result = await db.rpc('story_import_daily',{p_items:[item]});
+        if (result.error) return json({error:'import_failed'},503);
+        if (result.data?.id) {
+          const saved = await db.rpc('story_set_excerpt',{p_id:result.data.id,p_url:item.url,p_excerpt:item.excerpt});
+          if (saved.error) return json({error:'excerpt_save_failed'},503);
+        }
+        return json(result.data);
+      }
+    } catch { /* Try the next vetted source without publishing an empty card. */ }
+  }
+  return json({error:'story_text_unavailable'},503);
 });

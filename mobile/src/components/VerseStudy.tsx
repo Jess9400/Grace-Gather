@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, router } from "expo-router";
+import { Disclosure } from "./CommunityControls";
 import { Body, Button, External, colors, serif } from "./quiet-ui";
 import studyWorkspaceCopy from "../lib/pro-study-preview.json";
 import ChapterWindow from "./ChapterWindow";
@@ -195,7 +196,14 @@ function SourcedStudyNote({
         {note.text}
       </Section>
       <Sources
-        title=""
+        title={
+          {
+            en: "Sources & notes",
+            pt: "Fontes e notas",
+            es: "Fuentes y notas",
+            ru: "Источники и заметки",
+          }[lang]
+        }
         sources={[
           source,
           { label: notice },
@@ -293,17 +301,14 @@ function Points({
 function Sources({
   title,
   sources,
+  expanded = false,
 }: {
   title: string;
+  expanded?: boolean;
   sources: NonNullable<RichStudy["sources"]>;
 }) {
-  return (
+  const content = (
     <View style={s.sources}>
-      {!!title && (
-        <Text accessibilityRole="header" style={s.label}>
-          {title}
-        </Text>
-      )}
       {sources.map((source) =>
         source.url ? (
           <Text
@@ -324,6 +329,13 @@ function Sources({
         ),
       )}
     </View>
+  );
+  return expanded ? (
+    content
+  ) : (
+    <Disclosure compact title={title}>
+      {content}
+    </Disclosure>
   );
 }
 // A suggestion for the reader, not part of the explanation: a small card with
@@ -621,7 +633,9 @@ export function StudyPage({
           lang={lang}
         />
       )}
-      {rich.sources && <Sources title={tr("Sources")} sources={rich.sources} />}
+      {rich.sources && (
+        <Sources expanded title={tr("Sources")} sources={rich.sources} />
+      )}
       {verse.notes.map((note, i) => (
         <Body small key={i}>
           {note}
@@ -925,7 +939,13 @@ export function StudyPage({
         </View>
         <View style={s.verseCard}>
           {verse.text ? (
-            <Text selectable style={[s.quote, { fontSize: 27 * size.scale, lineHeight: 41 * size.scale }]}>
+            <Text
+              selectable
+              style={[
+                s.quote,
+                { fontSize: 27 * size.scale, lineHeight: 41 * size.scale },
+              ]}
+            >
               {verse.text}
             </Text>
           ) : (
