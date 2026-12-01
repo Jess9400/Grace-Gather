@@ -174,7 +174,9 @@ test("all exhausted Pro allowances pause without another subscription pitch", ()
 });
 test("membership is discoverable and account deletion never requires cancellation first", () => {
   const profile = read("src/app/profile.tsx");
-  assert.match(profile, /showUpgrade\("membership"\)/);
+  // Profile shows a Membership card that opens the membership sheet.
+  assert.match(profile, /<MembershipCard /);
+  assert.match(read("src/components/MembershipCard.tsx"), /showUpgrade\("membership"\)/);
   assert.match(profile, /deletionNotice/);
   assert.match(profile, /apps.apple.com\/account\/subscriptions/);
   assert.match(profile, /functions.invoke\(\s*"account-delete"/);

@@ -48,7 +48,10 @@
     "plansUnavailable": "The App Store plans couldn’t load. Try again, or continue free.",
     "context": "Theology, historical background and cultural context, with sources",
     "purchaseHelp": "Help with an existing purchase",
-    "restoreHelp": "Already subscribed with this Apple Account? Restore access without paying again."
+    "restoreHelp": "Already subscribed with this Apple Account? Restore access without paying again.",
+    "plan": "Plan",
+    "proStatus": "Pro",
+    "seePro": "See what Pro includes"
   },
   "pt": {
     "title": "Mais perto de Deus, um pouco a cada dia",
@@ -99,7 +102,10 @@
     "plansUnavailable": "Não foi possível carregar os planos da App Store. Tente novamente ou continue grátis.",
     "context": "Teologia, contexto histórico e costumes da época, com fontes",
     "purchaseHelp": "Ajuda com uma compra existente",
-    "restoreHelp": "Já assinou com esta Conta Apple? Restaure seu acesso sem pagar novamente."
+    "restoreHelp": "Já assinou com esta Conta Apple? Restaure seu acesso sem pagar novamente.",
+    "plan": "Plano",
+    "proStatus": "Pro",
+    "seePro": "Ver o que o Pro inclui"
   },
   "es": {
     "title": "Más cerca de Dios, un poco cada día",
@@ -150,7 +156,10 @@
     "plansUnavailable": "No se pudieron cargar los planes de App Store. Inténtalo de nuevo o continúa gratis.",
     "context": "Teología, contexto histórico y costumbres de la época, con fuentes",
     "purchaseHelp": "Ayuda con una compra existente",
-    "restoreHelp": "¿Ya te suscribiste con esta cuenta de Apple? Recupera el acceso sin volver a pagar."
+    "restoreHelp": "¿Ya te suscribiste con esta cuenta de Apple? Recupera el acceso sin volver a pagar.",
+    "plan": "Plan",
+    "proStatus": "Pro",
+    "seePro": "Ver qué incluye Pro"
   },
   "ru": {
     "title": "Ближе к Богу — понемногу каждый день",
@@ -201,6 +210,9 @@
     "plansUnavailable": "Не удалось загрузить планы App Store. Попробуйте ещё раз или продолжите бесплатно.",
     "context": "Богословие, исторический и культурный контекст с источниками",
     "purchaseHelp": "Помощь с существующей покупкой",
-    "restoreHelp": "Уже оформили подписку с этим Аккаунтом Apple? Восстановите доступ без повторной оплаты."
+    "restoreHelp": "Уже оформили подписку с этим Аккаунтом Apple? Восстановите доступ без повторной оплаты.",
+    "plan": "Тариф",
+    "proStatus": "Pro",
+    "seePro": "Что входит в Pro"
   }
 }

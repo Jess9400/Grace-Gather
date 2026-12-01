@@ -1,7 +1,6 @@
 import WidgetTip from "../components/WidgetTip";
 import FriendSearchCard from "../components/FriendSearchCard";
-import { Ionicons } from "@expo/vector-icons";
-import { showUpgrade } from "../lib/membership";
+import MembershipCard from "../components/MembershipCard";
 import membershipCopy from "../lib/membership-copy.json";
 import { CelestialAvatar } from "../components/MemberAvatar";
 import { avatarVariant } from "../lib/avatar";
@@ -10,15 +9,7 @@ import { q } from "../lib/quiet-copy";
 import Disclosure from "../components/Disclosure";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { useEffect, useState } from "react";
-import {
-  Alert,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from "react-native";
+import { Alert, Platform, StyleSheet, Switch, Text, View } from "react-native";
 import {
   analyticsAvailable,
   shareUsageData,
@@ -175,25 +166,7 @@ export default function Profile() {
           onPress={() => router.push("/preferences")}
         />
       </Card>
-      {signedIn && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={membershipCopy[profile.language].membership}
-          onPress={() => showUpgrade("membership")}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 12,
-            paddingVertical: 16,
-          }}
-        >
-          <Ionicons name="sparkles-outline" size={21} color={colors.goldInk} />
-          <Text style={{ color: colors.ink, fontSize: 16, flex: 1 }}>
-            {membershipCopy[profile.language].membership}
-          </Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
-      )}
+      {signedIn && <MembershipCard language={profile.language} />}
       {signedIn && (
         <FriendSearchCard
           language={profile.language}
