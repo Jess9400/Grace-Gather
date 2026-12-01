@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { recommendations, reflectionIssue, reflectionGuide, REFLECTION_EXAMPLES } from '../supabase/functions/_shared/journey-policy.js';
+import { recommendations, reflectionIssue, reflectionGuide, tidyReflection, REFLECTION_EXAMPLES } from '../supabase/functions/_shared/journey-policy.js';
 const catalog = JSON.parse(await readFile(new URL('../supabase/functions/_shared/journey-catalog.json',import.meta.url)));
 const preferences={language:'en',scriptureLanguage:'en',tradition:'protestant',edition:catalog.editions.find(e=>e.language==='en'&&e.traditions.includes('protestant')).id};
 
@@ -32,7 +32,12 @@ test('machine-sounding phrases, questions and dashes are not shown', () => {
   ]) assert.equal(reflectionIssue(reply), 'generic', reply);
   assert.equal(reflectionIssue(''), 'missing');
   assert.equal(reflectionIssue('Visit https://example.com'), 'format');
-  assert.equal(reflectionIssue('x'.repeat(321)), 'format');
+  // A long reply is still a reply: never dropped for length.
+  assert.equal(reflectionIssue('A long and caring reply. '.repeat(20)), undefined);
+  assert.equal(reflectionIssue('First line.\nSecond line.'), undefined);
+  assert.equal(tidyReflection('First line.\n\nSecond line.'), 'First line. Second line.');
+  const long = tidyReflection('This is one full sentence of the reply. '.repeat(40));
+  assert.ok(long.length <= 900 && long.endsWith('reply.'), long.slice(-40));
   // The owner's own voice stays allowed.
   assert.equal(reflectionIssue("It's okay to be worried. We need to remember that worrying won't help her."), undefined);
 });

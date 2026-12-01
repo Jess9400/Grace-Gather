@@ -160,13 +160,23 @@ test('conversation handler authenticates, reserves quota and sends context to th
  assert.equal(recovered.status,200);
  assert.deepEqual(await recovered.json(),answer);
  assert.equal(calls,2);assert.equal(quota,2);
- providerReply={path:'lonely',themeId:'lonely',actionId:'A25',actionExplanation:'A gathering may help you connect.',support:false,privateOnly:false,financialStress:false};
+ providerReply={path:'lonely',themeId:'lonely',actionId:'A25',actionExplanation:'A gathering may help you connect.',reflection:'Wanting company is human. One evening with others can be a gentle start.',support:false,privateOnly:false,financialStress:false};
  const initial=await handler(req({...request,mode:undefined,supportsConnectedActions:true}));
  const initialBody=await initial.json();
  assert.equal(initialBody.suggestedAction,'A25');
  assert.equal(initialBody.actionExplanation,'A gathering may help you connect.');
+ assert.equal(initialBody.reflection,'Wanting company is human. One evening with others can be a gentle start.');
  assert.match(providerBody.messages[0].content,/A18 explore Pay it forward/);
  assert.match(providerBody.messages[0].content,/actionExplanation/);
+ // A missing personal paragraph is asked for once more; if it still does not
+ // come, the reply goes out without it (the app shows warm words instead).
+ const callsBeforeRetry=calls;
+ providerReply={...providerReply,reflection:undefined};
+ const retried=await (await handler(req({...request,mode:undefined,supportsConnectedActions:true,entryId:'retry-entry'}))).json();
+ assert.equal(calls,callsBeforeRetry+2);
+ assert.match(providerBody.messages[0].content,/^Write a reply to a private Christian journal entry/);
+ assert.equal(retried.reflection,undefined);
+ assert.equal(retried.suggestedAction,'A25');
  // Nonsense gets the unclear theme and a gentle invitation: no AI call, no allowance used.
  const [callsBefore,holdsBeforeUnclear,quotaBefore]=[calls,holds,quota];
  const unclear=await handler(req({...request,mode:undefined,text:'asdkjh qwe zxc'}));
