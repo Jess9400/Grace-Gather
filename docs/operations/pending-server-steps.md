@@ -328,7 +328,11 @@ also opens the reply with a few warm words for the feeling whenever no
 paragraph comes, so this step improves replies but nothing breaks without it.)
 No database change.
 
-- [ ] **1. Deploy the `llm-journey` edge function** from the latest `main`:
+- [x] **1. Live deployment verified on 1 Dec 2026 by Codex** at Jessica's
+  request. `llm-journey` v31 was already active; its entrypoint and all 11
+  bundled dependencies match merged #308 (`bf88045`) exactly. Preserved
+  `verify_jwt = false` with authentication inside the handler. All 18 targeted
+  journal tests pass. The deployment command for reference:
 
   ```bash
   npx supabase functions deploy llm-journey --no-verify-jwt --project-ref <project-ref>
