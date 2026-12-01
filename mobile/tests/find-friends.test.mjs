@@ -36,7 +36,8 @@ test("saving the find-me settings folds them into one line with a short Saved", 
   assert.match(page, /setEditingFindable\(false\);\s*setSavedFlash\(true\);/);
   assert.match(page, /setTimeout\(\(\) => setSavedFlash\(false\), 3000\)/);
   assert.match(page, /c\("Friends can find you as \{name\}\."\)/);
-  assert.match(page, /onPress=\{\(\) => setEditingFindable\(true\)\}/);
+  // "Change" opens the settings again, with the current username filled in.
+  assert.match(page, /onPress=\{\(\) => \{\s*setEditingFindable\(true\);\s*setUsernameDraft\(/);
 });
 
 test("one search field and the share link stay above the separate friend/request tabs", () => {

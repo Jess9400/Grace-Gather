@@ -26,7 +26,12 @@ const { roomTheme, avatarColor, initial } = load("src/lib/people-theme.ts");
 const source = (path) => readFileSync(root + path, "utf8");
 
 test("every sentence on Your people exists in Portuguese, Spanish and Russian", () => {
-  const sources = ["src/components/Discussions.tsx", "src/app/friends.tsx"]
+  const sources = [
+    "src/components/Discussions.tsx",
+    "src/app/friends.tsx",
+    "src/components/UsernameField.tsx",
+    "src/components/FriendSearchCard.tsx",
+  ]
     .map(source)
     .join("\n");
   const keys = new Set();

@@ -21,15 +21,10 @@ import Discussions, {
 } from "../components/Discussions";
 import { useApp } from "../lib/state";
 import { useCommunity } from "../lib/discussion-state";
-import {
-  friends,
-  markFriendMessagesRead,
-  friendInvite,
-  friendLinkUrl,
-  type Friend,
-  type Message,
-} from "../lib/friends";
+import { friends, markFriendMessagesRead, friendInvite, friendLinkUrl, type Friend, type Message, friendUsername } from "../lib/friends";
 import { friendCopy } from "../lib/friends-copy";
+import { usernameSeed } from "../lib/username";
+import { UsernameField, useUsernameCheck } from "../components/UsernameField";
 import { friendShareContent } from "../lib/friend-share";
 import { discussionVerseId, getReadingVerse } from "../lib/bible";
 import { useBibleFor } from "../lib/use-bible";
@@ -75,7 +70,18 @@ function FriendsScreen({
     profileName.current = profile.name;
   }, [profile.name]);
   const [links, setLinks] = useState<Friend[]>([]),
-    [blocked, setBlocked] = useState<{ peer: string; name: string }[]>([]);
+    [blocked, setBlocked] = useState<
+      { peer: string; name: string; username?: string | null }[]
+    >([]);
+  // A unique @username, chosen the first time someone looks for friends.
+  const [myUsername, setMyUsername] = useState<string | null>(null),
+    // Only once the server knows usernames does the app ask for one.
+    [usernamesOn, setUsernamesOn] = useState(false),
+    [askUsername, setAskUsername] = useState(false),
+    [usernameDraft, setUsernameDraft] = useState(""),
+    // A username someone else took while this person was choosing it.
+    [lostUsername, setLostUsername] = useState("");
+  const needsUsername = usernamesOn && !myUsername;
   const [name, setName] = useState(""),
     [discoverable, setDiscoverable] = useState(false),
     [hasName, setHasName] = useState(false),
@@ -91,9 +97,9 @@ function FriendsScreen({
   }, [savedFlash]);
   const [friendTab, setFriendTab] = useState<"friends" | "requests">("friends");
   const [query, setQuery] = useState(""),
-    [results, setResults] = useState<{ peer: string; name: string }[] | null>(
-      null,
-    );
+    [results, setResults] = useState<
+      { peer: string; name: string; username?: string | null }[] | null
+    >(null);
   const [active, setActive] = useState<Friend | null>(null),
     [messages, setMessages] = useState<Message[]>([]),
     [older, setOlder] = useState(false);
@@ -143,6 +149,8 @@ function FriendsScreen({
     setLinks(data.links);
     setBlocked(data.blocked);
     setHasName(!!data.me);
+    setMyUsername(data.me?.username ?? null);
+    setUsernamesOn(data.usernames === true);
     return data;
   }, []);
   useFocusEffect(
@@ -155,6 +163,8 @@ function FriendsScreen({
           setLinks(data.links);
           setBlocked(data.blocked);
           setHasName(!!data.me);
+          setMyUsername(data.me?.username ?? null);
+          setUsernamesOn(data.usernames === true);
           setDirectoryKnown(true);
           // A first-time visitor starts from their profile name.
           setName(data.me?.name ?? profileName.current ?? "");
@@ -193,6 +203,8 @@ function FriendsScreen({
             setLinks(data.links);
             setBlocked(data.blocked);
             setHasName(!!data.me);
+            setMyUsername(data.me?.username ?? null);
+            setUsernamesOn(data.usernames === true);
           })
           .catch(() => {});
       };
@@ -242,6 +254,12 @@ function FriendsScreen({
       };
     }, [active]),
   );
+  const usernameCheck = useUsernameCheck(
+    usernameDraft,
+    myUsername,
+    usernamesOn && (askUsername || editingFindable),
+  );
+  const usernameOk = usernameCheck.ok && usernameDraft !== lostUsername;
   async function run(action: () => Promise<void>) {
     if (busy) return false;
     setBusy(true);
@@ -289,8 +307,26 @@ function FriendsScreen({
       if (result.action === Share.sharedAction) track("friend_link_shared", { newLink: reset });
     });
   }
-  function searchPeople() {
+  // Takes the username; a name typed here creates the public profile too.
+  async function saveUsername(next: string) {
+    try {
+      const saved = await friendUsername("set", { username: next, name });
+      setMyUsername(saved.username ?? next);
+      setHasName(true);
+    } catch (error) {
+      if (/username_taken/.test(String((error as Error)?.message)))
+        setLostUsername(next);
+      throw error;
+    }
+  }
+  function searchPeople(chosen = false) {
     if (busy || query.trim().length < 2) return;
+    // The first search asks for a username, then searches straight after.
+    if (needsUsername && !chosen) {
+      setUsernameDraft((old) => old || usernameSeed(name || profileName.current || ""));
+      setAskUsername(true);
+      return;
+    }
     void run(async () => {
       const found = await friends("search", { query: query.trim() });
       setResults(found);
@@ -515,6 +551,7 @@ function FriendsScreen({
                 onPress={() => {
                   setFinding(true);
                   setEditingFindable(true);
+                  setUsernameDraft(myUsername ?? usernameSeed(name || profileName.current || ""));
                 }}
               />
             </View>
@@ -565,13 +602,13 @@ function FriendsScreen({
           <View style={s.topActions}>
             <View style={s.searchBar}>
               <Pressable accessibilityRole="button" accessibilityLabel={c("Search")}
-                disabled={busy || query.trim().length < 2} onPress={searchPeople} style={s.searchIcon}>
+                disabled={busy || query.trim().length < 2} onPress={() => searchPeople()} style={s.searchIcon}>
                 <Ionicons name="search" size={20} color={colors.muted} />
               </Pressable>
-              <TextInput accessibilityLabel={c("Find friends")} placeholder={c("Find friends")}
+              <TextInput accessibilityLabel={c("Find friends")} placeholder={c(usernamesOn ? "Name or @username" : "Find friends")}
                 placeholderTextColor={colors.muted} value={query} maxLength={60}
                 onChangeText={(value) => { setQuery(value); setResults(null); }}
-                returnKeyType="search" onSubmitEditing={searchPeople} autoCorrect={false}
+                returnKeyType="search" onSubmitEditing={() => searchPeople()} autoCorrect={false} autoCapitalize="none"
                 style={s.searchInput} />
             </View>
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => void shareFriendLink()}
@@ -580,6 +617,40 @@ function FriendsScreen({
               <Text style={s.topActionText}>{c("Share my friend link")}</Text>
             </Pressable>
           </View>
+          {askUsername && needsUsername && (
+            <View style={s.findable}>
+              <Text style={s.findableTitle}>{c("Choose your username")}</Text>
+              <Body small>
+                {c("A few people can share a name. Your username is only yours, so friends can be sure they've found you.")}
+              </Body>
+              {!hasName && (
+                <Field
+                  label={c("Your public name")}
+                  value={name}
+                  onChangeText={setName}
+                  maxLength={40}
+                />
+              )}
+              <UsernameField
+                c={c}
+                value={usernameDraft}
+                status={usernameDraft === lostUsername ? "taken" : usernameCheck.status}
+                suggestions={usernameCheck.suggestions}
+                onChange={setUsernameDraft}
+              />
+              <Button
+                title={c("Save username")}
+                disabled={busy || !usernameOk || (!hasName && name.trim().length < 2)}
+                onPress={() =>
+                  void run(async () => {
+                    await saveUsername(usernameDraft);
+                    setAskUsername(false);
+                  }).then((ok) => ok && searchPeople(true))
+                }
+              />
+              <TextAction title={c("Not now")} onPress={() => setAskUsername(false)} />
+            </View>
+          )}
           <TextAction title={c("Friend search settings")} onPress={() => setFinding(!finding)} />
           {finding && (
             <>
@@ -589,14 +660,17 @@ function FriendsScreen({
                     {(discoverable
                       ? c("Friends can find you as {name}.")
                       : c("Search can't find you. Friends can still add you with your link.")
-                    ).replace("{name}", name)}
+                    ).replace("{name}", myUsername ? `${name} (@${myUsername})` : name)}
                   </Text>
                   {savedFlash ? (
                     <Text style={s.saved}>{c("Saved")} ✓</Text>
                   ) : (
                     <TextAction
                       title={c("Change")}
-                      onPress={() => setEditingFindable(true)}
+                      onPress={() => {
+                        setEditingFindable(true);
+                        setUsernameDraft(myUsername ?? usernameSeed(name));
+                      }}
                     />
                   )}
                 </View>
@@ -610,6 +684,15 @@ function FriendsScreen({
                     onChangeText={setName}
                     maxLength={40}
                   />
+                  {usernamesOn && (
+                    <UsernameField
+                      c={c}
+                      value={usernameDraft}
+                      status={usernameDraft === lostUsername ? "taken" : usernameCheck.status}
+                      suggestions={usernameCheck.suggestions}
+                      onChange={setUsernameDraft}
+                    />
+                  )}
                   <View style={s.findableRow}>
                     <Text style={s.findableLabel}>
                       {c("Let members find me by this name")}
@@ -628,9 +711,11 @@ function FriendsScreen({
                   </Body>
                   <Button
                     title={c("Save")}
-                    disabled={busy || name.trim().length < 2}
+                    disabled={busy || name.trim().length < 2 || (usernamesOn && !usernameOk)}
                     onPress={() =>
                       void run(async () => {
+                        if (usernamesOn && usernameDraft !== myUsername)
+                          await saveUsername(usernameDraft);
                         await act("directory", { name, discoverable });
                       }).then((ok) => {
                         if (!ok) return;
@@ -655,6 +740,7 @@ function FriendsScreen({
           {results?.filter((person) => !links.some((link) => link.peer === person.peer)).map((person) => (
             <Card key={person.peer}>
               <Body>{person.name}</Body>
+              {!!person.username && <Body small>@{person.username}</Body>}
               <TextAction icon="person-add-outline" title={c("Add friend")} disabled={busy || !hasName}
                 onPress={() => void run(async () => {
                   await act("request", { peer: person.peer });
@@ -677,7 +763,10 @@ function FriendsScreen({
           {friendTab === "requests" && pending.map((l) => (
             <Card key={l.id}>
               <Body>{l.name}</Body>
-              <Body small>{c(l.outgoing ? "Request sent" : "Requests")}</Body>
+              <Body small>
+                {l.username ? `@${l.username} · ` : ""}
+                {c(l.outgoing ? "Request sent" : "Requests")}
+              </Body>
               <View style={s.actions}>
                 {!l.outgoing && (
                   <TextAction
@@ -715,9 +804,16 @@ function FriendsScreen({
                   ]}
                 >
                   <CelestialAvatar variant={avatarVariant(l.peer)} size={40} />
-                  <Text numberOfLines={1} style={s.rowName}>
-                    {l.name}
-                  </Text>
+                  <View style={s.rowWho}>
+                    <Text numberOfLines={1} style={s.rowName}>
+                      {l.name}
+                    </Text>
+                    {!!l.username && (
+                      <Text numberOfLines={1} style={s.rowHandle}>
+                        @{l.username}
+                      </Text>
+                    )}
+                  </View>
                   <Ionicons
                     name="chevron-forward"
                     size={18}
@@ -736,7 +832,7 @@ function FriendsScreen({
               {blocked.map((p) => (
                 <TextAction
                   key={p.peer}
-                  title={`${c("Unblock")} · ${p.name}`}
+                  title={`${c("Unblock")} · ${p.name}${p.username ? ` (@${p.username})` : ""}`}
                   disabled={busy}
                   onPress={() =>
                     void run(() => act("unblock", { peer: p.peer }))
@@ -829,7 +925,9 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   avatarText: { fontSize: 16, fontWeight: "700", color: colors.ink },
-  rowName: { flex: 1, fontSize: 16, fontWeight: "600", color: colors.ink },
+  rowWho: { flex: 1, minWidth: 0, gap: 2 },
+  rowName: { fontSize: 16, fontWeight: "600", color: colors.ink },
+  rowHandle: { fontSize: 13, color: colors.muted },
   note: { fontSize: 13, lineHeight: 19, color: colors.muted },
   topActions: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center" },
   searchBar: { flex: 1, flexBasis: 0, minWidth: 120, flexDirection: "row", alignItems: "center", minHeight: 48, borderWidth: 1, borderColor: colors.line, borderRadius: 18, backgroundColor: colors.white, paddingRight: 12 },
