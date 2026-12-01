@@ -7,10 +7,11 @@ and who did it. Remove an item once it is done and verified.
 
 ## Shared-note alerts (new follow-up)
 
-- [ ] Apply `20261201164019_shared_note_activity.sql` after merging the matching
-  app UI. No Edge Function deployment is required. It adds insert-only note
-  sharing notices to accepted groups and older private pairs, reusing the
-  existing activity push queue with recipient access rechecked before dispatch.
+- [x] Applied `20261201164019_shared_note_activity.sql` on 1 Dec 2026 by Codex
+  at Jessica's request. No Edge Function deployment is required. Verified both
+  insert-only sharing triggers, private function grants and the existing push
+  visibility recheck for accepted groups and older private pairs. Security
+  advisors are unchanged from the pre-deployment baseline.
 - [ ] Check a new explicit note share with consenting accounts. No past shares
   are backfilled and no private note text enters the notification payload.
 - Local isolated checks cover recipient filtering, duplicate suppression on
