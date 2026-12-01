@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { Body, colors } from "./quiet-ui";
 import SharedNoteThread from "./SharedNoteThread";
+import { NoteBox } from "./NoteBox";
 import { collaborationCopy } from "../lib/study-collaboration-copy";
 import VerseNotes from "./VerseNotes";
 import type { Language } from "../lib/content";
@@ -326,18 +327,16 @@ function Notebook({
                     title={c.back}
                     onPress={() => choose(null)}
                   />
-                  <Body>{selected.reference}</Body>
                   {selected.shared && selected.invitation ? (
                     <>
-                      <Body small>
-                        {selected.partnerName
-                          ? c.sharedWith.replace("{name}", selected.partnerName)
-                          : selected.name}
-                      </Body>
-                      <Body>{selected.body}</Body>
                       <SharedNoteThread
                         key={`${selected.invitation}:${selected.id}`}
                         initiallyExpanded
+                        detail={
+                          selected.mine && selected.partnerName
+                            ? `${selected.reference} · ${c.sharedWith.replace("{name}", selected.partnerName)}`
+                            : selected.reference
+                        }
                         note={
                           selected as import("../lib/study-notebook").SharedStudyNote
                         }
@@ -348,6 +347,7 @@ function Notebook({
                     </>
                   ) : (
                     <>
+                      <Body>{selected.reference}</Body>
                       <VerseNotes
                         verse={selected.verse}
                         reference={selected.reference}
@@ -429,48 +429,63 @@ function Notebook({
                     ))}
                   </ScrollView>
                   {rows.map((note) => (
-                    <View
+                    <NoteBox
                       key={`${note.shared ? "shared" : "own"}:${note.id ?? `${note.kind}:${note.context_id}:${note.verse}`}`}
-                      style={s.noteRow}
+                      style={s.noteBox}
                     >
                       <Pressable
                         accessibilityRole="button"
-                        style={[s.note, { flex: 1 }]}
+                        style={s.note}
                         onPress={() => choose(note)}
                       >
-                        <View style={s.noteTop}>
-                          <Text style={s.reference} numberOfLines={2}>
-                            {note.reference}
-                            {context(note) ? ` · ${context(note)}` : ""}
-                            {note.shared
-                              ? ` · ${note.partnerName ? c.sharedWith.replace("{name}", note.partnerName) : `${labels.shared} · ${note.name}`}`
-                              : ""}
-                          </Text>
-                          {!!note.updated_at && (
-                            <Text style={s.small}>
-                              {friendlyDate(note.updated_at, language, c)}
-                            </Text>
-                          )}
-                        </View>
+                        <Text style={s.reference} numberOfLines={2}>
+                          {note.reference}
+                          {context(note) ? ` · ${context(note)}` : ""}
+                        </Text>
                         <Text style={s.text} numberOfLines={3}>
                           {note.body}
                         </Text>
                       </Pressable>
-                      {!note.shared && (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
-                          onPress={() => openShare(note)}
-                          style={s.shareIcon}
-                        >
+                      <View style={s.noteFooter}>
+                        <Text style={[s.small, { flex: 1 }]} numberOfLines={1}>
+                          {[
+                            note.updated_at
+                              ? friendlyDate(note.updated_at, language, c)
+                              : "",
+                            note.shared
+                              ? note.mine && note.partnerName
+                                ? c.sharedWith.replace(
+                                    "{name}",
+                                    note.partnerName,
+                                  )
+                                : note.name
+                              : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </Text>
+                        {note.shared ? (
                           <Ionicons
-                            name="share-outline"
-                            size={21}
-                            color={colors.goldInk}
+                            name="chatbubbles-outline"
+                            size={18}
+                            color={colors.muted}
                           />
-                        </Pressable>
-                      )}
-                    </View>
+                        ) : (
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
+                            onPress={() => openShare(note)}
+                            style={s.shareIcon}
+                          >
+                            <Ionicons
+                              name="share-outline"
+                              size={20}
+                              color={colors.goldInk}
+                            />
+                          </Pressable>
+                        )}
+                      </View>
+                    </NoteBox>
                   ))}
                   {!busy && !error && !rows.length && (
                     <Body>{c.emptyNotes}</Body>
@@ -519,10 +534,17 @@ const s = StyleSheet.create({
     padding: 20,
   },
   content: { paddingVertical: 12, gap: 16 },
-  noteRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  noteBox: { paddingBottom: 6, gap: 6 },
+  noteFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    minHeight: 44,
+  },
   shareIcon: {
     width: 44,
     height: 44,
+    marginRight: -10,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -559,13 +581,7 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: colors.green, borderColor: colors.green },
   chipText: { color: colors.ink, fontSize: 14 },
   chipTextOn: { color: colors.paper, fontWeight: "600" },
-  note: {
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderColor: colors.line,
-    gap: 8,
-  },
-  noteTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  note: { gap: 8 },
   reference: { flex: 1, color: colors.goldInk, fontSize: 15 },
   small: { color: colors.muted, fontSize: 13 },
   text: { color: colors.ink, fontSize: 17, lineHeight: 25 },

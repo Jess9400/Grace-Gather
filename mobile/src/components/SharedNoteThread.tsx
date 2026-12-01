@@ -3,6 +3,7 @@ import { Pressable, Text, View, TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Body, colors } from "./quiet-ui";
+import { NoteAuthor, NoteBox } from "./NoteBox";
 import { StudyAction } from "./StudyControls";
 import {
   studyNotebook,
@@ -22,6 +23,7 @@ export default function SharedNoteThread({
   onPublic,
   onUnshare,
   initiallyExpanded = false,
+  detail,
 }: {
   note: SharedStudyNote;
   invitation: string;
@@ -29,6 +31,8 @@ export default function SharedNoteThread({
   onPublic?: () => void;
   onUnshare?: () => void;
   initiallyExpanded?: boolean;
+  /** Shown under the author, e.g. "Psalms 46 · Shared with Jay". */
+  detail?: string;
 }) {
   const c = collaborationCopy(language);
   const [rows, setRows] = useState<StudyComment[]>([]),
@@ -90,100 +94,145 @@ export default function SharedNoteThread({
       setBusy(false);
     }
   }
+  // The note is one box: who wrote it, the note, then its comment count.
+  // Comments follow underneath as smaller bubbles, so each starts clearly.
   return (
-    <View
-      style={{
-        gap: 12,
-        paddingTop: 12,
-        borderTopWidth: 1,
-        borderColor: colors.line,
-      }}
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded }}
-          onPress={() => setExpanded(!expanded)}
+    <View style={{ gap: 12 }}>
+      <NoteBox>
+        <NoteAuthor
+          name={note.mine ? c.you : note.name}
+          detail={detail ?? note.reference}
+        />
+        <Text style={{ color: colors.ink, fontSize: 17, lineHeight: 25 }}>
+          {note.body}
+        </Text>
+        <View
           style={{
-            minHeight: 44,
             flexDirection: "row",
             alignItems: "center",
-            gap: 8,
+            justifyContent: "space-between",
+            marginBottom: -8,
+            borderTopWidth: 1,
+            borderColor: colors.line,
           }}
         >
-          <Ionicons name="chatbubble-outline" size={18} color={colors.muted} />
-          <Text style={{ color: colors.muted, fontSize: 14 }}>
-            {c.comments}
-            {rows.length ? ` · ${rows.length}` : ""}
-          </Text>
-          <Ionicons
-            name={expanded ? "chevron-up" : "chevron-down"}
-            size={14}
-            color={colors.muted}
-          />
-        </Pressable>
-        {note.mine && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={c.noteOptions}
-            accessibilityState={{ expanded: menu }}
-            onPress={() => {
-              setMenu(!menu);
-              setPublish(false);
-            }}
+            accessibilityState={{ expanded }}
+            onPress={() => setExpanded(!expanded)}
             style={{
-              width: 44,
-              height: 44,
+              minHeight: 44,
+              flexDirection: "row",
               alignItems: "center",
-              justifyContent: "center",
+              gap: 8,
             }}
           >
             <Ionicons
-              name="ellipsis-horizontal"
-              size={20}
-              color={colors.muted}
+              name="chatbubble-outline"
+              size={18}
+              color={colors.goldInk}
+            />
+            <Text style={{ color: colors.goldInk, fontSize: 14 }}>
+              {c.comments}
+              {rows.length ? ` · ${rows.length}` : ""}
+            </Text>
+            <Ionicons
+              name={expanded ? "chevron-up" : "chevron-down"}
+              size={14}
+              color={colors.goldInk}
             />
           </Pressable>
-        )}
-      </View>
+          {note.mine && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={c.noteOptions}
+              accessibilityState={{ expanded: menu }}
+              onPress={() => {
+                setMenu(!menu);
+                setPublish(false);
+              }}
+              style={{
+                width: 44,
+                height: 44,
+                marginRight: -10,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Ionicons
+                name="ellipsis-horizontal"
+                size={20}
+                color={colors.muted}
+              />
+            </Pressable>
+          )}
+        </View>
+      </NoteBox>
       {expanded && (
         <>
           {rows.map((row) => (
             <View
               key={row.id}
-              style={{
-                paddingLeft: 12,
-                borderLeftWidth: 1,
-                borderColor: colors.line,
-                gap: 5,
-              }}
+              style={{ flexDirection: "row", gap: 10, paddingLeft: 14 }}
             >
-              <Body small>{row.name}</Body>
-              <Body>{row.body}</Body>
-              {row.mine && (
-                <StudyAction
-                  secondary
-                  title="×"
-                  disabled={busy}
-                  onPress={() => {
-                    setBusy(true);
-                    void studyNotebook("delete_comment", {
-                      invitation,
-                      note: note.id,
-                      comment: row.id,
-                    })
-                      .then(() => load())
-                      .catch(() => setError(true))
-                      .finally(() => setBusy(false));
+              <View
+                style={{
+                  flex: 1,
+                  gap: 6,
+                  padding: 12,
+                  borderRadius: 14,
+                  borderTopLeftRadius: 4,
+                  backgroundColor: colors.pale,
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 8,
                   }}
-                />
-              )}
+                >
+                  <View style={{ flex: 1 }}>
+                    <NoteAuthor small name={row.mine ? c.you : row.name} />
+                  </View>
+                  {row.mine && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={c.deleteComment}
+                      disabled={busy}
+                      onPress={() => {
+                        setBusy(true);
+                        void studyNotebook("delete_comment", {
+                          invitation,
+                          note: note.id,
+                          comment: row.id,
+                        })
+                          .then(() => load())
+                          .catch(() => setError(true))
+                          .finally(() => setBusy(false));
+                      }}
+                      style={{
+                        width: 36,
+                        height: 36,
+                        margin: -6,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Ionicons
+                        name="trash-outline"
+                        size={17}
+                        color={colors.muted}
+                      />
+                    </Pressable>
+                  )}
+                </View>
+                <Text
+                  style={{ color: colors.ink, fontSize: 16, lineHeight: 23 }}
+                >
+                  {row.body}
+                </Text>
+              </View>
             </View>
           ))}
           {!rows.length && !error && <Body small>{c.empty}</Body>}
