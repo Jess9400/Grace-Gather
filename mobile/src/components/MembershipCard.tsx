@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { Body, Button, Card, Subheading, colors } from "./quiet-ui";
+import { Body, Button, Card, Subheading, colors, serif } from "./quiet-ui";
 import {
   membershipStatus,
   showUpgrade,
@@ -47,7 +47,7 @@ export default function MembershipCard({ language }: { language: Language }) {
       : c.active
     : member?.admin
       ? ""
-      : c.cardPitch;
+      : "";
   return (
     <Card>
       <Subheading>{c.membership}</Subheading>
@@ -58,8 +58,15 @@ export default function MembershipCard({ language }: { language: Language }) {
         </View>
       )}
       {!!detail && <Body small>{detail}</Body>}
+      {/* Free members: the same promise as the Pro screen, then what it brings. */}
+      {!!member && !pro && !member.admin && (
+        <View style={s.pitch}>
+          <Text style={s.headline}>{c.title}</Text>
+          <Text style={s.benefits}>{c.cardPitch}</Text>
+        </View>
+      )}
       <Button
-        secondary
+        secondary={pro || !!member?.admin}
         title={pro || member?.admin ? c.manage : c.seePro}
         onPress={() => showUpgrade("membership")}
       />
@@ -78,6 +85,14 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: colors.line,
   },
+  pitch: { gap: 6 },
+  headline: {
+    fontFamily: serif,
+    fontSize: 20,
+    lineHeight: 26,
+    color: colors.ink,
+  },
+  benefits: { fontSize: 15, lineHeight: 22, color: colors.goldInk },
   factTitle: { fontSize: 14, lineHeight: 20, color: colors.cardMuted },
   factValue: {
     flex: 1,

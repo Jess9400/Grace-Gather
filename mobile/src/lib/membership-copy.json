@@ -52,7 +52,7 @@
     "plan": "Plan",
     "proStatus": "Pro",
     "seePro": "See what Pro includes",
-    "cardPitch": "Start each day with a short devotional, read a plan with a friend, and ask about any passage."
+    "cardPitch": "A devotional every morning · Read with friends · Ask about any verse"
   },
   "pt": {
     "title": "Mais perto de Deus, um pouco a cada dia",
@@ -107,7 +107,7 @@
     "plan": "Plano",
     "proStatus": "Pro",
     "seePro": "Ver o que o Pro inclui",
-    "cardPitch": "Comece cada dia com um devocional curto, leia um plano com um amigo e pergunte sobre qualquer passagem."
+    "cardPitch": "Um devocional toda manhã · Leia com amigos · Pergunte sobre qualquer versículo"
   },
   "es": {
     "title": "Más cerca de Dios, un poco cada día",
@@ -162,7 +162,7 @@
     "plan": "Plan",
     "proStatus": "Pro",
     "seePro": "Ver qué incluye Pro",
-    "cardPitch": "Empieza cada día con un devocional breve, lee un plan con un amigo y pregunta sobre cualquier pasaje."
+    "cardPitch": "Un devocional cada mañana · Lee con amigos · Pregunta sobre cualquier versículo"
   },
   "ru": {
     "title": "Ближе к Богу — понемногу каждый день",
@@ -217,6 +217,6 @@
     "plan": "Тариф",
     "proStatus": "Pro",
     "seePro": "Что входит в Pro",
-    "cardPitch": "Начинайте день с короткого размышления, читайте план вместе с другом и задавайте вопросы о любом отрывке."
+    "cardPitch": "Размышление каждое утро · Чтение с друзьями · Ответы о любом стихе"
   }
 }
