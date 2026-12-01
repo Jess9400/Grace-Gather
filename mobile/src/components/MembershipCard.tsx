@@ -47,7 +47,7 @@ export default function MembershipCard({ language }: { language: Language }) {
       : c.active
     : member?.admin
       ? ""
-      : c.intro;
+      : c.cardPitch;
   return (
     <Card>
       <Subheading>{c.membership}</Subheading>
