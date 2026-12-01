@@ -60,9 +60,11 @@ const words = {
 export default function ActivityNotices({
   onLoadError,
   retry = 0,
+  filter = "all",
 }: {
   onLoadError?: (failed: boolean) => void;
   retry?: number;
+  filter?: "all" | "friends" | "activity";
 }) {
   const { profile } = useApp();
   const t = words[profile.language];
@@ -124,7 +126,13 @@ export default function ActivityNotices({
       };
     }, [retry]),
   );
-  const groups = groupUnreadActivity(items);
+  const groups = groupUnreadActivity(items).filter(
+    ({ item }) =>
+      filter === "all" ||
+      (filter === "friends"
+        ? isFriendNotice(item.kind)
+        : !isFriendNotice(item.kind)),
+  );
   async function openActivity(item: ActivityItem, ids: string[]) {
     if (!backend || opening) return;
     setOpening(true);
@@ -149,7 +157,7 @@ export default function ActivityNotices({
   return (
     <>
       {!onLoadError && <Notice text={error ? t.error : ""} />}
-      {(staff || pending > 0) && (
+      {filter !== "friends" && (staff || pending > 0) && (
         <Card>
           <Body small>
             <Ionicons
@@ -179,6 +187,39 @@ export default function ActivityNotices({
           />
         </Card>
       )}
+      {filter === "friends" && (
+        <>
+          {!groups.length && (
+            <Body small>
+              {
+                {
+                  en: "No new friend requests.",
+                  pt: "Nenhum novo pedido de amizade.",
+                  es: "No hay nuevas solicitudes de amistad.",
+                  ru: "Новых запросов в друзья нет.",
+                }[profile.language]
+              }
+            </Body>
+          )}
+          <Button
+            secondary
+            title={
+              {
+                en: "Manage friend requests",
+                pt: "Ver pedidos de amizade",
+                es: "Ver solicitudes de amistad",
+                ru: "Запросы в друзья",
+              }[profile.language]
+            }
+            onPress={() =>
+              router.push({
+                pathname: "/friends",
+                params: { view: "friends", requests: "1" },
+              })
+            }
+          />
+        </>
+      )}
       {groups.map(({ item, ids }) => (
         <Card key={item.id}>
           <Body small>
@@ -187,10 +228,10 @@ export default function ActivityNotices({
                 isFriendNotice(item.kind)
                   ? "people-outline"
                   : item.kind.startsWith("study_")
-                  ? "book-outline"
-                  : item.kind !== "discussion_reply"
-                    ? "heart-outline"
-                    : "chatbubbles-outline"
+                    ? "book-outline"
+                    : item.kind !== "discussion_reply"
+                      ? "heart-outline"
+                      : "chatbubbles-outline"
               }
               size={15}
               accessible={false}
@@ -199,42 +240,42 @@ export default function ActivityNotices({
             {isFriendNotice(item.kind)
               ? friendNoticeLabel(profile.language)
               : item.kind.startsWith("study_")
-              ? collaborationCopy(profile.language).invitation
-              : item.kind !== "discussion_reply"
-                ? isProtestant(profile)
-                  ? {
-                      en: "Unburden",
-                      pt: "Desabafos",
-                      es: "Desahogos",
-                      ru: "Поддержка",
-                    }[profile.language]
+                ? collaborationCopy(profile.language).invitation
+                : item.kind !== "discussion_reply"
+                  ? isProtestant(profile)
+                    ? {
+                        en: "Unburden",
+                        pt: "Desabafos",
+                        es: "Desahogos",
+                        ru: "Поддержка",
+                      }[profile.language]
+                    : {
+                        en: "Confession",
+                        pt: "Confissão",
+                        es: "Confesión",
+                        ru: "Исповедь",
+                      }[profile.language]
                   : {
-                      en: "Confession",
-                      pt: "Confissão",
-                      es: "Confesión",
-                      ru: "Исповедь",
-                    }[profile.language]
-                : {
-                    en: "Discussion",
-                    pt: "Discussão",
-                    es: "Debate",
-                    ru: "Обсуждение",
-                  }[profile.language]}
+                      en: "Discussion",
+                      pt: "Discussão",
+                      es: "Debate",
+                      ru: "Обсуждение",
+                    }[profile.language]}
           </Body>
           <Body>
             {isFriendNotice(item.kind)
               ? friendNoticeText(profile.language, item)
               : item.kind === "study_invitation"
-              ? collaborationCopy(profile.language).inviteNotice
-              : item.kind === "study_comment"
-                ? collaborationCopy(profile.language).commentNotice
-                : item.kind === "confession_thanks"
-                  ? thanks
-                  : item.kind === "confession_reply"
-                    ? isProtestant(profile)
-                      ? burdenReply
-                      : t.confession
-                    : t.discussion}
+                ? collaborationCopy(profile.language).inviteNotice
+                : item.kind === "study_comment"
+                  ? collaborationCopy(profile.language).commentNotice
+                  : item.kind === "confession_thanks"
+                    ? thanks
+                    : item.kind === "confession_reply"
+                      ? isProtestant(profile)
+                        ? burdenReply
+                        : t.confession
+                      : t.discussion}
           </Body>
           {ids.length > 1 && (
             <Body small>

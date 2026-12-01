@@ -206,3 +206,38 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
   Supabase webhook. Server-wide enforcement was rechecked false. Four membership
   database regression tests also passed. Actual purchase/restore still needs the
   tester's device.
+
+
+## Friends, reading invitations and daily-verse widget — 1 December
+
+- [x] One top friend search beside Share my friend link, with the search control
+  inside the field; separate My Friends and Friend Requests lists.
+- [x] Notifications has a Friend requests filter, including received requests and
+  acceptance updates. Opening a request selects the pending-request list.
+- [x] Read together restored beside My study notebook with matching row typography.
+  Shared reading and invitations live inside it; the selected reading screen no
+  longer fetches or displays shared notes/comment editors.
+- [x] Notebook share opens a recipient chooser directly, then the shared copy's
+  private comments. Only accepted reading partners are offered; plan notes stay
+  with partners on the matching plan. Shared rows name the reading partner.
+- [x] Shared-note comment notifications open the notebook's shared notes for that
+  reading pair, rather than the invitation screen.
+- [x] Daily-verse widget redesigned with a candlelit gradient, subtle sanctuary
+  arches, serif verse, clearer reference/footer; existing daily timeline,
+  preferred Bible, offline verses and church tap destination preserved.
+- [x] Local browser checked Read together, selected reading, direct notebook
+  sharing chooser and Friend requests filter without sending any real invitations
+  or notes. App tests (335), friend-notification SQL tests (2), TypeScript, lint
+  and iPhone SDK widget type-check passed. No simulator or new build was used.
+- [x] Live database checked: friend notice and push triggers enabled. There were
+  no pending friendships at inspection; existing request/acceptance notices were
+  already read. No migration/function deploy is required by this UI change.
+- [ ] On the next iPhone build: send a fresh friend request between two regular
+  accounts. Verify the bell, Friend requests filter, correct destination and an
+  actual iPhone banner with phone-alert permission enabled. Database queue tests
+  do not establish APNs delivery.
+- [ ] On the next iPhone build: inspect both widget sizes, long verse wrapping,
+  larger text, midnight refresh and tap-to-church.
+- [ ] Read the same plan with two accepted partners. Share from the notebook to
+  each pair, check comments and notification destination, and confirm one pair
+  cannot read the other's notes. Pending invitations must not permit sharing.

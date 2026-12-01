@@ -23,6 +23,7 @@ import {
   studyNotebook,
   type PlanInvite,
   type StudyNote,
+  type SharedStudyNote,
 } from "../lib/study-notebook";
 import { requireProAction } from "../lib/membership";
 import { friendlyDate } from "../lib/friendly-date";
@@ -34,20 +35,23 @@ export default function StudyNotebook({
   onClose,
   onOpenVerse,
   onReadWithFriend,
+  initialInvitation,
 }: {
   language: Language;
   onClose: () => void;
   onOpenVerse: (verse: string) => void;
   onReadWithFriend?: () => void;
+  initialInvitation?: string;
 }) {
   const { userId } = useCommunity();
   return (
     <Notebook
-      key={userId}
+      key={`${userId}:${initialInvitation ?? ""}`}
       language={language}
       onClose={onClose}
       onOpenVerse={onOpenVerse}
       onReadWithFriend={onReadWithFriend}
+      initialInvitation={initialInvitation}
     />
   );
 }
@@ -57,6 +61,7 @@ type NotebookNote = StudyNote & {
   mine?: boolean;
   name?: string;
   plan?: number;
+  partnerName?: string;
 };
 type Kind = "all" | "personal" | "plan" | "devotional" | "shared";
 const PAGE = 10;
@@ -65,16 +70,18 @@ function Notebook({
   onClose,
   onOpenVerse,
   onReadWithFriend,
+  initialInvitation,
 }: {
   language: Language;
   onClose: () => void;
   onOpenVerse: (verse: string) => void;
   onReadWithFriend?: () => void;
+  initialInvitation?: string;
 }) {
   const c = copy[language];
   const p = proCopy[language];
   const labels = collaborationCopy(language);
-  const [kind, setKind] = useState<Kind>("all");
+  const [kind, setKind] = useState<Kind>(initialInvitation ? "shared" : "all");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<NotebookNote[]>([]);
@@ -85,9 +92,10 @@ function Notebook({
   const [error, setError] = useState(false);
   const [more, setMore] = useState(false);
   // Sharing a note from the notebook: the friends you read a plan with.
+  const [shareNote, setShareNote] = useState<NotebookNote | null>(null);
+  const shareSequence = useRef(0);
   const [partners, setPartners] = useState<PlanInvite[] | null>(null);
   const [sharing, setSharing] = useState(false);
-  const [sharedWith, setSharedWith] = useState("");
   const [shareError, setShareError] = useState(false);
   const load = useCallback(
     async (offset = 0) => {
@@ -95,18 +103,40 @@ function Notebook({
       setBusy(true);
       setError(false);
       try {
-        const next = await studyNotebook<NotebookNote[]>(
-          kind === "shared" ? "shared_all" : "notes",
-          {
-            ...(kind === "shared" || kind === "all" ? {} : { kind }),
-            search: query,
-            offset,
-          },
-        );
+        const [next, invites] = await Promise.all([
+          studyNotebook<NotebookNote[]>(
+            kind === "shared"
+              ? initialInvitation
+                ? "shared"
+                : "shared_all"
+              : "notes",
+            {
+              ...(kind === "shared" || kind === "all" ? {} : { kind }),
+              ...(kind === "shared" && initialInvitation
+                ? { invitation: initialInvitation }
+                : {}),
+              search: query,
+              offset,
+            },
+          ),
+          kind === "shared"
+            ? studyNotebook<PlanInvite[]>("invitations").catch(() => [])
+            : Promise.resolve([]),
+        ]);
         if (ticket === sequence.current) {
-          const page = next
-            .slice(0, PAGE)
-            .map((n) => (kind === "shared" ? { ...n, shared: true } : n));
+          const page = next.slice(0, PAGE).map((n) =>
+            kind === "shared"
+              ? {
+                  ...n,
+                  shared: true,
+                  invitation: n.invitation ?? initialInvitation,
+                  partnerName: invites.find(
+                    (invite) =>
+                      invite.id === (n.invitation ?? initialInvitation),
+                  )?.name,
+                }
+              : n,
+          );
           setRows((old) => (offset === 0 ? page : [...old, ...page]));
           nextOffset.current = offset + PAGE;
           setMore(next.length > PAGE && offset < 5000);
@@ -117,7 +147,7 @@ function Notebook({
         if (ticket === sequence.current) setBusy(false);
       }
     },
-    [query, kind, sequence],
+    [query, kind, sequence, initialInvitation],
   );
   useEffect(() => {
     let live = true;
@@ -137,26 +167,37 @@ function Notebook({
     }
   };
   const choose = (note: NotebookNote | null) => {
+    ++shareSequence.current;
+    setShareNote(null);
     setSelected(note);
     setPartners(null);
-    setSharedWith("");
     setShareError(false);
   };
+  useEffect(
+    () => () => {
+      ++shareSequence.current;
+    },
+    [],
+  );
   const openShare = (note: NotebookNote) =>
     void requireProAction(async () => {
+      const ticket = ++shareSequence.current;
+      setShareNote(note);
+      setPartners(null);
       setSharing(true);
       setShareError(false);
       try {
         const invites = await studyNotebook<PlanInvite[]>("invitations");
-        // A plan note can only go to the friend reading that plan.
-        setPartners(eligibleNotePartners(note, invites));
+        if (ticket === shareSequence.current)
+          setPartners(eligibleNotePartners(note, invites));
       } catch {
-        setShareError(true);
+        if (ticket === shareSequence.current) setShareError(true);
       } finally {
-        setSharing(false);
+        if (ticket === shareSequence.current) setSharing(false);
       }
     });
   const share = async (note: NotebookNote, invite: PlanInvite) => {
+    const ticket = ++shareSequence.current;
     setSharing(true);
     setShareError(false);
     try {
@@ -166,12 +207,32 @@ function Notebook({
         kind: note.kind ?? "personal",
         context: note.context_id ?? "",
       });
-      setPartners(null);
-      setSharedWith(invite.name);
+      // Open the shared copy's private comments, not the original note editor.
+      const copies = await studyNotebook<SharedStudyNote[]>("shared", {
+        invitation: invite.id,
+      });
+      const shared = copies.find(
+        (row) =>
+          row.mine &&
+          row.verse === note.verse &&
+          (row.kind ?? "personal") === (note.kind ?? "personal") &&
+          (row.context_id ?? "") === (note.context_id ?? ""),
+      );
+      if (!shared) throw Error("shared_note_unavailable");
+      if (ticket === shareSequence.current) {
+        setShareNote(null);
+        setPartners(null);
+        setSelected({
+          ...shared,
+          shared: true,
+          invitation: invite.id,
+          partnerName: invite.name,
+        });
+      }
     } catch {
-      setShareError(true);
+      if (ticket === shareSequence.current) setShareError(true);
     } finally {
-      setSharing(false);
+      if (ticket === shareSequence.current) setSharing(false);
     }
   };
   const context = (note: NotebookNote) =>
@@ -193,7 +254,7 @@ function Notebook({
         <View style={s.shade}>
           <View style={s.sheet}>
             <StudyHeader
-              title={c.myNotes}
+              title={shareNote ? c.shareWithFriend : c.myNotes}
               closeLabel={p.close}
               onClose={onClose}
             />
@@ -201,7 +262,64 @@ function Notebook({
               contentContainerStyle={s.content}
               keyboardShouldPersistTaps="handled"
             >
-              {selected ? (
+              {shareNote ? (
+                <>
+                  <Button
+                    secondary
+                    icon="chevron-back"
+                    title={c.back}
+                    onPress={() => choose(null)}
+                  />
+                  <Text style={s.reference}>{shareNote.reference}</Text>
+                  <Text style={s.text} numberOfLines={4}>
+                    {shareNote.body}
+                  </Text>
+                  <Body small>{c.shareChoose}</Body>
+                  {sharing && <ActivityIndicator color={colors.goldInk} />}
+                  {partners?.map((invite) => (
+                    <Pressable
+                      key={invite.id}
+                      accessibilityRole="button"
+                      disabled={sharing}
+                      onPress={() => void share(shareNote, invite)}
+                      style={s.partner}
+                    >
+                      <Ionicons
+                        name="person-outline"
+                        size={20}
+                        color={colors.goldInk}
+                      />
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={s.partnerName}>{invite.name}</Text>
+                        <Text style={s.small}>{p.planTitles[invite.plan]}</Text>
+                      </View>
+                      <Text style={s.gold}>{c.share}</Text>
+                    </Pressable>
+                  ))}
+                  {partners?.length === 0 && (
+                    <>
+                      <Body small>{c.shareNoPartners}</Body>
+                      {onReadWithFriend && (
+                        <Button
+                          secondary
+                          title={c.readingTogether}
+                          onPress={onReadWithFriend}
+                        />
+                      )}
+                    </>
+                  )}
+                  {shareError && (
+                    <>
+                      <Body small>{c.loadError}</Body>
+                      <Button
+                        secondary
+                        title={c.tryAgain}
+                        onPress={() => openShare(shareNote)}
+                      />
+                    </>
+                  )}
+                </>
+              ) : selected ? (
                 <>
                   <Button
                     secondary
@@ -211,9 +329,15 @@ function Notebook({
                   <Body>{selected.reference}</Body>
                   {selected.shared && selected.invitation ? (
                     <>
-                      <Body small>{selected.name}</Body>
+                      <Body small>
+                        {selected.partnerName
+                          ? c.sharedWith.replace("{name}", selected.partnerName)
+                          : selected.name}
+                      </Body>
                       <Body>{selected.body}</Body>
                       <SharedNoteThread
+                        key={`${selected.invitation}:${selected.id}`}
+                        initiallyExpanded
                         note={
                           selected as import("../lib/study-notebook").SharedStudyNote
                         }
@@ -232,62 +356,12 @@ function Notebook({
                         contextId={selected.context_id}
                         onSaved={() => void load()}
                       />
-                      {!!sharedWith && (
-                        <Text style={s.gold}>
-                          {c.sharedWith.replace("{name}", sharedWith)}
-                        </Text>
-                      )}
-                      {partners === null ? (
-                        <Button
-                          secondary
-                          icon="people-outline"
-                          title={c.shareWithFriend}
-                          loading={sharing}
-                          disabled={sharing}
-                          onPress={() => openShare(selected)}
-                        />
-                      ) : partners.length ? (
-                        <View style={s.partners}>
-                          <Body small>{c.shareChoose}</Body>
-                          {partners.map((invite) => (
-                            <Pressable
-                              key={invite.id}
-                              accessibilityRole="button"
-                              disabled={sharing}
-                              onPress={() => void share(selected, invite)}
-                              style={({ pressed }) => [
-                                s.partner,
-                                pressed && { opacity: 0.7 },
-                              ]}
-                            >
-                              <Ionicons
-                                name="person-outline"
-                                size={20}
-                                color={colors.goldInk}
-                              />
-                              <View style={{ flex: 1, gap: 2 }}>
-                                <Text style={s.partnerName}>{invite.name}</Text>
-                                <Text style={s.small}>
-                                  {p.planTitles[invite.plan]}
-                                </Text>
-                              </View>
-                              <Text style={s.gold}>{c.share}</Text>
-                            </Pressable>
-                          ))}
-                        </View>
-                      ) : (
-                        <View style={s.partners}>
-                          <Body small>{c.shareNoPartners}</Body>
-                          {onReadWithFriend && (
-                            <Button
-                              secondary
-                              title={c.readingTogether}
-                              onPress={onReadWithFriend}
-                            />
-                          )}
-                        </View>
-                      )}
-                      {shareError && <Body small>{c.loadError}</Body>}
+                      <Button
+                        secondary
+                        icon="share-outline"
+                        title={c.shareWithFriend}
+                        onPress={() => openShare(selected)}
+                      />
                     </>
                   )}
                   <Button
@@ -369,7 +443,7 @@ function Notebook({
                             {note.reference}
                             {context(note) ? ` · ${context(note)}` : ""}
                             {note.shared
-                              ? ` · ${labels.shared} · ${note.name}`
+                              ? ` · ${note.partnerName ? c.sharedWith.replace("{name}", note.partnerName) : `${labels.shared} · ${note.name}`}`
                               : ""}
                           </Text>
                           {!!note.updated_at && (
@@ -386,10 +460,7 @@ function Notebook({
                         <Pressable
                           accessibilityRole="button"
                           accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
-                          onPress={() => {
-                            choose(note);
-                            openShare(note);
-                          }}
+                          onPress={() => openShare(note)}
                           style={s.shareIcon}
                         >
                           <Ionicons

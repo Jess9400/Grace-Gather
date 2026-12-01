@@ -189,6 +189,7 @@ export default function StudyWorkspace() {
     verse?: string;
     tab?: string;
     together?: string;
+    sharedNotes?: string;
   }>();
   const initialVerse = params.verse ? fromVerseRoute(params.verse) : null;
   const [selectedVerse, setSelectedVerse] = useState<ReadingVerse | null>(null);
@@ -232,6 +233,9 @@ export default function StudyWorkspace() {
       live = false;
     };
   }, [params.together]);
+  useEffect(() => {
+    if (params.sharedNotes) void requireProAction(() => setNotebook(true));
+  }, [params.sharedNotes]);
   const [dailyCompleted, setDailyCompleted] = useState(0);
   const [noteCount, setNoteCount] = useState<number | null>(null);
   const [noteRevision, setNoteRevision] = useState(0);
@@ -845,35 +849,11 @@ export default function StudyWorkspace() {
               icon="document-text-outline"
               onPress={() => setNotebook(true)}
             />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={n.sharedReading}
-              onPress={() =>
-                void requireProAction(() => setTogether({ plan: null }))
-              }
-              style={s.sharedEntry}
-            >
-              <Ionicons
-                name="people-outline"
-                size={24}
-                color={colors.goldInk}
-              />
-              <View style={s.grow}>
-                <Text style={s.title}>{n.sharedReading}</Text>
-                <Text style={s.small}>
-                  {invitations.some((i) => i.status === "accepted")
-                    ? [
-                        ...new Set(
-                          invitations
-                            .filter((i) => i.status === "accepted")
-                            .map((i) => i.name),
-                        ),
-                      ].join(" · ")
-                    : n.sharedReadingHint}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-            </Pressable>
+            <StudyLink
+              title={n.readingTogether}
+              icon="people-outline"
+              onPress={() => void requireProAction(() => setTogether({ plan: null }))}
+            />
           </View>
           {quietDays.length > 0 && (
             <View
@@ -1534,6 +1514,7 @@ export default function StudyWorkspace() {
       {notebook && (
         <StudyNotebook
           language={profile.language}
+          initialInvitation={params.sharedNotes}
           onClose={() => {
             setNotebook(false);
             setNoteRevision((n) => n + 1);
@@ -1578,14 +1559,6 @@ export default function StudyWorkspace() {
   );
 }
 const s = StyleSheet.create({
-  sharedEntry: {
-    flexDirection: "row",
-    gap: 14,
-    alignItems: "center",
-    paddingVertical: 18,
-    borderBottomWidth: 1,
-    borderColor: colors.line,
-  },
   devotionalStageTitle: {
     color: colors.ink,
     fontSize: 32,

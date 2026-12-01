@@ -72,8 +72,10 @@ export function activityDestination(
   item: Pick<ActivityItem, "kind" | "target">,
 ) {
   if (isFriendNotice(item.kind))
-    return { pathname: "/friends" as const, params: { view: "friends" } };
-  if (item.kind === "study_invitation" || item.kind === "study_comment")
+    return { pathname: "/friends" as const, params: { view: "friends", ...(item.kind === "friend_request" ? { requests: "1" } : {}) } };
+  if (item.kind === "study_comment")
+    return { pathname: "/pro" as const, params: { sharedNotes: item.target } };
+  if (item.kind === "study_invitation")
     return { pathname: "/pro" as const, params: { together: item.target } };
   if (item.kind === "discussion_reply") {
     return {

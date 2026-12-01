@@ -71,10 +71,10 @@ function PrayerRoom({
   const { profile } = useApp(),
     tr = useInterfaceCopy();
   const notificationLabels = {
-    en: ["All", "Activity", "Prayers", "Gatherings", "Settings"],
-    pt: ["Todas", "Atividade", "Orações", "Encontros", "Configurações"],
-    es: ["Todas", "Actividad", "Oraciones", "Encuentros", "Ajustes"],
-    ru: ["Все", "Активность", "Молитвы", "Встречи", "Настройки"],
+    en: ["All", "Activity", "Friend requests", "Prayers", "Gatherings", "Settings"],
+    pt: ["Todas", "Atividade", "Pedidos de amizade", "Orações", "Encontros", "Configurações"],
+    es: ["Todas", "Actividad", "Solicitudes de amistad", "Oraciones", "Encuentros", "Ajustes"],
+    ru: ["Все", "Активность", "Запросы в друзья", "Молитвы", "Встречи", "Настройки"],
   }[profile.language];
   const [noticeFilter, setNoticeFilter] = useState("all");
   const [retry, setRetry] = useState(0);
@@ -109,8 +109,8 @@ function PrayerRoom({
       noticeFilter === "prayers" ||
       noticeFilter === "settings") &&
       !!error) ||
-    ((noticeFilter === "all" || noticeFilter === "activity") &&
-      (notificationErrors.activity || notificationErrors.messages)) ||
+    ((noticeFilter === "all" || noticeFilter === "activity" || noticeFilter === "friends") &&
+      (notificationErrors.activity || (noticeFilter !== "friends" && notificationErrors.messages))) ||
     ((noticeFilter === "all" || noticeFilter === "gatherings") &&
       notificationErrors.gatherings);
   const notificationsError = {
@@ -377,6 +377,7 @@ function PrayerRoom({
               options={[
                 "all",
                 "activity",
+                "friends",
                 "prayers",
                 "gatherings",
                 "settings",
@@ -429,8 +430,11 @@ function PrayerRoom({
                     onLoadError={messagesError}
                     retry={retry}
                   />
-                  <ActivityNotices onLoadError={activityError} retry={retry} />
                 </>
+              )}
+              {(noticeFilter === "all" || noticeFilter === "activity" || noticeFilter === "friends") && (
+                <ActivityNotices filter={noticeFilter === "friends" ? "friends" : noticeFilter === "activity" ? "activity" : "all"}
+                  onLoadError={activityError} retry={retry} />
               )}
               {(noticeFilter === "all" || noticeFilter === "gatherings") && (
                 <GatheringReminders

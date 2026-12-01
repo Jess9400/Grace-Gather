@@ -106,6 +106,7 @@ function FriendsScreen({
     compose?: string;
     topic?: string;
     view?: string;
+    requests?: string;
     from?: string;
     chat?: string;
     // A friend link: the token of the member who shared it.
@@ -127,6 +128,16 @@ function FriendsScreen({
     [topic, setTopic] = useState<string | null>(params.topic ?? null),
     [starting, setStarting] = useState(params.compose === "1"),
     [finding, setFinding] = useState(params.view === "find");
+  useEffect(() => {
+    let live = true;
+    void Promise.resolve().then(() => {
+      if (live && params.requests === "1") {
+        setFriendTab("requests");
+        setView("friends");
+      }
+    });
+    return () => { live = false; };
+  }, [params.requests]);
   const load = useCallback(async () => {
     const data = await friends("list");
     setLinks(data.links);

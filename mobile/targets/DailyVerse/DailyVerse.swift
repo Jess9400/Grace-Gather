@@ -66,32 +66,96 @@ private struct Readings: TimelineProvider {
     }
 }
 
+// A quiet sanctuary arch gives the verse depth without a heavy image download.
+private struct SanctuaryArch: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.width / 2))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY),
+                          control: CGPoint(x: rect.minX, y: rect.minY + rect.width * 0.16))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + rect.width / 2),
+                          control: CGPoint(x: rect.maxX, y: rect.minY + rect.width * 0.16))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        return path
+    }
+}
+
 private struct VerseView: View {
     let entry: Reading
     @Environment(\.widgetFamily) var family
-    private let gold = Color(red: 0.89, green: 0.76, blue: 0.52)
+    private let gold = Color(red: 0.85, green: 0.73, blue: 0.45)
+    private let ivory = Color(red: 0.96, green: 0.92, blue: 0.85)
+    private var small: Bool { family == .systemSmall }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Label("Daily verse", systemImage: "book")
-                .font(.caption2.weight(.semibold)).foregroundStyle(gold)
+        VStack(alignment: .leading, spacing: small ? 7 : 9) {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkle")
+                    .font(.system(size: 10, weight: .medium))
+                    .accessibilityHidden(true)
+                Text("Daily verse")
+                    .font(.system(size: 10, weight: .semibold))
+                    .tracking(0.7)
+                Spacer(minLength: 0)
+                if !small {
+                    Text(entry.date, format: .dateTime.month(.abbreviated).day())
+                        .font(.system(size: 10))
+                        .foregroundStyle(ivory.opacity(0.65))
+                }
+            }
+            .foregroundStyle(gold)
             Spacer(minLength: 0)
             Text(entry.verse.text)
-                .font(.system(family == .systemSmall ? .callout : .title3, design: .serif))
-                .foregroundStyle(Color(red: 1, green: 0.97, blue: 0.89))
-                .minimumScaleFactor(0.78)
+                .font(.system(size: small ? 17 : 21, weight: .regular, design: .serif))
+                .foregroundStyle(ivory)
+                .lineSpacing(2)
+                .lineLimit(small ? 6 : 4)
+                .minimumScaleFactor(0.72)
+                .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
-            Text(entry.verse.reference)
-                .font(.caption.weight(.semibold)).foregroundStyle(gold)
-            if family == .systemMedium {
-                Text(entry.edition).font(.caption2).foregroundStyle(gold)
+            HStack(alignment: .bottom, spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(entry.verse.reference)
+                        .font(.system(size: small ? 11 : 12, weight: .semibold))
+                        .foregroundStyle(gold)
+                    if !small {
+                        Text(entry.edition)
+                            .font(.system(size: 9))
+                            .foregroundStyle(ivory.opacity(0.58))
+                            .lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(gold.opacity(0.8))
+                    .accessibilityHidden(true)
             }
         }
+        .padding(1)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .containerBackground(for: .widget) {
-            LinearGradient(colors: [Color(red: 0.26, green: 0.19, blue: 0.13),
-                                    Color(red: 0.12, green: 0.09, blue: 0.07)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            ZStack(alignment: .trailing) {
+                LinearGradient(colors: [Color(red: 0.23, green: 0.17, blue: 0.11),
+                                        Color(red: 0.106, green: 0.086, blue: 0.071)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                GeometryReader { geometry in
+                    ZStack {
+                        RadialGradient(colors: [gold.opacity(0.17), .clear],
+                                       center: .topTrailing, startRadius: 0, endRadius: geometry.size.width * 0.8)
+                        ForEach(0..<3) { index in
+                            SanctuaryArch()
+                                .stroke(gold.opacity(0.10 - Double(index) * 0.02), lineWidth: 1)
+                                .frame(width: geometry.size.width * 0.56 + CGFloat(index) * 28,
+                                       height: geometry.size.height * 1.1 + CGFloat(index) * 25)
+                                .position(x: geometry.size.width * 0.91, y: geometry.size.height * 0.69)
+                        }
+                    }
+                }
+                .clipped()
+            }
+            .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
         .widgetURL(URL(string: "awaychurch:///"))
