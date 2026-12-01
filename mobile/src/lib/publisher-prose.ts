@@ -11,21 +11,35 @@ export function publisherBlocks(pages: string[], title: string): StoryBlock[] {
   const blocks: StoryBlock[] = [];
   for (const page of pages) {
     let text = page.replace(/\r\n?/g, "\n").trim();
-    // The app already displays the title. Only remove an exact leading copy,
-    // including the common PDF "Topic: … <title>" cover line.
-    const firstBreak = text.indexOf("\n");
-    if (firstBreak >= 0 && /^Topic:/i.test(text.slice(0, firstBreak)))
-      text = text.slice(firstBreak + 1).trimStart();
-    else if (/^Topic:/i.test(text) && title) {
-      const pos = text.toLocaleLowerCase().indexOf(title.toLocaleLowerCase());
-      if (pos >= 0 && pos < 180) text = text.slice(pos).trimStart();
+    if (blocks.length === 0) {
+      // A PDF may put Topic, cover title and the opening paragraph on the
+      // same extracted line. Remove a matching title before stripping metadata,
+      // otherwise the story's entire first paragraph can disappear.
+      const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const titlePattern = escapedTitle.replace(/[’']/g, "[’']");
+      const match = title ? new RegExp(titlePattern, "i").exec(text) : null;
+      if (
+        match &&
+        match.index < 180 &&
+        (match.index === 0 || /^Topic:/i.test(text))
+      ) {
+        text = text
+          .slice(match.index + match[0].length)
+          .trimStart()
+          .replace(/^[?:—–!.”"]+(?:\s+|$)/, "")
+          .trimStart();
+      } else if (/^Topic:/i.test(text)) {
+        const firstBreak = text.indexOf("\n");
+        // Keep ambiguous flattened metadata out of a quotation. The reader still
+        // has the full document; do not silently discard its first paragraph.
+        if (firstBreak >= 0 && firstBreak <= 180) {
+          text = text.slice(firstBreak + 1).trim();
+          const cover = text.split(/\n\s*\n/)[0];
+          if (cover && cover.length < 100 && !/[.!?]$/.test(cover))
+            text = text.slice(cover.length).trim();
+        }
+      }
     }
-    if (
-      title &&
-      normalized(text.slice(0, title.length)) === normalized(title) &&
-      /^(?:\s|[:—–-]|$)/.test(text.slice(title.length))
-    )
-      text = text.slice(title.length).replace(/^\s*[:—–-]?\s*/, "");
     for (const part of text.split(/\n\s*\n/).filter((x) => x.trim())) {
       const value = part
         .replace(/\s*\n\s*/g, " ")
@@ -39,7 +53,7 @@ export function publisherBlocks(pages: string[], title: string): StoryBlock[] {
         continue;
       // These are source headings, not generated interpretation or summaries.
       const sections = value.split(
-        /\s+(?=(?:Closing Prayer|Reflection Questions|Questions for Reflection|Prayer):?\s)/,
+        /(?<!Closing)\s+(?=(?:Closing Prayer|Reflection Questions|Questions for Reflection|Prayer):?\s)/,
       );
       for (const section of sections) {
         const match = section.match(

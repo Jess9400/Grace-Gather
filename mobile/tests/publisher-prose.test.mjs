@@ -22,3 +22,10 @@ test('feed quotations end at a word boundary and do not add invented content',()
  const excerpt=storyExcerpt('One two three four five six seven',19);
  assert.equal(excerpt,'One two three four…');
 });
+test('cover metadata cannot consume the opening story paragraph',()=>{
+ const intro='Back in 2002, our family faced a dramatic personal crisis.';
+ const blocks=publisherBlocks(['Topic: Hope Jesus is Alive '+intro+'\n\nLater events followed.'],'Jesus is Alive');
+ assert.equal(blocks.map(x=>x.text).join(' '),intro+' Later events followed.');
+ assert.equal(publisherBlocks(['Topic: Miracles\n\nMiracle or Magical?\n\n“Do You Believe in Miracles? Yes!”'],'Miracle or Magical')[0].text,'“Do You Believe in Miracles? Yes!”');
+ assert.deepEqual(publisherBlocks(['A paragraph. Closing Prayer Lord, help me listen.'],'Other title').slice(1),[{kind:'heading',text:'Closing Prayer'},{kind:'paragraph',text:'Lord, help me listen.'}]);
+});
