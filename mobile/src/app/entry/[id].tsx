@@ -40,6 +40,7 @@ import { offersOngoingSupport } from "../../lib/safety";
 import { toVerseRoute } from "../../lib/verse-route";
 import type { ReadingVerse } from "../../lib/bible";
 import { resolveJournalResponse } from "../../lib/journal-response";
+import { fallbackReply } from "../../lib/journal-fallback-reply";
 import { journalAction, journalTheme } from "../../lib/journal-guidance";
 import { gathering } from "../../lib/gatherings";
 import { confessionJournalTarget } from "../../lib/journal-navigation";
@@ -137,6 +138,11 @@ export default function EntryScreen() {
     journalAction(entry, profile, entries);
   const actionCopy = journalActionCopy(lang, journalTheme(entry).id, action);
   const actionTitle = displayResponse?.actionTitle ?? actionCopy.title;
+  // The reply always opens with words for the person, then the verse: their
+  // personal paragraph, or a few warm words for the feeling when none came.
+  const replyWords =
+    displayResponse?.reflection ||
+    fallbackReply(lang, entry.mood, journalTheme(entry).id);
   // Long letters open folded so the reply stays in reach.
   const long = entry.text.length > 520 || entry.text.split("\n").length > 9;
   function edit() {
@@ -361,11 +367,11 @@ export default function EntryScreen() {
           </Card>
         ) : (
           <View style={s.reply}>
-            {!loading && !!displayResponse?.reflection && (
+            {!loading && !!replyWords && (
               <>
                 <View style={s.section}>
                   <Text selectable style={s.reflection}>
-                    {displayResponse.reflection}
+                    {replyWords}
                   </Text>
                 </View>
                 <View style={s.divider} />

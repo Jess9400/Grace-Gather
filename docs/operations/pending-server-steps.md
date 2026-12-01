@@ -316,3 +316,23 @@ No edge function.
 - [x] Disposable database checks cover group retry idempotency, old pair-room isolation, shared-note pagination/search, author-only deletion, former-Pro leaving, invitation/comment notice eligibility and grants. No new Edge Function is required.
 - [ ] After merging the UI, test three real consenting accounts: Read together → Invite someone → choose a plan → choose friends → Send invitations. Accept on the other accounts; share a saved note from the notebook to the named group, then comment in Read together → Shared notes. Confirm the generic in-app notice and physical iPhone push on both receiving phones.
 - [ ] A note's options can create a public discussion draft from the author's own note. Posting is explicit; private replies are never copied. Verify on the new app build without publishing test notes.
+
+## Journal reply: retry a missing personal paragraph
+
+The personal paragraph above the verse was only retried when it read as
+machine-written; a missing or too-long one was silently dropped, leaving only
+the verse. It is now asked for once more in every one of those cases. (The app
+also opens the reply with a few warm words for the feeling whenever no
+paragraph comes, so this step improves replies but nothing breaks without it.)
+No database change.
+
+- [ ] **1. Deploy the `llm-journey` edge function** from the latest `main`:
+
+  ```bash
+  npx supabase functions deploy llm-journey --no-verify-jwt --project-ref <project-ref>
+  ```
+
+- [ ] **2. Check on the next app build:** in English and Portuguese, write a few
+  entries; each reply opens with a short paragraph, then "A word for you".
+  In Spanish and Russian (no personal paragraph yet), the reply opens with a
+  few warm words for the feeling.
