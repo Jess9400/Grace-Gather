@@ -268,3 +268,14 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
   Test restore from purchase help, then expiry/cancellation and a different app
   account without an entitlement. Cancelling in Apple should retain access until
   its actual expiry; app sign-out must not cancel the Apple subscription.
+
+
+### Read together: group invitations and visible shared conversations
+
+- From Read together, Invite someone asks for the plan and then the friends immediately; it never takes you through Start this plan or a second Read together button.
+- Invite two friends to one group. Both must accept; pending invitees cannot read group notes. Check the accepted/pending member list and invitations on each account.
+- Shared reading and Shared notes are both visible inside Read together. Private notebook notes appear only after explicit sharing to the named group. Open a shared note's Comments and reply from all three accounts.
+- Share a note from the notebook to a group; confirm the selected group's accepted members are clearly identified. Other private notes and existing one-to-one reading conversations stay separate.
+- From the author's note options, turn it into a public discussion draft; verify private comments are absent and do not publish test content.
+- Leave the group and confirm access is revoked. If its creator leaves, confirm the warning explains that the group closes for everyone. The original private notebook notes remain.
+- Confirm invitation/acceptance/comment notices and actual iPhone push delivery. Database tests verify eligibility, not a physical notification banner.

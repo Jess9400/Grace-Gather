@@ -15,6 +15,9 @@ export type PlanInvite = {
   peer: string;
   outgoing: boolean;
   status: "pending" | "accepted";
+  group?: boolean;
+  owner?: boolean;
+  members?: { peer: string; name: string; status: "pending" | "accepted" }[];
 };
 export type SharedStudyNote = StudyNote & {
   id: string;
