@@ -245,3 +245,25 @@ alerts keep using the existing friendship alert. No edge function.
   accept it and the first account sees "You and … are now friends". Open a
   friend link on a second account: its owner is told too. For phone alerts,
   "Phone alerts" must be switched on in the receiving account.
+
+## Unique usernames for finding friends
+
+Many people can share a public name, so each person now chooses a unique
+@username the first time they search for friends (or in Friend search
+settings). Search shows usernames, and "@name" finds exactly that person.
+No edge function.
+
+- [ ] **1. Database migration.** Apply
+  `supabase/migrations/20261201120000_friend_usernames.sql` (adds
+  `private.friend_directory.username` with a unique index, the
+  `friend_username_command` function, and usernames in friend lists and
+  search). Safe in either order with the app: installed app versions keep
+  working unchanged, and the new app only asks for a username once this is
+  applied. Check: `select count(*) filter (where username is not null),
+  count(*) from private.friend_directory;` runs, and
+  `select public.friend_username_command('check','{"username":"admin"}');`
+  as a signed-in user answers `"reason": "username_reserved"`.
+- [ ] **2. Check on the next app build** with two accounts: search for a name,
+  get asked to choose a username, pick a taken one and see free alternatives,
+  save, and see the search run. The other account sees your @username on the
+  request, and "@yourname" in search finds only you.

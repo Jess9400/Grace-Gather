@@ -1,0 +1,95 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+
+let db;
+const owner = "11111111-1111-4111-8111-111111111111",
+  guest = "22222222-2222-4222-8222-222222222222",
+  stranger = "33333333-3333-4333-8333-333333333333",
+  fourth = "44444444-4444-4444-8444-444444444444";
+before(async () => {
+  db = new PGlite();
+  await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,phone_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid;$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb;$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid(),auth.jwt() to authenticated,anon;
+ create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);create function storage.foldername(name text) returns text[] language sql immutable as $$select (string_to_array(name,'/'))[1:array_length(string_to_array(name,'/'),1)-1];$$;alter table storage.objects enable row level security;grant usage on schema storage to authenticated;grant select,insert,update,delete on storage.objects to authenticated;
+ alter default privileges in schema public grant all on tables to anon,authenticated,service_role;alter default privileges in schema public grant execute on functions to anon,authenticated,service_role;`);
+  for (const file of (await readdir(new URL("../supabase/migrations/", import.meta.url))).filter((f) => f.endsWith(".sql")).sort())
+    await db.exec((await readFile(new URL("../supabase/migrations/" + file, import.meta.url), "utf8")).replace(/^select cron\.schedule\([^\n]+;$/gm, ""));
+  await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'a@example.com',now()),($2,'b@example.com',now()),($3,'c@example.com',now()),($4,'d@example.com',now())", [owner, guest, stranger, fourth]);
+});
+after(async () => {
+  await db?.close();
+});
+async function as(user, sql, args = []) {
+  await db.exec("reset role");
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)", [user]);
+  await db.exec("set role authenticated");
+  try {
+    return (await db.query(sql, args)).rows[0];
+  } finally {
+    await db.exec("reset role");
+  }
+}
+const username = (user, action, data = {}) =>
+  as(user, "select public.friend_username_command($1,$2) r", [action, JSON.stringify(data)]).then((r) => r.r);
+const friends = (user, action, data = {}) =>
+  as(user, "select public.friends_command($1,$2) r", [action, JSON.stringify(data)]).then((r) => r.r);
+
+test("two people can share a name but never a username", async () => {
+  await friends(owner, "directory", { name: "Jessica", discoverable: true });
+  await friends(guest, "directory", { name: "Jessica", discoverable: true });
+  assert.deepEqual(await username(owner, "set", { username: "@Jessica" }), { username: "jessica" });
+  const taken = await username(guest, "check", { username: "jessica" });
+  assert.equal(taken.available, false);
+  assert.equal(taken.reason, "username_taken");
+  assert.ok(taken.suggestions.length > 0 && taken.suggestions.every((s) => /^jessica_\d\d$/.test(s)));
+  await assert.rejects(username(guest, "set", { username: "JESSICA" }), /username_taken/);
+  await username(guest, "set", { username: "jess.lisbon" });
+  // Your own username counts as free for you, and you can change it.
+  assert.equal((await username(owner, "check", { username: "jessica" })).available, true);
+  await username(owner, "set", { username: "jessica_m" });
+  assert.equal((await username(stranger, "check", { username: "jessica" })).available, true);
+});
+
+test("usernames follow simple rules", async () => {
+  for (const bad of ["jo", "1jess", "jess ica", "jéss", "jess..m", "jess.", "a".repeat(21), "джесс"])
+    assert.equal((await username(stranger, "check", { username: bad })).reason, "username_invalid", bad);
+  assert.equal((await username(stranger, "check", { username: "admin" })).reason, "username_reserved");
+  assert.equal((await username(stranger, "check", { username: "GraceAndGather" })).reason, "username_reserved");
+  await assert.rejects(username(stranger, "set", { username: "support" }), /username_reserved/);
+  // Without a public name yet, the name comes in the same step.
+  await assert.rejects(username(stranger, "set", { username: "sam_k" }), /name_required/);
+  await username(stranger, "set", { username: "sam_k", name: "Sam" });
+  const me = (await friends(stranger, "list")).me;
+  assert.equal(me.name, "Sam");
+  assert.equal(me.username, "sam_k");
+  assert.equal(me.discoverable, false, "choosing a username never makes anyone findable");
+});
+
+test("search shows usernames and finds an exact @username first", async () => {
+  const byName = await friends(fourth, "search", { query: "jessica" });
+  assert.deepEqual(byName.map((p) => p.username).sort(), ["jess.lisbon", "jessica_m"]);
+  assert.ok(byName.every((p) => p.name === "Jessica"));
+  const exact = await friends(fourth, "search", { query: "@jess.lisbon" });
+  assert.deepEqual(exact.map((p) => p.username), ["jess.lisbon"]);
+  // "@" looks only at usernames, from the start.
+  assert.deepEqual(await friends(fourth, "search", { query: "@lisbon" }), []);
+  assert.deepEqual((await friends(fourth, "search", { query: "jessica_m" })).map((p) => p.username), ["jessica_m"]);
+  // People who are not findable stay hidden, even by exact username.
+  assert.deepEqual(await friends(fourth, "search", { query: "@sam_k" }), []);
+  // Friends and requests carry the username, and the app learns the server knows usernames.
+  await friends(fourth, "directory", { name: "Dee", discoverable: false });
+  await friends(fourth, "request", { peer: guest });
+  const list = await friends(fourth, "list");
+  assert.equal(list.usernames, true);
+  assert.equal(list.links[0].username, "jess.lisbon");
+  assert.equal((await friends(guest, "list")).links[0].username, null);
+});
+
+test("signed-out visitors cannot check or take usernames", async () => {
+  await db.exec("reset role");
+  await db.query("select set_config('request.jwt.claim.sub','',false)");
+  await db.exec("set role anon");
+  await assert.rejects(db.query("select public.friend_username_command('check','{\"username\":\"abc\"}')"), /permission denied/);
+  await db.exec("reset role");
+});

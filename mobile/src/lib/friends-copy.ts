@@ -395,6 +395,76 @@ const words: Record<string, string[]> = {
     "Жалобы на сообщения",
   ],
   Resolve: ["Resolver", "Resolver", "Закрыть жалобу"],
+  "Name or @username": [
+    "Nome ou @usuário",
+    "Nombre o @usuario",
+    "Имя или @username",
+  ],
+  "Choose your username": [
+    "Escolha seu nome de usuário",
+    "Elige tu nombre de usuario",
+    "Выберите имя пользователя",
+  ],
+  "A few people can share a name. Your username is only yours, so friends can be sure they've found you.": [
+    "Várias pessoas podem ter o mesmo nome. Seu nome de usuário é só seu, assim seus amigos sabem que encontraram você.",
+    "Varias personas pueden tener el mismo nombre. Tu nombre de usuario es solo tuyo, así tus amigos saben que te encontraron a ti.",
+    "Одинаковое имя может быть у нескольких человек. Имя пользователя есть только у вас — так друзья будут уверены, что нашли именно вас.",
+  ],
+  "Save username": [
+    "Salvar nome de usuário",
+    "Guardar nombre de usuario",
+    "Сохранить имя пользователя",
+  ],
+  "Not now": [
+    "Agora não",
+    "Ahora no",
+    "Не сейчас",
+  ],
+  "Username": [
+    "Nome de usuário",
+    "Nombre de usuario",
+    "Имя пользователя",
+  ],
+  "@{username} is free.": [
+    "@{username} está livre.",
+    "@{username} está libre.",
+    "@{username} свободно.",
+  ],
+  "This is your username.": [
+    "Este é o seu nome de usuário.",
+    "Este es tu nombre de usuario.",
+    "Это ваше имя пользователя.",
+  ],
+  "Checking…": [
+    "Verificando…",
+    "Comprobando…",
+    "Проверяем…",
+  ],
+  "That username is taken.": [
+    "Esse nome de usuário já está em uso.",
+    "Ese nombre de usuario ya está en uso.",
+    "Это имя пользователя уже занято.",
+  ],
+  "That username isn't available.": [
+    "Esse nome de usuário não está disponível.",
+    "Ese nombre de usuario no está disponible.",
+    "Это имя пользователя недоступно.",
+  ],
+  "Could not check this username. Please try again.": [
+    "Não foi possível verificar esse nome de usuário. Tente novamente.",
+    "No se pudo comprobar ese nombre de usuario. Inténtalo de nuevo.",
+    "Не удалось проверить имя пользователя. Попробуйте ещё раз.",
+  ],
+  "At least 3 letters or numbers, starting with a letter. You can also use _ and .": [
+    "Pelo menos 3 letras ou números, começando com uma letra. Você também pode usar _ e .",
+    "Al menos 3 letras o números, empezando por una letra. También puedes usar _ y .",
+    "Не меньше 3 латинских букв или цифр, первой — буква. Можно также использовать _ и .",
+  ],
+  "Free:": [
+    "Livres:",
+    "Libres:",
+    "Свободны:",
+  ],
 };
 export function friendCopy(lang: Language, key: string) {
   return lang === "en"

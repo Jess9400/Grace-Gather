@@ -4,6 +4,8 @@ export type Friend = {
   id: string;
   peer: string;
   name: string;
+  /** Unique @username; missing for people who have not chosen one yet. */
+  username?: string | null;
   status: "pending" | "accepted";
   outgoing: boolean;
 };
@@ -40,6 +42,24 @@ export async function markFriendMessagesRead(
   });
   if (result.error) throw result.error;
   refreshPrayerBadges();
+}
+/** Usernames: "check" whether one is free (with suggestions), or "set" it. */
+export async function friendUsername(
+  action: "check" | "set",
+  data: { username: string; name?: string },
+): Promise<{
+  available?: boolean;
+  reason?: string | null;
+  suggestions?: string[];
+  username?: string;
+}> {
+  const { client } = await requireUser();
+  const result = await client.rpc("friend_username_command", {
+    p_action: action,
+    p_data: data,
+  });
+  if (result.error) throw result.error;
+  return result.data;
 }
 /** Friend links: share a private link; whoever opens it and confirms becomes a friend. */
 export async function friendInvite(
