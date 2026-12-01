@@ -1,4 +1,5 @@
 import WidgetTip from "../components/WidgetTip";
+import FriendSearchCard from "../components/FriendSearchCard";
 import { Ionicons } from "@expo/vector-icons";
 import { showUpgrade } from "../lib/membership";
 import membershipCopy from "../lib/membership-copy.json";
@@ -192,6 +193,12 @@ export default function Profile() {
           </Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
+      )}
+      {signedIn && (
+        <FriendSearchCard
+          language={profile.language}
+          profileName={profile.name}
+        />
       )}
       <Disclosure title={l("account")} initiallyOpen={!signedIn}>
         <Card>

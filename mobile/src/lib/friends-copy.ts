@@ -395,6 +395,26 @@ const words: Record<string, string[]> = {
     "Жалобы на сообщения",
   ],
   Resolve: ["Resolver", "Resolver", "Закрыть жалобу"],
+  "Not chosen yet": [
+    "Ainda não escolhido",
+    "Aún sin elegir",
+    "Пока не выбрано",
+  ],
+  "In search": [
+    "Na busca",
+    "En la búsqueda",
+    "В поиске",
+  ],
+  "Friends can find you.": [
+    "Seus amigos podem encontrar você.",
+    "Tus amigos pueden encontrarte.",
+    "Друзья могут вас найти.",
+  ],
+  "Hidden. Friends can still add you with your link.": [
+    "Oculto. Seus amigos ainda podem adicionar você pelo seu link.",
+    "Oculto. Tus amigos aún pueden agregarte con tu enlace.",
+    "Скрыто. Друзья всё равно могут добавить вас по вашей ссылке.",
+  ],
   "Name or @username": [
     "Nome ou @usuário",
     "Nombre o @usuario",
