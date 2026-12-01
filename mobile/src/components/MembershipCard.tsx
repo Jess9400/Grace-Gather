@@ -58,12 +58,9 @@ export default function MembershipCard({ language }: { language: Language }) {
         </View>
       )}
       {!!detail && <Body small>{detail}</Body>}
-      {/* Free members: the same promise as the Pro screen, then what it brings. */}
+      {/* Free members: the same promise as the Pro screen. */}
       {!!member && !pro && !member.admin && (
-        <View style={s.pitch}>
-          <Text style={s.headline}>{c.title}</Text>
-          <Text style={s.benefits}>{c.cardPitch}</Text>
-        </View>
+        <Text style={s.headline}>{c.title}</Text>
       )}
       <Button
         secondary={pro || !!member?.admin}
@@ -85,14 +82,12 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: colors.line,
   },
-  pitch: { gap: 6 },
   headline: {
     fontFamily: serif,
     fontSize: 20,
     lineHeight: 26,
     color: colors.ink,
   },
-  benefits: { fontSize: 15, lineHeight: 22, color: colors.goldInk },
   factTitle: { fontSize: 14, lineHeight: 20, color: colors.cardMuted },
   factValue: {
     flex: 1,
