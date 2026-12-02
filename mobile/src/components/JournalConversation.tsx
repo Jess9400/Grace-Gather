@@ -1,5 +1,10 @@
-import { upgradeForError } from "../lib/membership";
-import { useRef, useState } from "react";
+import {
+  membershipStatus,
+  proBillingUIEnabled,
+  showUpgrade,
+  upgradeForError,
+} from "../lib/membership";
+import { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -14,8 +19,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ComponentRef, ReactNode } from "react";
 import { router } from "expo-router";
 import { randomUUID } from "expo-crypto";
-import PreviewDialog from "./PreviewDialog";
-import { Screen, Notice, colors, Subheading, Button } from "./quiet-ui";
+import { Screen, Notice, colors, Button } from "./quiet-ui";
 import { TextAction } from "./CommunityControls";
 import { useApp } from "../lib/state";
 import { backend } from "../lib/backend";
@@ -23,7 +27,11 @@ import { continueJournal } from "../lib/ai";
 import { AI_CONSENT_VERSION } from "../lib/ai-copy";
 import { copy, needsSupport, type Entry, type Profile } from "../lib/content";
 import { chatCopy } from "../lib/journal-chat-copy";
-import { jc, journalActionCopy, type JournalCopyKey } from "../lib/journal-copy";
+import {
+  jc,
+  journalActionCopy,
+  type JournalCopyKey,
+} from "../lib/journal-copy";
 import { shouldSendJournalKey } from "../lib/journal-composer";
 import {
   JOURNAL_MESSAGE_LIMIT,
@@ -53,18 +61,18 @@ export default function JournalConversation({
   const [focused, setFocused] = useState(false);
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [permissionOpen, setPermissionOpen] = useState(false);
-  const [feedback, setFeedback] = useState(false);
+  const [chatting, setChatting] = useState(false);
+  const [checkingAllowance, setCheckingAllowance] = useState(false);
   const [open, setOpen] = useState(false);
   const [olderOpen, setOlderOpen] = useState(false);
   const [scrollKey, setScrollKey] = useState<string>();
   const lock = useRef(false);
   const composerRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const resumeChat = useRef(false);
-  function focusChat() {
-    if (!resumeChat.current) return;
-    resumeChat.current = false;
-    composerRef.current?.focus();
-  }
+  useEffect(() => {
+    if (!chatting) return;
+    const frame = requestAnimationFrame(() => composerRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [chatting]);
   const lang = profile.language,
     messages = entry.conversation ?? [];
   const pending = messages.at(-1)?.role === "user";
@@ -74,6 +82,35 @@ export default function JournalConversation({
   const needsEmail = !!backend && enabled && signedIn === false;
   const full = messages.length >= JOURNAL_MESSAGE_LIMIT;
   const { older, recent } = partitionJournalMessages(messages);
+  async function continueChat() {
+    if (checkingAllowance) return;
+    setCheckingAllowance(true);
+    try {
+      // This check spends no reply. The server still validates the allowance
+      // when sending, and remains authoritative if the status cannot load.
+      if (backend && signedIn && proBillingUIEnabled()) {
+        const member = await membershipStatus();
+        if (
+          !pending &&
+          member.enforced &&
+          !member.admin &&
+          member.followups <= 0
+        ) {
+          showUpgrade("journal_followup_limit");
+          return;
+        }
+      }
+      setChatting(true);
+      setOpen(true);
+      setScrollKey(randomUUID());
+    } catch {
+      setChatting(true);
+      setOpen(true);
+      setScrollKey(randomUUID());
+    } finally {
+      setCheckingAllowance(false);
+    }
+  }
   const renderMessage = (m: (typeof messages)[number]) => (
     <View key={m.id} style={m.role === "user" ? s.user : s.assistant}>
       <Text style={s.meta}>
@@ -84,7 +121,10 @@ export default function JournalConversation({
       </Text>
       {m.role === "assistant" && m.actionId && !m.support && (
         <>
-          <Text style={s.message}>{m.actionExplanation ?? journalActionCopy(lang, "", m.actionId).invitation}</Text>
+          <Text style={s.message}>
+            {m.actionExplanation ??
+              journalActionCopy(lang, "", m.actionId).invitation}
+          </Text>
           <JournalActionButton
             title={jc(lang, m.actionId as JournalCopyKey)}
             onPress={() => onAction(m.actionId!)}
@@ -95,7 +135,8 @@ export default function JournalConversation({
   );
   async function send(settings: Profile = profile) {
     if (lock.current || full || (!pending && !text.trim())) return;
-    const hasPermission = settings.journalAIConsentVersion === AI_CONSENT_VERSION;
+    const hasPermission =
+      settings.journalAIConsentVersion === AI_CONSENT_VERSION;
     if (!!backend && hasPermission && signedIn === false) {
       router.push("/sign-in");
       return;
@@ -106,7 +147,9 @@ export default function JournalConversation({
     }
     // A locally detected urgent safety message should receive the existing
     // support response without asking the person to enable an AI provider.
-    const urgent = needsSupport(pending ? messages.at(-1)?.content ?? "" : text);
+    const urgent = needsSupport(
+      pending ? (messages.at(-1)?.content ?? "") : text,
+    );
     if (!hasPermission && !urgent) {
       setPermissionOpen(true);
       return;
@@ -149,6 +192,8 @@ export default function JournalConversation({
           content: result.support ? copy(lang, "supportDesc") : result.content,
         },
       ]);
+      setChatting(false);
+      setFocused(false);
       setScrollKey(`reply-${history.at(-1)!.id}`);
     } catch (error) {
       if (upgradeForError(error)) return;
@@ -263,11 +308,11 @@ export default function JournalConversation({
                 ? chatCopy(lang, "local")
                 : needsEmail
                   ? chatCopy(lang, "emailFirst")
-                : full
-                  ? chatCopy(lang, "limit")
-                  : !enabled
-                    ? chatCopy(lang, "consent")
-                    : ""}
+                  : full
+                    ? chatCopy(lang, "limit")
+                    : !enabled
+                      ? chatCopy(lang, "consent")
+                      : ""}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -302,27 +347,15 @@ export default function JournalConversation({
   );
   return (
     <Screen back home keyboard scrollToEndKey={scrollKey}>
-      <JournalAIPermissionDialog visible={permissionOpen} onClose={() => setPermissionOpen(false)} onAllowed={(next) => { setPermissionOpen(false); void send(next); }} />
+      <JournalAIPermissionDialog
+        visible={permissionOpen}
+        onClose={() => setPermissionOpen(false)}
+        onAllowed={(next) => {
+          setPermissionOpen(false);
+          void send(next);
+        }}
+      />
       {children}
-      {!entry.safety && (
-        <>
-          <TextAction title={chatCopy(lang, "prompt")} onPress={() => setFeedback(true)} />
-          <PreviewDialog onDismiss={focusChat} visible={feedback} onClose={() => setFeedback(false)} closeLabel={chatCopy(lang, "close")}>
-            <Subheading>{chatCopy(lang, "helped")}</Subheading>
-            <Button title={chatCopy(lang, "homeAfter")} onPress={() => {
-              setFeedback(false);
-              router.dismissTo("/(tabs)");
-            }} />
-            <TextAction title={chatCopy(lang, "open")} onPress={() => {
-              setFeedback(false);
-              resumeChat.current = true;
-              setOpen(true);
-              setScrollKey(randomUUID());
-              if (Platform.OS !== "ios") requestAnimationFrame(focusChat);
-            }} />
-          </PreviewDialog>
-        </>
-      )}
       {messages.length > 0 && (
         <View style={s.conversation}>
           <Pressable
@@ -380,13 +413,54 @@ export default function JournalConversation({
       )}
       {/* The reply box is part of the page, so the whole page scrolls and
           the suggested step is never hidden behind it. */}
-      {composer}
+      {!entry.safety && !chatting && (
+        <View style={s.feedback}>
+          <Text accessibilityRole="header" style={s.feedbackTitle}>
+            {chatCopy(lang, "helped").toLocaleUpperCase(lang)}
+          </Text>
+          <View style={s.feedbackChoices}>
+            <View style={s.feedbackChoice}>
+              <Button
+                title={chatCopy(lang, "homeAfter")}
+                disabled={checkingAllowance}
+                onPress={() => router.navigate("/(tabs)")}
+              />
+            </View>
+            <View style={s.feedbackChoice}>
+              <Button
+                secondary
+                title={chatCopy(lang, "continueAfter")}
+                loading={checkingAllowance}
+                onPress={() => void continueChat()}
+              />
+            </View>
+          </View>
+        </View>
+      )}
+      {chatting && composer}
       {!focused && <SafetyFooter />}
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
+  feedback: { alignItems: "center", gap: 16, paddingVertical: 24 },
+  feedbackTitle: {
+    color: colors.ink,
+    fontSize: 16,
+    fontWeight: "600",
+    letterSpacing: 1.4,
+    textAlign: "center",
+  },
+  feedbackChoices: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 12,
+    width: "100%",
+    maxWidth: 560,
+  },
+  feedbackChoice: { flexGrow: 1, flexBasis: 240, maxWidth: 320 },
   conversation: { marginTop: 8 },
   disclosure: {
     minHeight: 48,

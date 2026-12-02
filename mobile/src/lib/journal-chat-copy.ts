@@ -1,7 +1,18 @@
 import type { Language } from "./content";
 const words = {
   helped: ["Did this help?", "Isso ajudou?", "¿Te ayudó?", "Вам это помогло?"],
-  homeAfter: ["Yes, back to Home", "Sim, voltar ao início", "Sí, volver al inicio", "Да, на главную"],
+  homeAfter: [
+    "Yes, I’m done writing",
+    "Sim, terminei de escrever",
+    "Sí, terminé de escribir",
+    "Да, я закончил(а) писать",
+  ],
+  continueAfter: [
+    "No, continue chatting",
+    "Não, continuar conversando",
+    "No, seguir conversando",
+    "Нет, продолжить разговор",
+  ],
   prompt: [
     "Did this help, or would you like to keep talking?",
     "Isso ajudou ou você gostaria de continuar conversando?",
