@@ -89,5 +89,5 @@ test("format and size failures have different translated notices; the preview ow
     assert.equal(message(lang, "unavailable"), null);
   }
   const page = read("../src/app/(tabs)/confession.tsx");
-  assert.match(page, /!!error && preview !== fingerprint && <Notice text=\{error\}/);
+  assert.match(page, /!!error\s*&&\s*preview !== fingerprint\s*&&\s*replyPreview !== replyFingerprint\s*&&\s*\(?\s*<Notice text=\{error\}/);
 });

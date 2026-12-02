@@ -27,7 +27,7 @@ serve(async req=>{
    audio=new File([file],file.name,{type:b.audioType});
   }
   else{if(size>16000)return json({error:'too_large'},413);b=await body.json();delete b.audioType;}
-  const action=b.action;if(audio&&action!=='share')return json({error:'invalid'},400);if(typeof action!=='string')return json({error:'invalid'},400);
+  const action=b.action;if(audio&&action!=='share'&&action!=='reply')return json({error:'invalid'},400);if(typeof action!=='string')return json({error:'invalid'},400);
   const store=Object.fromEntries(methods.map(op=>[op,async(...a:unknown[])=>{const {data,error}=await service.rpc('confession_store',{op,a});if(error)throw error;return data;}]));
   // The decision and its audit record are committed atomically. Another
   // moderator's newer decision must never be overwritten by a stale screen.

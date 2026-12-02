@@ -39,7 +39,7 @@ import { canUseRemotePush } from "../lib/push-availability";
 import { deleteConfirmationWord } from "../lib/delete-confirmation";
 import { copy, editionsFor, languages } from "../lib/content";
 import { label } from "../lib/labels";
-import { backend, requireUser, requireBackend } from "../lib/backend";
+import { backend, requireUser } from "../lib/backend";
 import { termsCopy } from "../lib/terms-copy";
 import {
   enableReminder,
@@ -183,21 +183,6 @@ export default function Profile() {
           ) : signedIn ? (
             <>
               <Body>{userEmail}</Body>
-              <Button
-                secondary
-                title={l("signOut")}
-                onPress={() =>
-                  void run(async () => {
-                    // Turning off phone alerts needs the network; signing out
-                    // must still work without it.
-                    await disableGatheringPush().catch(() => {});
-                    await disableModeratorPush().catch(() => {});
-                    await disableMemberPush().catch(() => {});
-                    const result = await requireBackend().auth.signOut();
-                    if (result.error) throw result.error;
-                  })
-                }
-              />
             </>
           ) : (
             <SignInForm />

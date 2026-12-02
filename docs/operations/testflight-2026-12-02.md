@@ -98,14 +98,43 @@ test cohort is separate from public enforcement, which remains off.
 - [ ] Privacy/Terms links, AI permission changes, phone alerts, export/restore
       and account deletion remain accessible.
 
+## Devotional artwork, widget branding and voice comfort
+
+- [ ] Daily devotionals and the seven-day course: Read, Reflect, Pray and Act
+      have a clear stage heading, quiet book artwork and readable content.
+      Verify large text and all four languages; notes and collapsed Sources
+      remain accessible.
+- [ ] Small and medium iPhone widgets display the real Grace & Gather logo
+      and name, preserve verse readability, and still open the church.
+- [ ] Account menu: Sign out appears immediately below Church preferences.
+      It signs out, clears phone-alert registrations when available and keeps
+      journal data. A failed sign-out displays a retry notice.
+- [ ] Offer comfort: choose Record instead, see the large elapsed timer and
+      stop recording. Maximum remains five minutes / 5 MiB, with no minimum
+      duration beyond a valid nonempty recording. Preview and listen before
+      sending. The writing field is hidden in recording mode.
+- [ ] Recorded comfort: grant or decline the separate audio safety permission;
+      confirm safe consented audio is checked and uncertainty remains pending.
+      Failure preserves the local draft; successful send clears it. The author
+      can listen after approval, thank the listener and receive activity alerts.
+- [ ] Keep text-only comfort working; reservations, one-response uniqueness,
+      blocks, anonymity and moderator review must still apply to both formats.
+
+Backend: `confessions` v16 deployed and read back on 2 December. Only the entry
+handler and service changed to accept audio for replies; all other live helpers
+and JWT settings were preserved. No database migration was needed.
+
 ## Verification and build allowance
 
-- Automated checks: 369 mobile tests, TypeScript and Expo lint passed. Upload
+- Automated checks: 374 mobile tests, TypeScript and Expo lint passed. Upload
   tests serialize native-client FormData and validate its MIME/size handling
   using synthetic voice-sized data; they are not physical recording tests.
 - Expo's account-usage API on 2 December reports the Free cycle as 1 December
   2026–1 January 2027: iOS 1/15 used (14 left); Android 0/15 used (15 left).
   The Billing page still showed an older total; the dated direct usage query
   resolved that discrepancy. Recheck immediately before starting a build.
+- Native widget Swift parsing and the configured logo image generation passed.
+  The four devotional cards were visually checked with sample content; voice
+  screenshots use the actual recorder with a sample recording state.
 - This fix does not itself start a new build, turn on public limits or submit
   an App Store update. The replacement iPhone checks above remain open.

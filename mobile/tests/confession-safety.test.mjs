@@ -39,3 +39,36 @@ test('a stranger cannot block via an unreserved confession', async () => {
   await assert.rejects(confessionService({store,user:'stranger'},'block',{id:row.id}), e => e.message === 'not_found' && e.status === 404);
   assert.equal(blocked,false);
 });
+
+function comfortFixture(parentChanges = {}, blocked = false) {
+  const parent = { id: 'case-1', kind: 'confession', author: 'writer', status: 'approved', closed: false, claimed_by: 'listener', claimed_until: Date.now() + 60000, theme: 'grief', response_type: 'listen', language: 'pt', ...parentChanges };
+  let saved;
+  const store = {
+    recent: async () => 0, get: async () => parent,
+    blocked: async () => blocked,
+    insert: async row => { if (saved) return false; saved = row; return true; },
+  };
+  const values = { id: parent.id, body: '', theme: 'faith', responseType: 'prayer', language: 'en', consent: true, audioType: 'audio/mp4' };
+  return { store, values, saved: () => saved };
+}
+test('reserved listeners can submit audio comfort, pending review and inheriting the original language and theme', async () => {
+  const f = comfortFixture();
+  const result = await confessionService({store:f.store,user:'listener'},'reply',f.values);
+  assert.equal(result.item.kind,'reply'); assert.equal(result.item.parent,'case-1');
+  assert.equal(result.item.hasAudio,true); assert.equal(result.item.status,'pending');
+  assert.equal(result.item.language,'pt'); assert.equal(result.item.theme,'grief');
+  assert.ok(JSON.parse(f.saved().signals).includes('audio_review'));
+  assert.equal('author' in result.item,false);
+  await assert.rejects(confessionService({store:f.store,user:'listener'},'reply',f.values), /not_available/);
+});
+test('audio does not bypass comfort reservations, closed rooms, blocks or self-replies', async () => {
+  for (const [changes, blocked, user] of [
+    [{claimed_by:'other'},false,'listener'], [{claimed_until:Date.now()-1},false,'listener'],
+    [{closed:true},false,'listener'], [{status:'pending'},false,'listener'],
+    [{},true,'listener'], [{},false,'writer'],
+  ]) {
+    const f=comfortFixture(changes,blocked);
+    await assert.rejects(confessionService({store:f.store,user},'reply',f.values), /not_available/);
+    assert.equal(f.saved(),undefined);
+  }
+});

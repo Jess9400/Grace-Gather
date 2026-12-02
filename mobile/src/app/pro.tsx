@@ -1,3 +1,4 @@
+import DevotionalStage from "../components/DevotionalStage";
 import DevotionalSteps from "../components/DevotionalSteps";
 import { requireProAction } from "../lib/membership";
 import {
@@ -1213,68 +1214,69 @@ export default function StudyWorkspace() {
                       current={devStep}
                       completed={steps}
                     />
-                    <Text style={s.devotionalStageTitle}>
-                      {stepLabels[devStep]}
-                    </Text>
-                    {devStep === 0 && (
-                      <>
-                        {loading && (
-                          <ActivityIndicator color={colors.goldInk} />
-                        )}
-                        {readError && <Body>{c.unavailable}</Body>}
-                        {reading.length > 0 && (
-                          <>
-                            <Text style={s.gold}>
-                              {passageLabel(reading, readingPassages)}
-                            </Text>
-                            <ScriptureText
-                              verses={reading}
-                              onVerse={studyVerse}
+                    <DevotionalStage title={stepLabels[devStep]} step={devStep}>
+                      {devStep === 0 && (
+                        <>
+                          {loading && (
+                            <ActivityIndicator color={colors.goldInk} />
+                          )}
+                          {readError && <Body>{c.unavailable}</Body>}
+                          {reading.length > 0 && (
+                            <>
+                              <Text style={s.gold}>
+                                {passageLabel(reading, readingPassages)}
+                              </Text>
+                              <ScriptureText
+                                verses={reading}
+                                onVerse={studyVerse}
+                              />
+                              <Body small>{reading[0].attribution}</Body>
+                            </>
+                          )}
+                        </>
+                      )}
+                      {devStep === 1 && (
+                        <>
+                          <Text style={s.reflectText}>{daily[1]}</Text>
+                          {reading.length > 0 && (
+                            <VerseNotes
+                              kind="devotional"
+                              contextId={`course-day-${devotionalIndex + 1}`}
+                              verse={reading[0].id}
+                              reference={passageLabel(reading, readingPassages)}
+                              language={profile.language}
+                              onSaved={() => setNoteRevision((n) => n + 1)}
                             />
-                            <Body small>{reading[0].attribution}</Body>
-                          </>
-                        )}
-                      </>
-                    )}
-                    {devStep === 1 && (
-                      <>
-                        <Text style={s.reflectText}>{daily[1]}</Text>
-                        {reading.length > 0 && (
-                          <VerseNotes
-                            kind="devotional"
-                            contextId={`course-day-${devotionalIndex + 1}`}
-                            verse={reading[0].id}
-                            reference={passageLabel(reading, readingPassages)}
-                            language={profile.language}
-                            onSaved={() => setNoteRevision((n) => n + 1)}
-                          />
-                        )}
-                        <Pressable
-                          accessibilityRole="button"
-                          onPress={() => {
-                            close();
-                            router.push("/diary");
-                          }}
-                          style={s.textLink}
-                        >
-                          <Ionicons
-                            name="create-outline"
-                            size={17}
-                            color={colors.goldInk}
-                          />
-                          <Text style={s.gold}>{c.journalInstead}</Text>
-                        </Pressable>
-                      </>
-                    )}
-                    {devStep === 2 && <Text style={s.prayer}>{daily[2]}</Text>}
-                    {devStep === 3 && (
-                      <>
-                        <Text style={s.actionText}>
-                          {c.devotionalActions[devotionalIndex]}
-                        </Text>
-                        <Body small>{c.originalDevotional}</Body>
-                      </>
-                    )}
+                          )}
+                          <Pressable
+                            accessibilityRole="button"
+                            onPress={() => {
+                              close();
+                              router.push("/diary");
+                            }}
+                            style={s.textLink}
+                          >
+                            <Ionicons
+                              name="create-outline"
+                              size={17}
+                              color={colors.goldInk}
+                            />
+                            <Text style={s.gold}>{c.journalInstead}</Text>
+                          </Pressable>
+                        </>
+                      )}
+                      {devStep === 2 && (
+                        <Text style={s.prayer}>{daily[2]}</Text>
+                      )}
+                      {devStep === 3 && (
+                        <>
+                          <Text style={s.actionText}>
+                            {c.devotionalActions[devotionalIndex]}
+                          </Text>
+                          <Body small>{c.originalDevotional}</Body>
+                        </>
+                      )}
+                    </DevotionalStage>
                   </>
                 )}
                 {detail !== null && planIntro && (
