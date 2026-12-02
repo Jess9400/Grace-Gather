@@ -198,6 +198,8 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
       switch and two-device checks; current verified setup is not a purchase test.
 - [ ] Ensure server-side RevenueCat → PostHog events respect the analytics opt-out;
       the app SDK opt-out alone does not prove this. Use separate sandbox analytics.
+      Direct forwarding was disabled on 2 December; purchases/webhooks remain active.
+      Keep it disabled until forwarding can honour account-level consent.
 - [ ] Apple saved the annual discount campaign with trial stacking in all 169
       enabled storefronts; code generation is blocked until the subscription is
       approved. No redeemable code exists. Do not advertise redemption as live.
@@ -212,7 +214,7 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
 ## TestFlight purchase test
 
 - General sandbox entitlement acceptance remains disabled. The backend setting
-  `PRO_SANDBOX_TEST_USER_IDS` permits only the selected regular-member account
+  `PRO_SANDBOX_TEST_USER_IDS` permits only the two selected regular-member accounts
   to receive Pro from verified sandbox purchases. Test account identifiers stay
   out of Git. Clearing the setting revokes future sandbox verification.
 - Sign in using the selected Apple account, open Profile → Membership and choose
@@ -226,6 +228,43 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
   Apple purchase sheet for current trial and renewal terms. The annual offer-code
   campaign still cannot issue codes until Apple approves the subscription.
 - Record actual purchase/webhook/restore results before considering billing live.
+
+### Scoped Free/Pro limit testing — ready on 2 December
+
+The live backend now enforces limits only for the two accounts Jessica selected
+in chat. Enrolment expires on 16 December 2026. The Free account has no purchase;
+the Pro account retains its verified sandbox subscription. No fabricated paid
+entitlement or forced downgrade is used. Global enforcement remains off.
+
+Use **testflight-payments**, not the plain testflight profile, for the next build:
+it includes the client billing/gate flag. Older builds may exercise server limits
+but will not contain the latest feedback and reset wording from #315.
+
+- [ ] Free account: receive one journal response and one follow-up. A second
+  guided entry or follow-up opens the matching reset-or-upgrade sheet. Close it
+  and confirm saved entries remain readable.
+- [ ] Free account: browse Pro, then tap a protected tool, including a direct
+  Theology link. Confirm checkout appears before protected content runs.
+- [ ] Pro account: use three guided entries and three follow-ups **total** in a
+  day. The fourth of either shows a reset time without another upgrade pitch.
+- [ ] Ask AI: the Pro allowance is 60 per calendar month. The server boundary
+  was verified transactionally without making 60 paid AI calls; verify the
+  remaining-count and exhaustion UI during the phone test.
+- [ ] Check local-midnight daily reset, first-of-month study reset and a failed
+  response not consuming an allowance. Synthetic server checks already pass;
+  actual device layout/wording still needs TestFlight.
+- [ ] After Free tests, make a TestFlight sandbox purchase on that account;
+  verify Pro unlocks, restore, expiry, account switching and no access leak.
+  Do not upgrade the Free tester before finishing the Free-only checks.
+- [ ] Confirm an ordinary non-enrolled account stays unaffected and admins
+  remain exempt. Never enable the global switch to run these tests.
+
+Operator controls: `private.pro_test_accounts` is not client-readable or writable.
+Its `expires_at` controls the cohort; removing an enrolment restores the ordinary
+pre-launch behaviour without changing purchases. When public rollout is approved,
+the existing global switch still applies to everyone. Test account enrolment does
+not grant sandbox access by itself: keep the separate sandbox-verification list
+aligned if testers change. Never add emails, user IDs, receipts or keys to Git.
 - This preparation passed all 313 mobile tests, TypeScript, ESLint, inherited
   EAS build/submit profile validation and both app/widget signing-profile checks.
   Expo reports two free iOS builds remaining in the cycle ending 1 December.
