@@ -70,6 +70,14 @@ test("quota errors open the relevant closeable sheet; unrelated provider errors 
     /onRequestClose=\{closeUpgrade\}/,
   );
   assert.match(read("src/components/StudyAskAI.tsx"), /studyRemaining/);
+  assert.match(
+    read("src/components/ProPaywall.tsx"),
+    /billingEnabled && limit && member && !paid && \([\s\S]*?\{c\.backTomorrow\}/,
+    "the explicit reset-or-upgrade message belongs only to free members at a limit",
+  );
+  const copy = JSON.parse(read("src/lib/membership-copy.json"));
+  for (const language of ["en", "pt", "es", "ru"])
+    assert.ok(copy[language].backTomorrow?.trim());
 });
 test("server gates paid AI, separates monthly study from journal usage, and starts rollout off", () => {
   const sql = read(

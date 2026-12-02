@@ -46,5 +46,8 @@ verify_jwt = false
 
 [functions.membership-sync]
 verify_jwt = false
+# identity() verifies the caller before membership and allowance checks.
+[functions.bible-study]
+verify_jwt = false
 [functions.revenuecat-webhook]
 verify_jwt = false
