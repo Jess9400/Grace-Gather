@@ -1,3 +1,6 @@
+import ChapterStudy from "../components/ChapterStudy";
+import { chapterStudy, chapterNoteVerse } from "../lib/chapter-study";
+import notebookCopy from "../lib/notebook-copy.json";
 import DevotionalStage from "../components/DevotionalStage";
 import DevotionalSteps from "../components/DevotionalSteps";
 import { requireProAction } from "../lib/membership";
@@ -66,6 +69,7 @@ import {
   ensureCollection,
   studyCollectionFor,
   chapterRows,
+  readingLocation,
   getReadingVerse,
   type CollectionId,
   type ReadingVerse,
@@ -194,13 +198,17 @@ export default function StudyWorkspace() {
   }>();
   const initialVerse = params.verse ? fromVerseRoute(params.verse) : null;
   const [selectedVerse, setSelectedVerse] = useState<ReadingVerse | null>(null);
+  const [scope, setScope] = useState<"verse" | "chapter">("verse");
+  const [chapterOpen, setChapterOpen] = useState(false);
+  const selectedChapter = chapterStudy(selectedVerse);
+  const scopedChapter = scope === "chapter" ? selectedChapter : null;
   const [picker, setPicker] = useState(false);
   const [selectionError, setSelectionError] = useState(false);
   const [selectionAttempt, setSelectionAttempt] = useState(0);
   const [tool, setTool] = useState<"deeper" | "sources" | "theology" | null>(
     null,
   );
-  const closeTool = useCallback(() => setTool(null), []);
+  const closeTool = useCallback(() => setTool(null), [setTool]);
   const [notebook, setNotebook] = useState(false);
   const [notebookShareRoom, setNotebookShareRoom] = useState<
     string | undefined
@@ -611,6 +619,7 @@ export default function StudyWorkspace() {
   const studyVerse = (verse: ReadingVerse) => {
     close();
     setSelectedVerse(verse);
+    setScope("verse");
     setTab(2);
   };
   const todayDevotional =
@@ -626,6 +635,7 @@ export default function StudyWorkspace() {
     goToStep(devStep + 1);
   };
   const chooseVerse = (verse: ReadingVerse) => {
+    setScope("verse");
     setSelectedVerse(verse);
     setPicker(false);
   };
@@ -698,7 +708,10 @@ export default function StudyWorkspace() {
     {
       title: c.theologyTool,
       icon: "library-outline",
-      onPress: () => setTool("theology"),
+      onPress: () =>
+        scopedChapter
+          ? void requireProAction(() => setTool("theology"))
+          : setTool("theology"),
       needsVerse: true,
       accessInPanel: true,
     },
@@ -713,7 +726,17 @@ export default function StudyWorkspace() {
     <Screen back home place="bible">
       {askAI && (
         <StudyAskAI
-          verse={selectedVerse}
+          verse={
+            scopedChapter && selectedVerse
+              ? {
+                  ...selectedVerse,
+                  reference: scopedChapter.reference,
+                  text: scopedChapter.rows
+                    .map((row) => `${row.reference}: ${row.text}`)
+                    .join("\n"),
+                }
+              : selectedVerse
+          }
           language={profile.language}
           onClose={() => setAskAI(false)}
         />
@@ -1026,12 +1049,14 @@ export default function StudyWorkspace() {
           <View style={s.anchor}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${c.changePassage}: ${selectedVerse?.reference ?? c.loading}`}
+              accessibilityLabel={`${c.changePassage}: ${scopedChapter?.reference ?? selectedVerse?.reference ?? c.loading}`}
               onPress={() => setPicker(true)}
               style={s.passagePill}
             >
               <Text style={[s.text, s.keep]} numberOfLines={1}>
-                {selectedVerse?.reference ?? c.loading}
+                {scopedChapter?.reference ??
+                  selectedVerse?.reference ??
+                  c.loading}
               </Text>
               {selectedVerse && (
                 <Text style={[s.small, s.shrink]} numberOfLines={1}>
@@ -1040,10 +1065,46 @@ export default function StudyWorkspace() {
               )}
               <Ionicons name="chevron-down" size={15} color={colors.gold} />
             </Pressable>
-            {selectedVerse && (
-              <Text selectable style={s.anchorText}>
-                {selectedVerse.text}
-              </Text>
+            {selectedVerse &&
+              (scopedChapter ? (
+                <StudyLink
+                  title={`${notebookCopy[profile.language].chapterReading} · ${scopedChapter.rows.length}`}
+                  onPress={() => setChapterOpen(true)}
+                />
+              ) : (
+                <Text selectable style={s.anchorText}>
+                  {selectedVerse.text}
+                </Text>
+              ))}
+            {selectedChapter && (
+              <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+                {(["verse", "chapter"] as const).map((value) => (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: scope === value }}
+                    onPress={() => setScope(value)}
+                    style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      borderRadius: 12,
+                      backgroundColor:
+                        scope === value ? colors.green : colors.white,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: scope === value ? colors.paper : colors.muted,
+                      }}
+                    >
+                      {value === "chapter"
+                        ? notebookCopy[profile.language].wholeChapter
+                        : notebookCopy[profile.language].singleVerse}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
             )}
           </View>
           {selectionError && (
@@ -1083,8 +1144,8 @@ export default function StudyWorkspace() {
           </View>
           {selectedVerse && (
             <VerseNotes
-              verse={selectedVerse.id}
-              reference={selectedVerse.reference}
+              verse={scopedChapter?.id ?? selectedVerse.id}
+              reference={scopedChapter?.reference ?? selectedVerse.reference}
               language={profile.language}
               onSaved={() => setNoteRevision((n) => n + 1)}
             />
@@ -1522,10 +1583,39 @@ export default function StudyWorkspace() {
           curated={curated}
           language={profile.language}
           onSelect={chooseVerse}
+          onSelectChapter={(verse) => {
+            setSelectedVerse(verse);
+            setScope("chapter");
+            setPicker(false);
+          }}
           onClose={() => setPicker(false)}
         />
       )}
-      {tool && selectedVerse && (
+      {chapterOpen && selectedVerse && (
+        <ChapterStudy
+          verse={selectedVerse}
+          language={profile.language}
+          mode="reading"
+          onVerse={(verse) => {
+            setChapterOpen(false);
+            chooseVerse(verse);
+          }}
+          onClose={() => setChapterOpen(false)}
+        />
+      )}
+      {tool && selectedVerse && scopedChapter && (
+        <ChapterStudy
+          verse={selectedVerse}
+          language={profile.language}
+          mode={tool}
+          onVerse={(verse) => {
+            setTool(null);
+            chooseVerse(verse);
+          }}
+          onClose={closeTool}
+        />
+      )}
+      {tool && selectedVerse && !scopedChapter && (
         <StudyPage
           key={`${selectedVerse.id}:${tool}`}
           id={selectedVerse.id}
@@ -1552,9 +1642,20 @@ export default function StudyWorkspace() {
             setNotebook(false);
             setTogether({ plan: null });
           }}
-          onOpenVerse={(id) => {
-            const verse = getReadingVerse(id);
+          onOpenVerse={async (id) => {
+            const chapterVerse = chapterNoteVerse(id);
+            const location = readingLocation(chapterVerse ?? id);
+            if (location) {
+              try {
+                await ensureCollection(location.collection);
+              } catch {
+                setSelectionError(true);
+                return;
+              }
+            }
+            const verse = getReadingVerse(chapterVerse ?? id);
             if (verse) {
+              setScope(chapterVerse ? "chapter" : "verse");
               setSelectedVerse(verse);
               setTab(2);
               setNotebook(false);

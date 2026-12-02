@@ -1,5 +1,8 @@
 import { requireUser } from "./backend";
+import type { NoteMark } from "./note-format";
 export type StudyNote = {
+  created_at?: string | null;
+  formatting?: NoteMark[];
   id?: string;
   kind?: "personal" | "plan" | "devotional";
   context_id?: string;

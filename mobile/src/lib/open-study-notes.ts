@@ -57,9 +57,11 @@ export function selectOpenStudyNotes(
   const key = chapter * 1000 + verse;
   const select = (source: NoteRow[4]) => {
     const candidates = rows.filter(
-      (row) => row[4] === source &&
+      (row) =>
+        row[4] === source &&
         (row[5] === "Professional" || language === "pt" || language === "es") &&
-        row[0] <= key && key <= row[1],
+        row[0] <= key &&
+        key <= row[1],
     );
     candidates.sort((a, b) => a[1] - a[0] - (b[1] - b[0]));
     const row = candidates[0];
@@ -73,6 +75,7 @@ export function selectOpenStudyNotes(
 export async function fetchOpenStudyNotes(
   id: string,
   language: Language,
+  wholeChapterLastVerse?: number,
 ): Promise<OpenStudyNotes | null> {
   const ref = sourceReference(id);
   if (!ref) return null;
@@ -101,5 +104,34 @@ export async function fetchOpenStudyNotes(
       if (cache.get(key) === pending) cache.delete(key);
     });
   }
-  return selectOpenStudyNotes(await request, ref.chapter, ref.verse, language);
+  const rows = await request;
+  return wholeChapterLastVerse
+    ? selectChapterStudyNotes(
+        rows,
+        ref.chapter,
+        wholeChapterLastVerse,
+        language,
+      )
+    : selectOpenStudyNotes(rows, ref.chapter, ref.verse, language);
+}
+
+/** Only a note covering the full chapter (or the book) qualifies as chapter context. */
+export function selectChapterStudyNotes(
+  rows: NoteRow[],
+  chapter: number,
+  lastVerse: number,
+  language: Language,
+): OpenStudyNotes {
+  const covering = rows.filter(
+    (row) =>
+      row[0] <= chapter * 1000 + 1 && row[1] >= chapter * 1000 + lastVerse,
+  );
+  return selectOpenStudyNotes(covering, chapter, 1, language);
+}
+export function fetchChapterStudyNotes(
+  id: string,
+  language: Language,
+  lastVerse: number,
+) {
+  return fetchOpenStudyNotes(id, language, lastVerse);
 }
