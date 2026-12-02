@@ -373,12 +373,15 @@ No database change.
 
 ## Chapter study and private notebook formatting (2 December 2026)
 
-- [ ] Apply `20261202160000_study_notebook_formatting.sql` before publishing
+- [x] Applied `20261202160000_study_notebook_formatting.sql` before publishing
   this UI. Adds optional original creation time and safe formatting ranges,
   plus owner-only ten-note pagination and cursor-based private notebook export.
   Existing notes retain their last-edited date; no creation date is invented.
   Existing public RPC, Pro write triggers and accepted-reading checks remain.
   No Edge Function change is needed. Payment/allowance rollout is unchanged.
+  Live migration: `20261202155351` (`study_notebook_formatting`). Rollback-only
+  synthetic checks passed for formatting, timestamps, pagination, export and
+  isolation from another member's notes.
 - [x] Disposable Postgres validation: all migrations apply; formatting round
   trip, invalid range rollback, older-client compatibility, paged search,
   cursor export, stranger/anonymous isolation and read/export after Pro expiry.
