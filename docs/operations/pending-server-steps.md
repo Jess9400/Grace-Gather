@@ -190,6 +190,16 @@ Do not activate product limits on the current live build. The draft migration de
 
 ### Gate audit follow-up — 2 December 2026
 
+- [x] Applied `20261202102439_scoped_membership_testing.sql` on 2 December.
+  `membership_status`, protected study writes and allowance reservations now use
+  the same server-owned, expiring test cohort. Only Jessica's two selected
+  regular accounts are enrolled, until 16 December; global enforcement is still
+  **false**. Account identifiers are not stored in Git. No entitlement was changed.
+  Both accounts are allowed to verify real sandbox purchases; general sandbox
+  acceptance stays off. No Edge Function redeployment is needed for this SQL change.
+  Twelve database regressions pass (including seven new cohort tests); live
+  transactional checks confirmed Free 1/1, Pro 3/3/60 and precise quota errors,
+  then rolled all synthetic usage back. Security WARN findings are unchanged.
 - [x] Redeployed `bible-study` as ACTIVE version 10 with the current shared
   purchase-verification helper and server-controlled sandbox tester allowlist.
   Downloaded the deployed bundle and confirmed all ten files match the local
