@@ -1,5 +1,3 @@
-import ChapterStudy from "./ChapterStudy";
-import notebookCopy from "../lib/notebook-copy.json";
 import { useReadingSize } from "../lib/reading-size";
 import { requireProAction } from "../lib/membership";
 import { setStudyDiscussionTopic } from "../lib/study-discussion-draft";
@@ -21,14 +19,11 @@ import { useLocalSearchParams, router } from "expo-router";
 import { Disclosure } from "./CommunityControls";
 import { Body, Button, External, colors, serif } from "./quiet-ui";
 import studyWorkspaceCopy from "../lib/pro-study-preview.json";
-import ChapterWindow from "./ChapterWindow";
 import {
   getReadingVerse,
   ensureCollection,
   studyFor,
-  getBook,
   readingLocation,
-  chapterSource,
   discussionVerseId,
   collections,
   type CollectionId,
@@ -484,8 +479,6 @@ export function StudyPage({
     setLayer(null);
     if (onPanelClose) onPanelClose();
   };
-  const [chapterStudyOpen, setChapterStudyOpen] = useState(false);
-  const [chapterOpen, setChapterOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [notesAttempt, setNotesAttempt] = useState(0);
   const [loadedNotes, setLoadedNotes] = useState<{
@@ -630,17 +623,6 @@ export function StudyPage({
         <Body>{tr("This passage is unavailable.")}</Body>
       </SafeAreaView>
     );
-  const book = location ? getBook(location.code, location.collection) : null,
-    chapterVerses = location
-      ? book?.chapters[String(location.chapter)]
-      : undefined;
-  const selectedNumber = chapterVerses?.find(
-    (v) =>
-      id === v.id ||
-      id.endsWith(":" + v.id) ||
-      id.endsWith("." + v.number) ||
-      id.endsWith("-" + v.number),
-  )?.number;
   const psalmNumbering = [
     "brenton-psalm-33-19",
     "dra-psalm-33-19",
@@ -985,21 +967,6 @@ export function StudyPage({
           <Ionicons name="home-outline" size={22} color={colors.ink} />
         </Pressable>
       </View>
-      {chapterStudyOpen && (
-        <ChapterStudy
-          verse={verse}
-          language={lang}
-          mode="deeper"
-          onClose={() => setChapterStudyOpen(false)}
-          onVerse={(row) => {
-            setChapterStudyOpen(false);
-            router.push({
-              pathname: "/verse/[id]",
-              params: { id: toVerseRoute(row.id) },
-            });
-          }}
-        />
-      )}
       <ScrollView contentContainerStyle={s.page}>
         <View style={s.headingGroup}>
           <Text accessibilityRole="header" style={s.reference}>
@@ -1022,56 +989,6 @@ export function StudyPage({
             <Body>{tr("Publisher note")}</Body>
           )}
           <View style={s.goldLine} />
-          {chapterVerses && (
-            <View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: chapterOpen }}
-                onPress={() => setChapterOpen(!chapterOpen)}
-                style={s.footnoteLink}
-              >
-                <Text style={s.chapterLink}>{tr("Read full chapter")}</Text>
-                <Ionicons
-                  name={chapterOpen ? "chevron-up" : "arrow-forward"}
-                  size={16}
-                  color={colors.goldInk}
-                />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setChapterStudyOpen(true)}
-                style={s.footnoteLink}
-              >
-                <Text style={s.chapterLink}>
-                  {notebookCopy[lang].studyChapter}
-                </Text>
-                <Ionicons
-                  name="book-outline"
-                  size={16}
-                  color={colors.goldInk}
-                />
-              </Pressable>
-              {chapterOpen && (
-                <View style={{ gap: 18, paddingTop: 12 }}>
-                  <ChapterWindow
-                    title={`${book?.book.name} ${location?.chapter}`}
-                    verses={chapterVerses}
-                    selectedNumber={selectedNumber}
-                  />
-                  {location && (
-                    <External
-                      title={tr("Chapter source")}
-                      url={chapterSource(
-                        location.code,
-                        location.chapter,
-                        location.collection,
-                      )}
-                    />
-                  )}
-                </View>
-              )}
-            </View>
-          )}
         </View>
         <View style={s.options}>
           {options.map((option) => (
@@ -1298,7 +1215,6 @@ const s = StyleSheet.create({
     minHeight: 44,
     alignSelf: "flex-start",
   },
-  chapterLink: { fontSize: 13, lineHeight: 20, color: colors.goldInk },
   footnoteText: { fontSize: 12, lineHeight: 19, color: colors.muted },
   question: {
     fontFamily: serif,

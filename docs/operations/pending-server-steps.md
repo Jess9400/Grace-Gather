@@ -373,6 +373,13 @@ No database change.
 
 ## Chapter study and private notebook formatting (2 December 2026)
 
+Follow-up correction: whole-chapter study and both chapter links were removed
+at Jessica's request. Study returns to individual verses in Free and Pro. The
+notebook metadata, pagination, formatting and export migration stays in place;
+previously saved chapter notes are retained. No further server deployment is
+needed for this correction. Formatting now displays immediately after applying
+a style; the stable plain-text editor remains available via Edit note.
+
 - [x] Applied `20261202160000_study_notebook_formatting.sql` before publishing
   this UI. Adds optional original creation time and safe formatting ranges,
   plus owner-only ten-note pagination and cursor-based private notebook export.

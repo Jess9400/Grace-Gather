@@ -18,6 +18,21 @@ export function cleanMarks(body: string, marks: unknown): NoteMark[] {
     )
     .map(({ start, end, style }) => ({ start, end, style }));
 }
+export function hasNoteStyle(
+  body: string,
+  marks: NoteMark[],
+  start: number,
+  end: number,
+  style: NoteStyle,
+) {
+  if (start >= end || start < 0 || end > body.length) return false;
+  let through = start;
+  for (const mark of cleanMarks(body, marks)
+    .filter((m) => m.style === style)
+    .sort((a, b) => a.start - b.start))
+    if (mark.start <= through && mark.end > through) through = mark.end;
+  return through >= end;
+}
 export function toggleMark(
   body: string,
   marks: NoteMark[],
@@ -28,13 +43,7 @@ export function toggleMark(
   if (start >= end || start < 0 || end > body.length) return marks;
   const current = cleanMarks(body, marks);
   // Toggle a fully styled selection off, including a selection within an existing range.
-  const covered = current
-    .filter((m) => m.style === style)
-    .sort((a, b) => a.start - b.start);
-  let through = start;
-  for (const m of covered)
-    if (m.start <= through && m.end > through) through = m.end;
-  if (through >= end)
+  if (hasNoteStyle(body, current, start, end, style))
     return current.flatMap((m) =>
       m.style !== style || m.end <= start || m.start >= end
         ? [m]
@@ -101,12 +110,10 @@ export function noteSegments(body: string, marks: unknown) {
     cuts = [
       ...new Set([0, body.length, ...valid.flatMap((m) => [m.start, m.end])]),
     ].sort((a, b) => a - b);
-  return cuts
-    .slice(0, -1)
-    .map((start, i) => ({
-      text: body.slice(start, cuts[i + 1]),
-      styles: valid
-        .filter((m) => m.start <= start && m.end >= cuts[i + 1])
-        .map((m) => m.style),
-    }));
+  return cuts.slice(0, -1).map((start, i) => ({
+    text: body.slice(start, cuts[i + 1]),
+    styles: valid
+      .filter((m) => m.start <= start && m.end >= cuts[i + 1])
+      .map((m) => m.style),
+  }));
 }
