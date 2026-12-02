@@ -138,3 +138,25 @@ and JWT settings were preserved. No database migration was needed.
   screenshots use the actual recorder with a sample recording state.
 - This fix does not itself start a new build, turn on public limits or submit
   an App Store update. The replacement iPhone checks above remain open.
+
+
+### Chapter study and notebook follow-up
+
+- [ ] Bible Study → open a verse → Study this chapter. Read the full chapter;
+      choose an individual verse without losing the route back to Pro.
+- [ ] Pro → Study tools → passage picker → book/chapter → Study this chapter.
+      Confirm the heading, text and notes refer to that chapter. Switch back
+      to Verse; its note must remain separate from the chapter note.
+- [ ] Chapter context uses chapter/book notes, never the first verse's commentary
+      presented as a chapter explanation. Check attribution and all four languages.
+- [ ] Ask AI retains the full supplied chapter within the existing request budget;
+      unusually long chapters ask you to choose a verse, without silently truncating.
+- [ ] Notebook shows all owned notes in one list with contextual tags, full
+      reference, date/time and Previous/Next pages of ten. Search across categories.
+- [ ] Select words → Bold/Underline/Highlight → Preview → Save. Reopen and edit,
+      including Portuguese accents, Cyrillic, emoji and insertion/deletion near marks.
+- [ ] Export notebook → Save/print PDF. Confirm book/chapter/verse and dates,
+      styled writing, all pages and no other member's private/shared copies.
+- [ ] Read together → choose a group: members and its Shared notes are one
+      screen, with no repeated plan selector or Open shared notes shortcut.
+      Older pair conversations remain accessible under Earlier private readings.

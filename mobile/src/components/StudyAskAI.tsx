@@ -1,3 +1,5 @@
+import { studyMessages } from "../lib/study-messages";
+import notebookCopy from "../lib/notebook-copy.json";
 import { randomUUID } from "expo-crypto";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import {
@@ -39,6 +41,10 @@ export default function StudyAskAI({
 }) {
   const { profile } = useApp();
   const c = collaborationCopy(language);
+  const tooLong =
+    !!verse &&
+    verse.text.length + verse.reference.length + verse.editionName.length + 50 >
+      18000;
   const [messages, setMessages] = useState<Message[]>([]),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
@@ -52,7 +58,7 @@ export default function StudyAskAI({
   } | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   async function send() {
-    if (inFlight.current || !question.trim()) return;
+    if (inFlight.current || !question.trim() || tooLong) return;
     inFlight.current = true;
     if (!(await requireProAction(() => {}))) {
       inFlight.current = false;
@@ -73,20 +79,12 @@ export default function StudyAskAI({
           ? `Selected passage (${verse.reference}; ${verse.editionName}): ${verse.text}`
           : "",
         word
-          ? `STEPBible dictionary entry (CC BY 4.0): ${JSON.stringify(word)}`
+          ? `STEPBible dictionary entry (CC BY 4.0): ${JSON.stringify(word).slice(0, 3500)}`
           : "",
       ]
         .filter(Boolean)
         .join("\n");
-      // Context is repeated after truncation so follow-ups retain the actual word and passage.
-      const recent = messages.slice(-6);
-      const outgoing: Message[] = [
-        ...recent,
-        {
-          role: "user",
-          content: `${context.slice(0, 3500)}\nQuestion: ${question.trim()}`,
-        },
-      ];
+      const outgoing = studyMessages(context, question, messages);
       const { data, error: failure } = await client.functions.invoke(
         "bible-study",
         {
@@ -208,7 +206,7 @@ export default function StudyAskAI({
               placeholder={c.question}
               accessibilityLabel={c.question}
               placeholderTextColor={colors.muted}
-              editable={!busy}
+              editable={!busy && !tooLong}
               style={{
                 color: colors.ink,
                 fontSize: 17,
@@ -219,11 +217,12 @@ export default function StudyAskAI({
                 borderRadius: 14,
               }}
             />
+            {tooLong && <Body small>{notebookCopy[language].longChapter}</Body>}
             {busy && <ActivityIndicator color={colors.goldInk} />}
             {error && <Body small>{c.error}</Body>}
             <StudyAction
               title={c.send}
-              disabled={busy || !question.trim()}
+              disabled={busy || !question.trim() || tooLong}
               onPress={() => void send()}
             />
           </View>

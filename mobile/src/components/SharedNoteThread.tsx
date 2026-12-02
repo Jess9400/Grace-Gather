@@ -1,3 +1,4 @@
+import { chapterNoteVerse } from "../lib/chapter-study";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -350,7 +351,9 @@ export default function SharedNoteThread({
                   params: {
                     view: "discussions",
                     compose: "1",
-                    verse: note.verse,
+                    verse: chapterNoteVerse(note.verse)
+                      ? undefined
+                      : note.verse,
                   },
                 });
               }}

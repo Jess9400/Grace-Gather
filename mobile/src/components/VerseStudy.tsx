@@ -1,3 +1,5 @@
+import ChapterStudy from "./ChapterStudy";
+import notebookCopy from "../lib/notebook-copy.json";
 import { useReadingSize } from "../lib/reading-size";
 import { requireProAction } from "../lib/membership";
 import { setStudyDiscussionTopic } from "../lib/study-discussion-draft";
@@ -482,6 +484,7 @@ export function StudyPage({
     setLayer(null);
     if (onPanelClose) onPanelClose();
   };
+  const [chapterStudyOpen, setChapterStudyOpen] = useState(false);
   const [chapterOpen, setChapterOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [notesAttempt, setNotesAttempt] = useState(0);
@@ -982,6 +985,21 @@ export function StudyPage({
           <Ionicons name="home-outline" size={22} color={colors.ink} />
         </Pressable>
       </View>
+      {chapterStudyOpen && (
+        <ChapterStudy
+          verse={verse}
+          language={lang}
+          mode="deeper"
+          onClose={() => setChapterStudyOpen(false)}
+          onVerse={(row) => {
+            setChapterStudyOpen(false);
+            router.push({
+              pathname: "/verse/[id]",
+              params: { id: toVerseRoute(row.id) },
+            });
+          }}
+        />
+      )}
       <ScrollView contentContainerStyle={s.page}>
         <View style={s.headingGroup}>
           <Text accessibilityRole="header" style={s.reference}>
@@ -1015,6 +1033,20 @@ export function StudyPage({
                 <Text style={s.chapterLink}>{tr("Read full chapter")}</Text>
                 <Ionicons
                   name={chapterOpen ? "chevron-up" : "arrow-forward"}
+                  size={16}
+                  color={colors.goldInk}
+                />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setChapterStudyOpen(true)}
+                style={s.footnoteLink}
+              >
+                <Text style={s.chapterLink}>
+                  {notebookCopy[lang].studyChapter}
+                </Text>
+                <Ionicons
+                  name="book-outline"
                   size={16}
                   color={colors.goldInk}
                 />

@@ -24,6 +24,7 @@ import {
 import { refreshPrayerBadges } from "../lib/prayers";
 import { studyNotebook, type PlanInvite } from "../lib/study-notebook";
 import SharedReadingNotes from "./SharedReadingNotes";
+import notebookCopy from "../lib/notebook-copy.json";
 import copy from "../lib/study-workspace-copy.json";
 import proCopy from "../lib/pro-study-preview.json";
 
@@ -56,11 +57,8 @@ function Together({
     [peers, setPeers] = useState<Friend[]>([]);
   const [selected, setSelected] = useState<PlanInvite | null>(null);
   const [tab, setTab] = useState<"readings" | "notes">(initialTab);
-  const [openedPlan, setOpenedPlan] = useState<number | null>(null);
   const planRows = readingPlanGroups(invites, userId);
-  const currentPlan = planRows.find(
-    (row) => row.plan === (selected?.plan ?? openedPlan),
-  );
+  const [showPrivate, setShowPrivate] = useState(false);
   const [inviting, setInviting] = useState(plan !== null);
   const [invitePlan, setInvitePlan] = useState<number | null>(plan);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -132,7 +130,7 @@ function Together({
   const beginInvite = () => {
     inviteRequest.current = null;
     setInviting(true);
-    const nextPlan = selected?.plan ?? openedPlan ?? plan;
+    const nextPlan = selected?.plan ?? plan;
     setChosen(
       ownedReadingGroup(invites, nextPlan)
         ? []
@@ -179,7 +177,6 @@ function Together({
     });
   const open = (invite: PlanInvite) => {
     setSelected(invite);
-    setOpenedPlan(invite.plan);
     setTab("readings");
     setOptions(false);
     setLeaving(false);
@@ -312,7 +309,7 @@ function Together({
                 </>
               ) : (
                 <>
-                  {(selected || currentPlan) && (
+                  {selected && (
                     <>
                       <View style={s.toolbar}>
                         <Button
@@ -321,7 +318,6 @@ function Together({
                           title={c.allSharedPlans}
                           onPress={() => {
                             setSelected(null);
-                            setOpenedPlan(null);
                             setOptions(false);
                             setLeaving(false);
                           }}
@@ -343,16 +339,10 @@ function Together({
                         )}
                       </View>
                       <Text style={s.planTitle}>
-                        {p.planTitles[selected?.plan ?? currentPlan!.plan]}
+                        {p.planTitles[selected.plan]}
                       </Text>
                       <Text style={s.caption}>
-                        {selected
-                          ? selected.group
-                            ? c.readingGroup
-                            : selected.name
-                          : currentPlan?.people
-                              .map((person) => person.name)
-                              .join(", ")}
+                        {selected.group ? c.readingGroup : selected.name}
                       </Text>
                     </>
                   )}
@@ -376,7 +366,7 @@ function Together({
                       </Pressable>
                     ))}
                   </View>
-                  {tab === "notes" && (selected || !currentPlan) ? (
+                  {tab === "notes" ? (
                     <SharedReadingNotes
                       key={selected?.id ?? "all"}
                       language={language}
@@ -420,23 +410,6 @@ function Together({
                           name="arrow-forward"
                           size={19}
                           color={colors.goldInk}
-                        />
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => setTab("notes")}
-                        style={s.row}
-                      >
-                        <Ionicons
-                          name="chatbubbles-outline"
-                          size={21}
-                          color={colors.goldInk}
-                        />
-                        <Text style={s.rowTitle}>{c.openSharedNotes}</Text>
-                        <Ionicons
-                          name="chevron-forward"
-                          size={18}
-                          color={colors.muted}
                         />
                       </Pressable>
                       {(!selected.group || selected.owner) && (
@@ -492,171 +465,131 @@ function Together({
                         </>
                       )}
                     </>
-                  ) : currentPlan ? (
-                    <>
-                      {tab === "readings" && (
-                        <Button
-                          secondary
-                          icon="book-outline"
-                          title={p.continue}
-                          onPress={() => onReadPlan(currentPlan.plan)}
-                        />
-                      )}
-                      <Body small>{c.chooseReadingRoom}</Body>
-                      {currentPlan.rooms
-                        .filter(
-                          (room) =>
-                            tab === "readings" || room.status === "accepted",
-                        )
-                        .map((invite) => (
-                          <View style={s.room} key={invite.id}>
-                            {invite.status === "pending" && (
-                              <Text style={s.planTitle}>
-                                {invite.group
-                                  ? invite.name
-                                    ? `${c.readingGroup} · ${invite.name}`
-                                    : c.readingGroup
-                                  : invite.name}
-                              </Text>
-                            )}
-                            {invite.status === "accepted" ? (
-                              <Button
-                                secondary
-                                title={
-                                  invite.group
-                                    ? invite.name
-                                      ? `${c.readingGroup} · ${invite.name}`
-                                      : c.readingGroup
-                                    : invite.name
-                                }
-                                icon="people-outline"
-                                onPress={() => {
-                                  const nextTab = tab;
-                                  open(invite);
-                                  setTab(nextTab);
-                                }}
-                              />
-                            ) : invite.outgoing ? (
-                              <View style={s.toolbar}>
-                                <Body small>{c.pending}</Body>
-                                <Button
-                                  secondary
-                                  title={c.cancelInvite}
-                                  disabled={busy}
-                                  onPress={() =>
-                                    void run(async () => {
-                                      await studyNotebook("leave", {
-                                        invitation: invite.id,
-                                      });
-                                      await load();
-                                    })
-                                  }
-                                />
-                              </View>
-                            ) : (
-                              <>
-                                <Body small>
-                                  {invite.group ? c.groupConsent : c.consent}
-                                </Body>
-                                <View style={s.toolbar}>
-                                  <Button
-                                    title={c.accept}
-                                    disabled={busy}
-                                    onPress={() =>
-                                      void run(async () => {
-                                        await studyNotebook("respond", {
-                                          invitation: invite.id,
-                                          response: "accepted",
-                                        });
-                                        const rows = await load();
-                                        const accepted = rows.find(
-                                          (i) => i.id === invite.id,
-                                        );
-                                        if (accepted) open(accepted);
-                                        refreshPrayerBadges();
-                                      })
-                                    }
-                                  />
-                                  <Button
-                                    secondary
-                                    title={c.decline}
-                                    disabled={busy}
-                                    onPress={() =>
-                                      void run(async () => {
-                                        await studyNotebook("respond", {
-                                          invitation: invite.id,
-                                          response: "declined",
-                                        });
-                                        await load();
-                                        refreshPrayerBadges();
-                                      })
-                                    }
-                                  />
-                                </View>
-                              </>
-                            )}
-                          </View>
-                        ))}
-                      {currentPlan.rooms.filter(
-                        (room) => room.status === "accepted",
-                      ).length === 0 &&
-                        tab === "notes" && (
-                          <Body small>{c.noAcceptedReading}</Body>
-                        )}
-                      {currentPlan.rooms.some(
-                        (room) => !room.group && room.status === "accepted",
-                      ) && (
-                        <>
-                          <Body small>{c.earlierPrivateReadings}</Body>
-                          <Button
-                            secondary
-                            icon="people-outline"
-                            title={c.startReadingGroup}
-                            onPress={beginInvite}
-                          />
-                        </>
-                      )}
-                    </>
                   ) : (
                     <>
                       <Button
-                        wide
                         icon="person-add-outline"
                         title={c.inviteSomeone}
                         onPress={beginInvite}
                       />
                       {planRows.map((row) => (
-                        <View style={s.invitation} key={row.plan}>
+                        <View key={row.plan} style={s.invitation}>
                           <Text style={s.planTitle}>
                             {p.planTitles[row.plan]}
                           </Text>
-                          <Text style={s.caption}>
-                            {row.people
-                              .map((person) =>
-                                person.status === "pending"
-                                  ? `${person.name} (${c.pending})`
-                                  : person.name,
-                              )
-                              .join(", ")}
-                          </Text>
-                          <Button
-                            secondary
-                            title={c.openReading}
-                            icon="people-outline"
-                            onPress={() => {
-                              setOpenedPlan(row.plan);
-                              const only =
-                                row.rooms.length === 1 &&
-                                row.rooms[0].status === "accepted"
-                                  ? row.rooms[0]
-                                  : null;
-                              setSelected(only);
-                              setOptions(false);
-                              setLeaving(false);
-                            }}
-                          />
+                          {row.rooms
+                            .filter(
+                              (invite) =>
+                                invite.group ||
+                                invite.status === "pending" ||
+                                showPrivate ||
+                                !row.rooms.some((room) => room.group),
+                            )
+                            .map((invite) => (
+                              <View style={s.room} key={invite.id}>
+                                {invite.status === "pending" && (
+                                  <Text style={s.planTitle}>
+                                    {invite.group
+                                      ? invite.name
+                                        ? `${c.readingGroup} · ${invite.name}`
+                                        : c.readingGroup
+                                      : invite.name}
+                                  </Text>
+                                )}
+                                {invite.status === "accepted" ? (
+                                  <Button
+                                    secondary
+                                    title={
+                                      invite.group
+                                        ? (invite.members ?? [])
+                                            .filter(
+                                              (member) =>
+                                                member.peer !== userId,
+                                            )
+                                            .map((member) => member.name)
+                                            .join(", ") || c.readingGroup
+                                        : invite.name
+                                    }
+                                    icon="people-outline"
+                                    onPress={() => open(invite)}
+                                  />
+                                ) : invite.outgoing ? (
+                                  <View style={s.toolbar}>
+                                    <Body small>{c.pending}</Body>
+                                    <Button
+                                      secondary
+                                      title={c.cancelInvite}
+                                      disabled={busy}
+                                      onPress={() =>
+                                        void run(async () => {
+                                          await studyNotebook("leave", {
+                                            invitation: invite.id,
+                                          });
+                                          await load();
+                                        })
+                                      }
+                                    />
+                                  </View>
+                                ) : (
+                                  <>
+                                    <Body small>
+                                      {invite.group
+                                        ? c.groupConsent
+                                        : c.consent}
+                                    </Body>
+                                    <View style={s.toolbar}>
+                                      <Button
+                                        title={c.accept}
+                                        disabled={busy}
+                                        onPress={() =>
+                                          void run(async () => {
+                                            await studyNotebook("respond", {
+                                              invitation: invite.id,
+                                              response: "accepted",
+                                            });
+                                            const rows = await load();
+                                            const accepted = rows.find(
+                                              (i) => i.id === invite.id,
+                                            );
+                                            if (accepted) open(accepted);
+                                            refreshPrayerBadges();
+                                          })
+                                        }
+                                      />
+                                      <Button
+                                        secondary
+                                        title={c.decline}
+                                        disabled={busy}
+                                        onPress={() =>
+                                          void run(async () => {
+                                            await studyNotebook("respond", {
+                                              invitation: invite.id,
+                                              response: "declined",
+                                            });
+                                            await load();
+                                            refreshPrayerBadges();
+                                          })
+                                        }
+                                      />
+                                    </View>
+                                  </>
+                                )}
+                              </View>
+                            ))}
                         </View>
                       ))}
+                      {invites.some(
+                        (invite) =>
+                          !invite.group && invite.status === "accepted",
+                      ) &&
+                        invites.some((invite) => invite.group) && (
+                          <Button
+                            secondary
+                            title={notebookCopy[language].privateReadings}
+                            icon={showPrivate ? "chevron-up" : "chevron-down"}
+                            onPress={() => setShowPrivate(!showPrivate)}
+                          />
+                        )}
                       {!busy && !error && !invites.length && (
                         <Body small>{c.noInvites}</Body>
                       )}

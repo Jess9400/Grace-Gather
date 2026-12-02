@@ -100,3 +100,16 @@ test("the website loading screen uses the current church emblem", () => {
   assert.ok(page.includes(emblem.match(/<path d="[^"]+"/)[0]));
   assert.ok(!page.includes("M46.5 41V29h7v12z"));
 });
+
+
+test("whole chapter context rejects verse-only notes and prefers chapter over book", () => {
+  const {selectChapterStudyNotes}=load(resolve(root,"mobile/src/lib/open-study-notes.ts"));
+  const rows=[
+    [1001,1010,"One verse","Wrong scope","aquifer","Professional"],
+    [1001,1045,"Chapter one","Chapter context","aquifer","Professional"],
+    [1001,16999,"Mark overview","Book context","aquifer","Professional"],
+  ];
+  assert.equal(selectChapterStudyNotes(rows,1,45,"en").detail.title,"Chapter one");
+  assert.equal(selectChapterStudyNotes(rows,2,28,"en").detail.title,"Mark overview");
+  assert.equal(selectChapterStudyNotes(rows.slice(0,1),1,45,"en").detail,undefined);
+});

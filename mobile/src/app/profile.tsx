@@ -136,6 +136,17 @@ export default function Profile() {
       <Heading>{tr("Profile")}</Heading>
       <Notice text={notice} />
       <Card>
+        <Subheading>{signedIn ? l("welcomeBack") : l("signIn")}</Subheading>
+        <Body small>{l("optionalAccount")}</Body>
+        {!backend ? (
+          <Notice text={l("unconnected")} />
+        ) : signedIn ? (
+          <Body>{userEmail}</Body>
+        ) : (
+          <SignInForm />
+        )}
+      </Card>
+      <Card>
         <View style={s.who}>
           <CelestialAvatar
             variant={userId ? avatarVariant(userId) : 0}
@@ -174,21 +185,6 @@ export default function Profile() {
           profileName={profile.name}
         />
       )}
-      <Disclosure title={l("account")} initiallyOpen={!signedIn}>
-        <Card>
-          <Subheading>{signedIn ? l("welcomeBack") : l("signIn")}</Subheading>
-          <Body small>{l("optionalAccount")}</Body>
-          {!backend ? (
-            <Notice text={l("unconnected")} />
-          ) : signedIn ? (
-            <>
-              <Body>{userEmail}</Body>
-            </>
-          ) : (
-            <SignInForm />
-          )}
-        </Card>
-      </Disclosure>
       <Card>
         <AccountMenuRow
           title={

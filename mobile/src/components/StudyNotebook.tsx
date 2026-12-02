@@ -9,13 +9,12 @@ import {
   TextInput,
   Pressable,
   Text,
-  ScrollView,
   ActivityIndicator,
   StyleSheet,
+  type ScrollViewInstance,
 } from "react-native";
 import { Body, colors } from "./quiet-ui";
 import { NoteBox } from "./NoteBox";
-import { collaborationCopy } from "../lib/study-collaboration-copy";
 import VerseNotes from "./VerseNotes";
 import type { Language } from "../lib/content";
 import { useCommunity } from "../lib/discussion-state";
@@ -25,10 +24,13 @@ import {
   type StudyNote,
 } from "../lib/study-notebook";
 import { requireProAction } from "../lib/membership";
-import { friendlyDate } from "../lib/friendly-date";
+import { notebookHTML, noteTimestamp } from "../lib/notebook-export";
+import { printJournal } from "../lib/journal-files";
+import FormattedNote from "./FormattedNote";
+import notebookCopy from "../lib/notebook-copy.json";
 import copy from "../lib/study-workspace-copy.json";
 import proCopy from "../lib/pro-study-preview.json";
-import originalCopy from "../lib/original-study-copy.json";
+
 export default function StudyNotebook({
   language,
   onClose,
@@ -58,7 +60,6 @@ export default function StudyNotebook({
   );
 }
 type NotebookNote = StudyNote;
-type Kind = "all" | "personal" | "plan" | "devotional";
 const PAGE = 10;
 function Notebook({
   language,
@@ -77,15 +78,18 @@ function Notebook({
 }) {
   const c = copy[language];
   const p = proCopy[language];
-  const labels = collaborationCopy(language);
-  const [kind, setKind] = useState<Kind>("all");
+  const nc = notebookCopy[language];
+  const [offset, setOffset] = useState(0);
+  const [exportHTML, setExportHTML] = useState("");
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportError, setExportError] = useState(false);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<NotebookNote[]>([]);
   const [selected, setSelected] = useState<NotebookNote | null>(null);
   const [busy, setBusy] = useState(true);
   const sequence = useRef(0);
-  const nextOffset = useRef(0);
+  const scroll = useRef<ScrollViewInstance>(null);
   const [error, setError] = useState(false);
   const [more, setMore] = useState(false);
   // Sharing a note from the notebook: the friends you read a plan with.
@@ -100,16 +104,16 @@ function Notebook({
       setBusy(true);
       setError(false);
       try {
-        const next = await studyNotebook<NotebookNote[]>("notes", {
-          ...(kind === "all" ? {} : { kind }),
+        const next = await studyNotebook<NotebookNote[]>("notes_page", {
           search: query,
           offset,
         });
         if (ticket === sequence.current) {
           const page = next.slice(0, PAGE);
-          setRows((old) => (offset === 0 ? page : [...old, ...page]));
-          nextOffset.current = offset + PAGE;
-          setMore(next.length > PAGE && offset < 5000);
+          setRows(page);
+          setOffset(offset);
+          setMore(next.length > PAGE);
+          scroll.current?.scrollTo({ y: 0, animated: false });
         }
       } catch {
         if (ticket === sequence.current) setError(true);
@@ -117,7 +121,7 @@ function Notebook({
         if (ticket === sequence.current) setBusy(false);
       }
     },
-    [query, kind, sequence],
+    [query, sequence],
   );
   useEffect(() => {
     let live = true;
@@ -194,12 +198,41 @@ function Notebook({
       : note.kind === "devotional"
         ? p.daily
         : "";
-  const kinds: [Kind, string][] = [
-    ["all", originalCopy[language].all],
-    ["personal", labels.personal],
-    ["devotional", labels.devotional],
-    ["plan", labels.plan],
-  ];
+  async function prepareExport() {
+    setExportBusy(true);
+    setExportError(false);
+    setExportHTML("");
+    try {
+      const notes: StudyNote[] = [];
+      let cursor: string | undefined, snapshot: string | undefined;
+      do {
+        const page = await studyNotebook<{
+          rows: StudyNote[];
+          snapshot: string;
+        }>("export_notes", { cursor, snapshot });
+        notes.push(...page.rows);
+        snapshot = page.snapshot;
+        if (page.rows.length < 50) break;
+        const next = page.rows[page.rows.length - 1].id;
+        if (!next || next === cursor) throw Error("invalid_cursor");
+        cursor = next;
+      } while (true);
+      setExportHTML(
+        notebookHTML(
+          notes.sort(
+            (a, b) =>
+              b.updated_at.localeCompare(a.updated_at) ||
+              (a.id ?? "").localeCompare(b.id ?? ""),
+          ),
+          language,
+        ),
+      );
+    } catch {
+      setExportError(true);
+    } finally {
+      setExportBusy(false);
+    }
+  }
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardLift>
@@ -211,6 +244,7 @@ function Notebook({
               onClose={onClose}
             />
             <SheetScroll
+              ref={scroll}
               contentContainerStyle={s.content}
               keyboardShouldPersistTaps="handled"
             >
@@ -284,14 +318,13 @@ function Notebook({
                     title={c.back}
                     onPress={() => choose(null)}
                   />
-                  <Body>{selected.reference}</Body>
                   <VerseNotes
                     verse={selected.verse}
                     reference={selected.reference}
                     language={language}
                     kind={selected.kind}
                     contextId={selected.context_id}
-                    onSaved={() => void load()}
+                    onSaved={() => void load(offset)}
                   />
                   <Button
                     secondary
@@ -336,33 +369,31 @@ function Notebook({
                       />
                     </Pressable>
                   </View>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={s.chips}
-                  >
-                    {kinds.map(([value, label]) => (
-                      <Pressable
-                        key={value}
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected: kind === value }}
+                  <View style={s.exportRow}>
+                    <Text style={s.small}>{nc.personal}</Text>
+                    <Button
+                      secondary
+                      icon="download-outline"
+                      title={nc.export}
+                      loading={exportBusy}
+                      onPress={() => void prepareExport()}
+                    />
+                  </View>
+                  {!!exportHTML && (
+                    <View style={{ gap: 8 }}>
+                      <Body small>{nc.exportReady}</Body>
+                      <Button
+                        secondary
+                        title={nc.savePDF}
                         onPress={() => {
-                          if (value === kind) return;
-                          setKind(value);
-                          choose(null);
-                          setRows([]);
-                          setBusy(true);
+                          void printJournal(exportHTML).catch(() =>
+                            setExportError(true),
+                          );
                         }}
-                        style={[s.chip, kind === value && s.chipOn]}
-                      >
-                        <Text
-                          style={[s.chipText, kind === value && s.chipTextOn]}
-                        >
-                          {label}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </ScrollView>
+                      />
+                    </View>
+                  )}
+                  {exportError && <Body small>{nc.exportError}</Body>}
                   {rows.map((note) => (
                     <NoteBox
                       key={
@@ -378,16 +409,25 @@ function Notebook({
                       >
                         <Text style={s.reference} numberOfLines={2}>
                           {note.reference}
-                          {context(note) ? ` · ${context(note)}` : ""}
                         </Text>
-                        <Text style={s.text} numberOfLines={3}>
-                          {note.body}
-                        </Text>
+                        {note.kind !== "personal" && note.kind && (
+                          <Text style={s.tag}>
+                            {note.kind === "devotional"
+                              ? nc.devotional
+                              : `${nc.plan} · ${context(note)}`}
+                          </Text>
+                        )}
+                        <FormattedNote
+                          style={s.text}
+                          numberOfLines={3}
+                          body={note.body}
+                          formatting={note.formatting}
+                        />
                       </Pressable>
                       <View style={s.noteFooter}>
                         <Text style={[s.small, { flex: 1 }]} numberOfLines={1}>
                           {note.updated_at
-                            ? friendlyDate(note.updated_at, language, c)
+                            ? noteTimestamp(note.updated_at, language)
                             : ""}
                         </Text>
                         <Pressable
@@ -408,12 +448,24 @@ function Notebook({
                   {!busy && !error && !rows.length && (
                     <Body>{c.emptyNotes}</Body>
                   )}
-                  {more && !busy && (
-                    <Button
-                      secondary
-                      title={originalCopy[language].more}
-                      onPress={() => void load(nextOffset.current)}
-                    />
+                  {(offset > 0 || more) && (
+                    <View style={s.exportRow}>
+                      <Button
+                        secondary
+                        title={nc.previous}
+                        disabled={busy || offset === 0}
+                        onPress={() => void load(Math.max(0, offset - PAGE))}
+                      />
+                      <Text style={s.small}>
+                        {nc.page} {Math.floor(offset / PAGE) + 1}
+                      </Text>
+                      <Button
+                        secondary
+                        title={nc.next}
+                        disabled={busy || !more}
+                        onPress={() => void load(offset + PAGE)}
+                      />
+                    </View>
                   )}
                 </>
               )}
@@ -436,6 +488,22 @@ function Notebook({
   );
 }
 const s = StyleSheet.create({
+  tag: {
+    alignSelf: "flex-start",
+    color: colors.muted,
+    backgroundColor: colors.paper,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    fontSize: 12,
+  },
+  exportRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
   shade: {
     flex: 1,
     padding: 18,

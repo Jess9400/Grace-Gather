@@ -1,11 +1,29 @@
 import { requireProAction } from "../lib/membership";
 import { StudyAction as Button } from "./StudyControls";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, TextInput, View, StyleSheet } from "react-native";
+import {
+  ActivityIndicator,
+  TextInput,
+  View,
+  StyleSheet,
+  Text,
+  Pressable,
+} from "react-native";
 import { Body, LetterSurface, letter, serif } from "./quiet-ui";
 import { useCommunity } from "../lib/discussion-state";
 import type { Language } from "../lib/content";
 import { studyNotebook, type StudyNote } from "../lib/study-notebook";
+import FormattedNote from "./FormattedNote";
+import {
+  cleanMarks,
+  editMarks,
+  toggleMark,
+  trimNote,
+  type NoteMark,
+  type NoteStyle,
+} from "../lib/note-format";
+import { noteTimestamp } from "../lib/notebook-export";
+import notebookCopy from "../lib/notebook-copy.json";
 import copy from "../lib/study-workspace-copy.json";
 export default function VerseNotes(props: {
   verse: string;
@@ -38,7 +56,14 @@ function NoteEditor({
   contextId?: string;
   onSaved?: () => void;
 }) {
-  const c = copy[language];
+  const c = copy[language],
+    n = notebookCopy[language];
+  const [formatting, setFormatting] = useState<NoteMark[]>([]);
+  const [savedFormatting, setSavedFormatting] = useState("[]");
+  const [preview, setPreview] = useState(false);
+  const [timestamp, setTimestamp] = useState("");
+  const [createdAt, setCreatedAt] = useState("");
+  const [selection, setSelection] = useState({ start: 0, end: 0 });
   const [body, setBody] = useState("");
   const [savedBody, setSavedBody] = useState("");
   const [ready, setReady] = useState(false);
@@ -53,6 +78,12 @@ function NoteEditor({
         if (active) {
           setBody(note?.body ?? "");
           setSavedBody(note?.body ?? "");
+          const marks = cleanMarks(note?.body ?? "", note?.formatting);
+          setFormatting(marks);
+          setSavedFormatting(JSON.stringify(marks));
+          setPreview(!!note?.body);
+          setTimestamp(note?.updated_at ?? "");
+          setCreatedAt(note?.created_at ?? "");
           setReady(true);
         }
       })
@@ -70,15 +101,23 @@ function NoteEditor({
     setError("");
     setSaved(false);
     try {
+      const trimmed = trimNote(body, formatting);
       await studyNotebook(remove ? "delete" : "save", {
         verse,
         kind,
         context: contextId,
         reference,
-        body,
+        body: trimmed.body,
+        formatting: trimmed.formatting,
       });
-      setSavedBody(remove ? "" : body.trim());
-      if (remove) setBody("");
+      setSavedBody(remove ? "" : trimmed.body);
+      setBody(remove ? "" : trimmed.body);
+      setFormatting(remove ? [] : trimmed.formatting);
+      setSavedFormatting(JSON.stringify(remove ? [] : trimmed.formatting));
+      const now = remove ? "" : new Date().toISOString();
+      setTimestamp(now);
+      if (!savedBody) setCreatedAt(now);
+      setPreview(!remove);
       setSaved(true);
       onSaved?.();
     } catch {
@@ -91,34 +130,130 @@ function NoteEditor({
   return (
     <LetterSurface>
       <View style={s.page}>
-        <Body>{c.notes}</Body>
+        <View style={s.heading}>
+          <Text style={s.reference}>{reference}</Text>
+          <Text style={s.caption}>{c.notes}</Text>
+        </View>
+        {!!createdAt && (
+          <Text style={s.caption}>
+            {n.created} · {noteTimestamp(createdAt, language)}
+          </Text>
+        )}
+        {!!timestamp && timestamp !== createdAt && (
+          <Text style={s.caption}>
+            {n.updated} · {noteTimestamp(timestamp, language)}
+          </Text>
+        )}
         <Body small>{c.privateNotice}</Body>
         {!ready && !error && <ActivityIndicator color={letter.gold} />}
         {ready && (
           <>
-            <TextInput
-              onFocus={() => { void requireProAction(() => {}); }}
-              multiline
-              editable={!busy}
-              textAlignVertical="top"
-              accessibilityLabel={c.notes}
-              placeholder={c.placeholder}
-              placeholderTextColor={letter.muted}
-              value={body}
-              onChangeText={(value) => {
-                setBody(value);
-                setSaved(false);
-              }}
-              maxLength={20000}
-              style={s.input}
-            />
-            <Button
-              title={c.save}
-              disabled={!body.trim() || body.trim() === savedBody || busy}
-              loading={busy}
-              onPress={() => void save()}
-            />
-            {!!savedBody && (
+            <View style={s.toolbar}>
+              <Button
+                secondary
+                title={preview ? n.edit : n.preview}
+                onPress={() => setPreview(!preview)}
+              />
+              {!preview &&
+                (["bold", "underline", "highlight"] as NoteStyle[]).map(
+                  (style) => (
+                    <Pressable
+                      key={style}
+                      accessibilityRole="button"
+                      accessibilityLabel={n[style]}
+                      disabled={busy || selection.start === selection.end}
+                      onPress={() => {
+                        setFormatting(
+                          toggleMark(
+                            body,
+                            formatting,
+                            selection.start,
+                            selection.end,
+                            style,
+                          ),
+                        );
+                        setSaved(false);
+                      }}
+                      style={[
+                        s.formatAction,
+                        selection.start === selection.end && { opacity: 0.4 },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          s.formatText,
+                          style === "bold" && { fontWeight: "700" },
+                          style === "underline" && {
+                            textDecorationLine: "underline",
+                          },
+                          style === "highlight" && {
+                            backgroundColor: "#D9B974",
+                          },
+                        ]}
+                      >
+                        {style === "bold"
+                          ? "B"
+                          : style === "underline"
+                            ? "U"
+                            : "H"}
+                      </Text>
+                    </Pressable>
+                  ),
+                )}
+            </View>
+            {preview ? (
+              <FormattedNote
+                selectable
+                body={body}
+                formatting={formatting}
+                style={s.preview}
+              />
+            ) : (
+              <>
+                <TextInput
+                  onFocus={() => {
+                    void requireProAction(() => {});
+                  }}
+                  multiline
+                  editable={!busy}
+                  textAlignVertical="top"
+                  accessibilityLabel={c.notes}
+                  placeholder={c.placeholder}
+                  placeholderTextColor={letter.muted}
+                  value={body}
+                  onSelectionChange={(event) =>
+                    setSelection(event.nativeEvent.selection)
+                  }
+                  onChangeText={(value) => {
+                    setFormatting(editMarks(body, value, formatting));
+                    setBody(value);
+                    setSaved(false);
+                  }}
+                  maxLength={20000}
+                  style={s.input}
+                />
+                <Text style={s.caption}>{n.selectText}</Text>
+              </>
+            )}
+            {(!preview ||
+              body.trim() !== savedBody ||
+              JSON.stringify(trimNote(body, formatting).formatting) !==
+                savedFormatting ||
+              busy) && (
+              <Button
+                title={c.save}
+                disabled={
+                  !body.trim() ||
+                  (body.trim() === savedBody &&
+                    JSON.stringify(trimNote(body, formatting).formatting) ===
+                      savedFormatting) ||
+                  busy
+                }
+                loading={busy}
+                onPress={() => void save()}
+              />
+            )}
+            {!!savedBody && !preview && (
               <Button
                 secondary
                 title={c.remove}
@@ -149,6 +284,33 @@ function NoteEditor({
   );
 }
 const s = StyleSheet.create({
+  heading: { gap: 4 },
+  reference: { color: letter.ink, fontSize: 19, fontWeight: "600" },
+  caption: { color: letter.muted, fontSize: 13, lineHeight: 20 },
+  toolbar: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  formatAction: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: letter.line,
+  },
+  formatText: { color: letter.ink, fontSize: 18 },
+  preview: {
+    minHeight: 100,
+    color: letter.ink,
+    fontFamily: serif,
+    fontSize: 19,
+    lineHeight: 28,
+    paddingVertical: 12,
+  },
   page: {
     gap: 12,
     padding: 20,

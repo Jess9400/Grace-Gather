@@ -369,3 +369,24 @@ No database change.
   entries; each reply opens with a short paragraph, then "A word for you".
   In Spanish and Russian (no personal paragraph yet), the reply opens with a
   few warm words for the feeling.
+
+
+## Chapter study and private notebook formatting (2 December 2026)
+
+- [x] Applied `20261202160000_study_notebook_formatting.sql` before publishing
+  this UI. Adds optional original creation time and safe formatting ranges,
+  plus owner-only ten-note pagination and cursor-based private notebook export.
+  Existing notes retain their last-edited date; no creation date is invented.
+  Existing public RPC, Pro write triggers and accepted-reading checks remain.
+  No Edge Function change is needed. Payment/allowance rollout is unchanged.
+  Live migration: `20261202155351` (`study_notebook_formatting`). Rollback-only
+  synthetic checks passed for formatting, timestamps, pagination, export and
+  isolation from another member's notes.
+- [x] Disposable Postgres validation: all migrations apply; formatting round
+  trip, invalid range rollback, older-client compatibility, paged search,
+  cursor export, stranger/anonymous isolation and read/export after Pro expiry.
+- [ ] On the next iPhone build: select text, apply bold/underline/highlight,
+  preview, save and reopen a note. Export to PDF/Files; confirm only your own
+  notes are included. Verify keyboard and large text without Simulator claims.
+- [ ] With consenting accounts, open a group directly and switch Shared
+  reading/Shared notes. Older private readings remain separate, never merged.
