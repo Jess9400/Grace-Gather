@@ -29,7 +29,10 @@
     "chapterTheology": "Choose a verse in this chapter to explore its attributed theological notes.",
     "chapterContext": "Historical context",
     "noSelection": "Select a verse below for its individual study tools.",
-    "longChapter": "For this long chapter, choose a verse to ask about."
+    "longChapter": "For this long chapter, choose a verse to ask about.",
+    "gathered": "Your thoughts, gathered in one place.",
+    "pages": "Your pages",
+    "private": "Private"
   },
   "pt": {
     "wholeChapter": "Capítulo inteiro",
@@ -61,7 +64,10 @@
     "chapterTheology": "Escolha um versículo deste capítulo para explorar as notas teológicas e suas fontes.",
     "chapterContext": "Contexto histórico",
     "noSelection": "Selecione um versículo abaixo para acessar seu estudo individual.",
-    "longChapter": "Neste capítulo longo, escolha um versículo para perguntar."
+    "longChapter": "Neste capítulo longo, escolha um versículo para perguntar.",
+    "gathered": "Suas reflexões, reunidas aqui.",
+    "pages": "Suas páginas",
+    "private": "Privado"
   },
   "es": {
     "wholeChapter": "Capítulo completo",
@@ -93,7 +99,10 @@
     "chapterTheology": "Elige un versículo de este capítulo para explorar sus notas teológicas y fuentes.",
     "chapterContext": "Contexto histórico",
     "noSelection": "Selecciona un versículo abajo para acceder a su estudio individual.",
-    "longChapter": "Para este capítulo largo, elige un versículo para preguntar."
+    "longChapter": "Para este capítulo largo, elige un versículo para preguntar.",
+    "gathered": "Tus reflexiones, reunidas aquí.",
+    "pages": "Tus páginas",
+    "private": "Privado"
   },
   "ru": {
     "wholeChapter": "Вся глава",
@@ -125,6 +134,9 @@
     "chapterTheology": "Выберите стих этой главы, чтобы открыть богословские заметки с указанием источников.",
     "chapterContext": "Исторический контекст",
     "noSelection": "Выберите стих ниже, чтобы открыть его изучение.",
-    "longChapter": "Для этой длинной главы выберите стих, о котором хотите спросить."
+    "longChapter": "Для этой длинной главы выберите стих, о котором хотите спросить.",
+    "gathered": "Ваши размышления в одном месте.",
+    "pages": "Ваши страницы",
+    "private": "Личное"
   }
 }
