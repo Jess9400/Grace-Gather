@@ -1,4 +1,7 @@
 import { membershipPresentation } from "../lib/membership-presentation";
+import { journalLimitNotice } from "../lib/journal-allowance";
+import JournalLimitNotice from "./JournalLimitNotice";
+import { router } from "expo-router";
 import BrandMark from "./BrandMark";
 import {
   useCallback,
@@ -145,6 +148,7 @@ export default function ProPaywall() {
     billingEnabled,
   );
   const paid = view.paid;
+  const journalNotice = journalLimitNotice(reason, member, profile.language);
   async function purchase(restore = false) {
     if (busy) return;
     setBusy(true);
@@ -198,13 +202,13 @@ export default function ProPaywall() {
               <BrandMark size={32} />
               <Text style={s.eyebrow}>GRACE &amp; GATHER · PRO</Text>
             </View>
-            <Text style={s.title} accessibilityRole="header">
+            {!journalNotice && <Text style={s.title} accessibilityRole="header">
               {!billingEnabled
                 ? c.membership
                 : (limit ?? (reason === "membership" ? c.membership : c.title))}
-            </Text>
+            </Text>}
             {!paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
-            {billingEnabled && limit && reset && (
+            {billingEnabled && limit && reset && !journalNotice && (
               <Text style={s.description}>
                 {c.reset.replace(
                   "{date}",
@@ -220,6 +224,15 @@ export default function ProPaywall() {
             )}
             {!billingEnabled ? (
               <Text style={s.description}>{c.preparing}</Text>
+            ) : view.paused && journalNotice && member ? (
+              <JournalLimitNotice
+                reason={reason}
+                member={member}
+                language={profile.language}
+                onClose={closeUpgrade}
+                onWrite={() => { closeUpgrade(); router.navigate("/diary"); }}
+                onJournal={() => { closeUpgrade(); router.navigate("/library"); }}
+              />
             ) : view.paused ? (
               <Pressable
                 accessibilityRole="button"

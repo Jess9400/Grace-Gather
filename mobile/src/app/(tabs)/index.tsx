@@ -340,8 +340,9 @@ export default function Home() {
   // person is back in the church (never during the doors or the tour).
   useEffect(() => {
     if (!focused || entrance || touring) return;
-    const wait = setTimeout(() => void offerOnHome().catch(() => {}), 1500);
-    return () => clearTimeout(wait);
+    let active = true;
+    const wait = setTimeout(() => void offerOnHome(() => active).catch(() => {}), 1500);
+    return () => { active = false; clearTimeout(wait); };
   }, [focused, entrance, touring]);
   useEffect(() => {
     if (entrance || !focused || dismissed || tour || eastern) return;

@@ -20,7 +20,7 @@ export async function noteFirstEntry(entry: { safety?: unknown; themeId?: string
 }
 
 /** Called when Home is on screen; opens the sheet at most once, ever. */
-export async function offerOnHome() {
+export async function offerOnHome(isStillHome: () => boolean = () => true) {
   if (!proBillingUIEnabled() || (await getItem(KEY)) !== "pending") return;
   await setItem(KEY, "shown");
   try {
@@ -29,5 +29,7 @@ export async function offerOnHome() {
   } catch {
     return;
   }
-  showUpgrade("first_entry");
+  // A membership lookup can resolve after someone has moved to Bible reading.
+  // Never let a Home promotion interrupt another screen.
+  if (isStillHome()) showUpgrade("first_entry");
 }

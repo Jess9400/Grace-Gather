@@ -43,6 +43,9 @@ import { useSignedIn } from "../lib/account";
 import JournalActionButton from "./JournalActionButton";
 import JournalAIPermissionDialog from "./JournalAIPermissionDialog";
 import SafetyFooter from "./SafetyFooter";
+import { useJournalAllowance } from "../lib/use-journal-allowance";
+import { journalAllowance } from "../lib/journal-allowance";
+import allowanceCopy from "../lib/journal-allowance-copy.json";
 export default function JournalConversation({
   entry,
   initialAction,
@@ -80,6 +83,9 @@ export default function JournalConversation({
   const enabled = profile.journalAIConsentVersion === AI_CONSENT_VERSION;
   // Replies need an account; say so before someone types, not after.
   const signedIn = useSignedIn();
+  const member = useJournalAllowance(signedIn, `${entry.id}:${messages.length}`);
+  const allowance = journalAllowance(member, lang);
+  const resumeCopy = allowanceCopy[lang];
   const needsEmail = !!backend && enabled && signedIn === false;
   const full = messages.length >= JOURNAL_MESSAGE_LIMIT;
   const { older, recent } = partitionJournalMessages(messages);
@@ -437,6 +443,10 @@ export default function JournalConversation({
           <Text accessibilityRole="header" style={s.feedbackTitle}>
             {chatCopy(lang, "helped").toLocaleUpperCase(lang)}
           </Text>
+          {allowance && <Text style={s.allowance}>{allowance.summary}</Text>}
+          {allowance?.followups === 0 && member && <Text style={s.allowance}>
+            {resumeCopy.resumeAfter.replace("{date}", new Date(member.resetsAt).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" }))}
+          </Text>}
           <View style={s.feedbackChoices}>
             <Pressable
               accessibilityRole="button"
@@ -471,7 +481,7 @@ export default function JournalConversation({
                 <ActivityIndicator size="small" color={colors.goldInk} />
               )}
               <Text style={s.feedbackChoiceText}>
-                {chatCopy(lang, "continueAfter")}
+                {messages.length > 0 ? resumeCopy.resume : chatCopy(lang, "continueAfter")}
               </Text>
             </Pressable>
           </View>
@@ -484,6 +494,7 @@ export default function JournalConversation({
 }
 
 const s = StyleSheet.create({
+  allowance: { color: colors.muted, fontSize: 12, lineHeight: 19, textAlign: "center", maxWidth: "100%" },
   feedback: {
     alignItems: "center",
     gap: 10,

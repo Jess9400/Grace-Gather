@@ -347,3 +347,27 @@ entitlements can be inspected, but live quota rejection is not yet exercised.
   Settings. Returning from Settings refreshes the status. No permission prompt
   is triggered merely by opening the page.
 - Study tools has space above its card and shares the list's icon/text alignment.
+
+## Journal allowance notices and returning to saved conversations — 2 December
+
+- Jessica confirmed that the Free/Pro gates worked in the controlled test.
+  Allowances remain Free: one guided entry and one follow-up per day; Pro:
+  three guided entries and three follow-ups total per day across all entries.
+- Pro daily notices show the two remaining counts independently. With two or
+  one entries left and no follow-ups, offer Write another entry; with no entries
+  but replies left, offer Open a saved entry. Only when both counts are zero
+  should the final daily notice appear. Verify the local reset date/time.
+- Free members retain their existing reset-time notice and the choice to come
+  back after reset or upgrade. Ask AI's monthly limit remains separate.
+- Open a saved entry with previous messages: Continue this conversation keeps
+  its messages and context. While replies are exhausted, show when they return.
+  Reopen the entry the next day or foreground the app after local midnight;
+  allowance should refresh without sending a message automatically.
+- Leave Home for free Bible Study before its delayed introductory offer
+  finishes loading: no offer should appear over the reader. Pro entry points
+  and protected tools retain their closeable upgrade card.
+- Validation: 360 mobile tests, TypeScript, Expo lint and web export pass.
+  Rendered the actual notice component at phone-card widths and inspected the
+  two-entry, one-entry and both-exhausted states. This does not replace the
+  next physical iPhone check. No backend or allowance-rule change is required;
+  no new native build was started.
