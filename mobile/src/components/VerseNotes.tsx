@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { requireProAction } from "../lib/membership";
 import { StudyAction as Button } from "./StudyControls";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
@@ -65,6 +66,7 @@ function NoteEditor({
   const [preview, setPreview] = useState(false);
   const [timestamp, setTimestamp] = useState("");
   const [createdAt, setCreatedAt] = useState("");
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [selection, setSelection] = useState({ start: 0, end: 0 });
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const selectedRange = useRef({ start: 0, end: 0 });
@@ -135,20 +137,40 @@ function NoteEditor({
     <LetterSurface>
       <View style={s.page}>
         <View style={s.heading}>
-          <Text style={s.reference}>{reference}</Text>
-          <Text style={s.caption}>{c.notes}</Text>
+          <View style={{ flex: 1, gap: 5 }}>
+            <Text style={s.eyebrow}>{c.notes}</Text>
+            <Text style={s.reference}>{reference}</Text>
+            {!!(createdAt || timestamp) && (
+              <Text style={s.caption}>
+                {timestamp && timestamp !== createdAt ? n.updated : n.created} ·{" "}
+                {noteTimestamp(timestamp || createdAt, language)}
+              </Text>
+            )}
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={n.private}
+            accessibilityState={{ expanded: privacyOpen }}
+            onPress={() => setPrivacyOpen(!privacyOpen)}
+            style={s.privacy}
+          >
+            <Ionicons
+              name="lock-closed-outline"
+              size={17}
+              color={letter.muted}
+            />
+          </Pressable>
         </View>
-        {!!createdAt && (
-          <Text style={s.caption}>
-            {n.created} · {noteTimestamp(createdAt, language)}
-          </Text>
+        {privacyOpen && (
+          <View style={{ gap: 5 }}>
+            <Body small>{c.privateNotice}</Body>
+            {!!createdAt && timestamp !== createdAt && (
+              <Text style={s.caption}>
+                {n.created} · {noteTimestamp(createdAt, language)}
+              </Text>
+            )}
+          </View>
         )}
-        {!!timestamp && timestamp !== createdAt && (
-          <Text style={s.caption}>
-            {n.updated} · {noteTimestamp(timestamp, language)}
-          </Text>
-        )}
-        <Body small>{c.privateNotice}</Body>
         {!ready && !error && <ActivityIndicator color={letter.gold} />}
         {ready && (
           <>
@@ -327,7 +349,19 @@ function NoteEditor({
   );
 }
 const s = StyleSheet.create({
-  heading: { gap: 4 },
+  heading: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  eyebrow: {
+    color: letter.muted,
+    fontSize: 11,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  privacy: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   reference: { color: letter.ink, fontSize: 19, fontWeight: "600" },
   caption: { color: letter.muted, fontSize: 13, lineHeight: 20 },
   toolbar: {

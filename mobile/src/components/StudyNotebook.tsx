@@ -2,7 +2,7 @@ import { eligibleNotePartners } from "../lib/reading-connections";
 import { Ionicons } from "@expo/vector-icons";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import { StudyAction as Button, StudyHeader } from "./StudyControls";
-import { useCallback, useEffect, useState, useRef } from "react";
+import { Fragment, useCallback, useEffect, useState, useRef } from "react";
 import {
   Modal,
   View,
@@ -13,8 +13,7 @@ import {
   StyleSheet,
   type ScrollViewInstance,
 } from "react-native";
-import { Body, colors } from "./quiet-ui";
-import { NoteBox } from "./NoteBox";
+import { Body, colors, LetterSurface, letter, serif } from "./quiet-ui";
 import VerseNotes from "./VerseNotes";
 import type { Language } from "../lib/content";
 import { useCommunity } from "../lib/discussion-state";
@@ -85,6 +84,7 @@ function Notebook({
   const [exportError, setExportError] = useState(false);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [rows, setRows] = useState<NotebookNote[]>([]);
   const [selected, setSelected] = useState<NotebookNote | null>(null);
   const [busy, setBusy] = useState(true);
@@ -233,269 +233,388 @@ function Notebook({
       setExportBusy(false);
     }
   }
+  const overview = !shareNote && !selected;
+  const Surface = overview ? LetterSurface : Fragment;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardLift>
         <View style={s.shade}>
-          <View style={s.sheet}>
-            <StudyHeader
-              title={shareNote ? c.shareWithFriend : c.myNotes}
-              closeLabel={p.close}
-              onClose={onClose}
-            />
-            <SheetScroll
-              ref={scroll}
-              contentContainerStyle={s.content}
-              keyboardShouldPersistTaps="handled"
-            >
-              {shareNote ? (
-                <>
-                  <Button
-                    secondary
-                    icon="chevron-back"
-                    title={c.back}
-                    onPress={() => choose(null)}
-                  />
-                  <Text style={s.reference}>{shareNote.reference}</Text>
-                  <Text style={s.text} numberOfLines={4}>
-                    {shareNote.body}
-                  </Text>
-                  <Body small>{c.shareChoose}</Body>
-                  {sharing && <ActivityIndicator color={colors.goldInk} />}
-                  {partners?.map((invite) => (
-                    <Pressable
-                      key={invite.id}
-                      accessibilityRole="button"
-                      disabled={sharing}
-                      onPress={() => void share(shareNote, invite)}
-                      style={s.partner}
-                    >
-                      <Ionicons
-                        name="person-outline"
-                        size={20}
-                        color={colors.goldInk}
-                      />
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={s.partnerName}>
-                          {invite.group
-                            ? invite.name
-                              ? `${c.readingGroup} · ${invite.name}`
-                              : c.readingGroup
-                            : invite.name}
-                        </Text>
-                        <Text style={s.small}>{p.planTitles[invite.plan]}</Text>
-                      </View>
-                      <Text style={s.gold}>{c.share}</Text>
-                    </Pressable>
-                  ))}
-                  {partners?.length === 0 && (
-                    <>
-                      <Body small>{c.shareNoPartners}</Body>
-                      {onReadWithFriend && (
-                        <Button
-                          secondary
-                          title={c.readingTogether}
-                          onPress={onReadWithFriend}
-                        />
-                      )}
-                    </>
-                  )}
-                  {shareError && (
-                    <>
-                      <Body small>{c.loadError}</Body>
-                      <Button
-                        secondary
-                        title={c.tryAgain}
-                        onPress={() => openShare(shareNote)}
-                      />
-                    </>
-                  )}
-                </>
-              ) : selected ? (
-                <>
-                  <Button
-                    secondary
-                    title={c.back}
-                    onPress={() => choose(null)}
-                  />
-                  <VerseNotes
-                    verse={selected.verse}
-                    reference={selected.reference}
-                    language={language}
-                    kind={selected.kind}
-                    contextId={selected.context_id}
-                    onSaved={() => void load(offset)}
-                  />
-                  <Button
-                    secondary
-                    icon="share-outline"
-                    title={c.shareWithFriend}
-                    onPress={() => openShare(selected)}
-                  />
-                  <Button
-                    secondary
-                    title={p.readPassage}
-                    onPress={() => onOpenVerse(selected.verse)}
-                  />
-                </>
-              ) : (
-                <>
-                  <View style={s.searchBox}>
-                    <Ionicons
-                      name="search-outline"
-                      size={19}
-                      color={colors.muted}
-                    />
-                    <TextInput
-                      accessibilityLabel={c.searchNotes}
-                      placeholder={c.searchNotes}
-                      placeholderTextColor={colors.muted}
-                      value={search}
-                      onChangeText={setSearch}
-                      onSubmitEditing={submitSearch}
-                      returnKeyType="search"
-                      style={s.input}
-                    />
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={c.search}
-                      onPress={submitSearch}
-                      style={s.searchAction}
-                    >
-                      <Ionicons
-                        name="arrow-forward"
-                        size={19}
-                        color={colors.goldInk}
-                      />
-                    </Pressable>
+          <Surface>
+            <View style={[s.sheet, overview && s.paperSheet]}>
+              {overview && <View pointerEvents="none" style={s.spine} />}
+              {overview ? (
+                <View style={s.paperHeader}>
+                  <View style={{ flex: 1, gap: 6 }}>
+                    <Text accessibilityRole="header" style={s.paperTitle}>
+                      {c.myNotes}
+                    </Text>
+                    <Text style={s.paperSubtitle}>{nc.gathered}</Text>
                   </View>
-                  <View style={s.exportRow}>
-                    <Text style={s.small}>{nc.personal}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={p.close}
+                    onPress={onClose}
+                    style={s.searchAction}
+                  >
+                    <Ionicons name="close" size={22} color={letter.ink} />
+                  </Pressable>
+                </View>
+              ) : (
+                <StudyHeader
+                  title={shareNote ? c.shareWithFriend : c.myNotes}
+                  closeLabel={p.close}
+                  onClose={onClose}
+                />
+              )}
+              <SheetScroll
+                ref={scroll}
+                contentContainerStyle={[s.content, overview && s.paperContent]}
+                keyboardShouldPersistTaps="handled"
+              >
+                {shareNote ? (
+                  <>
                     <Button
                       secondary
-                      icon="download-outline"
-                      title={nc.export}
-                      loading={exportBusy}
-                      onPress={() => void prepareExport()}
+                      icon="chevron-back"
+                      title={c.back}
+                      onPress={() => choose(null)}
                     />
-                  </View>
-                  {!!exportHTML && (
-                    <View style={{ gap: 8 }}>
-                      <Body small>{nc.exportReady}</Body>
-                      <Button
-                        secondary
-                        title={nc.savePDF}
-                        onPress={() => {
-                          void printJournal(exportHTML).catch(() =>
-                            setExportError(true),
-                          );
-                        }}
-                      />
-                    </View>
-                  )}
-                  {exportError && <Body small>{nc.exportError}</Body>}
-                  {rows.map((note) => (
-                    <NoteBox
-                      key={
-                        note.id ??
-                        `${note.kind}:${note.context_id}:${note.verse}`
-                      }
-                      style={s.noteBox}
-                    >
+                    <Text style={s.reference}>{shareNote.reference}</Text>
+                    <Text style={s.text} numberOfLines={4}>
+                      {shareNote.body}
+                    </Text>
+                    <Body small>{c.shareChoose}</Body>
+                    {sharing && <ActivityIndicator color={colors.goldInk} />}
+                    {partners?.map((invite) => (
+                      <Pressable
+                        key={invite.id}
+                        accessibilityRole="button"
+                        disabled={sharing}
+                        onPress={() => void share(shareNote, invite)}
+                        style={s.partner}
+                      >
+                        <Ionicons
+                          name="person-outline"
+                          size={20}
+                          color={colors.goldInk}
+                        />
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <Text style={s.partnerName}>
+                            {invite.group
+                              ? invite.name
+                                ? `${c.readingGroup} · ${invite.name}`
+                                : c.readingGroup
+                              : invite.name}
+                          </Text>
+                          <Text style={s.small}>
+                            {p.planTitles[invite.plan]}
+                          </Text>
+                        </View>
+                        <Text style={s.gold}>{c.share}</Text>
+                      </Pressable>
+                    ))}
+                    {partners?.length === 0 && (
+                      <>
+                        <Body small>{c.shareNoPartners}</Body>
+                        {onReadWithFriend && (
+                          <Button
+                            secondary
+                            title={c.readingTogether}
+                            onPress={onReadWithFriend}
+                          />
+                        )}
+                      </>
+                    )}
+                    {shareError && (
+                      <>
+                        <Body small>{c.loadError}</Body>
+                        <Button
+                          secondary
+                          title={c.tryAgain}
+                          onPress={() => openShare(shareNote)}
+                        />
+                      </>
+                    )}
+                  </>
+                ) : selected ? (
+                  <>
+                    <Button
+                      secondary
+                      title={c.back}
+                      onPress={() => choose(null)}
+                    />
+                    <VerseNotes
+                      verse={selected.verse}
+                      reference={selected.reference}
+                      language={language}
+                      kind={selected.kind}
+                      contextId={selected.context_id}
+                      onSaved={() => void load(offset)}
+                    />
+                    <Button
+                      secondary
+                      icon="share-outline"
+                      title={c.shareWithFriend}
+                      onPress={() => openShare(selected)}
+                    />
+                    <Button
+                      secondary
+                      title={p.readPassage}
+                      onPress={() => onOpenVerse(selected.verse)}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <View style={s.paperTools}>
                       <Pressable
                         accessibilityRole="button"
-                        style={s.note}
-                        onPress={() => choose(note)}
+                        accessibilityLabel={nc.private}
+                        accessibilityState={{ expanded: privacyOpen }}
+                        onPress={() => setPrivacyOpen(!privacyOpen)}
+                        style={s.privacyAction}
                       >
-                        <Text style={s.reference} numberOfLines={2}>
-                          {note.reference}
-                        </Text>
-                        {note.kind !== "personal" && note.kind && (
-                          <Text style={s.tag}>
-                            {note.kind === "devotional"
-                              ? nc.devotional
-                              : `${nc.plan} · ${context(note)}`}
-                          </Text>
+                        <Ionicons
+                          name="lock-closed-outline"
+                          size={14}
+                          color={letter.muted}
+                        />
+                        <Text style={s.paperSmall}>{nc.private}</Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={nc.export}
+                        accessibilityState={{ disabled: exportBusy }}
+                        disabled={exportBusy}
+                        onPress={() => void prepareExport()}
+                        style={s.searchAction}
+                      >
+                        {exportBusy ? (
+                          <ActivityIndicator color={letter.gold} />
+                        ) : (
+                          <Ionicons
+                            name="download-outline"
+                            size={21}
+                            color={letter.gold}
+                          />
                         )}
-                        <FormattedNote
-                          style={s.text}
-                          numberOfLines={3}
-                          body={note.body}
-                          formatting={note.formatting}
+                      </Pressable>
+                    </View>
+                    {privacyOpen && <Body small>{c.privateNotice}</Body>}
+                    <View style={s.searchBox}>
+                      <Ionicons
+                        name="search-outline"
+                        size={19}
+                        color={letter.muted}
+                      />
+                      <TextInput
+                        accessibilityLabel={c.searchNotes}
+                        placeholder={c.searchNotes}
+                        placeholderTextColor={letter.muted}
+                        value={search}
+                        onChangeText={setSearch}
+                        onSubmitEditing={submitSearch}
+                        returnKeyType="search"
+                        style={s.input}
+                      />
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={c.search}
+                        onPress={submitSearch}
+                        style={s.searchAction}
+                      >
+                        <Ionicons
+                          name="arrow-forward"
+                          size={19}
+                          color={colors.goldInk}
                         />
                       </Pressable>
-                      <View style={s.noteFooter}>
-                        <Text style={[s.small, { flex: 1 }]} numberOfLines={1}>
-                          {note.updated_at
-                            ? noteTimestamp(note.updated_at, language)
-                            : ""}
-                        </Text>
+                    </View>
+                    <Text style={s.pagesLabel}>{nc.pages}</Text>
+                    {!!exportHTML && (
+                      <View style={{ gap: 8 }}>
+                        <Body small>{nc.exportReady}</Body>
+                        <Button
+                          secondary
+                          title={nc.savePDF}
+                          onPress={() => {
+                            void printJournal(exportHTML).catch(() =>
+                              setExportError(true),
+                            );
+                          }}
+                        />
+                      </View>
+                    )}
+                    {exportError && <Body small>{nc.exportError}</Body>}
+                    {rows.map((note) => (
+                      <View
+                        key={
+                          note.id ??
+                          `${note.kind}:${note.context_id}:${note.verse}`
+                        }
+                        style={s.noteBox}
+                      >
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
-                          onPress={() => openShare(note)}
-                          style={s.shareIcon}
+                          style={s.note}
+                          onPress={() => choose(note)}
                         >
-                          <Ionicons
-                            name="share-outline"
-                            size={20}
-                            color={colors.goldInk}
+                          <View style={s.refLine}>
+                            <Text style={s.paperReference} numberOfLines={2}>
+                              {note.reference}
+                            </Text>
+                            <Text style={s.paperDate}>
+                              {noteTimestamp(note.updated_at, language)}
+                            </Text>
+                          </View>
+                          {note.kind !== "personal" && note.kind && (
+                            <Text style={s.tag}>
+                              {note.kind === "devotional"
+                                ? nc.devotional
+                                : `${nc.plan} · ${context(note)}`}
+                            </Text>
+                          )}
+                          <FormattedNote
+                            style={s.paperText}
+                            numberOfLines={3}
+                            body={note.body}
+                            formatting={note.formatting}
                           />
                         </Pressable>
+                        <View style={s.noteFooter}>
+                          <View style={{ flex: 1 }} />
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
+                            onPress={() => openShare(note)}
+                            style={s.shareIcon}
+                          >
+                            <Ionicons
+                              name="share-outline"
+                              size={20}
+                              color={letter.gold}
+                            />
+                          </Pressable>
+                        </View>
                       </View>
-                    </NoteBox>
-                  ))}
-                  {!busy && !error && !rows.length && (
-                    <Body>{c.emptyNotes}</Body>
-                  )}
-                  {(offset > 0 || more) && (
-                    <View style={s.exportRow}>
-                      <Button
-                        secondary
-                        title={nc.previous}
-                        disabled={busy || offset === 0}
-                        onPress={() => void load(Math.max(0, offset - PAGE))}
-                      />
-                      <Text style={s.small}>
-                        {nc.page} {Math.floor(offset / PAGE) + 1}
-                      </Text>
-                      <Button
-                        secondary
-                        title={nc.next}
-                        disabled={busy || !more}
-                        onPress={() => void load(offset + PAGE)}
-                      />
-                    </View>
-                  )}
-                </>
-              )}
-              {busy && <ActivityIndicator color={colors.goldInk} />}
-              {error && (
-                <>
-                  <Body>{c.loadError}</Body>
-                  <Button
-                    secondary
-                    title={c.tryAgain}
-                    onPress={() => void load()}
-                  />
-                </>
-              )}
-            </SheetScroll>
-          </View>
+                    ))}
+                    {!busy && !error && !rows.length && (
+                      <Body>{c.emptyNotes}</Body>
+                    )}
+                    {(offset > 0 || more) && (
+                      <View style={s.exportRow}>
+                        <Button
+                          secondary
+                          title={nc.previous}
+                          disabled={busy || offset === 0}
+                          onPress={() => void load(Math.max(0, offset - PAGE))}
+                        />
+                        <Text style={s.paperSmall}>
+                          {nc.page} {Math.floor(offset / PAGE) + 1}
+                        </Text>
+                        <Button
+                          secondary
+                          title={nc.next}
+                          disabled={busy || !more}
+                          onPress={() => void load(offset + PAGE)}
+                        />
+                      </View>
+                    )}
+                  </>
+                )}
+                {busy && <ActivityIndicator color={colors.goldInk} />}
+                {error && (
+                  <>
+                    <Body>{c.loadError}</Body>
+                    <Button
+                      secondary
+                      title={c.tryAgain}
+                      onPress={() => void load()}
+                    />
+                  </>
+                )}
+              </SheetScroll>
+            </View>
+          </Surface>
         </View>
       </KeyboardLift>
     </Modal>
   );
 }
 const s = StyleSheet.create({
+  paperSheet: {
+    backgroundColor: letter.paper,
+    borderRadius: 22,
+    borderLeftWidth: 5,
+    borderLeftColor: "#80664B",
+    paddingLeft: 26,
+    boxShadow: "0 12px 40px #0004",
+  },
+  spine: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 14,
+    width: 1,
+    backgroundColor: letter.line,
+  },
+  paperHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    paddingVertical: 8,
+  },
+  paperTitle: {
+    fontFamily: serif,
+    color: letter.ink,
+    fontSize: 29,
+    lineHeight: 35,
+  },
+  paperSubtitle: { color: letter.muted, fontSize: 13, lineHeight: 20 },
+  paperContent: { gap: 12 },
+  paperTools: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  privacyAction: {
+    flexDirection: "row",
+    gap: 6,
+    alignItems: "center",
+    minHeight: 44,
+    paddingRight: 12,
+  },
+  paperSmall: { color: letter.muted, fontSize: 12, lineHeight: 18 },
+  pagesLabel: {
+    color: letter.ink,
+    fontSize: 15,
+    fontWeight: "600",
+    paddingTop: 10,
+  },
+  refLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    gap: 6,
+  },
+  paperReference: {
+    color: letter.gold,
+    fontSize: 15,
+    fontWeight: "600",
+    flexShrink: 1,
+  },
+  paperDate: { color: letter.muted, fontSize: 11, lineHeight: 17 },
+  paperText: {
+    color: letter.ink,
+    fontFamily: serif,
+    fontSize: 18,
+    lineHeight: 27,
+  },
   tag: {
     alignSelf: "flex-start",
-    color: colors.muted,
-    backgroundColor: colors.paper,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-    fontSize: 12,
+    color: letter.muted,
+    fontSize: 11,
+    lineHeight: 17,
   },
   exportRow: {
     flexDirection: "row",
@@ -520,12 +639,19 @@ const s = StyleSheet.create({
     padding: 20,
   },
   content: { paddingVertical: 12, gap: 16 },
-  noteBox: { paddingBottom: 6, gap: 6 },
+  noteBox: {
+    paddingTop: 14,
+    paddingBottom: 4,
+    borderBottomWidth: 1,
+    borderColor: letter.line,
+    gap: 2,
+  },
   noteFooter: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    minHeight: 44,
+    minHeight: 32,
+    marginTop: -6,
   },
   shareIcon: {
     width: 44,
@@ -538,9 +664,9 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    paddingLeft: 14,
-    backgroundColor: colors.white,
-    borderRadius: 14,
+    paddingLeft: 2,
+    borderBottomWidth: 1,
+    borderColor: letter.line,
   },
   searchAction: {
     width: 44,
@@ -552,27 +678,14 @@ const s = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     paddingVertical: 14,
-    color: colors.ink,
-    fontSize: 16,
+    color: letter.ink,
+    fontSize: 15,
   },
-  chips: { gap: 8, paddingVertical: 2 },
-  chip: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    justifyContent: "center",
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  chipOn: { backgroundColor: colors.green, borderColor: colors.green },
-  chipText: { color: colors.ink, fontSize: 14 },
-  chipTextOn: { color: colors.paper, fontWeight: "600" },
   note: { gap: 8 },
   reference: { flex: 1, color: colors.goldInk, fontSize: 15 },
   small: { color: colors.muted, fontSize: 13 },
   text: { color: colors.ink, fontSize: 17, lineHeight: 25 },
   gold: { color: colors.goldInk, fontSize: 15 },
-  partners: { gap: 10 },
   partner: {
     flexDirection: "row",
     alignItems: "center",
