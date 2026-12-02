@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, Text, View, TextInput } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  Text,
+  View,
+  TextInput,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Body, colors } from "./quiet-ui";
@@ -24,6 +30,7 @@ export default function SharedNoteThread({
   onUnshare,
   initiallyExpanded = false,
   detail,
+  context,
 }: {
   note: SharedStudyNote;
   invitation: string;
@@ -33,6 +40,7 @@ export default function SharedNoteThread({
   initiallyExpanded?: boolean;
   /** Shown under the author, e.g. "Psalms 46 · Shared with Jay". */
   detail?: string;
+  context?: string;
 }) {
   const c = collaborationCopy(language);
   const [rows, setRows] = useState<StudyComment[]>([]),
@@ -94,11 +102,14 @@ export default function SharedNoteThread({
       setBusy(false);
     }
   }
-  // The note is one box: who wrote it, the note, then its comment count.
-  // Comments follow underneath as smaller bubbles, so each starts clearly.
+  // One card owns the note, its replies and composer so a conversation never
+  // appears detached from the passage that started it.
   return (
     <View style={{ gap: 12 }}>
       <NoteBox>
+        {!!context && (
+          <Text style={{ color: colors.muted, fontSize: 13 }}>{context}</Text>
+        )}
         <NoteAuthor
           name={note.mine ? c.you : note.name}
           detail={detail ?? note.reference}
@@ -167,143 +178,186 @@ export default function SharedNoteThread({
             </Pressable>
           )}
         </View>
-      </NoteBox>
-      {expanded && (
-        <>
-          {rows.map((row) => (
-            <View
-              key={row.id}
-              style={{ flexDirection: "row", gap: 10, paddingLeft: 14 }}
-            >
+        {expanded && (
+          <View
+            style={{
+              gap: 12,
+              borderTopWidth: 1,
+              borderColor: colors.line,
+              paddingTop: 12,
+            }}
+          >
+            {rows.map((row) => (
               <View
+                key={row.id}
                 style={{
-                  flex: 1,
-                  gap: 6,
-                  padding: 12,
-                  borderRadius: 14,
-                  borderTopLeftRadius: 4,
-                  backgroundColor: colors.pale,
+                  flexDirection: "row",
+                  gap: 10,
+                  paddingLeft: 12,
+                  borderLeftWidth: 2,
+                  borderLeftColor: colors.line,
                 }}
               >
                 <View
                   style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 8,
+                    flex: 1,
+                    gap: 6,
+                    padding: 12,
+                    borderRadius: 14,
+                    borderTopLeftRadius: 4,
+                    backgroundColor: colors.pale,
                   }}
                 >
-                  <View style={{ flex: 1 }}>
-                    <NoteAuthor small name={row.mine ? c.you : row.name} />
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 8,
+                    }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <NoteAuthor small name={row.mine ? c.you : row.name} />
+                    </View>
+                    {row.mine && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={c.deleteComment}
+                        disabled={busy}
+                        onPress={() => {
+                          setBusy(true);
+                          void studyNotebook("delete_comment", {
+                            invitation,
+                            note: note.id,
+                            comment: row.id,
+                          })
+                            .then(() => load())
+                            .catch(() => setError(true))
+                            .finally(() => setBusy(false));
+                        }}
+                        style={{
+                          width: 36,
+                          height: 36,
+                          margin: -6,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Ionicons
+                          name="trash-outline"
+                          size={17}
+                          color={colors.muted}
+                        />
+                      </Pressable>
+                    )}
                   </View>
-                  {row.mine && (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={c.deleteComment}
-                      disabled={busy}
-                      onPress={() => {
-                        setBusy(true);
-                        void studyNotebook("delete_comment", {
-                          invitation,
-                          note: note.id,
-                          comment: row.id,
-                        })
-                          .then(() => load())
-                          .catch(() => setError(true))
-                          .finally(() => setBusy(false));
-                      }}
-                      style={{
-                        width: 36,
-                        height: 36,
-                        margin: -6,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <Ionicons
-                        name="trash-outline"
-                        size={17}
-                        color={colors.muted}
-                      />
-                    </Pressable>
-                  )}
+                  <Text
+                    style={{ color: colors.ink, fontSize: 16, lineHeight: 23 }}
+                  >
+                    {row.body}
+                  </Text>
                 </View>
-                <Text
-                  style={{ color: colors.ink, fontSize: 16, lineHeight: 23 }}
-                >
-                  {row.body}
-                </Text>
               </View>
+            ))}
+            {!rows.length && !error && <Body small>{c.empty}</Body>}
+            {more && (
+              <StudyAction
+                secondary
+                title="…"
+                onPress={() =>
+                  void load(rows.length).catch(() => setError(true))
+                }
+              />
+            )}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-end",
+                gap: 8,
+                backgroundColor: colors.pale,
+                borderRadius: 14,
+                padding: 6,
+              }}
+            >
+              <TextInput
+                multiline
+                value={body}
+                onChangeText={setBody}
+                maxLength={4000}
+                placeholder={c.comment}
+                accessibilityLabel={c.comment}
+                placeholderTextColor={colors.muted}
+                editable={!busy}
+                style={{
+                  color: colors.ink,
+                  padding: 12,
+                  flex: 1,
+                  minWidth: 0,
+                  minHeight: 44,
+                  maxHeight: 160,
+                  fontSize: 16,
+                  textAlignVertical: "top",
+                }}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={c.send}
+                accessibilityState={{ disabled: !body.trim() || busy }}
+                disabled={!body.trim() || busy}
+                onPress={() => void comment()}
+                style={({ pressed }) => ({
+                  width: 44,
+                  height: 44,
+                  borderRadius: 22,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: colors.green,
+                  opacity: !body.trim() || busy ? 0.4 : pressed ? 0.7 : 1,
+                })}
+              >
+                {busy ? (
+                  <ActivityIndicator color={colors.paper} />
+                ) : (
+                  <Ionicons name="arrow-up" size={22} color={colors.paper} />
+                )}
+              </Pressable>
             </View>
-          ))}
-          {!rows.length && !error && <Body small>{c.empty}</Body>}
-          {more && (
+            {error && <Body small>{c.error}</Body>}
+          </View>
+        )}
+        {note.mine && menu && (
+          <View style={{ gap: 8 }}>
             <StudyAction
               secondary
-              title="…"
-              onPress={() => void load(rows.length).catch(() => setError(true))}
+              title={c.public}
+              onPress={() => setPublish(!publish)}
             />
-          )}
-          <TextInput
-            multiline
-            value={body}
-            onChangeText={setBody}
-            maxLength={4000}
-            placeholder={c.comment}
-            accessibilityLabel={c.comment}
-            placeholderTextColor={colors.muted}
-            editable={!busy}
-            style={{
-              color: colors.ink,
-              padding: 12,
-              minHeight: 65,
-              maxHeight: 160,
-              fontSize: 16,
-              backgroundColor: colors.white,
-              borderRadius: 12,
-            }}
-          />
-          <StudyAction
-            title={c.send}
-            loading={busy}
-            disabled={!body.trim() || busy}
-            onPress={() => void comment()}
-          />
-          {error && <Body small>{c.error}</Body>}
-        </>
-      )}
-      {note.mine && menu && (
-        <View style={{ gap: 8 }}>
-          <StudyAction
-            secondary
-            title={c.public}
-            onPress={() => setPublish(!publish)}
-          />
-          {onUnshare && (
-            <StudyAction secondary title={c.leave} onPress={onUnshare} />
-          )}
-        </View>
-      )}
-      {publish && (
-        <>
-          <Body small>{c.publicNotice}</Body>
-          <StudyAction
-            title={c.public}
-            onPress={() => {
-              setStudyDiscussionTopic(note.reference);
-              setStudyDiscussionBody(note.body);
-              onPublic?.();
-              router.push({
-                pathname: "/friends",
-                params: {
-                  view: "discussions",
-                  compose: "1",
-                  verse: note.verse,
-                },
-              });
-            }}
-          />
-        </>
-      )}
+            {onUnshare && (
+              <StudyAction secondary title={c.leave} onPress={onUnshare} />
+            )}
+          </View>
+        )}
+        {publish && (
+          <>
+            <Body small>{c.publicNotice}</Body>
+            <StudyAction
+              title={c.public}
+              onPress={() => {
+                setStudyDiscussionTopic(note.reference);
+                setStudyDiscussionBody(note.body);
+                onPublic?.();
+                router.push({
+                  pathname: "/friends",
+                  params: {
+                    view: "discussions",
+                    compose: "1",
+                    verse: note.verse,
+                  },
+                });
+              }}
+            />
+          </>
+        )}
+      </NoteBox>
     </View>
   );
 }

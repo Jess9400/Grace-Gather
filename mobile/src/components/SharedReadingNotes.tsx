@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Text, View } from "react-native";
+import { ActivityIndicator, AppState, View } from "react-native";
 import { Body, colors } from "./quiet-ui";
 import { StudyAction } from "./StudyControls";
 import SharedNoteThread from "./SharedNoteThread";
@@ -18,13 +18,11 @@ export default function SharedReadingNotes({
   language,
   room,
   rooms,
-  onNotebook,
   onPublic,
 }: {
   language: Language;
   room: PlanInvite | null;
   rooms: PlanInvite[];
-  onNotebook: () => void;
   onPublic: () => void;
 }) {
   const w = workspace[language],
@@ -84,41 +82,25 @@ export default function SharedReadingNotes({
   }, [load]);
   return (
     <View style={{ gap: 16 }}>
-      <StudyAction
-        secondary
-        icon="share-outline"
-        title={w.shareNoteAction}
-        onPress={onNotebook}
-      />
       {rows.map((note) => (
         <View
           key={note.id}
           style={{
-            gap: 10,
-            paddingVertical: 16,
-            borderBottomWidth: 1,
-            borderColor: colors.line,
+            paddingVertical: 4,
           }}
         >
-          {!room && (
-            <Text style={{ color: colors.muted, fontSize: 13 }}>
-              {
-                p.planTitles[
-                  rooms.find((r) => r.id === note.invitation)?.plan ?? -1
-                ]
-              }{" "}
-              · {rooms.find((r) => r.id === note.invitation)?.name}
-            </Text>
-          )}
-          <Text style={{ color: colors.goldInk, fontSize: 14 }}>
-            {note.reference} · {note.name}
-          </Text>
-          <Body>{note.body}</Body>
           <SharedNoteThread
             key={`${note.invitation}:${note.id}`}
             note={note}
             invitation={note.invitation}
             language={language}
+            context={
+              !room
+                ? p.planTitles[
+                    rooms.find((r) => r.id === note.invitation)?.plan ?? -1
+                  ]
+                : undefined
+            }
             onPublic={onPublic}
             onUnshare={
               note.mine
