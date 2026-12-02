@@ -2,6 +2,7 @@ import { serve, identity, json } from '../_shared/http.ts';
 import { confessionService, ConfessionError } from '../_shared/confession-service.js';
 import { autoScreenConfession } from '../_shared/confession-auto-screen.js';
 import { transcribeConfession } from '../_shared/confession-audio-asr.ts';
+import { confessionAudioError, confessionAudioType } from '../_shared/confession-audio-upload.js';
 import { qwen, reserveAI } from '../_shared/qwen.ts';
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 const methods=['get','replyFor','list','reserved','mine','queue','reports','recent','recentReports','blocked','claim','insert','close','thank','remove','audit','report','block','moderate'];
@@ -18,7 +19,13 @@ serve(async req=>{
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>6*1024*1024){await reader.cancel();return json({error:'too_large'},413);}chunks.push(new Uint8Array(value).buffer);}
   const type=req.headers.get('content-type')||'';const body=new Response(new Blob(chunks),{headers:{'Content-Type':type}});
   let b:Record<string,any>,audio:File|null=null;
-  if(type.startsWith('multipart/form-data')){const f=await body.formData();b=JSON.parse(String(f.get('data')));const file=f.get('audio');if(!(file instanceof File)||file.size<20||file.size>5242880||!/^audio\/(mp4|webm|ogg|mpeg|wav)(;|$)/.test(file.type))return json({error:'invalid_audio'},400);audio=file;b.audioType=file.type.split(';')[0];}
+  if(type.startsWith('multipart/form-data')){
+   const f=await body.formData();b=JSON.parse(String(f.get('data')));const file=f.get('audio');
+   if(!(file instanceof File))return json({error:'invalid_audio'},400);
+   const error=confessionAudioError(file);if(error)return json({error},400);
+   b.audioType=confessionAudioType(file.type);
+   audio=new File([file],file.name,{type:b.audioType});
+  }
   else{if(size>16000)return json({error:'too_large'},413);b=await body.json();delete b.audioType;}
   const action=b.action;if(audio&&action!=='share')return json({error:'invalid'},400);if(typeof action!=='string')return json({error:'invalid'},400);
   const store=Object.fromEntries(methods.map(op=>[op,async(...a:unknown[])=>{const {data,error}=await service.rpc('confession_store',{op,a});if(error)throw error;return data;}]));

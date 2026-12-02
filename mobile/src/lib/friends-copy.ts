@@ -186,11 +186,12 @@ const words: Record<string, string[]> = {
     "Tu nombre público",
     "Ваше публичное имя",
   ],
-  "Share my friend link": [
-    "Compartilhar meu link de amizade",
-    "Compartir mi enlace de amistad",
-    "Поделиться ссылкой для друзей",
+  "Share my link": [
+    "Compartilhar meu link",
+    "Compartir mi enlace",
+    "Поделиться ссылкой",
   ],
+  "Friend request": ["Solicitação de amizade", "Solicitud de amistad", "Запрос в друзья"],
   "Make a new friend link (the old one stops working)": [
     "Criar um novo link (o antigo deixa de funcionar)",
     "Crear un enlace nuevo (el anterior deja de funcionar)",

@@ -1,0 +1,111 @@
+# iPhone regression checklist — 2 December 2026
+
+## What can be tested in installed build 18
+
+- Retry a 10-second and a 1-minute confession recording. Preview, share,
+  confirm it appears in My confessions/burdens, and check its real review
+  status. The M4A MIME compatibility fix is deployed as `confessions` v15.
+  This deployment preserves the existing shared helpers and authentication.
+- Test with Community AI allowed, then without it. A recording requiring
+  manual review must remain pending; no failure may be reported as success.
+- If a retry fails, retain the draft and record the time and error shown.
+  Do not repeatedly tap Share or disclose the private recording in a bug report.
+- Continue testing unaffected features: widget, gatherings, friend notifications
+  and reading groups. Build 18 will not acquire the pending interface changes.
+- Do not keep retrying the known written-journal/Membership crash. The native
+  allowance fix requires a replacement binary; Cloudflare cannot update it.
+
+## Required checks in the replacement build
+
+Use regular Free and Pro accounts, plus one admin comparison. An admin alone
+cannot verify allowance rendering because admins skip that code. The operator
+test cohort is separate from public enforcement, which remains off.
+
+### Journal, limits and navigation
+
+- [ ] Submit a written Free entry: save once, receive its verse, explanation
+      and action, and reopen it from My Journal without a crash.
+- [ ] Type and edit a long entry with the keyboard open. Scroll to the last
+      line; the finished-writing button must not cover the caret. Text sits
+      above the journal rules at normal and larger text sizes.
+- [ ] Did this help → Yes returns Home; No reveals chat. Check that the action
+      remains the primary visual action and the conversation stays available.
+- [ ] Free: 1 guided entry and 1 follow-up daily. Further use shows reset time
+      and upgrade choice; closing the card preserves saved writing.
+- [ ] Pro: 3 guided entries and 3 follow-ups total per day, not 3 per entry.
+      After exhausting replies with entries left, show the remaining entry
+      count and allow a new entry. Show the final daily pause only when both
+      pools are exhausted; do not pitch another subscription to paid members.
+- [ ] After the local-midnight reset, reopen an earlier conversation and
+      continue. Switching accounts must not retain the previous allowance.
+- [ ] Journal Home, back navigation, failed reply/retry and audio journal
+      recording/transcription retain writing and do not create duplicates.
+
+### Membership and study
+
+- [ ] Profile → Membership opens without a crash on both Free and Pro.
+- [ ] Manage subscription opens Apple's management screen; return to the app
+      and confirm access remains correct. Cancellation is managed by Apple.
+- [ ] TestFlight sandbox checkout, trial eligibility, restore, account switching
+      and expiry. Verify displayed store prices and renewal terms; do not use
+      the live App Store app for fake-money testing.
+- [ ] Free Bible opens without an unsolicited paywall. Pro entry/buttons may
+      offer upgrade; close the card and continue browsing the preview.
+- [ ] Protected tools and direct Theology links remain gated. On a slow
+      connection, Theology shows a loading sheet immediately. Back closes it;
+      a late request must not reopen the sheet or a paywall. Verify errors/retry.
+- [ ] Pro Ask AI shows the 60-per-calendar-month allowance and reset wording.
+      Use the controlled boundary test; do not spend 60 real requests to test it.
+- [ ] Smoke-test English, Portuguese, Spanish and Russian allowance wording.
+
+### Confession/Unburden recording
+
+- [ ] Record 10 seconds, 1 minute and up to 5 minutes. The recorder stops at
+      5 minutes. There is no minimum duration rule; empty/incomplete files
+      are rejected. The independent upload cap remains 5 MiB (5,242,880 bytes).
+- [ ] Preview, pause/replay, edit, remove and rerecord. Audio controls must not
+      overlap surrounding text, including at larger text sizes.
+- [ ] Share once and see progress/success, then verify the item and review
+      status in My confessions/burdens. A failed upload preserves the draft.
+- [ ] On a size or format error, show one accurate warning in the preview,
+      not another warning behind it. A MIME error must not be called oversized.
+- [ ] Test comfort reply, private thanks and their correct notification targets.
+
+### Friends, reading and notifications
+
+- [ ] The search row says Share my link. Share/cancel the native share sheet.
+- [ ] Request cards show an avatar, name, one status and compact actions.
+      Send, cancel, accept, decline and block with two accounts. No duplicate
+      request card; accepted friends move to My Friends.
+- [ ] Friend request/acceptance, reading invitation/acceptance, shared note and
+      comment notifications show person, event, plan and time. Test in-app and
+      iPhone alerts with permission allowed; tapping targets the correct item.
+- [ ] Read together invites directly to a group. Invite two accepted friends
+      to the same plan; it appears once with all accepted members. Private
+      notes stay private until explicitly shared; members can comment.
+- [ ] Share from the notebook, open that note's private discussion, and check
+      public-discussion conversion remains an explicit action.
+- [ ] Devotional Pray/Act, reading progress, notebook search/pagination and
+      Home Screen widget still work after these changes.
+
+### Final smoke test
+
+- [ ] Fresh login/onboarding; returning login/session persistence; sign out.
+- [ ] Walk → wooden doors → church transition, tour targets, candle, night
+      lighting and church sound. Sound currently respects iPhone Silent mode.
+- [ ] Join a gathering with two phones: prompt two-way audio, mute/hand raise,
+      reservation confirmation and end-time cleanup.
+- [ ] Privacy/Terms links, AI permission changes, phone alerts, export/restore
+      and account deletion remain accessible.
+
+## Verification and build allowance
+
+- Automated checks: 369 mobile tests, TypeScript and Expo lint passed. Upload
+  tests serialize native-client FormData and validate its MIME/size handling
+  using synthetic voice-sized data; they are not physical recording tests.
+- Expo's account-usage API on 2 December reports the Free cycle as 1 December
+  2026–1 January 2027: iOS 1/15 used (14 left); Android 0/15 used (15 left).
+  The Billing page still showed an older total; the dated direct usage query
+  resolved that discrepancy. Recheck immediately before starting a build.
+- This fix does not itself start a new build, turn on public limits or submit
+  an App Store update. The replacement iPhone checks above remain open.

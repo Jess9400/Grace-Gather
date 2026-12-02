@@ -25,6 +25,7 @@ import { isProtestant } from "../../lib/church-calendar";
 import { backend } from "../../lib/backend";
 import { confessionAPI, Confession } from "../../lib/confession";
 import { confessionReviewNote } from "../../lib/confession-review";
+import { confessionAudioMessage } from "../../lib/confession-audio-copy";
 import { removeAudio } from "../../lib/storage";
 import {
   Screen,
@@ -409,14 +410,12 @@ export default function ConfessionRoom() {
         return;
       }
       setError(
-        t(
+        confessionAudioMessage(language, msg) ?? t(
           !backend
             ? "cOffline"
             : ["not_available", "not_found"].includes(msg)
               ? "cUnavailable"
-              : msg === "invalid_audio"
-                ? "cAudioLimit"
-                : "cError",
+              : "cError",
         ),
       );
     } finally {
@@ -657,7 +656,7 @@ export default function ConfessionRoom() {
                 {t("cOffline")}
               </Text>
             )}
-            {!!error && <Notice text={error} />}
+            {!!error && preview !== fingerprint && <Notice text={error} />}
             {needsSignIn && (
               <Button
                 title={tr("Sign in")}
@@ -917,7 +916,11 @@ export default function ConfessionRoom() {
                     {communityCopy(language, "responseNotGuaranteed")}
                   </Body>
                   {!!body.trim() && <Body>{body.trim()}</Body>}
-                  {!!audio && <AudioPlayback id={audio} language={language} />}
+                  {!!audio && (
+                    <View style={{ flexShrink: 0, gap: 12, paddingVertical: 4 }}>
+                      <AudioPlayback id={audio} language={language} />
+                    </View>
+                  )}
                   <Body small>
                     {t("c_" + theme)} · {t("c_" + responseType)}
                   </Body>
