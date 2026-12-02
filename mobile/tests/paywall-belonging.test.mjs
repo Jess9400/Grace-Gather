@@ -27,7 +27,30 @@ test("the offer is once, never with purchases off or for Pro members, and waits 
   assert.match(offer, /if \(member\.admin \|\| member\.plan === "pro"\) return;/);
   assert.match(offer, /showUpgrade\("first_entry"\)/);
   assert.match(read("src/components/DiaryPage.tsx"), /if \(first\) await noteFirstEntry\(entry\)/);
-  assert.match(read("src/app/(tabs)/index.tsx"), /if \(!focused \|\| entrance \|\| touring\) return;[\s\S]{0,120}offerOnHome\(\)/);
+  assert.match(read("src/app/(tabs)/index.tsx"), /offerOnHome\(\(\) => active\)/);
+  assert.match(read("src/app/(tabs)/index.tsx"), /active = false; clearTimeout\(wait\)/);
+});
+
+test("a delayed Home promotion cannot appear after leaving for free Bible reading", async () => {
+  for (const leave of [false, true]) {
+    let resolve, focused = true, shown = 0;
+    const lookup = new Promise(done => { resolve = done; });
+    const subject = { exports: {} };
+    runInNewContext(ts.transpileModule(read("src/lib/first-entry-offer.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, {
+      module: subject, exports: subject.exports,
+      require: name => name === "./storage"
+        ? { getItem: async () => "pending", setItem: async () => {} }
+        : { proBillingUIEnabled: () => true, membershipStatus: () => lookup, showUpgrade: () => shown++ },
+    });
+    const offer = subject.exports.offerOnHome(() => focused);
+    await new Promise(setImmediate);
+    if (leave) focused = false;
+    resolve({ plan: "free", admin: false });
+    await offer;
+    assert.equal(shown, leave ? 0 : 1);
+  }
+  const reader = read("src/app/(tabs)/bible.tsx");
+  assert.doesNotMatch(reader, /requireProAction|showUpgrade|offerOnHome/);
 });
 
 test("the paywall leads with what people come for, says what stays free, in every language", () => {
