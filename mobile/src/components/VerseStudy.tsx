@@ -2,7 +2,7 @@ import { useReadingSize } from "../lib/reading-size";
 import { requireProAction } from "../lib/membership";
 import { setStudyDiscussionTopic } from "../lib/study-discussion-draft";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   ScrollView,
   Modal,
   Linking,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -445,28 +446,41 @@ export function StudyPage({
   const size = useReadingSize();
   const { profile } = useApp(),
     lang = profile.language;
-  const [layer, setLayer] = useState<Layer | null>(() =>
-    ["deeper", "sources"].includes(panel ?? "")
-      ? (panel as Layer)
-      : null,
+  const [layer, setLayer] = useState<Layer | "checking" | null>(() =>
+    panel === "theology"
+      ? "checking"
+      : ["deeper", "sources"].includes(panel ?? "")
+        ? (panel as Layer)
+        : null,
   );
+  const cancelAccessCheck = useRef<() => void>(() => {});
   useEffect(() => {
     if (panel !== "theology") return;
     let active = true;
+    cancelAccessCheck.current = () => {
+      active = false;
+    };
     // Old verse links must pass the same gate as the Pro tool. Keep the
     // protected panel closed until the membership check has completed.
-    void requireProAction(() => {
-      if (active) setLayer("theology");
-    }).then((allowed) => {
-      if (active && !allowed) onPanelClose?.();
+    void requireProAction(
+      () => {
+        if (active) setLayer("theology");
+      },
+      () => active,
+    ).then((allowed) => {
+      if (active && !allowed) {
+        setLayer(null);
+        onPanelClose?.();
+      }
     });
     return () => {
       active = false;
     };
   }, [panel, onPanelClose]);
   const closePanel = () => {
+    cancelAccessCheck.current();
+    setLayer(null);
     if (onPanelClose) onPanelClose();
-    else setLayer(null);
   };
   const [chapterOpen, setChapterOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
@@ -582,7 +596,13 @@ export function StudyPage({
   // The deeper tabs wait for, or explain, missing study notes too, so a
   // note never appears late or silently fails to appear.
   const notesStatus = explanation ? null : notesLoading ? (
-    <Body small>{loadingLabel}</Body>
+    <View
+      style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
+      accessibilityLiveRegion="polite"
+    >
+      <ActivityIndicator color={colors.gold} />
+      <Body small>{loadingLabel}</Body>
+    </View>
   ) : notesUnavailable ? (
     <>
       <Body small>{unavailableLabel}</Body>
@@ -714,9 +734,11 @@ export function StudyPage({
               <Text style={s.sheetMode}>
                 {layer === "sources"
                   ? tr("Sources and study notes")
-                  : layer
-                    ? q(lang, layer)
-                    : ""}
+                  : layer === "checking"
+                    ? q(lang, "theology")
+                    : layer
+                      ? q(lang, layer)
+                      : ""}
               </Text>
               <Text style={s.sheetReference}>{verse.reference}</Text>
             </View>
@@ -726,195 +748,210 @@ export function StudyPage({
             contentContainerStyle={s.reading}
             testID="study-reading-panel"
           >
-            <View style={s.readingQuote}>
-              <Text selectable style={s.smallQuote}>
-                {verse.text || tr("Publisher note")}
-              </Text>
-              <Text style={s.edition}>{verse.editionName}</Text>
-            </View>
-            {layer === "sources" ? (
-              sourceContent
-            ) : layer === "simple" ? (
+            {layer === "checking" ? (
+              <View
+                style={{ paddingVertical: 36, alignItems: "center", gap: 16 }}
+                accessibilityLiveRegion="polite"
+                accessibilityState={{ busy: true }}
+              >
+                <ActivityIndicator size="large" color={colors.gold} />
+                <Body>{loadingLabel}</Body>
+              </View>
+            ) : (
               <>
-                {explanation?.simple ? (
-                  <Section title={tr("In simple words")}>
-                    {explanation.simple}
-                  </Section>
-                ) : openNotes?.detail || openNotes?.overview ? (
-                  <SourcedStudyNote
-                    note={(openNotes.overview ?? openNotes.detail)!}
-                    heading={openNotes.overview ? overviewHeading : openHeading}
-                    lang={lang}
-                  />
-                ) : notesLoading ? (
-                  <Body small>{loadingLabel}</Body>
-                ) : notesUnavailable ? (
+                <View style={s.readingQuote}>
+                  <Text selectable style={s.smallQuote}>
+                    {verse.text || tr("Publisher note")}
+                  </Text>
+                  <Text style={s.edition}>{verse.editionName}</Text>
+                </View>
+                {layer === "sources" ? (
+                  sourceContent
+                ) : layer === "simple" ? (
                   <>
-                    <Body small>{unavailableLabel}</Body>
-                    <Button
-                      secondary
-                      title={tr("Try again")}
-                      onPress={() => setNotesAttempt((n) => n + 1)}
-                    />
+                    {explanation?.simple ? (
+                      <Section title={tr("In simple words")}>
+                        {explanation.simple}
+                      </Section>
+                    ) : openNotes?.detail || openNotes?.overview ? (
+                      <SourcedStudyNote
+                        note={(openNotes.overview ?? openNotes.detail)!}
+                        heading={
+                          openNotes.overview ? overviewHeading : openHeading
+                        }
+                        lang={lang}
+                      />
+                    ) : notesLoading ? (
+                      <Body small>{loadingLabel}</Body>
+                    ) : notesUnavailable ? (
+                      <>
+                        <Body small>{unavailableLabel}</Body>
+                        <Button
+                          secondary
+                          title={tr("Try again")}
+                          onPress={() => setNotesAttempt((n) => n + 1)}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <Section title={tr("In simple words")}>
+                          {englishAvailable
+                            ? englishOffer
+                            : tr(
+                                "There’s no explanation for this verse yet, but one is coming soon. Meanwhile, read the lines around it and notice who speaks, what happens and which words repeat.",
+                              )}
+                        </Section>
+                        {englishAvailable && (
+                          <Button
+                            secondary
+                            title={showInEnglish}
+                            onPress={() => setShowEnglish(true)}
+                          />
+                        )}
+                      </>
+                    )}
+                    {!explanation &&
+                      !openNotes?.detail &&
+                      !openNotes?.overview &&
+                      verse.context && (
+                        <Paragraph>
+                          {verse.context[lang] ?? verse.context.en}
+                        </Paragraph>
+                      )}
+                    <Invitation title={tr("A small response")}>
+                      {explanation?.today ??
+                        tr(
+                          "Choose one word or image that stays with you. Sit with it before deciding what it means for your life.",
+                        )}
+                    </Invitation>
                   </>
-                ) : (
+                ) : layer === "deeper" ? (
                   <>
-                    <Section title={tr("In simple words")}>
-                      {englishAvailable
-                        ? englishOffer
-                        : tr(
-                            "There’s no explanation for this verse yet, but one is coming soon. Meanwhile, read the lines around it and notice who speaks, what happens and which words repeat.",
+                    {notesStatus}
+                    {(explanation ||
+                      (!openNotes?.detail && !openNotes?.overview)) && (
+                      <Section title={tr("The story around these words")}>
+                        {explanation?.context ??
+                          verse.context?.[lang] ??
+                          verse.context?.en ??
+                          tr(
+                            "Read the whole chapter. Is it a story, song, letter, law or vision? How does this verse fit in?",
                           )}
-                    </Section>
-                    {englishAvailable && (
-                      <Button
-                        secondary
-                        title={showInEnglish}
-                        onPress={() => setShowEnglish(true)}
+                      </Section>
+                    )}
+                    {<StudyGeography id={verse.id} language={lang} />}
+                    {!!psalmNumbering && <Body small>{psalmNumbering}</Body>}
+                    {!!rich.words && (
+                      <KeyWords title={tr("Key words")} words={rich.words} />
+                    )}
+                    {(explanation ||
+                      (!openNotes?.detail && !openNotes?.overview)) && (
+                      <Section title={tr("What it means")} tint>
+                        {explanation?.meaning ??
+                          tr(
+                            "Look for repeated words, contrasts and changes of speaker. Read a hard line in light of the whole passage. These are reading prompts, not a commentary.",
+                          )}
+                      </Section>
+                    )}
+                    {englishAvailable && !showEnglish && (
+                      <>
+                        <Body small>{englishOffer}</Body>
+                        <Button
+                          secondary
+                          title={showInEnglish}
+                          onPress={() => setShowEnglish(true)}
+                        />
+                      </>
+                    )}
+                    {openNotes?.detail && (
+                      <SourcedStudyNote
+                        note={openNotes.detail}
+                        heading={openHeading}
+                        lang={lang}
                       />
                     )}
-                  </>
-                )}
-                {!explanation &&
-                  !openNotes?.detail &&
-                  !openNotes?.overview &&
-                  verse.context && (
-                    <Paragraph>
-                      {verse.context[lang] ?? verse.context.en}
-                    </Paragraph>
-                  )}
-                <Invitation title={tr("A small response")}>
-                  {explanation?.today ??
-                    tr(
-                      "Choose one word or image that stays with you. Sit with it before deciding what it means for your life.",
+                    {openNotes?.overview && (
+                      <SourcedStudyNote
+                        note={openNotes.overview}
+                        heading={overviewHeading}
+                        lang={lang}
+                      />
                     )}
-                </Invitation>
-              </>
-            ) : layer === "deeper" ? (
-              <>
-                {notesStatus}
-                {(explanation ||
-                  (!openNotes?.detail && !openNotes?.overview)) && (
-                  <Section title={tr("The story around these words")}>
-                    {explanation?.context ??
-                      verse.context?.[lang] ??
-                      verse.context?.en ??
-                      tr(
-                        "Read the whole chapter. Is it a story, song, letter, law or vision? How does this verse fit in?",
-                      )}
-                  </Section>
-                )}
-                {<StudyGeography id={verse.id} language={lang} />}
-                {!!psalmNumbering && <Body small>{psalmNumbering}</Body>}
-                {!!rich.words && (
-                  <KeyWords title={tr("Key words")} words={rich.words} />
-                )}
-                {(explanation ||
-                  (!openNotes?.detail && !openNotes?.overview)) && (
-                  <Section title={tr("What it means")} tint>
-                    {explanation?.meaning ??
-                      tr(
-                        "Look for repeated words, contrasts and changes of speaker. Read a hard line in light of the whole passage. These are reading prompts, not a commentary.",
-                      )}
-                  </Section>
-                )}
-                {englishAvailable && !showEnglish && (
-                  <>
-                    <Body small>{englishOffer}</Body>
-                    <Button
-                      secondary
-                      title={showInEnglish}
-                      onPress={() => setShowEnglish(true)}
-                    />
-                  </>
-                )}
-                {openNotes?.detail && (
-                  <SourcedStudyNote
-                    note={openNotes.detail}
-                    heading={openHeading}
-                    lang={lang}
-                  />
-                )}
-                {openNotes?.overview && (
-                  <SourcedStudyNote
-                    note={openNotes.overview}
-                    heading={overviewHeading}
-                    lang={lang}
-                  />
-                )}
-                {!!rich.echoes && (
-                  <Echoes
-                    title={tr("Where Scripture picks this up")}
-                    echoes={rich.echoes}
-                  />
-                )}
-                <Invitation title={tr("In everyday life")}>
-                  {explanation?.today ??
-                    tr(
-                      "What response might fit the whole passage? Keep what the text says apart from what it brings to mind. A question can stay open for a while.",
+                    {!!rich.echoes && (
+                      <Echoes
+                        title={tr("Where Scripture picks this up")}
+                        echoes={rich.echoes}
+                      />
                     )}
-                </Invitation>
-              </>
-            ) : layer === "theology" ? (
-              <>
-                {notesStatus}
-                <Text accessibilityRole="header" style={s.sectionTitle}>
-                  {explanation
-                    ? tr("What this says about God")
-                    : tr("Questions about God and faith")}
-                </Text>
-                {rich.teaching ? (
-                  <Points points={rich.teaching} />
-                ) : (
-                  (
-                    explanation?.theology ??
-                    tr(
-                      "What does this passage say about God, people, and their relationship? What is being promised, asked, or questioned?\n\nRead the surrounding passage before drawing a conclusion. Christians may read difficult passages differently.",
-                    )
-                  )
-                    .split("\n\n")
-                    .map((paragraph, i) => (
-                      <Paragraph key={i}>{paragraph}</Paragraph>
-                    ))
-                )}
-                {!explanation && openNotes?.detail && (
-                  <SourcedStudyNote
-                    note={openNotes.detail}
-                    heading={openHeading}
-                    lang={lang}
-                  />
-                )}
-                {!!rich.differences && (
-                  <>
-                    <Heading>{tr("Where Christians differ")}</Heading>
-                    <Points points={rich.differences} tint />
+                    <Invitation title={tr("In everyday life")}>
+                      {explanation?.today ??
+                        tr(
+                          "What response might fit the whole passage? Keep what the text says apart from what it brings to mind. A question can stay open for a while.",
+                        )}
+                    </Invitation>
                   </>
+                ) : layer === "theology" ? (
+                  <>
+                    {notesStatus}
+                    <Text accessibilityRole="header" style={s.sectionTitle}>
+                      {explanation
+                        ? tr("What this says about God")
+                        : tr("Questions about God and faith")}
+                    </Text>
+                    {rich.teaching ? (
+                      <Points points={rich.teaching} />
+                    ) : (
+                      (
+                        explanation?.theology ??
+                        tr(
+                          "What does this passage say about God, people, and their relationship? What is being promised, asked, or questioned?\n\nRead the surrounding passage before drawing a conclusion. Christians may read difficult passages differently.",
+                        )
+                      )
+                        .split("\n\n")
+                        .map((paragraph, i) => (
+                          <Paragraph key={i}>{paragraph}</Paragraph>
+                        ))
+                    )}
+                    {!explanation && openNotes?.detail && (
+                      <SourcedStudyNote
+                        note={openNotes.detail}
+                        heading={openHeading}
+                        lang={lang}
+                      />
+                    )}
+                    {!!rich.differences && (
+                      <>
+                        <Heading>{tr("Where Christians differ")}</Heading>
+                        <Points points={rich.differences} tint />
+                      </>
+                    )}
+                    <Invitation title={tr("A question to carry")}>
+                      {question}
+                    </Invitation>
+                  </>
+                ) : null}
+                {!!rich.sources && (
+                  <Sources title={tr("Sources")} sources={rich.sources} />
                 )}
-                <Invitation title={tr("A question to carry")}>
-                  {question}
-                </Invitation>
+                <Body small>
+                  {explanation || openNotes?.detail || openNotes?.overview
+                    ? tr(
+                        "A Christian reflection, separate from Scripture. Traditions may understand some details differently.",
+                      )
+                    : q(lang, "studyLimited")}
+                </Body>
+                <StudyDiscussionActions
+                  id={id}
+                  reference={verse.reference}
+                  beforeNavigate={closePanel}
+                />
+                <Button
+                  secondary
+                  title={tr("Back to study options")}
+                  onPress={closePanel}
+                />
               </>
-            ) : null}
-            {!!rich.sources && (
-              <Sources title={tr("Sources")} sources={rich.sources} />
             )}
-            <Body small>
-              {explanation || openNotes?.detail || openNotes?.overview
-                ? tr(
-                    "A Christian reflection, separate from Scripture. Traditions may understand some details differently.",
-                  )
-                : q(lang, "studyLimited")}
-            </Body>
-            <StudyDiscussionActions
-              id={id}
-              reference={verse.reference}
-              beforeNavigate={closePanel}
-            />
-            <Button
-              secondary
-              title={tr("Back to study options")}
-              onPress={closePanel}
-            />
           </ScrollView>
         </SafeAreaView>
       </View>

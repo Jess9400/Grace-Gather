@@ -199,6 +199,7 @@ export default function StudyWorkspace() {
   const [tool, setTool] = useState<"deeper" | "sources" | "theology" | null>(
     null,
   );
+  const closeTool = useCallback(() => setTool(null), []);
   const [notebook, setNotebook] = useState(false);
   const [notebookShareRoom, setNotebookShareRoom] = useState<
     string | undefined
@@ -665,6 +666,7 @@ export default function StudyWorkspace() {
     icon: ComponentProps<typeof Ionicons>["name"];
     onPress: () => void;
     needsVerse?: boolean;
+    accessInPanel?: boolean;
   }[] = [
     {
       title: c.toolWords,
@@ -697,6 +699,7 @@ export default function StudyWorkspace() {
       icon: "library-outline",
       onPress: () => setTool("theology"),
       needsVerse: true,
+      accessInPanel: true,
     },
     {
       title: collaborationCopy(profile.language).askAI,
@@ -1059,7 +1062,10 @@ export default function StudyWorkspace() {
                 accessibilityRole="button"
                 disabled={item.needsVerse && !selectedVerse}
                 onPress={() => {
-                  void requireProAction(item.onPress);
+                  // Theology owns its access check so the loading sheet opens
+                  // immediately, without a second invisible membership request.
+                  if (item.accessInPanel) item.onPress();
+                  else void requireProAction(item.onPress);
                 }}
                 style={({ pressed }) => [
                   s.toolTile,
@@ -1522,7 +1528,7 @@ export default function StudyWorkspace() {
           key={`${selectedVerse.id}:${tool}`}
           id={selectedVerse.id}
           panel={tool}
-          onPanelClose={() => setTool(null)}
+          onPanelClose={closeTool}
         />
       )}
       {notebook && (

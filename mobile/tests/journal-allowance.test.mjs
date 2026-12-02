@@ -60,6 +60,38 @@ test("all four languages explain the shared daily pool and use actual remaining 
   assert.equal(journalAllowance(pro, "ru").entryLabel, copy.ru.entryFew);
 });
 
+test("journal and membership allowance formatting works without Hermes' missing Intl.PluralRules", () => {
+  for (const Intl of [undefined, {}, { PluralRules() { throw Error("unsupported on device"); } }]) {
+    const native = load("lib/journal-allowance.ts", { "./journal-allowance-copy.json": copy }, { Intl });
+    for (const language of ["en", "pt", "es", "ru"]) {
+      for (const plan of ["free", "pro"]) {
+        const member = { ...pro, plan };
+        assert.match(native.journalAllowance(member, language).summary, /2 .*0 /);
+        // Opening Profile → Manage membership runs this on every render.
+        assert.equal(native.journalLimitNotice("membership", member, language), null);
+        if (plan === "pro") {
+          for (const entries of [2, 1, 0])
+            assert.equal(native.journalLimitNotice("journal_followup_limit", { ...member, entries }, language).entries, entries);
+        }
+      }
+    }
+  }
+});
+
+test("allowance labels retain correct singular and Russian one/few/many forms without Intl", () => {
+  for (const language of ["en", "pt", "es"])
+    for (const count of [0, 1, 2, 3]) {
+      const result = journalAllowance({ ...pro, entries: count, followups: count }, language);
+      assert.equal(result.entryLabel, count === 1 ? copy[language].entryOne : copy[language].entryMany);
+      assert.equal(result.replyLabel, count === 1 ? copy[language].replyOne : copy[language].replyMany);
+    }
+  for (const [count, form] of [[0, "Many"], [1, "One"], [2, "Few"], [3, "Few"], [4, "Few"], [5, "Many"], [11, "Many"], [12, "Many"], [14, "Many"], [21, "One"], [22, "Few"]]) {
+    const result = journalAllowance({ ...pro, entries: count, followups: count }, "ru");
+    assert.equal(result.entryLabel, copy.ru["entry" + form]);
+    assert.equal(result.replyLabel, copy.ru["reply" + form]);
+  }
+});
+
 const settled = () => new Promise(setImmediate);
 function hook(status) {
   let cleanup, foreground, account, calls = 0;

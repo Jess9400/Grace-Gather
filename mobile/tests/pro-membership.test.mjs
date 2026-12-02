@@ -49,6 +49,25 @@ test("free or unavailable membership cannot run Pro; verified admin and paid acc
     assert.equal(api.upgradeSnapshot(), null);
   }
 });
+test("closing a slow access check prevents both a late tool and a late upgrade sheet", async () => {
+  for (const plan of ["free", "pro"]) {
+    let finish, active = true, ran = 0;
+    const api = moduleFor("src/lib/membership.ts", {
+      "./backend": {
+        requireUser: async () => ({
+          client: { rpc: () => new Promise(resolve => { finish = resolve; }) },
+        }),
+      },
+    });
+    const check = api.requireProAction(() => ran++, () => active);
+    await new Promise(setImmediate);
+    active = false;
+    finish({ data: { plan, enforced: true, admin: false }, error: null });
+    assert.equal(await check, false);
+    assert.equal(ran, 0);
+    assert.equal(api.upgradeSnapshot(), null);
+  }
+});
 test("quota errors open the relevant closeable sheet; unrelated provider errors do not", () => {
   const api = moduleFor("src/lib/membership.ts", {});
   for (const code of [
