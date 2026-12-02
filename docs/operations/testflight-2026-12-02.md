@@ -150,6 +150,9 @@ and JWT settings were preserved. No database migration was needed.
       including Portuguese accents, Cyrillic, emoji and insertion/deletion near marks.
 - [ ] Export notebook → Save/print PDF. Confirm book/chapter/verse and dates,
       styled writing, all pages and no other member's private/shared copies.
+      Website: printing stays on the app page (no blank pop-up or unrelated
+      tab). Check Save as PDF in the browser's print dialog; cancel and retry.
+      Native PDF generation and the iPhone share/Files sheet are unchanged.
 - [ ] Read together → choose a group: members and its Shared notes are one
       screen, with no repeated plan selector or Open shared notes shortcut.
       Older pair conversations remain accessible under Earlier private readings.
