@@ -126,7 +126,7 @@ and JWT settings were preserved. No database migration was needed.
 
 ## Verification and build allowance
 
-- Automated checks: 374 mobile tests, TypeScript and Expo lint passed. Upload
+- Automated checks: 375 mobile tests, TypeScript and Expo lint passed. Upload
   tests serialize native-client FormData and validate its MIME/size handling
   using synthetic voice-sized data; they are not physical recording tests.
 - Expo's account-usage API on 2 December reports the Free cycle as 1 December
