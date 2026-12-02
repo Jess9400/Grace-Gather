@@ -205,7 +205,7 @@ export default function JournalConversation({
           <TextInput
             ref={composerRef}
             accessibilityLabel={chatCopy(lang, "label")}
-            placeholder={chatCopy(lang, "label")}
+            placeholder={chatCopy(lang, "intro")}
             placeholderTextColor={colors.muted}
             multiline
             returnKeyType="send"
@@ -306,7 +306,7 @@ export default function JournalConversation({
       {children}
       {!entry.safety && (
         <>
-          <TextAction title={chatCopy(lang, "helped")} onPress={() => setFeedback(true)} />
+          <TextAction title={chatCopy(lang, "prompt")} onPress={() => setFeedback(true)} />
           <PreviewDialog onDismiss={focusChat} visible={feedback} onClose={() => setFeedback(false)} closeLabel={chatCopy(lang, "close")}>
             <Subheading>{chatCopy(lang, "helped")}</Subheading>
             <Button title={chatCopy(lang, "homeAfter")} onPress={() => {
