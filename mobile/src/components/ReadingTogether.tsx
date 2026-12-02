@@ -620,7 +620,7 @@ function Together({
                   ) : (
                     <>
                       <Button
-                        secondary
+                        wide
                         icon="person-add-outline"
                         title={c.inviteSomeone}
                         onPress={beginInvite}

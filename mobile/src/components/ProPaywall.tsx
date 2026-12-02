@@ -27,7 +27,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../lib/state";
 import { track } from "../lib/analytics";
 import { trialButton, trialTerms, annualIntroLabel, annualIntroTerms } from "../lib/membership-trial";
-import { yearlySaving } from "../lib/yearly-saving";
+import { freeMonthsLabel, yearlyFreeMonths, yearlySaving } from "../lib/yearly-saving";
 import {
   closeUpgrade,
   onUpgrade,
@@ -131,6 +131,7 @@ export default function ProPaywall() {
   }, [reason, load]);
   const selected = plans.find((p) => p.id === chosen);
   const saving = yearlySaving(plans);
+  const freeMonths = yearlyFreeMonths(plans);
   const limit =
     reason === "study_monthly_limit"
       ? c.studyLimit
@@ -315,7 +316,9 @@ export default function ProPaywall() {
                               !(plan.trialEligible && plan.annualIntro) && (
                                 <View style={s.saving}>
                                   <Text style={s.savingText}>
-                                    {c.yearlySave.replace("{n}", String(saving))}
+                                    {freeMonths !== null
+                                      ? freeMonthsLabel(profile.language, freeMonths)
+                                      : c.yearlySave.replace("{n}", String(saving))}
                                   </Text>
                                 </View>
                               )}

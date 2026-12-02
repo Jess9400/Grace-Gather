@@ -10,7 +10,7 @@ const read = (file) => readFileSync(root + file, "utf8");
 const ts = createRequire(import.meta.url)("../node_modules/typescript");
 const module = { exports: {} };
 runInNewContext(ts.transpileModule(read("src/lib/yearly-saving.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { module, exports: module.exports });
-const { yearlySaving } = module.exports;
+const { yearlySaving, yearlyFreeMonths, freeMonthsLabel } = module.exports;
 const plans = (m, y, cm = "USD", cy = cm) => [
   { kind: "monthly", amount: m, currency: cm },
   { kind: "yearly", amount: y, currency: cy },
@@ -40,4 +40,22 @@ test("the paywall shows the saving on the yearly plan, in every language", () =>
   const copy = JSON.parse(read("src/lib/membership-copy.json"));
   for (const lang of ["en", "pt", "es", "ru"]) assert.match(copy[lang].yearlySave, /\{n\}%/, lang);
   assert.match(read("src/lib/purchases.native.ts"), /amount: p\.product\.price,\s*currency: p\.product\.currencyCode,/);
+});
+
+test("whole free months are shown only when the prices really give them", () => {
+  assert.equal(yearlyFreeMonths(plans(22.99, 229.99, "AED")), 2); // 10 payments, to a few cents
+  assert.equal(yearlyFreeMonths(plans(7.99, 79.99)), 2);
+  assert.equal(yearlyFreeMonths(plans(10, 90)), 3);
+  // 15% off is 1.8 months: the percentage is shown, not "2 months free".
+  assert.equal(yearlyFreeMonths(plans(8, 81.6)), null);
+  assert.equal(yearlyFreeMonths(plans(8, 96)), null);
+  assert.equal(yearlyFreeMonths(plans(8, 81.6, "USD", "EUR")), null);
+  assert.equal(freeMonthsLabel("en", 2), "2 months free");
+  assert.equal(freeMonthsLabel("en", 1), "1 month free");
+  assert.equal(freeMonthsLabel("pt", 2), "2 meses grátis");
+  assert.equal(freeMonthsLabel("es", 2), "2 meses gratis");
+  assert.equal(freeMonthsLabel("ru", 1), "1 месяц бесплатно");
+  assert.equal(freeMonthsLabel("ru", 2), "2 месяца бесплатно");
+  assert.equal(freeMonthsLabel("ru", 5), "5 месяцев бесплатно");
+  assert.match(read("src/components/ProPaywall.tsx"), /freeMonths !== null\s*\? freeMonthsLabel\(profile\.language, freeMonths\)\s*: c\.yearlySave/);
 });
