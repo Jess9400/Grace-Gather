@@ -215,6 +215,9 @@ export default function ProPaywall() {
                 )}
               </Text>
             )}
+            {billingEnabled && limit && member && !paid && (
+              <Text style={s.description}>{c.backTomorrow}</Text>
+            )}
             {!billingEnabled ? (
               <Text style={s.description}>{c.preparing}</Text>
             ) : view.paused ? (

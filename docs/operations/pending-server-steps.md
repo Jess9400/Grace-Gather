@@ -188,6 +188,23 @@ Original texts and concordance are versioned static assets deployed with the web
 
 Do not activate product limits on the current live build. The draft migration defaults `private.pro_rollout.enforced` to false.
 
+### Gate audit follow-up — 2 December 2026
+
+- [x] Redeployed `bible-study` as ACTIVE version 10 with the current shared
+  purchase-verification helper and server-controlled sandbox tester allowlist.
+  Downloaded the deployed bundle and confirmed all ten files match the local
+  deployment sources exactly. No keys, product settings or database rules changed;
+  `private.pro_rollout.enforced` remains **false**.
+- [x] Prepared the old `?panel=theology` route to check membership before opening
+  the panel. Simple/Deeper explanations and public discussions remain free.
+  Regression checks cover pending/denied access, leaving during a check, and
+  free study links.
+- [x] Connected the existing four-language reset-or-upgrade sentence to free
+  users' limit sheets. Existing Pro members retain the reset-only pause.
+- [ ] Include the client fixes in the next TestFlight build, then verify the
+  exhausted Free and Pro sheets on an iPhone with appropriately scoped test
+  enforcement. This deployment does not enable enforcement for live members.
+
 - [ ] Review pricing/allowances and budget in `docs/product/pro-membership-paywall.md`; set the exact regional store price points (three monthly tiers: USA US$8 / other countries US$6 / Brazil US$3.50 equivalent; annual discount 15%: USA US$81.60 / other countries US$61.20 / Brazil US$35.70 equivalent).
 - [ ] Finish RevenueCat real App Store configuration, products, three-day eligible introductory offer, regional prices and offering; agree restore/transfer policy and restrict sandbox access.
 - [ ] Configure native **public** SDK keys for the next build; keep server secret/webhook authorization out of Git. Entitlement: `grace_gather_pro`.

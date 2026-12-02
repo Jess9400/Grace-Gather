@@ -1,4 +1,5 @@
 import { useReadingSize } from "../lib/reading-size";
+import { requireProAction } from "../lib/membership";
 import { setStudyDiscussionTopic } from "../lib/study-discussion-draft";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { useState, useEffect } from "react";
@@ -445,10 +446,24 @@ export function StudyPage({
   const { profile } = useApp(),
     lang = profile.language;
   const [layer, setLayer] = useState<Layer | null>(() =>
-    ["deeper", "theology", "sources"].includes(panel ?? "")
+    ["deeper", "sources"].includes(panel ?? "")
       ? (panel as Layer)
       : null,
   );
+  useEffect(() => {
+    if (panel !== "theology") return;
+    let active = true;
+    // Old verse links must pass the same gate as the Pro tool. Keep the
+    // protected panel closed until the membership check has completed.
+    void requireProAction(() => {
+      if (active) setLayer("theology");
+    }).then((allowed) => {
+      if (active && !allowed) onPanelClose?.();
+    });
+    return () => {
+      active = false;
+    };
+  }, [panel, onPanelClose]);
   const closePanel = () => {
     if (onPanelClose) onPanelClose();
     else setLayer(null);
