@@ -382,7 +382,6 @@ function Together({
                       language={language}
                       room={selected}
                       rooms={invites}
-                      onNotebook={() => onNotebook(selected?.id)}
                       onPublic={onClose}
                     />
                   ) : selected ? (
