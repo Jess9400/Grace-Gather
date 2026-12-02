@@ -32,7 +32,7 @@ export async function confessionService({store,user,moderator=false},action,b={}
   const data=validateConfession(b);if(!data||(!data.body&&!b.audioType)||data.body.length<(!b.audioType?3:0))fail('invalid');
   const kind=action==='reply'?'reply':'confession';
   let parent=null;
-  if(kind==='reply'){parent=await get(b.id);if(parent.kind!=='confession'||parent.author===user||parent.status!=='approved'||parent.closed||parent.claimed_by!==user||parent.claimed_until<=Date.now()||await store.blocked(user,parent.author))fail('not_available',409);if(b.audioType)fail('invalid');data.theme=parent.theme;data.response_type=parent.response_type;data.language=parent.language;}
+  if(kind==='reply'){parent=await get(b.id);if(parent.kind!=='confession'||parent.author===user||parent.status!=='approved'||parent.closed||parent.claimed_by!==user||parent.claimed_until<=Date.now()||await store.blocked(user,parent.author))fail('not_available',409);data.theme=parent.theme;data.response_type=parent.response_type;data.language=parent.language;}
   const screened=screenConfession(data.body,kind,!!b.audioType), row={id:crypto.randomUUID(),kind,parent:parent?.id??null,author:user,...data,status:'pending',priority:screened.priority,signals:JSON.stringify(screened.signals),closed:0,thanked:0,claimed_by:null,claimed_until:0,audio_type:b.audioType||null,created:Date.now()};
   if(!await store.insert(row))fail('not_available',409);
   return {item:expose(row),supportSuggested:screened.signals.includes('safety_context')||screened.signals.includes('threat')};

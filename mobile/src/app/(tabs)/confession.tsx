@@ -25,6 +25,7 @@ import { isProtestant } from "../../lib/church-calendar";
 import { backend } from "../../lib/backend";
 import { confessionAPI, Confession } from "../../lib/confession";
 import { confessionReviewNote } from "../../lib/confession-review";
+import { confessionAudioMessage } from "../../lib/confession-audio-copy";
 import { removeAudio } from "../../lib/storage";
 import {
   Screen,
@@ -158,39 +159,62 @@ const safetyReviewCopy = {
 const confessionAICopy = {
   en: {
     text: "I agree to send my words to an external AI service for a safety check.",
-    audio: "I agree to send my words and recording to an external AI service for a safety check. Audio will be transcribed.",
-    more: "How AI review works", less: "Hide AI review details",
-    details: "With Community AI enabled, your submission is sent to Alibaba Cloud for a safety check and may be checked again later. Without permission, or if the check is uncertain, a moderator reviews it.",
-    pending: "Your submission was sent. Check your submissions for the latest status.",
-    permissionFailed: "Couldn’t check your AI setting. Please try again; your draft is still here.",
+    audio:
+      "I agree to send my words and recording to an external AI service for a safety check. Audio will be transcribed.",
+    more: "How AI review works",
+    less: "Hide AI review details",
+    details:
+      "With Community AI enabled, your submission is sent to Alibaba Cloud for a safety check and may be checked again later. Without permission, or if the check is uncertain, a moderator reviews it.",
+    pending:
+      "Your submission was sent. Check your submissions for the latest status.",
+    permissionFailed:
+      "Couldn’t check your AI setting. Please try again; your draft is still here.",
     permissionPrompt: "Allow Community AI for faster safety checks",
   },
   pt: {
     text: "Concordo em enviar minhas palavras a um serviço externo de IA para uma verificação de segurança.",
-    audio: "Concordo em enviar minhas palavras e gravação a um serviço externo de IA para uma verificação de segurança. O áudio será transcrito.",
-    more: "Como funciona a revisão por IA", less: "Ocultar detalhes da revisão por IA",
-    details: "Com a IA da comunidade ativada, seu envio é encaminhado à Alibaba Cloud para uma verificação de segurança e poderá ser verificado novamente depois. Sem sua permissão, ou se houver dúvida, um moderador fará a revisão.",
-    pending: "Seu envio foi recebido. Veja o status mais recente nos seus envios.",
-    permissionFailed: "Não foi possível verificar sua escolha sobre IA. Tente novamente; seu rascunho continua aqui.",
-    permissionPrompt: "Permita a IA da comunidade para verificações de segurança mais rápidas",
+    audio:
+      "Concordo em enviar minhas palavras e gravação a um serviço externo de IA para uma verificação de segurança. O áudio será transcrito.",
+    more: "Como funciona a revisão por IA",
+    less: "Ocultar detalhes da revisão por IA",
+    details:
+      "Com a IA da comunidade ativada, seu envio é encaminhado à Alibaba Cloud para uma verificação de segurança e poderá ser verificado novamente depois. Sem sua permissão, ou se houver dúvida, um moderador fará a revisão.",
+    pending:
+      "Seu envio foi recebido. Veja o status mais recente nos seus envios.",
+    permissionFailed:
+      "Não foi possível verificar sua escolha sobre IA. Tente novamente; seu rascunho continua aqui.",
+    permissionPrompt:
+      "Permita a IA da comunidade para verificações de segurança mais rápidas",
   },
   es: {
     text: "Acepto enviar mis palabras a un servicio externo de IA para una revisión de seguridad.",
-    audio: "Acepto enviar mis palabras y grabación a un servicio externo de IA para una revisión de seguridad. El audio se transcribirá.",
-    more: "Cómo funciona la revisión con IA", less: "Ocultar detalles de la revisión con IA",
-    details: "Con la IA de la comunidad activada, tu envío se comparte con Alibaba Cloud para una revisión de seguridad y puede revisarse de nuevo más adelante. Sin permiso, o si hay dudas, lo revisará un moderador.",
-    pending: "Tu envío se recibió. Consulta su estado más reciente en tus envíos.",
-    permissionFailed: "No se pudo comprobar tu elección sobre IA. Inténtalo de nuevo; tu borrador sigue aquí.",
-    permissionPrompt: "Permite la IA de la comunidad para revisiones de seguridad más rápidas",
+    audio:
+      "Acepto enviar mis palabras y grabación a un servicio externo de IA para una revisión de seguridad. El audio se transcribirá.",
+    more: "Cómo funciona la revisión con IA",
+    less: "Ocultar detalles de la revisión con IA",
+    details:
+      "Con la IA de la comunidad activada, tu envío se comparte con Alibaba Cloud para una revisión de seguridad y puede revisarse de nuevo más adelante. Sin permiso, o si hay dudas, lo revisará un moderador.",
+    pending:
+      "Tu envío se recibió. Consulta su estado más reciente en tus envíos.",
+    permissionFailed:
+      "No se pudo comprobar tu elección sobre IA. Inténtalo de nuevo; tu borrador sigue aquí.",
+    permissionPrompt:
+      "Permite la IA de la comunidad para revisiones de seguridad más rápidas",
   },
   ru: {
     text: "Даю согласие отправить свои слова внешнему сервису ИИ для проверки безопасности.",
-    audio: "Даю согласие отправить свои слова и запись внешнему сервису ИИ для проверки безопасности. Аудио будет расшифровано.",
-    more: "Как устроена проверка с помощью ИИ", less: "Скрыть подробности о проверке",
-    details: "Если включена помощь ИИ в сообществе, ваше сообщение отправляется в Alibaba Cloud для проверки безопасности и позже может быть проверено ещё раз. Если разрешения нет или результат вызывает сомнения, сообщение проверит модератор.",
-    pending: "Ваше сообщение отправлено. Что с ним сейчас, можно посмотреть в разделе «Мои исповеди и ответы».",
-    permissionFailed: "Не удалось проверить настройки ИИ. Попробуйте ещё раз — ваш черновик никуда не делся.",
-    permissionPrompt: "Разрешите помощь ИИ в сообществе, чтобы проверка шла быстрее",
+    audio:
+      "Даю согласие отправить свои слова и запись внешнему сервису ИИ для проверки безопасности. Аудио будет расшифровано.",
+    more: "Как устроена проверка с помощью ИИ",
+    less: "Скрыть подробности о проверке",
+    details:
+      "Если включена помощь ИИ в сообществе, ваше сообщение отправляется в Alibaba Cloud для проверки безопасности и позже может быть проверено ещё раз. Если разрешения нет или результат вызывает сомнения, сообщение проверит модератор.",
+    pending:
+      "Ваше сообщение отправлено. Что с ним сейчас, можно посмотреть в разделе «Мои исповеди и ответы».",
+    permissionFailed:
+      "Не удалось проверить настройки ИИ. Попробуйте ещё раз — ваш черновик никуда не делся.",
+    permissionPrompt:
+      "Разрешите помощь ИИ в сообществе, чтобы проверка шла быстрее",
   },
 };
 
@@ -210,12 +234,30 @@ function AIReviewConsent({
   const label = hasAudio ? content.audio : content.text;
   return (
     <View>
-      <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked }} onPress={onToggle} style={s.check}>
-        <Ionicons name={checked ? "checkbox" : "square-outline"} size={25} color={room.ink} accessible={false} />
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityLabel={label}
+        accessibilityState={{ checked }}
+        onPress={onToggle}
+        style={s.check}
+      >
+        <Ionicons
+          name={checked ? "checkbox" : "square-outline"}
+          size={25}
+          color={room.ink}
+          accessible={false}
+        />
         <Text style={s.consent}>{label}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)} style={s.aiDetailsButton}>
-        <Text style={s.aiDetailsLink}>{expanded ? content.less : content.more}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded(!expanded)}
+        style={s.aiDetailsButton}
+      >
+        <Text style={s.aiDetailsLink}>
+          {expanded ? content.less : content.more}
+        </Text>
       </Pressable>
       {expanded && <Text style={s.aiDetails}>{content.details}</Text>}
     </View>
@@ -240,8 +282,25 @@ export default function ConfessionRoom() {
   const [themeOpen, setThemeOpen] = useState(false),
     [responseOpen, setResponseOpen] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
+  const [replyAudioOpen, setReplyAudioOpen] = useState(false);
+  const [replyAudio, setReplyAudio] = useState<string>();
+  const [replyPreview, setReplyPreview] = useState("");
+  const comfortPreviewTitle = {
+    en: "Preview your comfort",
+    pt: "Confira sua mensagem de acolhimento",
+    es: "Revisa tu mensaje de apoyo",
+    ru: "Прослушайте слова поддержки",
+  }[language];
+  const comfortAudience = {
+    en: "Your reply is shared with the person you are comforting after review.",
+    pt: "Depois da revisão, sua resposta será compartilhada com a pessoa que você está acolhendo.",
+    es: "Tras la revisión, tu respuesta se comparte con la persona a la que estás apoyando.",
+    ru: "После проверки ваш ответ будет доступен человеку, которого вы поддерживаете.",
+  }[language];
   const [preview, setPreview] = useState("");
-  const [communityPrompt, setCommunityPrompt] = useState<"share" | "reply" | null>(null);
+  const [communityPrompt, setCommunityPrompt] = useState<
+    "share" | "reply" | null
+  >(null);
   const [checkingAI, setCheckingAI] = useState(false);
   const [page, setPage] = useState<Page>("room"),
     [body, setBody] = useState(""),
@@ -259,7 +318,9 @@ export default function ConfessionRoom() {
     [items, setItems] = useState<Confession[]>([]),
     // A message tied to one review card (id), or a confirmation after a decision (no id).
     [reviewHint, setReviewHint] = useState({ id: "", text: "" }),
-    [reviewReports, setReviewReports] = useState<NonNullable<import("../../lib/confession").ConfessionResult["reports"]>>([]),
+    [reviewReports, setReviewReports] = useState<
+      NonNullable<import("../../lib/confession").ConfessionResult["reports"]>
+    >([]),
     [reserved, setReserved] = useState<Confession[]>([]),
     [detail, setDetail] = useState<Confession | null>(null),
     [reply, setReply] = useState<Confession | null>(null),
@@ -298,7 +359,10 @@ export default function ConfessionRoom() {
       if (!cancelled && ++attempts < 12) timer = setTimeout(checkStatus, 5000);
     }
     timer = setTimeout(checkStatus, 1500);
-    return () => { cancelled = true; clearTimeout(timer); };
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [page, successId, successStatus]);
   useFocusEffect(
     useCallback(
@@ -362,10 +426,19 @@ export default function ConfessionRoom() {
     const refresh = () => {
       if (pending || AppState.currentState !== "active") return;
       pending = true;
-      void confessionAPI("queue", { language }).then((result) => {
-        if (active) { setItems(result.items); setReviewReports(result.reports || []); }
-      }).catch(() => { /* Keep the last list and the manual refresh control. */ })
-        .finally(() => { pending = false; });
+      void confessionAPI("queue", { language })
+        .then((result) => {
+          if (active) {
+            setItems(result.items);
+            setReviewReports(result.reports || []);
+          }
+        })
+        .catch(() => {
+          /* Keep the last list and the manual refresh control. */
+        })
+        .finally(() => {
+          pending = false;
+        });
     };
     const timer = setInterval(refresh, 10000);
     const listener = AppState.addEventListener("change", (state) => {
@@ -404,20 +477,23 @@ export default function ConfessionRoom() {
         return;
       }
       if (page === "review" && msg === "already_reviewed") {
-        try { await load("review"); } catch { /* A manual refresh remains available. */ }
+        try {
+          await load("review");
+        } catch {
+          /* A manual refresh remains available. */
+        }
         setError(reviewedElsewhere[language]);
         return;
       }
       setError(
-        t(
-          !backend
-            ? "cOffline"
-            : ["not_available", "not_found"].includes(msg)
-              ? "cUnavailable"
-              : msg === "invalid_audio"
-                ? "cAudioLimit"
+        confessionAudioMessage(language, msg) ??
+          t(
+            !backend
+              ? "cOffline"
+              : ["not_available", "not_found"].includes(msg)
+                ? "cUnavailable"
                 : "cError",
-        ),
+          ),
       );
     } finally {
       setBusy(false);
@@ -475,7 +551,14 @@ export default function ConfessionRoom() {
   }, [view, item]);
   async function open(id: string, claim = false) {
     const r = await confessionAPI(claim ? "open" : "read", { id });
-    if (detail?.id !== id) { setDraft(""); setReplyAIConsent(false); }
+    if (detail?.id !== id) {
+      if (replyAudio) await removeAudio(replyAudio).catch(() => {});
+      setReplyAudio(undefined);
+      setReplyAudioOpen(false);
+      setReplyPreview("");
+      setDraft("");
+      setReplyAIConsent(false);
+    }
     setDetail(r.item);
     setReply(r.reply);
     setPage("detail");
@@ -490,10 +573,55 @@ export default function ConfessionRoom() {
     responseType,
     consent,
   ]);
+  const replyFingerprint = JSON.stringify([
+    detail?.id,
+    draft,
+    replyAudio,
+    replyAIConsent,
+  ]);
+  async function sendComfort() {
+    if (!detail || replyPreview !== replyFingerprint) return;
+    if (!replyAudio && draft.trim().length < 3) {
+      setError(t("cNeed"));
+      return;
+    }
+    const r = await confessionAPI(
+      "reply",
+      {
+        id: detail.id,
+        body: draft,
+        theme: detail.theme,
+        responseType: detail.responseType,
+        language: detail.language,
+        consent: true,
+        aiModerationConsent: replyAIConsent ? "confession-ai-2026-11-16" : null,
+        audioModerationConsent:
+          replyAudio && replyAIConsent
+            ? "confession-audio-ai-2026-11-16"
+            : null,
+      },
+      replyAudio,
+    );
+    if (replyAudio) await removeAudio(replyAudio).catch(() => {});
+    setReplyAudio(undefined);
+    setReplyAudioOpen(false);
+    setReplyPreview("");
+    setDraft("");
+    setReplyAIConsent(false);
+    setError("");
+    setSuccess("reply");
+    setSuccessItem(r.item);
+    setSupport(r.supportSuggested);
+    setPage("success");
+  }
   async function toggleAIReview(target: "share" | "reply") {
     const checked = target === "share" ? aiModerationConsent : replyAIConsent;
-    const setChecked = target === "share" ? setAIModerationConsent : setReplyAIConsent;
-    if (checked) { setChecked(false); return; }
+    const setChecked =
+      target === "share" ? setAIModerationConsent : setReplyAIConsent;
+    if (checked) {
+      setChecked(false);
+      return;
+    }
     if (checkingAI) return;
     setCheckingAI(true);
     setError("");
@@ -657,7 +785,9 @@ export default function ConfessionRoom() {
                 {t("cOffline")}
               </Text>
             )}
-            {!!error && <Notice text={error} />}
+            {!!error &&
+              preview !== fingerprint &&
+              replyPreview !== replyFingerprint && <Notice text={error} />}
             {needsSignIn && (
               <Button
                 title={tr("Sign in")}
@@ -665,9 +795,14 @@ export default function ConfessionRoom() {
               />
             )}
             {(busy || view === "review") && page !== "share" && (
-              <View accessibilityLiveRegion="polite" style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+              <View
+                accessibilityLiveRegion="polite"
+                style={{ flexDirection: "row", gap: 10, alignItems: "center" }}
+              >
                 <ActivityIndicator size="small" color={colors.gold} />
-                <Text style={s.note}>{page === "list" ? tr("Loading the list…") : t("cLoading")}</Text>
+                <Text style={s.note}>
+                  {page === "list" ? tr("Loading the list…") : t("cLoading")}
+                </Text>
               </View>
             )}
             {page === "room" && (
@@ -875,7 +1010,12 @@ export default function ConfessionRoom() {
                         />
                         <Text style={s.consent}>{t("cConsent")}</Text>
                       </Pressable>
-                      <AIReviewConsent language={language} checked={aiModerationConsent} onToggle={() => void toggleAIReview("share")} hasAudio={!!audio} />
+                      <AIReviewConsent
+                        language={language}
+                        checked={aiModerationConsent}
+                        onToggle={() => void toggleAIReview("share")}
+                        hasAudio={!!audio}
+                      />
                       <Button
                         title={
                           protestant
@@ -917,7 +1057,13 @@ export default function ConfessionRoom() {
                     {communityCopy(language, "responseNotGuaranteed")}
                   </Body>
                   {!!body.trim() && <Body>{body.trim()}</Body>}
-                  {!!audio && <AudioPlayback id={audio} language={language} />}
+                  {!!audio && (
+                    <View
+                      style={{ flexShrink: 0, gap: 12, paddingVertical: 4 }}
+                    >
+                      <AudioPlayback id={audio} language={language} />
+                    </View>
+                  )}
                   <Body small>
                     {t("c_" + theme)} · {t("c_" + responseType)}
                   </Body>
@@ -1139,39 +1285,107 @@ export default function ConfessionRoom() {
                     <Card>
                       <Text style={s.subheading}>{t("cListen")}</Text>
                       <Body>{t("cListenSub")}</Body>
-                      <Field
-                        label={t("cReplyLabel")}
-                        value={draft}
-                        onChangeText={setDraft}
-                        multiline
-                        maxLength={3000}
-                      />
-                      <AIReviewConsent language={language} checked={replyAIConsent} onToggle={() => void toggleAIReview("reply")} />
-                      {btn(
-                        "cOffer",
-                        () =>
-                          void run(async () => {
-                            if (draft.trim().length < 3) {
-                              setError(t("cNeed"));
-                              return;
-                            }
-                            const r = await confessionAPI("reply", {
-                              id: detail.id,
-                              body: draft,
-                              theme: detail.theme,
-                              responseType: detail.responseType,
-                              language: detail.language,
-                              consent: true,
-                              aiModerationConsent: replyAIConsent ? "confession-ai-2026-11-16" : null,
-                            });
-                            setDraft("");
-                            setReplyAIConsent(false);
-                            setSuccess("reply");
-                            setSuccessItem(r.item);
-                            setSupport(r.supportSuggested);
-                            setPage("success");
-                          }),
+                      {Platform.OS !== "web" && !replyAudio && !recording && (
+                        <Row>
+                          <Chip
+                            title={tr("Put it into words")}
+                            selected={!replyAudioOpen}
+                            onPress={() => setReplyAudioOpen(false)}
+                          />
+                          <Chip
+                            title={tr("Record instead")}
+                            selected={replyAudioOpen}
+                            onPress={() => setReplyAudioOpen(true)}
+                          />
+                        </Row>
                       )}
+                      {!replyAudioOpen && (
+                        <Field
+                          label={t("cReplyLabel")}
+                          value={draft}
+                          onChangeText={setDraft}
+                          multiline
+                          maxLength={3000}
+                        />
+                      )}
+                      {replyAudioOpen && Platform.OS !== "web" && (
+                        <View style={{ gap: 14 }}>
+                          <Body small>{t("cAudioNotice")}</Body>
+                          <Recorder
+                            language={language}
+                            value={replyAudio}
+                            onChange={(value) => {
+                              setReplyAudio(value);
+                              setReplyAIConsent(false);
+                              setReplyPreview("");
+                            }}
+                            onBusyChange={setRecording}
+                          />
+                          {replyAudio && (
+                            <AudioPlayback
+                              id={replyAudio}
+                              language={language}
+                            />
+                          )}
+                        </View>
+                      )}
+                      <AIReviewConsent
+                        language={language}
+                        hasAudio={!!replyAudio}
+                        checked={replyAIConsent}
+                        onToggle={() => void toggleAIReview("reply")}
+                      />
+                      <Button
+                        title={t("previewBurden")}
+                        disabled={
+                          busy ||
+                          recording ||
+                          (!replyAudio && draft.trim().length < 3)
+                        }
+                        onPress={() => {
+                          setError("");
+                          setReplyPreview(replyFingerprint);
+                        }}
+                      />
+                      <PreviewDialog
+                        visible={replyPreview === replyFingerprint}
+                        busy={busy}
+                        onClose={() => setReplyPreview("")}
+                        closeLabel={tr("Close preview")}
+                      >
+                        <Text accessibilityRole="header" style={s.title}>
+                          {comfortPreviewTitle}
+                        </Text>
+                        <Notice text={error} />
+                        <Body small>{comfortAudience}</Body>
+                        {!!draft.trim() && <Body>{draft.trim()}</Body>}
+                        {replyAudio && (
+                          <View
+                            style={{
+                              flexShrink: 0,
+                              gap: 12,
+                              paddingVertical: 4,
+                            }}
+                          >
+                            <AudioPlayback
+                              id={replyAudio}
+                              language={language}
+                            />
+                          </View>
+                        )}
+                        <Button
+                          title={busy ? tr("Sending…") : t("cOffer")}
+                          disabled={busy}
+                          loading={busy}
+                          onPress={() => void run(sendComfort)}
+                        />
+                        <TextAction
+                          title={tr("Back")}
+                          icon="create-outline"
+                          disabled={busy}
+                          onPress={() => setReplyPreview("")}
+                        />
+                      </PreviewDialog>
                     </Card>
                     {btn("cReport", () => setReport(detail.id), true)}
                     {btn("cBlock", () => setBlockTarget(detail.id), true)}
@@ -1248,7 +1462,11 @@ export default function ConfessionRoom() {
                 <Disclosure title={safetyReviewCopy[language].guide}>
                   <Body small>{safetyReviewCopy[language].steps}</Body>
                   <Body small>{safetyReviewCopy[language].limits}</Body>
-                  <TextAction title={safetyCopy(language).link} icon="arrow-forward" onPress={() => router.push("/help")} />
+                  <TextAction
+                    title={safetyCopy(language).link}
+                    icon="arrow-forward"
+                    onPress={() => router.push("/help")}
+                  />
                 </Disclosure>
                 {[...items]
                   .sort(

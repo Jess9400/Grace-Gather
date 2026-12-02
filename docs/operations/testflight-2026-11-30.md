@@ -1,5 +1,37 @@
 # Next TestFlight build — 30 November 2026
 
+## Build 18 crash follow-up — 2 December
+
+- Jessica reports a crash after submitting a written journal and when opening
+  Manage membership. The admin account does not reproduce it.
+- The new remaining-allowance formatter uses `Intl.PluralRules`, which Hermes
+  does not implement. Saved-entry and membership/paywall rendering both reach
+  that formatter for regular accounts; admins return before that call.
+- Replace the unsupported API with integer plural forms for English,
+  Portuguese, Spanish and Russian. Membership management does not compute
+  journal-limit copy. No entitlement, price or usage allowance changes.
+- Apple's build-18 crash report confirms a native abort but does not identify
+  the JavaScript line. A read-only check of the Free tester's journal timestamps
+  and counts confirms entries were saved that day; no journal text was read.
+  Treat this as evidence of a render failure after persistence, not proof that
+  every attempted entry on every account was saved.
+- Theology opens a closeable loading sheet during membership verification,
+  then shows a spinner while remote study notes load. Closing while waiting
+  prevents late content or a late paywall from reopening. Keep Pro gates intact.
+- Regression checks deliberately remove or break `Intl.PluralRules`, exercise
+  all supported languages and independent daily pools, and test pending,
+  allowed, denied and cancelled Theology access.
+- Validation: 365 mobile tests, TypeScript and Expo lint passed. These are
+  automated regression checks, not proof of physical-iPhone execution.
+- Before accepting the replacement iPhone build: use a regular Free account
+  and a regular Pro account (not just an admin). Submit written entries, open
+  the saved entry and its limit notice, and open Profile → Membership → Manage
+  subscription. Check remaining counts and reset copy. Repeat Theology on a
+  slower connection and close it before the request finishes.
+- Build 18 remains affected until a new binary is installed. A Cloudflare or
+  Supabase deployment alone cannot fix the installed build. No simulator or
+  physical-iPhone runtime verification has been performed for this fix.
+
 ## Interface cleanup follow-up — 1 December
 
 - Discover: publisher cards show a real opening excerpt and one title link;

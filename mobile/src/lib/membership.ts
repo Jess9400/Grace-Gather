@@ -87,8 +87,14 @@ async function proUnlocked() {
     return false;
   }
 }
-export async function requireProAction(action: () => void) {
-  if (await proUnlocked()) {
+export async function requireProAction(
+  action: () => void,
+  isActive = () => true,
+) {
+  const allowed = await proUnlocked();
+  // A closed study sheet must not reopen content or show a late paywall.
+  if (!isActive()) return false;
+  if (allowed) {
     action();
     return true;
   }

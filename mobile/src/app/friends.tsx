@@ -614,7 +614,7 @@ function FriendsScreen({
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => void shareFriendLink()}
               style={({ pressed }) => [s.shareLink, pressed && { opacity: 0.7 }]}>
               <Ionicons name="share-outline" size={18} color={colors.goldInk} />
-              <Text style={s.topActionText}>{c("Share my friend link")}</Text>
+              <Text style={s.topActionText}>{c("Share my link")}</Text>
             </Pressable>
           </View>
           {askUsername && needsUsername && (
@@ -761,32 +761,41 @@ function FriendsScreen({
           </View>
           {friendTab === "requests" && !pending.length && <Body>{c("No friend requests.")}</Body>}
           {friendTab === "requests" && pending.map((l) => (
-            <Card key={l.id}>
-              <Body>{l.name}</Body>
-              <Body small>
-                {l.username ? `@${l.username} · ` : ""}
-                {c(l.outgoing ? "Request sent" : "Requests")}
-              </Body>
-              <View style={s.actions}>
+            <View key={l.id} style={s.requestCard}>
+              <View style={s.requestHeader}>
+                <CelestialAvatar variant={avatarVariant(l.peer)} size={44} />
+                <View style={s.rowWho}>
+                  <Text style={s.rowName}>{l.name}</Text>
+                  {!!l.username && <Text style={s.rowHandle}>@{l.username}</Text>}
+                  <View style={s.requestStatus}>
+                    <Ionicons name={l.outgoing ? "time-outline" : "person-add-outline"} size={14} color={colors.muted} />
+                    <Text style={s.rowHandle}>{c(l.outgoing ? "Request sent" : "Friend request")}</Text>
+                  </View>
+                </View>
+              </View>
+              <View style={s.requestActions}>
                 {!l.outgoing && (
                   <TextAction
+                    icon="checkmark-outline"
                     title={c("Accept")}
                     disabled={busy}
                     onPress={() => void run(() => act("accept", { id: l.id }))}
                   />
                 )}
                 <TextAction
+                  icon="close-outline"
                   title={c(l.outgoing ? "Cancel request" : "Decline")}
                   disabled={busy}
                   onPress={() => void run(() => act("decline", { id: l.id }))}
                 />
                 <TextAction
+                  icon="ban-outline"
                   title={c("Block")}
                   disabled={busy}
                   onPress={() => void run(() => act("block", { peer: l.peer }))}
                 />
               </View>
-            </Card>
+            </View>
           ))}
           {friendTab === "friends" && (accepted.length ? (
             <View style={s.list}>
@@ -907,6 +916,10 @@ const s = StyleSheet.create({
   },
   intro: { fontSize: 14, lineHeight: 20, color: colors.muted },
   actions: { flexDirection: "row", gap: 16, flexWrap: "wrap" },
+  requestCard: { padding: 16, gap: 14, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
+  requestHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
+  requestStatus: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 3 },
+  requestActions: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 16, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.line },
   list: {
     backgroundColor: colors.white,
     borderRadius: 20,

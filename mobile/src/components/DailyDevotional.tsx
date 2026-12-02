@@ -1,3 +1,4 @@
+import DevotionalStage from "./DevotionalStage";
 import DevotionalSteps from "./DevotionalSteps";
 import { requireProAction } from "../lib/membership";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
@@ -398,63 +399,62 @@ export default function DailyDevotional({
                           ),
                       )}
                     />
-                    <Text accessibilityRole="header" style={s.stageTitle}>
-                      {cardSteps[step]}
-                    </Text>
-                    {step === 0 &&
-                      (!verse && !verseError ? (
-                        <ActivityIndicator color={colors.goldInk} />
-                      ) : verse ? (
+                    <DevotionalStage title={cardSteps[step]} step={step}>
+                      {step === 0 &&
+                        (!verse && !verseError ? (
+                          <ActivityIndicator color={colors.goldInk} />
+                        ) : verse ? (
+                          <>
+                            <Text style={s.scripture}>{verse.text}</Text>
+                            <Body small>
+                              {verse.reference} · {verse.editionName}
+                            </Body>
+                          </>
+                        ) : (
+                          <>
+                            <Body>{c.error}</Body>
+                            <StudyAction
+                              title={c.retry}
+                              onPress={() => {
+                                setVerseError(false);
+                                setAttempt(attempt + 1);
+                              }}
+                            />
+                          </>
+                        ))}
+                      {step === 1 && (
                         <>
-                          <Text style={s.scripture}>{verse.text}</Text>
-                          <Body small>
-                            {verse.reference} · {verse.editionName}
-                          </Body>
+                          <Text style={s.reflection}>
+                            {selected?.[language][1]}
+                          </Text>
+                          {selected && verse && (
+                            <VerseNotes
+                              verse={verse.id}
+                              reference={verse.reference}
+                              kind="devotional"
+                              contextId={selected.id}
+                              language={language}
+                            />
+                          )}
                         </>
-                      ) : (
-                        <>
-                          <Body>{c.error}</Body>
-                          <StudyAction
-                            title={c.retry}
-                            onPress={() => {
-                              setVerseError(false);
-                              setAttempt(attempt + 1);
-                            }}
-                          />
-                        </>
-                      ))}
-                    {step === 1 && (
-                      <>
+                      )}
+                      {step === 2 && (
                         <Text style={s.reflection}>
-                          {selected?.[language][1]}
+                          {selected?.[language][3] ??
+                            {
+                              en: "Speak to God in your own words, or spend a moment in silence.",
+                              pt: "Converse com Deus com suas palavras ou fique um momento em silêncio.",
+                              es: "Habla con Dios con tus palabras o pasa un momento en silencio.",
+                              ru: "Обратитесь к Богу своими словами или побудьте немного в тишине.",
+                            }[language]}
                         </Text>
-                        {selected && verse && (
-                          <VerseNotes
-                            verse={verse.id}
-                            reference={verse.reference}
-                            kind="devotional"
-                            contextId={selected.id}
-                            language={language}
-                          />
-                        )}
-                      </>
-                    )}
-                    {step === 2 && (
-                      <Text style={s.reflection}>
-                        {selected?.[language][3] ??
-                          {
-                            en: "Speak to God in your own words, or spend a moment in silence.",
-                            pt: "Converse com Deus com suas palavras ou fique um momento em silêncio.",
-                            es: "Habla con Dios con tus palabras o pasa un momento en silencio.",
-                            ru: "Обратитесь к Богу своими словами или побудьте немного в тишине.",
-                          }[language]}
-                      </Text>
-                    )}
-                    {step === 3 && (
-                      <Text style={s.reflection}>
-                        {selected?.[language][2]}
-                      </Text>
-                    )}
+                      )}
+                      {step === 3 && (
+                        <Text style={s.reflection}>
+                          {selected?.[language][2]}
+                        </Text>
+                      )}
+                    </DevotionalStage>
                     {selected && !selected.approved && (
                       <Body small>{c.draft}</Body>
                     )}

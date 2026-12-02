@@ -42,3 +42,13 @@ test('a flagged model decision is held and marked for review', async () => {
   const d=deps({screen:async()=>JSON.stringify({publish:false,uncertain:false,flags:['self_harm'],summary:'Needs human review'}),flag:async()=>{marked=true;}});
   assert.equal(await autoScreenConfession(input,d),'pending'); assert.equal(marked,true); assert.ok(!d.calls.includes('approve'));
 });
+
+test('audio comfort has the same explicit consent and uncertainty holds as recorded confessions', async () => {
+  const reply={...input,kind:'reply',body:'',audio:{},audioConsent:true};
+  const denied=deps(); assert.equal(await autoScreenConfession({...reply,audioConsent:false},denied),'pending'); assert.deepEqual(denied.calls,[]);
+  const safeReply=deps({transcribe:async()=> 'I hear you. Thank you for sharing what is on your heart.'});
+  assert.equal(await autoScreenConfession(reply,safeReply),'approved');
+  assert.deepEqual(safeReply.calls,['screen','approve']);
+  const unclear=deps({screen:async()=>JSON.stringify({publish:false,uncertain:true,flags:['needs_context'],summary:'Needs context'})});
+  assert.equal(await autoScreenConfession(reply,unclear),'pending'); assert.ok(!unclear.calls.includes('approve'));
+});

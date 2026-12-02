@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { useCommunity } from "../lib/discussion-state";
+import { label } from "../lib/labels";
+import { signOutOfAccount } from "../lib/account-sign-out";
 import { friendCopy } from "../lib/friends-copy";
 import { router, type Href } from "expo-router";
 import { View, Text, Pressable, StyleSheet } from "react-native";
@@ -48,6 +52,29 @@ export default function AccountMenuContent({
 }) {
   const tr = useInterfaceCopy();
   const { profile } = useApp();
+  const { userId } = useCommunity();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+  async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setSignOutError("");
+    try {
+      await signOutOfAccount();
+      onNavigate?.();
+    } catch {
+      setSignOutError(
+        {
+          en: "Could not sign out. Please try again.",
+          pt: "Não foi possível sair. Tente novamente.",
+          es: "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+          ru: "Не удалось выйти. Попробуйте ещё раз.",
+        }[profile.language],
+      );
+    } finally {
+      setSigningOut(false);
+    }
+  }
   const tradition = profile.faithChoice;
   const detail =
     tradition === "catholic" ||
@@ -107,6 +134,26 @@ export default function AccountMenuContent({
         route="/practices"
         onNavigate={onNavigate}
       />
+      {userId && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: signingOut, busy: signingOut }}
+          disabled={signingOut}
+          onPress={() => void signOut()}
+          style={({ pressed }) => [s.row, pressed && s.pressed]}
+        >
+          <Ionicons name="log-out-outline" size={21} color={colors.muted} />
+          <Text style={s.title}>
+            {label(profile.language, "signOut")}
+            {signingOut ? "…" : ""}
+          </Text>
+        </Pressable>
+      )}
+      {!!signOutError && (
+        <Text accessibilityRole="alert" style={s.detail}>
+          {signOutError}
+        </Text>
+      )}
     </View>
   );
 }

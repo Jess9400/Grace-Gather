@@ -44,14 +44,19 @@ test("every sentence on Your people exists in Portuguese, Spanish and Russian", 
     /\["(?:discussions|friends)",\s*"([^"]+)"\]/g,
   ))
     keys.add(m[1]);
-  for (const m of sources.matchAll(
-    /\?\s*"((?:[^"\\]|\\.){3,})"\s*:\s*"((?:[^"\\]|\\.){3,})"/g,
-  )) {
-    if (!["friends", "discussions", "mine", "all"].includes(m[1]))
-      keys.add(m[1]);
-    if (!["friends", "discussions", "mine", "all"].includes(m[2]))
-      keys.add(m[2]);
+  // Only translated conditionals contain copy; icon names and state values
+  // also use ternaries but must not be mistaken for untranslated sentences.
+  const parsed = ts.createSourceFile("people.tsx", sources, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  function collect(node) {
+    if (ts.isStringLiteral(node)) keys.add(node.text);
+    else if (ts.isConditionalExpression(node)) { collect(node.whenTrue); collect(node.whenFalse); }
   }
+  function visit(node) {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "c")
+      node.arguments.forEach(collect);
+    ts.forEachChild(node, visit);
+  }
+  visit(parsed);
   for (const expected of [
     "Your people",
     "Discussions",

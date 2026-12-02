@@ -91,12 +91,15 @@ private struct VerseView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: small ? 7 : 9) {
             HStack(spacing: 6) {
-                Image(systemName: "sparkle")
-                    .font(.system(size: 10, weight: .medium))
+                Image("GraceGatherLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: small ? 21 : 24, height: small ? 21 : 24)
                     .accessibilityHidden(true)
-                Text("Daily verse")
-                    .font(.system(size: 10, weight: .semibold))
-                    .tracking(0.7)
+                Text(verbatim: "Grace & Gather")
+                    .font(.system(size: small ? 10 : 11, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 if !small {
                     Text(entry.date, format: .dateTime.month(.abbreviated).day())
