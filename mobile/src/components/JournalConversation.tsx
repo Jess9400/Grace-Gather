@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
+  ActivityIndicator,
   TextInput,
   Pressable,
   StyleSheet,
@@ -19,7 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ComponentRef, ReactNode } from "react";
 import { router } from "expo-router";
 import { randomUUID } from "expo-crypto";
-import { Screen, Notice, colors, Button } from "./quiet-ui";
+import { Screen, Notice, colors } from "./quiet-ui";
 import { TextAction } from "./CommunityControls";
 import { useApp } from "../lib/state";
 import { backend } from "../lib/backend";
@@ -415,25 +416,64 @@ export default function JournalConversation({
           the suggested step is never hidden behind it. */}
       {!entry.safety && !chatting && (
         <View style={s.feedback}>
+          <View
+            pointerEvents="none"
+            accessible={false}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={s.feedbackOrnament}
+          >
+            <View style={s.feedbackRule} />
+            <View style={s.feedbackArtCrop}>
+              <Image
+                source={require("../../assets/journal/cloud-books-compact.png")}
+                style={s.feedbackArt}
+                resizeMode="contain"
+                accessible={false}
+              />
+            </View>
+            <View style={s.feedbackRule} />
+          </View>
           <Text accessibilityRole="header" style={s.feedbackTitle}>
             {chatCopy(lang, "helped").toLocaleUpperCase(lang)}
           </Text>
           <View style={s.feedbackChoices}>
-            <View style={s.feedbackChoice}>
-              <Button
-                title={chatCopy(lang, "homeAfter")}
-                disabled={checkingAllowance}
-                onPress={() => router.navigate("/(tabs)")}
-              />
-            </View>
-            <View style={s.feedbackChoice}>
-              <Button
-                secondary
-                title={chatCopy(lang, "continueAfter")}
-                loading={checkingAllowance}
-                onPress={() => void continueChat()}
-              />
-            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: checkingAllowance }}
+              disabled={checkingAllowance}
+              onPress={() => router.navigate("/(tabs)")}
+              style={({ pressed }) => [
+                s.feedbackChoice,
+                pressed && s.feedbackPressed,
+                checkingAllowance && s.feedbackDisabled,
+              ]}
+            >
+              <Text style={s.feedbackChoiceText}>
+                {chatCopy(lang, "homeAfter")}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{
+                disabled: checkingAllowance,
+                busy: checkingAllowance,
+              }}
+              disabled={checkingAllowance}
+              onPress={() => void continueChat()}
+              style={({ pressed }) => [
+                s.feedbackChoice,
+                pressed && s.feedbackPressed,
+                checkingAllowance && s.feedbackDisabled,
+              ]}
+            >
+              {checkingAllowance && (
+                <ActivityIndicator size="small" color={colors.goldInk} />
+              )}
+              <Text style={s.feedbackChoiceText}>
+                {chatCopy(lang, "continueAfter")}
+              </Text>
+            </Pressable>
           </View>
         </View>
       )}
@@ -444,23 +484,61 @@ export default function JournalConversation({
 }
 
 const s = StyleSheet.create({
-  feedback: { alignItems: "center", gap: 16, paddingVertical: 24 },
+  feedback: {
+    alignItems: "center",
+    gap: 10,
+    paddingTop: 24,
+    paddingBottom: 16,
+  },
+  feedbackOrnament: { flexDirection: "row", alignItems: "center", gap: 14 },
+  feedbackRule: { width: 40, height: 1, backgroundColor: colors.line },
+  feedbackArtCrop: { width: 84, height: 44, overflow: "hidden" },
+  feedbackArt: {
+    position: "absolute",
+    width: 300,
+    height: 150,
+    left: 0,
+    top: -55,
+  },
   feedbackTitle: {
-    color: colors.ink,
-    fontSize: 16,
-    fontWeight: "600",
-    letterSpacing: 1.4,
+    color: colors.muted,
+    fontSize: 12,
+    fontWeight: "500",
+    letterSpacing: 1.2,
     textAlign: "center",
   },
   feedbackChoices: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-    gap: 12,
+    gap: 10,
     width: "100%",
-    maxWidth: 560,
+    maxWidth: 440,
   },
-  feedbackChoice: { flexGrow: 1, flexBasis: 240, maxWidth: 320 },
+  feedbackChoice: {
+    flexGrow: 1,
+    flexBasis: 170,
+    maxWidth: 220,
+    minHeight: 44,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    backgroundColor: colors.white,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  feedbackChoiceText: {
+    flexShrink: 1,
+    textAlign: "center",
+    color: colors.ink,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
+  },
+  feedbackPressed: { opacity: 0.7 },
+  feedbackDisabled: { opacity: 0.45 },
   conversation: { marginTop: 8 },
   disclosure: {
     minHeight: 48,
