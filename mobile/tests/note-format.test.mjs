@@ -47,3 +47,11 @@ test("Ask AI sends a complete chapter within the existing per-message and total 
 test("all notebook controls are translated across the four supported languages",()=>{
  for(const lang of ["pt","es","ru"]){assert.deepEqual(Object.keys(copy[lang]).sort(),Object.keys(copy.en).sort());assert.ok(Object.values(copy[lang]).every(v=>v.trim()));}
 });
+
+test("toolbar state follows a full selection across adjacent ranges and toggle off",()=>{
+ const body="hello world", marks=[{start:0,end:3,style:"bold"},{start:3,end:5,style:"bold"}];
+ assert.equal(fmt.hasNoteStyle(body,marks,0,5,"bold"),true);
+ assert.equal(fmt.hasNoteStyle(body,marks,0,6,"bold"),false);
+ assert.equal(fmt.hasNoteStyle(body,marks,0,0,"bold"),false);
+ assert.equal(fmt.hasNoteStyle(body,fmt.toggleMark(body,marks,0,5,"bold"),0,5,"bold"),false);
+});

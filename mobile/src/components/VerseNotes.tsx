@@ -1,6 +1,6 @@
 import { requireProAction } from "../lib/membership";
 import { StudyAction as Button } from "./StudyControls";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   TextInput,
@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   Pressable,
+  Platform,
 } from "react-native";
 import { Body, LetterSurface, letter, serif } from "./quiet-ui";
 import { useCommunity } from "../lib/discussion-state";
@@ -16,6 +17,7 @@ import { studyNotebook, type StudyNote } from "../lib/study-notebook";
 import FormattedNote from "./FormattedNote";
 import {
   cleanMarks,
+  hasNoteStyle,
   editMarks,
   toggleMark,
   trimNote,
@@ -64,6 +66,8 @@ function NoteEditor({
   const [timestamp, setTimestamp] = useState("");
   const [createdAt, setCreatedAt] = useState("");
   const [selection, setSelection] = useState({ start: 0, end: 0 });
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const selectedRange = useRef({ start: 0, end: 0 });
   const [body, setBody] = useState("");
   const [savedBody, setSavedBody] = useState("");
   const [ready, setReady] = useState(false);
@@ -152,54 +156,84 @@ function NoteEditor({
               <Button
                 secondary
                 title={preview ? n.edit : n.preview}
-                onPress={() => setPreview(!preview)}
+                onPress={() => {
+                  if (preview) {
+                    selectedRange.current = { start: 0, end: 0 };
+                    setSelection(selectedRange.current);
+                  }
+                  setPreview(!preview);
+                }}
               />
-              {!preview &&
-                (["bold", "underline", "highlight"] as NoteStyle[]).map(
-                  (style) => (
-                    <Pressable
-                      key={style}
-                      accessibilityRole="button"
-                      accessibilityLabel={n[style]}
-                      disabled={busy || selection.start === selection.end}
-                      onPress={() => {
-                        setFormatting(
-                          toggleMark(
-                            body,
-                            formatting,
-                            selection.start,
-                            selection.end,
-                            style,
-                          ),
-                        );
-                        setSaved(false);
-                      }}
+              {(["bold", "underline", "highlight"] as NoteStyle[]).map(
+                (style) => (
+                  <Pressable
+                    key={style}
+                    accessibilityRole="button"
+                    accessibilityLabel={n[style]}
+                    accessibilityState={{
+                      selected: hasNoteStyle(
+                        body,
+                        formatting,
+                        selection.start,
+                        selection.end,
+                        style,
+                      ),
+                    }}
+                    disabled={busy || selection.start === selection.end}
+                    onPressIn={(event) => {
+                      // A mouse/touch on the toolbar must not discard the
+                      // browser's text selection before onPress runs.
+                      if (Platform.OS === "web") event.preventDefault();
+                    }}
+                    onPress={() => {
+                      const range = selectedRange.current;
+                      setFormatting(
+                        toggleMark(
+                          body,
+                          formatting,
+                          range.start,
+                          range.end,
+                          style,
+                        ),
+                      );
+                      // Show the styled text immediately; the native editor
+                      // stays a plain TextInput to preserve stable typing.
+                      setPreview(true);
+                      setSaved(false);
+                    }}
+                    style={[
+                      s.formatAction,
+                      hasNoteStyle(
+                        body,
+                        formatting,
+                        selection.start,
+                        selection.end,
+                        style,
+                      ) && s.formatSelected,
+                      selection.start === selection.end && { opacity: 0.4 },
+                    ]}
+                  >
+                    <Text
                       style={[
-                        s.formatAction,
-                        selection.start === selection.end && { opacity: 0.4 },
+                        s.formatText,
+                        style === "bold" && { fontWeight: "700" },
+                        style === "underline" && {
+                          textDecorationLine: "underline",
+                        },
+                        style === "highlight" && {
+                          backgroundColor: "#D9B974",
+                        },
                       ]}
                     >
-                      <Text
-                        style={[
-                          s.formatText,
-                          style === "bold" && { fontWeight: "700" },
-                          style === "underline" && {
-                            textDecorationLine: "underline",
-                          },
-                          style === "highlight" && {
-                            backgroundColor: "#D9B974",
-                          },
-                        ]}
-                      >
-                        {style === "bold"
-                          ? "B"
-                          : style === "underline"
-                            ? "U"
-                            : "H"}
-                      </Text>
-                    </Pressable>
-                  ),
-                )}
+                      {style === "bold"
+                        ? "B"
+                        : style === "underline"
+                          ? "U"
+                          : "H"}
+                    </Text>
+                  </Pressable>
+                ),
+              )}
             </View>
             {preview ? (
               <FormattedNote
@@ -211,6 +245,7 @@ function NoteEditor({
             ) : (
               <>
                 <TextInput
+                  ref={input}
                   onFocus={() => {
                     void requireProAction(() => {});
                   }}
@@ -221,11 +256,19 @@ function NoteEditor({
                   placeholder={c.placeholder}
                   placeholderTextColor={letter.muted}
                   value={body}
-                  onSelectionChange={(event) =>
-                    setSelection(event.nativeEvent.selection)
-                  }
+                  onSelectionChange={(event) => {
+                    const range = event.nativeEvent.selection;
+                    // Some platforms report a collapsed range after blur.
+                    // Ignore it when a formatting control takes focus.
+                    if (range.end > range.start || input.current?.isFocused()) {
+                      selectedRange.current = range;
+                      setSelection(range);
+                    }
+                  }}
                   onChangeText={(value) => {
                     setFormatting(editMarks(body, value, formatting));
+                    selectedRange.current = { start: 0, end: 0 };
+                    setSelection(selectedRange.current);
                     setBody(value);
                     setSaved(false);
                   }}
@@ -303,6 +346,7 @@ const s = StyleSheet.create({
     borderColor: letter.line,
   },
   formatText: { color: letter.ink, fontSize: 18 },
+  formatSelected: { backgroundColor: "#E8D9B8", borderColor: letter.gold },
   preview: {
     minHeight: 100,
     color: letter.ink,

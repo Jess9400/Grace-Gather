@@ -17,7 +17,6 @@ import {
   type ReadingVerse,
 } from "../lib/bible";
 import type { Language } from "../lib/content";
-import notebookCopy from "../lib/notebook-copy.json";
 import copy from "../lib/pro-study-preview.json";
 import workspaceCopy from "../lib/study-workspace-copy.json";
 
@@ -26,14 +25,12 @@ export default function StudyPassagePicker({
   curated,
   language,
   onSelect,
-  onSelectChapter,
   onClose,
 }: {
   collection: CollectionId | null;
   curated: ReadingVerse[];
   language: Language;
   onSelect: (verse: ReadingVerse) => void;
-  onSelectChapter?: (verse: ReadingVerse) => void;
   onClose: () => void;
 }) {
   const c = { ...copy[language], ...workspaceCopy[language] };
@@ -123,16 +120,6 @@ export default function StudyPassagePicker({
                 </>
               ) : (
                 <>
-                  {onSelectChapter &&
-                    collection &&
-                    chapter !== null &&
-                    rows[0] && (
-                      <Button
-                        icon="book-outline"
-                        title={notebookCopy[language].studyChapter}
-                        onPress={() => onSelectChapter(rows[0])}
-                      />
-                    )}
                   {rows.map((verse) => (
                     <Pressable
                       accessibilityRole="button"
