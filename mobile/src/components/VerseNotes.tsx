@@ -153,17 +153,17 @@ function NoteEditor({
         {ready && (
           <>
             <View style={s.toolbar}>
-              <Button
-                secondary
-                title={preview ? n.edit : n.preview}
-                onPress={() => {
-                  if (preview) {
+              {preview && (
+                <Button
+                  secondary
+                  title={n.edit}
+                  onPress={() => {
                     selectedRange.current = { start: 0, end: 0 };
                     setSelection(selectedRange.current);
-                  }
-                  setPreview(!preview);
-                }}
-              />
+                    setPreview(false);
+                  }}
+                />
+              )}
               {(["bold", "underline", "highlight"] as NoteStyle[]).map(
                 (style) => (
                   <Pressable
