@@ -11,7 +11,8 @@ const words = {
   question: ["A question for today", "Uma pergunta para hoje", "Una pregunta para hoy", "Вопрос на сегодня"],
   write: ["Write to God about this", "Escrever a Deus sobre isso", "Escribirle a Dios sobre esto", "Написать Богу об этом"],
   prayer: ["A prayer", "Uma oração", "Una oración", "Молитва"],
-  earlier: ["Earlier days", "Dias anteriores", "Días anteriores", "Предыдущие дни"],
+  // The row lists every opened day, including the one being read and today.
+  earlier: ["Days so far", "Dias até hoje", "Días hasta hoy", "Уже открытые дни"],
   christmasJan7: ["Christmas · 7 January", "Natal · 7 de janeiro", "Navidad · 7 de enero", "Рождество Христово · 7 января"],
   christmasDay: ["Christmas Day", "Dia de Natal", "Día de Navidad", "7 января"],
   christmasGreeting: ["Merry Christmas! Christ is born.", "Feliz Natal! Cristo nasceu.", "¡Feliz Navidad! Cristo ha nacido.", "С Рождеством Христовым!"],
