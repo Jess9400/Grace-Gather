@@ -21,6 +21,16 @@ Use regular Free and Pro accounts, plus one admin comparison. An admin alone
 cannot verify allowance rendering because admins skip that code. The operator
 test cohort is separate from public enforcement, which remains off.
 
+Latest 3 December validation: 404 mobile tests, TypeScript and ESLint pass after
+including main through #330. Private Scripture-mark SQL checks pass in disposable
+Postgres; live storage permissions and advisory counts are verified. The broader
+legacy root suite is not green: 234/251 pass. Three retired Worker tests import
+the absent `worker/api.js`; thirteen native-backend checks share a fixture setup
+failure because PGlite has no `cron` schema; one landing test still expects
+“coming soon” instead of the released App Store link. These test-harness issues
+are separate from physical iPhone validation; this PR does not claim an all-suite
+pass or change the released landing page to satisfy a stale assertion.
+
 ### Journal, limits and navigation
 
 - [ ] Submit a written Free entry: save once, receive its verse, explanation
