@@ -3,6 +3,7 @@ import {
   proBillingUIEnabled,
   showUpgrade,
   upgradeForError,
+  isMembershipLimit,
 } from "../lib/membership";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -45,6 +46,7 @@ import JournalAIPermissionDialog from "./JournalAIPermissionDialog";
 import SafetyFooter from "./SafetyFooter";
 import { useJournalAllowance } from "../lib/use-journal-allowance";
 import { journalAllowance } from "../lib/journal-allowance";
+import JournalResetNotice from "./JournalResetNotice";
 import allowanceCopy from "../lib/journal-allowance-copy.json";
 export default function JournalConversation({
   entry,
@@ -58,6 +60,7 @@ export default function JournalConversation({
   onAction: (id: string) => void;
 }) {
   const { profile, appendJournalMessages } = useApp();
+  const [allowanceRevision, setAllowanceRevision] = useState(0);
   const [details, setDetails] = useState(false),
     [text, setText] = useState(""),
     [busy, setBusy] = useState(false),
@@ -83,7 +86,10 @@ export default function JournalConversation({
   const enabled = profile.journalAIConsentVersion === AI_CONSENT_VERSION;
   // Replies need an account; say so before someone types, not after.
   const signedIn = useSignedIn();
-  const member = useJournalAllowance(signedIn, `${entry.id}:${messages.length}`);
+  const member = useJournalAllowance(
+    signedIn,
+    `${entry.id}:${messages.length}:${allowanceRevision}`,
+  );
   const allowance = journalAllowance(member, lang);
   const resumeCopy = allowanceCopy[lang];
   const needsEmail = !!backend && enabled && signedIn === false;
@@ -126,6 +132,34 @@ export default function JournalConversation({
       <Text selectable style={s.message}>
         {m.support ? copy(lang, "supportDesc") : m.content}
       </Text>
+      {pending && m.id === messages.at(-1)?.id && (
+        <View style={s.pendingReply}>
+          {!busy && allowance?.followups === 0 && member ? (
+            <JournalResetNotice language={lang} resetsAt={member.resetsAt} />
+          ) : (
+            <Text accessibilityLiveRegion="polite" style={s.meta}>
+              {busy
+                ? chatCopy(lang, "waiting")
+                : error || chatCopy(lang, "failed")}
+            </Text>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={chatCopy(lang, "retry")}
+            accessibilityState={{ disabled: busy, busy }}
+            disabled={busy}
+            onPress={() => void send()}
+            style={s.retryReply}
+          >
+            {busy ? (
+              <ActivityIndicator size="small" color={colors.goldInk} />
+            ) : (
+              <Ionicons name="refresh" size={20} color={colors.goldInk} />
+            )}
+            <Text style={s.retryLabel}>{chatCopy(lang, "retry")}</Text>
+          </Pressable>
+        </View>
+      )}
       {m.role === "assistant" && m.actionId && !m.support && (
         <>
           <Text style={s.message}>
@@ -141,7 +175,7 @@ export default function JournalConversation({
     </View>
   );
   async function send(settings: Profile = profile) {
-    if (lock.current || full || (!pending && !text.trim())) return;
+    if (lock.current || (!pending && (full || !text.trim()))) return;
     const hasPermission =
       settings.journalAIConsentVersion === AI_CONSENT_VERSION;
     if (!!backend && hasPermission && signedIn === false) {
@@ -203,7 +237,11 @@ export default function JournalConversation({
       setFocused(false);
       setScrollKey(`reply-${history.at(-1)!.id}`);
     } catch (error) {
-      if (upgradeForError(error)) return;
+      if (isMembershipLimit(error)) {
+        setChatting(false);
+        upgradeForError(error);
+        return;
+      }
       setNeedsSignIn(
         error instanceof Error && error.message.startsWith("Sign in"),
       );
@@ -220,6 +258,7 @@ export default function JournalConversation({
     } finally {
       setBusy(false);
       lock.current = false;
+      setAllowanceRevision((n) => n + 1);
     }
   }
   const unavailable = full;
@@ -284,7 +323,7 @@ export default function JournalConversation({
           />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={chatCopy(lang, pending ? "retry" : "send")}
+            accessibilityLabel={chatCopy(lang, "send")}
             accessibilityState={{
               disabled: unavailable || busy || (!pending && !text.trim()),
             }}
@@ -297,11 +336,7 @@ export default function JournalConversation({
               },
             ]}
           >
-            <Ionicons
-              name={pending ? "refresh" : "arrow-up"}
-              size={23}
-              color={colors.paper}
-            />
+            <Ionicons name="arrow-up" size={23} color={colors.paper} />
           </Pressable>
         </View>
       </View>
@@ -444,9 +479,9 @@ export default function JournalConversation({
             {chatCopy(lang, "helped").toLocaleUpperCase(lang)}
           </Text>
           {allowance && <Text style={s.allowance}>{allowance.summary}</Text>}
-          {allowance?.followups === 0 && member && <Text style={s.allowance}>
-            {resumeCopy.resumeAfter.replace("{date}", new Date(member.resetsAt).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" }))}
-          </Text>}
+          {allowance?.followups === 0 && member && (
+            <JournalResetNotice language={lang} resetsAt={member.resetsAt} />
+          )}
           <View style={s.feedbackChoices}>
             <Pressable
               accessibilityRole="button"
@@ -481,20 +516,43 @@ export default function JournalConversation({
                 <ActivityIndicator size="small" color={colors.goldInk} />
               )}
               <Text style={s.feedbackChoiceText}>
-                {messages.length > 0 ? resumeCopy.resume : chatCopy(lang, "continueAfter")}
+                {messages.length > 0
+                  ? resumeCopy.resume
+                  : chatCopy(lang, "continueAfter")}
               </Text>
             </Pressable>
           </View>
         </View>
       )}
-      {chatting && composer}
+      {chatting && !pending && composer}
       {!focused && <SafetyFooter />}
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
-  allowance: { color: colors.muted, fontSize: 12, lineHeight: 19, textAlign: "center", maxWidth: "100%" },
+  pendingReply: {
+    marginTop: 12,
+    gap: 6,
+    borderTopWidth: 1,
+    borderColor: colors.line,
+    paddingTop: 10,
+  },
+  retryReply: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    minHeight: 44,
+  },
+  retryLabel: { color: colors.goldInk, fontSize: 13, fontWeight: "500" },
+  allowance: {
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 19,
+    textAlign: "center",
+    maxWidth: "100%",
+  },
   feedback: {
     alignItems: "center",
     gap: 10,

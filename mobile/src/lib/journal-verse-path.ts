@@ -6,6 +6,11 @@ import type { Entry } from "./content";
 // every day. The order is pastoral: lament and God's nearness first, hope last.
 // References use Hebrew/WEB numbering, like the theme map.
 export const versePaths: Record<string, string[]> = {
+  hope: ["ROM.15.13", "LAM.3.23", "ISA.40.31", "ROM.8.39", "PSA.40.1"],
+  gratitude: ["1TH.5.18", "HEB.13.16", "JAS.5.13", "PSA.116.1"],
+  joy: ["JAS.5.13", "1TH.5.18", "ROM.15.13"],
+  peace: ["PHP.4.7", "JHN.14.27", "PSA.46.10"],
+  "answered-prayer": ["PSA.116.1", "1TH.5.18", "JAS.5.13"],
   grief: [
     "PSA.147.3", // He heals the broken in heart
     "JHN.11.35", // Jesus wept

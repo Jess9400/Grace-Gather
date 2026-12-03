@@ -1,5 +1,19 @@
 # Pending server steps
 
+## Build 19 journal reply recovery (3 Dec 2026)
+
+- [x] Deployed `llm-journey` v34 on 3 Dec 2026. A malformed required
+  safety/reply envelope now gets one fresh provider attempt, under the same
+  journal allowance hold. A missing safety field is never assumed false.
+  Both attempts must pass the existing validation; an unrecoverable failure
+  releases the journal allowance. Each provider attempt retains the service
+  rate limit. Read-back confirmed both changed files match the prepared source.
+- [x] Public usage enforcement remains OFF. Controlled test accounts and
+  administrator exemptions are unchanged. No schema or consent changes.
+- [ ] iPhone: retry the existing unanswered message in build 19. The retry
+  control moves beside that message in the next app build; native recording
+  upload and widget text layout fixes also require the next binary.
+
 ## Human moderation decisions (3 Dec 2026)
 
 - [x] Applied `20261203093403_moderation_human_decision.sql` on 3 Dec 2026.

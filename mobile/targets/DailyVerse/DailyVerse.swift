@@ -108,14 +108,16 @@ private struct VerseView: View {
                 }
             }
             .foregroundStyle(gold)
-            Spacer(minLength: 0)
             Text(entry.verse.text)
-                .font(.system(size: small ? 17 : 21, weight: .regular, design: .serif))
+                .font(.system(size: small ? (entry.verse.text.count > 65 ? 14 : 17) : 21, weight: .regular, design: .serif))
                 .foregroundStyle(ivory)
                 .lineSpacing(2)
                 .lineLimit(small ? 6 : 4)
                 .minimumScaleFactor(0.72)
                 .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
             Spacer(minLength: 0)
             HStack(alignment: .bottom, spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {

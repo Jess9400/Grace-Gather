@@ -65,16 +65,19 @@ export function journalTheme(entry: Entry) {
       "anniversary",
       "anniversary|aniversário.*morte|aniversario.*muerte|годовщин",
     ],
-    [
-      "illness",
-      "hospital(?!it)|illness|cancer|doente|enferm|больниц|болезн",
-    ],
+    ["illness", "hospital(?!it)|illness|cancer|doente|enferm|больниц|болезн"],
     ["guilt", "regret|guilt|apolog|culpa|arrepend|perdón|винов|сожале"],
     ["anger", "angry|anger|raiva|furios|enoj|злость|злюсь"],
     ["exhaustion", "exhaust|burnt out|exaust|esgotad|agotad|истощ"],
     ["doubt", ""],
-    ["listen", "offer comfort|listen to someone|ouvir alguém|escuchar a alguien|выслушать кого"],
-    ["homesick", "homesick|miss (?:my )?home|saudade de casa|extraño mi hogar|скучаю по дому"],
+    [
+      "listen",
+      "offer comfort|listen to someone|ouvir alguém|escuchar a alguien|выслушать кого",
+    ],
+    [
+      "homesick",
+      "homesick|miss (?:my )?home|saudade de casa|extraño mi hogar|скучаю по дому",
+    ],
     ["service", "give back|volunteer|voluntár|voluntari|волонт"],
     [
       "venting",
@@ -132,38 +135,73 @@ export function spiritualDistance(text: string) {
       );
     });
 }
-export function journalAction(entry: Entry, profile: Profile, journal: Entry[] = []) {
+export function journalAction(
+  entry: Entry,
+  profile: Profile,
+  journal: Entry[] = [],
+) {
   const theme = journalTheme(entry);
-  const privateOnly = /keep.*private|rather.*private|prefiro.*privad|prefiero.*privad|не хочу делиться/i.test(entry.text);
+  const privateOnly =
+    /keep.*private|rather.*private|prefiro.*privad|prefiero.*privad|не хочу делиться/i.test(
+      entry.text,
+    );
   const mapped = chooseJournalAction(theme, {
     candles: welcomesCandles(profile),
     connectedActions: true,
     privateOnly,
     financialStress: theme.id === "money",
   });
-  let id = privateOnly ? mapped : entry.suggestedAction ?? mapped;
+  let id = privateOnly ? mapped : (entry.suggestedAction ?? mapped);
   // Only private steps for someone being hurt, whatever an older reply chose.
   if (theme.id === "harm" && !HARM_ACTIONS.includes(id)) id = mapped;
   if (["A01", "A21"].includes(id) && !welcomesCandles(profile)) id = "A02";
+  const financialStress = says(
+    entry.text.toLowerCase(),
+    "money|bills|rent\\b|rents\\b|dinheiro|aluguel|dinero|alquiler|деньг|денег|аренд",
+  );
+  if (id === "A18" && financialStress) id = "A03";
+  // These broad themes have several fitting invitations. Keep explicit needs
+  // (unburden, illness, danger, hosting requests) on their mapped path.
+  const varied: Record<string, string[]> = {
+    hope: ["A26", "A16", "A09"],
+    gratitude: ["A16", "A14", "A12"],
+    joy: ["A18", "A16", "A11"],
+    peace: ["A14", "A18", "A09"],
+    "answered-prayer": ["A16", "A18", "A12"],
+  };
   if (
-    id === "A18" &&
-    says(
-      entry.text.toLowerCase(),
-      "money|bills|rent\\b|rents\\b|dinheiro|aluguel|dinero|alquiler|деньг|денег|аренд",
-    )
-  )
-    id = "A03";
-  if (!privateOnly && !entry.safety && theme.id !== "persistent-distress" && ["A03", "A08", "A12"].includes(id)) {
+    !privateOnly &&
+    !entry.safety &&
+    theme.id !== "persistent-distress" &&
+    (["A03", "A08", "A12"].includes(id) || varied[theme.id])
+  ) {
     const recent = journal
-      .filter((other) => other.id !== entry.id && !other.safety && !other.deletedAt && other.createdAt < entry.createdAt && other.response)
+      .filter(
+        (other) =>
+          other.id !== entry.id &&
+          !other.safety &&
+          !other.deletedAt &&
+          other.createdAt < entry.createdAt &&
+          other.response,
+      )
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .slice(0, 2)
       .map((other) => other.response!.actionId);
     if (recent.includes(id)) {
-      const alternatives = theme.id === "doubt" ? ["A26", "A09"]
-        : ["hopelessness", "sadness", "gratitude"].includes(theme.id) ? ["A19", "A09"]
-        : ["A09", "A19"];
-      return alternatives.find((candidate) => !recent.includes(candidate)) ?? id;
+      const alternatives =
+        varied[theme.id] ??
+        (theme.id === "doubt"
+          ? ["A26", "A09"]
+          : ["hopelessness", "sadness", "gratitude"].includes(theme.id)
+            ? ["A19", "A09"]
+            : ["A09", "A19"]);
+      return (
+        alternatives.find(
+          (candidate) =>
+            !recent.includes(candidate) &&
+            !(financialStress && candidate === "A18"),
+        ) ?? id
+      );
     }
   }
   return id;

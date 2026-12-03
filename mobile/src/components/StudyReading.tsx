@@ -144,9 +144,9 @@ function ReadingSurface({
   const controls = () =>
     picked && (
       <>
+        {chapter && <Text style={s.picked}>{picked.reference}</Text>}
         {
           <View style={s.actions}>
-            {chapter && <Text style={s.picked}>{picked.reference}</Text>}
             {(["saved", "highlight"] as const).map((kind) => (
               <Pressable
                 key={kind}
@@ -166,7 +166,7 @@ function ReadingSurface({
                 }}
                 disabled={!ready || busy}
                 onPress={() => void toggle(kind)}
-                style={s.action}
+                style={[s.action, s.markAction]}
               >
                 <Ionicons
                   name={
@@ -299,6 +299,7 @@ const s = StyleSheet.create({
     flexWrap: "wrap",
     gap: 10,
   },
+  markAction: { flex: 1, minWidth: 0 },
   action: {
     minHeight: 44,
     paddingHorizontal: 8,
@@ -332,5 +333,5 @@ const s = StyleSheet.create({
     gap: 8,
     minHeight: 44,
   },
-  label: { color: letter.gold, fontSize: 15, fontWeight: "600" },
+  label: { color: letter.gold, fontSize: 15, fontWeight: "600", flexShrink: 1 },
 });

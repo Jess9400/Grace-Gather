@@ -90,3 +90,11 @@ export function journalLimitNotice(
     canWrite: usage.entries > 0,
   };
 }
+
+/** HH:MM until the server's reset, rounded up so zero means available now. */
+export function journalResetDelay(resetsAt: string, now: number) {
+  const reset = Date.parse(resetsAt);
+  if (!Number.isFinite(reset)) return null;
+  const minutes = Math.max(0, Math.ceil((reset - now) / 60000));
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}

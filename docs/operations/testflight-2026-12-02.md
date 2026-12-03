@@ -4,7 +4,7 @@
 
 - Retry a 10-second and a 1-minute confession recording. Preview, share,
   confirm it appears in My confessions/burdens, and check its real review
-  status. The M4A MIME compatibility fix is deployed as `confessions` v15.
+  status. The M4A MIME compatibility fix is deployed as `confessions` v16.
   This deployment preserves the existing shared helpers and authentication.
 - Test with Community AI allowed, then without it. A recording requiring
   manual review must remain pending; no failure may be reported as success.
@@ -22,7 +22,7 @@ cannot verify allowance rendering because admins skip that code. The operator
 test cohort is separate from public enforcement, which remains off.
 
 Latest 3 December validation: 406 mobile tests, TypeScript and ESLint pass after
-including main through #331. Private Scripture-mark SQL checks pass in disposable
+including main through #332. Private Scripture-mark SQL checks pass in disposable
 Postgres; live storage permissions and advisory counts are verified. The broader
 legacy root suite is not green: 234/251 pass. Three retired Worker tests import
 the absent `worker/api.js`; thirteen native-backend checks share a fixture setup
@@ -30,6 +30,15 @@ failure because PGlite has no `cron` schema; one landing test still expects
 “coming soon” instead of the released App Store link. These test-harness issues
 are separate from physical iPhone validation; this PR does not claim an all-suite
 pass or change the released landing page to satisfy a stale assertion.
+
+See [the build 19 regression fixes](build19-regressions.md) for the latest
+recording, widget and journal recovery retest requirements.
+
+See [the 3 December pre-build audit](prebuild-2026-12-03.md) for the exact revision,
+live deployment checks and remaining device/release requirements. Use the
+`testflight-payments` build profile for checkout testing: the ordinary preview
+environment deliberately has billing disabled. Do not enable limits for all users
+as part of creating the test build.
 
 ### Journal, limits and navigation
 
@@ -165,7 +174,7 @@ and JWT settings were preserved. No database migration was needed.
 
 ## Verification and build allowance
 
-- Automated checks: 375 mobile tests, TypeScript and Expo lint passed. Upload
+- Automated checks (3 December): 406 mobile tests, TypeScript and ESLint passed. Upload
   tests serialize native-client FormData and validate its MIME/size handling
   using synthetic voice-sized data; they are not physical recording tests.
 - Expo's account-usage API on 2 December reports the Free cycle as 1 December
@@ -182,7 +191,8 @@ and JWT settings were preserved. No database migration was needed.
 ### Chapter study and notebook follow-up
 
 - [ ] Free verse study has neither Read full chapter nor Study this chapter.
-      Pro's passage picker selects one verse, with no whole-chapter study option.
+      Pro supports the subsequently approved Verse / Whole chapter scope below;
+      it must not add chapter controls to the free study page.
 - [ ] Notebook shows all owned notes in one list with contextual tags, full
       reference, date/time and Previous/Next pages of ten. Search across categories.
 - [ ] Select words → Bold/Underline/Highlight: styles appear immediately. Save. Reopen and edit,
