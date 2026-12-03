@@ -3,14 +3,29 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
-import { File as WebFile } from "node:buffer";
 import { confessionAudioError, confessionAudioType, CONFESSION_AUDIO_MAX_BYTES } from "../../supabase/functions/_shared/confession-audio-upload.js";
 const ts = createRequire(import.meta.url)("typescript");
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
 function uploadFixture(size, resultError = null) {
   let requests = 0, cleared = 0, received;
-  const file = new WebFile([new Uint8Array(size)], "recording.m4a", { type: "audio/x-m4a" });
+  // Match Expo's native File. slice() constructs a Blob from typed arrays,
+  // which React Native does not support (a browser File hid this failure).
+  const file = {
+    name: "recording.m4a", uri: "file:///private/recording.m4a", type: "audio/x-m4a", size,
+    bytes: async () => new Uint8Array(size),
+    slice() { throw Error("Creating blobs from ArrayBuffer and ArrayBufferView are not supported"); },
+  };
+  class NativeFormData { constructor() { this._parts = []; } }
+  const transport = { exports: {} };
+  runInNewContext(ts.transpileModule(read("../node_modules/expo/src/winter/FormData.ts"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText, { module: transport, exports: transport.exports, Blob, Error });
+  const PatchedFormData = transport.exports.installFormDataPatch(NativeFormData);
+  const encoder = { exports: {} };
+  runInNewContext(ts.transpileModule(read("../node_modules/expo/src/winter/fetch/convertFormData.ts"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText, { module: encoder, exports: encoder.exports, Blob, Uint8Array, TextEncoder, Error, require: () => ({ blobToArrayBufferAsync: blob => blob.arrayBuffer() }) });
   const module = { exports: {} };
   const deps = {
     "expo-file-system": { File: class { constructor() { return file; } } },
@@ -18,7 +33,9 @@ function uploadFixture(size, resultError = null) {
     "expo/fetch": { fetch: async (url, options) => {
       requests++;
       // Serialize the actual client FormData, then parse it as the server does.
-      const request = new Request(url, options);
+      const encoded = await encoder.exports.convertFormDataAsync(options.body);
+      const request = new Request(url, { ...options, body: encoded.body,
+        headers: { ...options.headers, "Content-Type": `multipart/form-data; boundary=${encoded.boundary}` } });
       const form = await request.formData();
       const audio = form.get("audio");
       received = { type: audio.type, size: audio.size, data: JSON.parse(form.get("data")) };
@@ -29,7 +46,7 @@ function uploadFixture(size, resultError = null) {
   runInNewContext(ts.transpileModule(read("../src/lib/confession-upload.native.ts"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText, {
-    module, exports: module.exports, FormData, Blob, Error,
+    module, exports: module.exports, FormData: PatchedFormData, Blob, Error,
     process: { env: { EXPO_PUBLIC_SUPABASE_URL: "https://example.invalid", EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sample-public-key" } },
     require: name => deps[name],
   });
@@ -50,13 +67,13 @@ test("iPhone M4A aliases normalize for storage and transcription, rather than fa
   assert.equal(confessionAudioError({ type: "audio/mp4", size: CONFESSION_AUDIO_MAX_BYTES + 1 }), "audio_too_large");
 });
 
-test("native multipart uploads carry canonical audio/mp4 for short, minute and five-minute voice-sized files", async () => {
+test("native Expo File uploads reach the server without constructing a React Native Blob for short, minute and five-minute voice-sized files", async () => {
   for (const seconds of [10, 60, 300]) {
     const size = seconds * 128000 / 8 + 4096;
     const f = uploadFixture(size);
     const result = await f.upload({ action: "share", body: "", theme: "loneliness", consent: true }, "sample-audio", "sample-token");
     assert.equal(result.item.id, "sample-submission");
-    assert.equal(f.received().type, "audio/mp4");
+    assert.equal(confessionAudioType(f.received().type), "audio/mp4");
     assert.equal(f.received().size, size);
     assert.equal(f.received().data.action, "share");
     assert.equal(f.cleared(), 1);

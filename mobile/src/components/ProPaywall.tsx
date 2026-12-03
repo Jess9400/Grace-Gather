@@ -1,4 +1,5 @@
 import { membershipPresentation } from "../lib/membership-presentation";
+import allowanceCopy from "../lib/journal-allowance-copy.json";
 import { journalLimitNotice } from "../lib/journal-allowance";
 import JournalLimitNotice from "./JournalLimitNotice";
 import { router } from "expo-router";
@@ -212,7 +213,8 @@ export default function ProPaywall() {
             {!paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
             {billingEnabled && limit && reset && !journalNotice && (
               <Text style={s.description}>
-                {c.reset.replace(
+                {(reason === "journal_entry_limit" ? allowanceCopy[profile.language].entryReset
+                  : reason === "journal_followup_limit" ? allowanceCopy[profile.language].replyReset : c.reset).replace(
                   "{date}",
                   new Date(reset).toLocaleString(profile.language, {
                     dateStyle: "medium",

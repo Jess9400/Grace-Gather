@@ -16,15 +16,16 @@
     "newEntry": "Write another entry",
     "back": "Back to this entry",
     "done": "Back to my journal",
-    "entryReset": "Guided entries refresh on {date}.",
-    "replyReset": "Follow-ups refresh on {date}.",
-    "allReset": "Entries and follow-ups refresh on {date}.",
+    "entryReset": "Guided journal entries are available again on {date}.",
+    "replyReset": "Journal follow-up replies are available again on {date}.",
+    "allReset": "Guided journal entries and follow-up replies are available again on {date}.",
     "today": "Today",
     "resume": "Continue this conversation",
     "resumeAfter": "Continue this conversation after {date}. Your messages are saved.",
     "entryFew": "guided entries left",
     "replyFew": "follow-up replies left",
-    "savedEntry": "Open a saved entry"
+    "savedEntry": "Open a saved entry",
+    "replyCountdown": "Journal follow-up replies reset in {time} (hours:minutes), on {date}. Your messages are saved."
   },
   "pt": {
     "eyebrow": "SEU DIÁRIO HOJE",
@@ -43,15 +44,16 @@
     "newEntry": "Escrever outro registro",
     "back": "Voltar a este registro",
     "done": "Voltar ao meu diário",
-    "entryReset": "Novos registros com orientação disponíveis em {date}.",
-    "replyReset": "Novas respostas de acompanhamento disponíveis em {date}.",
-    "allReset": "Novos registros e respostas disponíveis em {date}.",
+    "entryReset": "Entradas com orientação no diário disponíveis novamente em {date}.",
+    "replyReset": "Respostas de acompanhamento no diário disponíveis novamente em {date}.",
+    "allReset": "Entradas com orientação e respostas no diário disponíveis novamente em {date}.",
     "today": "Hoje",
     "resume": "Continuar esta conversa",
     "resumeAfter": "Continue esta conversa após {date}. Suas mensagens estão salvas.",
     "entryFew": "registros com orientação restantes",
     "replyFew": "respostas de acompanhamento restantes",
-    "savedEntry": "Abrir um registro salvo"
+    "savedEntry": "Abrir um registro salvo",
+    "replyCountdown": "Respostas no diário disponíveis novamente em {time} (horas:minutos), em {date}. Suas mensagens estão salvas."
   },
   "es": {
     "eyebrow": "TU DIARIO HOY",
@@ -70,15 +72,16 @@
     "newEntry": "Escribir otra entrada",
     "back": "Volver a esta entrada",
     "done": "Volver a mi diario",
-    "entryReset": "Nuevas entradas disponibles el {date}.",
-    "replyReset": "Nuevas respuestas de seguimiento disponibles el {date}.",
-    "allReset": "Nuevas entradas y respuestas disponibles el {date}.",
+    "entryReset": "Las entradas con orientación del diario vuelven a estar disponibles el {date}.",
+    "replyReset": "Las respuestas de seguimiento del diario vuelven a estar disponibles el {date}.",
+    "allReset": "Las entradas y respuestas del diario vuelven a estar disponibles el {date}.",
     "today": "Hoy",
     "resume": "Continuar esta conversación",
     "resumeAfter": "Continúa esta conversación después del {date}. Tus mensajes están guardados.",
     "entryFew": "entradas con orientación disponibles",
     "replyFew": "respuestas de seguimiento disponibles",
-    "savedEntry": "Abrir una entrada guardada"
+    "savedEntry": "Abrir una entrada guardada",
+    "replyCountdown": "Las respuestas del diario se renuevan en {time} (horas:minutos), el {date}. Tus mensajes están guardados."
   },
   "ru": {
     "eyebrow": "ВАШ ДНЕВНИК СЕГОДНЯ",
@@ -97,14 +100,15 @@
     "newEntry": "Написать ещё одну запись",
     "back": "Вернуться к этой записи",
     "done": "Вернуться в дневник",
-    "entryReset": "Новые записи с откликом доступны: {date}.",
-    "replyReset": "Дополнительные ответы снова доступны: {date}.",
-    "allReset": "Записи и ответы снова доступны: {date}.",
+    "entryReset": "Записи дневника с откликом снова доступны: {date}.",
+    "replyReset": "Дополнительные ответы в дневнике снова доступны: {date}.",
+    "allReset": "Записи и ответы в дневнике снова доступны: {date}.",
     "today": "Сегодня",
     "resume": "Продолжить этот разговор",
     "resumeAfter": "Продолжить этот разговор можно после {date}. Ваши сообщения сохранены.",
     "entryFew": "записи с откликом остались",
     "replyFew": "дополнительных ответа осталось",
-    "savedEntry": "Открыть сохранённую запись"
+    "savedEntry": "Открыть сохранённую запись",
+    "replyCountdown": "Ответы в дневнике снова доступны через {time} (часы:минуты), {date}. Ваши сообщения сохранены."
   }
 }

@@ -108,12 +108,13 @@ test('connection invitations respect refusal, privacy, other people and ordinary
 
 import ts from '../mobile/node_modules/typescript/lib/typescript.js';
 import {createContext,runInContext} from 'node:vm';
+import * as chatGeneration from '../supabase/functions/_shared/journal-chat-generation.js';
 import * as chatPolicy from '../supabase/functions/_shared/journal-chat-policy.js';
 import * as journeyPolicy from '../supabase/functions/_shared/journey-policy.js';
 import * as unclearPolicy from '../supabase/functions/_shared/unclear-writing.js';
 import * as harmPolicy from '../supabase/functions/_shared/harm-writing.js';
 test('conversation handler authenticates, reserves quota and sends context to the provider',async()=>{
- let handler,providerBody,calls=0,quota=0,holds=0,providerReply=answer,allowAI=true;
+ let handler,providerBody,calls=0,quota=0,holds=0,providerReply=answer,allowAI=true,replyQueue=[];
  const map=JSON.parse(readFileSync(new URL('../supabase/functions/_shared/journal-map.json',import.meta.url)));
  const ctx=createContext({exports:{},JSON,Deno:{env:{get:()=>undefined}},require:(id)=>{
   if(id.endsWith('http.ts'))return {serve:fn=>handler=fn,identity:async req=>{if(!req.headers.get('authorization'))throw Error('unauthorized');return {user:{id:'test-user'},service:{},client:{rpc:async()=>({data:allowAI,error:null})}};},json:(body,status=200)=>new Response(JSON.stringify(body),{status})};
@@ -122,10 +123,11 @@ test('conversation handler authenticates, reserves quota and sends context to th
   if(id.endsWith('unclear-writing.js'))return unclearPolicy;
   if(id.endsWith('harm-writing.js'))return harmPolicy;
   if(id.endsWith('journal-chat-policy.js'))return chatPolicy;
+  if(id.endsWith('journal-chat-generation.js'))return chatGeneration;
   if(id.endsWith('journey-policy.js'))return journeyPolicy;
   if(id.endsWith('journal-map.json'))return map;
   if(id.endsWith('journey-catalog.json'))return catalog;
-  if(id.endsWith('qwen.ts'))return {reserveAI:async()=>{quota++;},qwen:async body=>{calls++;providerBody=body;return JSON.stringify(providerReply);},aiError:()=>new Response('{}',{status:400})};
+  if(id.endsWith('qwen.ts'))return {reserveAI:async()=>{quota++;},qwen:async body=>{calls++;providerBody=body;return JSON.stringify(replyQueue.length ? replyQueue.shift() : providerReply);},aiError:()=>new Response('{}',{status:400})};
   throw Error(id);
  }});
  const source=readFileSync(new URL('../supabase/functions/llm-journey/index.ts',import.meta.url),'utf8');
@@ -186,6 +188,16 @@ test('conversation handler authenticates, reserves quota and sends context to th
  assert.equal(unclearBody.path,'unsure');
  assert.match(unclearBody.reflection,/hard to tell/);
  assert.deepEqual([calls,holds,quota],[callsBefore,holdsBeforeUnclear,quotaBefore]);
+ // Repair a missing required safety field once, within the same journal hold.
+ const beforeRepair={calls,holds,quota};
+ replyQueue=[{reply:'Malformed reply without support'},answer];
+ const repaired=await handler(req({...request,mode:'conversation'}));
+ assert.equal(repaired.status,200);
+ assert.equal((await repaired.json()).reply,answer.reply);
+ assert.equal(calls,beforeRepair.calls+2);
+ assert.equal(quota,beforeRepair.quota+2);
+ assert.equal(holds,beforeRepair.holds+1);
+
 });
 
 test('new clients can offer comfort or create a gathering without breaking older clients',()=>{
