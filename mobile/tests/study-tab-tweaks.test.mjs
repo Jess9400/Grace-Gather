@@ -9,29 +9,38 @@ const pro = read("src/app/pro.tsx");
 const panel = read("src/components/ChapterStudyPanel.tsx");
 const languages = ["en", "pt", "es", "ru"];
 
-test("Add a note opens the note in its own sheet, not below the scripture", () => {
-  const sheet = pro.slice(pro.indexOf("visible={noteOpen"));
-  assert.match(
-    sheet.slice(0, sheet.indexOf("</Modal>")),
-    /<KeyboardLift>[\s\S]*<SheetScroll[\s\S]*<VerseNotes/,
-  );
-  // Under the scripture only a note that is already saved is shown.
-  assert.match(pro, /\{!noteOpen && \(\s*<VerseNotes[\s\S]*?collapsed\n/);
-  assert.doesNotMatch(pro, /collapsed=\{!noteOpen\}/);
-});
-
-test("a tap outside the note sheet cannot throw away a note being written", () => {
-  const sheet = pro.slice(pro.indexOf("visible={noteOpen"));
-  const shade = sheet.slice(0, sheet.indexOf("<View style={s.sheet}>"));
-  assert.match(shade, /onPress=\{Keyboard\.dismiss\}/);
-  assert.doesNotMatch(shade, /onPress=\{\(\) => setNoteOpen\(false\)\}/);
-});
-
-test("My study notebook is a card with a title and a line about what is inside", () => {
+test("Add a note writes under the scripture and asks for the cursor there", () => {
+  // No separate note sheet: the note stays with the passage it is about.
+  assert.doesNotMatch(pro, /visible=\{noteOpen/);
   assert.match(
     pro,
-    /s\.notebookCard[\s\S]{0,600}\{n\.myNotes\}[\s\S]{0,120}\{n\.noteSearchHint\}/,
+    /<VerseNotes[\s\S]{0,260}collapsed=\{!noteOpen\}\s*focusKey=\{noteFocus\}/,
   );
+  assert.match(
+    pro,
+    /setNoteOpen\(true\);\s*setNoteFocus\(\(value\) => value \+ 1\);/,
+  );
+  const notes = read("src/components/VerseNotes.tsx");
+  // The focused field is what scrolls a long chapter's note into view.
+  assert.match(notes, /focused\.current === focusKey\) return;/);
+  assert.match(notes, /field\?\.focus\(\);/);
+  // A request made for an earlier passage does not open the keyboard later.
+  assert.match(notes, /const focused = useRef\(focusKey\);/);
+});
+
+test("My study notebook sits with the tools at the top of the Study tab", () => {
+  const grid = pro.slice(pro.indexOf("<View style={s.toolGrid}>"));
+  const tools = grid.slice(0, grid.indexOf("<StudyReading"));
+  assert.match(
+    tools,
+    /onPress=\{\(\) => setNotebook\(true\)\}[\s\S]{0,400}\{n\.myNotes\}/,
+  );
+  // One entry only: the old link under the scripture is gone.
+  const below = grid.slice(
+    grid.indexOf("<StudyReading"),
+    grid.indexOf("{progressError"),
+  );
+  assert.doesNotMatch(below, /setNotebook\(true\)/);
 });
 
 test("a whole chapter with nothing to read says so plainly and offers a question", () => {
@@ -55,9 +64,10 @@ test("a whole chapter with nothing to read says so plainly and offers a question
   }
 });
 
-test("the original-text sheet says what it is, and when a passage is not matched", () => {
+test("the Parallel reading sheet says what it is, and when a passage is not matched", () => {
   const copy = json("src/lib/original-study-copy.json");
-  assert.equal(copy.en.title, "Original text");
+  // The tool keeps its name; the sheet explains it instead.
+  assert.equal(copy.en.title, "Parallel reading");
   for (const language of languages) {
     assert.ok(copy[language].intro.trim());
     assert.ok(copy[language].unmatched.trim());

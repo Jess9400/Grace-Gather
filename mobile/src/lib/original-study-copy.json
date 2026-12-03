@@ -1,6 +1,6 @@
 {
   "en": {
-    "title": "Original text",
+    "title": "Parallel reading",
     "intro": "Your translation beside the original Greek or Hebrew. Tap a word to see what it means.",
     "tap": "Tap a word to explore it",
     "greek": "Greek New Testament",
@@ -38,7 +38,7 @@
     "theology": "Christian perspectives"
   },
   "pt": {
-    "title": "Texto original",
+    "title": "Leitura paralela",
     "intro": "Sua tradução ao lado do original grego ou hebraico. Toque em uma palavra para ver o que ela significa.",
     "tap": "Toque em uma palavra para explorar",
     "greek": "Novo Testamento em grego",
@@ -76,7 +76,7 @@
     "theology": "Perspectivas cristãs"
   },
   "es": {
-    "title": "Texto original",
+    "title": "Lectura paralela",
     "intro": "Tu traducción junto al original griego o hebreo. Toca una palabra para ver qué significa.",
     "tap": "Toca una palabra para explorarla",
     "greek": "Nuevo Testamento en griego",
@@ -114,7 +114,7 @@
     "theology": "Perspectivas cristianas"
   },
   "ru": {
-    "title": "Текст оригинала",
+    "title": "Параллельное чтение",
     "intro": "Ваш перевод рядом с греческим или еврейским оригиналом. Нажмите на слово, чтобы увидеть его значение.",
     "tap": "Нажмите на слово, чтобы изучить его",
     "greek": "Греческий Новый Завет",

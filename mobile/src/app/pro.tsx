@@ -27,7 +27,6 @@ import {
   Modal,
   ScrollView,
   ActivityIndicator,
-  Keyboard,
   type ScrollViewInstance,
 } from "react-native";
 import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
@@ -38,7 +37,6 @@ import {
   Body,
   Card,
   colors,
-  letter,
   serif,
 } from "../components/quiet-ui";
 import StepBibleSearch from "../components/StepBibleSearch";
@@ -205,6 +203,8 @@ export default function StudyWorkspace() {
   const [selectedVerse, setSelectedVerse] = useState<ReadingVerse | null>(null);
   const [scope, setScope] = useState<"verse" | "chapter">("verse");
   const [noteOpen, setNoteOpen] = useState(false);
+  // Each press of Add a note asks the note under the scripture for the cursor.
+  const [noteFocus, setNoteFocus] = useState(0);
   const chapter = useMemo(() => studyChapter(selectedVerse), [selectedVerse]);
   const wholeChapter = scope === "chapter" ? (chapter ?? undefined) : undefined;
   const [picker, setPicker] = useState(false);
@@ -726,7 +726,10 @@ export default function StudyWorkspace() {
     {
       title: scopeCopy.addNote,
       icon: "create-outline",
-      onPress: () => setNoteOpen(true),
+      onPress: () => {
+        setNoteOpen(true);
+        setNoteFocus((value) => value + 1);
+      },
       needsVerse: true,
     },
   ];
@@ -1126,6 +1129,23 @@ export default function StudyWorkspace() {
                 </Text>
               </Pressable>
             ))}
+            {/* The notebook holds the person's own pages, so it sits with
+                the tools at the top, always within reach, with a gold edge
+                to set it apart from the tools for this passage. */}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setNotebook(true)}
+              style={({ pressed }) => [
+                s.toolTile,
+                s.notebookTile,
+                pressed && s.pressed,
+              ]}
+            >
+              <Ionicons name="book-outline" size={24} color={colors.goldInk} />
+              <Text style={s.toolText} numberOfLines={2}>
+                {n.myNotes}
+              </Text>
+            </Pressable>
           </View>
           {selectedVerse && (
             <>
@@ -1135,44 +1155,24 @@ export default function StudyWorkspace() {
                 chapter={wholeChapter}
                 language={profile.language}
               />
-              {/* A saved note stays under the scripture. A new one is
-                  written in the note sheet, which opens where the person is
-                  looking instead of below the fold. This copy is put away
-                  while the sheet is open, so it reloads what was saved. */}
-              {!noteOpen && (
-                <VerseNotes
-                  verse={wholeChapter?.noteId ?? selectedVerse.id}
-                  reference={wholeChapter?.reference ?? selectedVerse.reference}
-                  language={profile.language}
-                  collapsed
-                  placeholder={
-                    wholeChapter ? scopeCopy.chapterPlaceholder : undefined
-                  }
-                  onSaved={() => setNoteRevision((n) => n + 1)}
-                />
-              )}
+              {/* The note is written right under the scripture it is about.
+                  Add a note puts the cursor in it, and the page brings it
+                  into view, so a long chapter cannot hide it. */}
+              <VerseNotes
+                verse={wholeChapter?.noteId ?? selectedVerse.id}
+                reference={wholeChapter?.reference ?? selectedVerse.reference}
+                language={profile.language}
+                collapsed={!noteOpen}
+                focusKey={noteFocus}
+                placeholder={
+                  wholeChapter ? scopeCopy.chapterPlaceholder : undefined
+                }
+                onSaved={() => setNoteRevision((n) => n + 1)}
+              />
             </>
           )}
           {loading && <ActivityIndicator color={colors.goldInk} />}
           {readError && <Body>{c.unavailable}</Body>}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={n.myNotes}
-            onPress={() => setNotebook(true)}
-            style={({ pressed }) => [s.notebookCard, pressed && s.pressed]}
-          >
-            {/* A small cream page, like the notebook's own paper. */}
-            <View style={s.notebookPage}>
-              <Ionicons name="book-outline" size={22} color={letter.gold} />
-            </View>
-            <View style={s.grow}>
-              <Text style={s.title}>{n.myNotes}</Text>
-              <Text style={s.small}>{n.noteSearchHint}</Text>
-            </View>
-            <View style={s.go}>
-              <Ionicons name="arrow-forward" size={18} color={colors.paper} />
-            </View>
-          </Pressable>
           <View style={s.sourcesRow}>
             <Pressable
               accessibilityRole="button"
@@ -1604,53 +1604,6 @@ export default function StudyWorkspace() {
           </View>
         </KeyboardLift>
       </Modal>
-      <Modal
-        visible={noteOpen && tab === 2 && !!selectedVerse}
-        transparent
-        animationType={reducedMotion ? "none" : "slide"}
-        onRequestClose={() => setNoteOpen(false)}
-      >
-        <KeyboardLift>
-          <View style={s.shade}>
-            {/* A tap outside only puts the keyboard away. Closing here would
-                throw away a note that is still being written, so the note
-                sheet closes with its close button. */}
-            <Pressable
-              accessible={false}
-              onPress={Keyboard.dismiss}
-              style={s.grow}
-            />
-            <View style={s.sheet}>
-              <View style={s.grab} />
-              <View style={{ paddingHorizontal: 22, paddingTop: 6 }}>
-                <StudyHeader
-                  title={scopeCopy.addNote}
-                  closeLabel={c.close}
-                  onClose={() => setNoteOpen(false)}
-                />
-              </View>
-              <SheetScroll
-                style={s.sheetScroll}
-                contentContainerStyle={s.sheetContent}
-              >
-                {selectedVerse && (
-                  <VerseNotes
-                    verse={wholeChapter?.noteId ?? selectedVerse.id}
-                    reference={
-                      wholeChapter?.reference ?? selectedVerse.reference
-                    }
-                    language={profile.language}
-                    placeholder={
-                      wholeChapter ? scopeCopy.chapterPlaceholder : undefined
-                    }
-                    onSaved={() => setNoteRevision((n) => n + 1)}
-                  />
-                )}
-              </SheetScroll>
-            </View>
-          </View>
-        </KeyboardLift>
-      </Modal>
       {picker && (
         <StudyPassagePicker
           key={`${profile.edition}:${scope}`}
@@ -2008,24 +1961,7 @@ const s = StyleSheet.create({
   grow: { flex: 1 },
   keep: { flexShrink: 0 },
   shrink: { flexShrink: 1 },
-  notebookCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    padding: 14,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#C9A45C4D",
-    backgroundColor: colors.pale,
-  },
-  notebookPage: {
-    width: 46,
-    height: 56,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: letter.paper,
-  },
+  notebookTile: { borderWidth: 1, borderColor: "#C9A45C4D" },
   sourcesRow: { flexDirection: "row", justifyContent: "flex-end" },
   shade: { flex: 1, justifyContent: "flex-end", backgroundColor: "#0A0806A6" },
   sheet: {
