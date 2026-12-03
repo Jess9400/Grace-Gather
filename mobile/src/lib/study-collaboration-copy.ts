@@ -6,9 +6,10 @@ const rows = {
     page: "Page",
     saveFirst: "Save your plan note before sharing it.",
     askAI: "Ask AI",
-    question: "Ask about the words, translation or historical context…",
+    question: "Ask about this passage…",
     send: "Send",
     error: "Couldn’t get a reply. Your question is still here.",
+    aboutAI: "About Ask AI",
     aiHint:
       "Ask about this passage. Answers can be mistaken; check the source notes.",
     personal: "Personal study",
@@ -42,9 +43,10 @@ const rows = {
     page: "Página",
     saveFirst: "Salve sua anotação do plano antes de compartilhar.",
     askAI: "Perguntar à IA",
-    question: "Pergunte sobre as palavras, a tradução ou o contexto histórico…",
+    question: "Pergunte sobre esta passagem…",
     send: "Enviar",
     error: "Não foi possível responder. Sua pergunta continua aqui.",
+    aboutAI: "Sobre Perguntar à IA",
     aiHint:
       "Pergunte sobre esta passagem. As respostas podem conter erros; confira as fontes.",
     personal: "Estudo pessoal",
@@ -79,10 +81,10 @@ const rows = {
     page: "Página",
     saveFirst: "Guarda tu nota del plan antes de compartirla.",
     askAI: "Preguntar a la IA",
-    question:
-      "Pregunta sobre las palabras, la traducción o el contexto histórico…",
+    question: "Pregunta sobre este pasaje…",
     send: "Enviar",
     error: "No se pudo responder. Tu pregunta sigue aquí.",
+    aboutAI: "Acerca de Preguntar a la IA",
     aiHint:
       "Pregunta sobre este pasaje. Las respuestas pueden contener errores; consulta las fuentes.",
     personal: "Estudio personal",
@@ -116,9 +118,10 @@ const rows = {
     page: "Страница",
     saveFirst: "Сохраните заметку плана, прежде чем делиться ею.",
     askAI: "Спросить ИИ",
-    question: "Спросите о словах, переводе или историческом контексте…",
+    question: "Задайте вопрос об отрывке…",
     send: "Отправить",
     error: "Не удалось получить ответ. Ваш вопрос сохранён здесь.",
+    aboutAI: "О вопросах ИИ",
     aiHint:
       "Задайте вопрос об отрывке. Ответ может содержать ошибки; проверяйте источники.",
     personal: "Личное изучение",

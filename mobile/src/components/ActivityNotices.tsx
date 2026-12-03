@@ -10,6 +10,8 @@ import { refreshPrayerBadges } from "../lib/prayers";
 import { Body, Card, Notice } from "./quiet-ui";
 import { isProtestant } from "../lib/church-calendar";
 import { Ionicons } from "@expo/vector-icons";
+import { AppState } from "react-native";
+import { onNotificationRefresh } from "../lib/notification-counts";
 import {
   activityDestination,
   activitySnapshot,
@@ -98,7 +100,7 @@ export default function ActivityNotices({
       void retry; // A retry remounts this focus subscription and fetches again.
       let active = true;
       const load = () => {
-        if (!backend) return;
+        if (!backend || AppState.currentState !== "active") return;
         const version = ++loadVersion.current;
         void activitySnapshot(backend)
           .then(({ data, error }) => {
@@ -123,12 +125,18 @@ export default function ActivityNotices({
             if (active) setStaff(false);
           });
       load();
-      const timer = setInterval(load, 30000);
+      const timer = setInterval(load, staff ? 10000 : 30000);
+      const unsubscribe = onNotificationRefresh(load);
+      const foreground = AppState.addEventListener("change", (state) => {
+        if (state === "active") load();
+      });
       return () => {
         active = false;
         clearInterval(timer);
+        unsubscribe();
+        foreground.remove();
       };
-    }, [retry]),
+    }, [retry, staff]),
   );
   const groups = groupUnreadActivity(items).filter(
     ({ item }) =>

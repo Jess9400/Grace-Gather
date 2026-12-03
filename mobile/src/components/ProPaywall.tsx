@@ -46,6 +46,7 @@ import {
   type StorePlan,
 } from "../lib/purchases";
 import copy from "../lib/membership-copy.json";
+import markCopy from "../lib/study-marks-copy.json";
 import { colors, serif } from "./quiet-ui";
 export default function ProPaywall() {
   const { width, fontScale } = useWindowDimensions();
@@ -264,7 +265,7 @@ export default function ProPaywall() {
                 <View style={s.benefits}>
                   {/* What people come for (a daily devotional, reading with a
                       friend), then the allowances. Only what Pro includes. */}
-                  {[c.devotional, c.together, c.journal, c.study, c.context].map((text, i) => (
+                  {[c.devotional, c.together, c.journal, c.study, c.context, markCopy[profile.language].benefit].map((text, i) => (
                     <View key={text} style={s.benefit}>
                       <Ionicons
                         name={
@@ -275,6 +276,7 @@ export default function ProPaywall() {
                               "book-outline",
                               "chatbubbles-outline",
                               "library-outline",
+                              "document-text-outline",
                             ] as const
                           )[i]
                         }

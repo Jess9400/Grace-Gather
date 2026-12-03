@@ -25,6 +25,7 @@ import { isProtestant } from "../../lib/church-calendar";
 import { backend } from "../../lib/backend";
 import { confessionAPI, Confession } from "../../lib/confession";
 import { confessionReviewNote } from "../../lib/confession-review";
+import { refreshPrayerBadges } from "../../lib/notification-counts";
 import { confessionAudioMessage } from "../../lib/confession-audio-copy";
 import { removeAudio } from "../../lib/storage";
 import {
@@ -1531,6 +1532,7 @@ export default function ConfessionRoom() {
                                   ],
                                 });
                                 await load("review");
+                                refreshPrayerBadges();
                               })
                             }
                           />

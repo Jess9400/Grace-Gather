@@ -23,13 +23,16 @@ test("the devotional library shows each day as a card with its four steps and a 
   }
 });
 
-test("the study notebook is a sheet of cream pages with named Private and Export buttons", () => {
+test("the study notebook keeps the approved continuous cream page, tags and dividers", () => {
   const source = read("components/StudyNotebook.tsx");
-  // Each note keeps the cream letter surface; the sheet itself is Candlelight.
-  assert.match(source, /<LetterSurface\s+key=/);
+  // A single paper surface wraps the notebook; entries are not separate cards.
+  assert.match(source, /const Surface = overview \? LetterSurface : Fragment/);
+  assert.match(source, /<Surface>/);
+  assert.match(source, /style=\{s\.noteBox\}/);
   assert.match(source, /backgroundColor: letter\.paper/);
-  assert.match(source, /backgroundColor: colors\.paper/);
-  assert.match(source, /<Text style=\{s\.chipText\}>\{nc\.private\}<\/Text>/);
-  assert.match(source, /<Text style=\{s\.chipText\}>\{nc\.export\}<\/Text>/);
-  assert.match(source, /animationType=\{reduced \? "none" : "slide"\}/);
+  assert.match(source, /note\.kind === "devotional"\s*\? nc\.devotional/);
+  assert.match(source, /nc\.plan.*context\(note\)/);
+  assert.match(source, /noteTimestamp\(note\.updated_at, language\)/);
+  assert.match(source, /accessibilityLabel=\{nc\.export\}/);
+  assert.match(source, /animationType=\{reduced \? "none" : "fade"\}/);
 });

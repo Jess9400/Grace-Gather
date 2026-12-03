@@ -1,5 +1,31 @@
 # Pending server steps
 
+## Human moderation decisions (3 Dec 2026)
+
+- [x] Applied `20261203093403_moderation_human_decision.sql` on 3 Dec 2026.
+  The six-hour check was reopening an unchanged confession after a human
+  approval, and that approval scheduled another check. Human decisions now
+  settle that job and invalidate its lease; authenticated staff review RPCs
+  use the same rule for other content. New member reports remain reviewable.
+- [x] Verified the deployed trigger, private-only helper grants and consistent
+  content-before-job lock order in both recheck finishers. Two moderator
+  identities return identical live queue counts. No private content was read
+  or auto-approved during the audit. An item already reopened by the old
+  worker remains pending until a moderator reviews it again.
+- [x] Disposable PostgreSQL regression: automatic approval still queues a
+  check; human review clears its priority and unsent alerts; an old worker
+  cannot undo the decision; a new report remains pending; another moderator
+  sees the same status. Reproduce in an empty LOCAL database with
+  `node mobile/scripts/moderation-regression.mjs | psql <local-connection> -v ON_ERROR_STOP=1`.
+- [x] Compared all deployed source files for `bible-study` v11,
+  `llm-journey` v32 and `confessions` v16 with this checkout: all match.
+  Live controlled Free/Pro access checks pass. Public enforcement remains OFF;
+  the two scoped test accounts remain enabled. No Edge Function redeploy needed.
+- [ ] Two-account iPhone check: approve once, foreground the other moderator's
+  app and verify the item disappears. A previously delivered iPhone alert
+  is history; opening it checks the current queue. New app code refreshes
+  the moderator inbox every 10 seconds while visible and on foreground.
+
 Server changes merged into `main` that are not live until someone applies them.
 Supabase does not deploy from GitHub automatically: migrations and edge
 functions are applied by hand. When a step is done, tick it and add the date
@@ -437,3 +463,23 @@ above describes the earlier correction, not the approved additive follow-up.
   verse/chapter notes, chapter word dictionary and parallel reading, plus
   localized chapter references. Fixture checks do not claim real account writes.
 - [ ] Complete the new Pro study section in the replacement iPhone checklist.
+
+## Private saved verses and highlights (3 December 2026)
+
+- [x] Applied `20261203103009_study_saved_passages.sql` (live history version
+  `20261203104811`, name `study_saved_passages`). Owner-only private storage is
+  separate from authored notes. The authenticated invoker RPC uses the existing
+  verified-account, participation and Pro guards for writes. Anonymous calls and
+  direct table reads are denied. Account deletion cascades to these marks.
+- [x] Rollback-only synthetic Postgres checks: duplicate save/upsert, separate
+  save/highlight kinds, literal search, 10-item pages plus a sentinel, cursor
+  export, stranger isolation, suspended/unverified/signed-out rejection, Pro
+  write enforcement, and read/remove after expiry. Live RLS/privileges verified;
+  security/performance advisory counts remain unchanged. No real member data was
+  created during verification. Public enforcement remains OFF.
+- [x] Browser fixture: verse and chapter marking, separate notebook tabs, note
+  opening above Scripture, and unchanged notebook grid button. Existing Context,
+  Theology, original-text alignment and commentary selection are not modified.
+- [ ] Complete the saved verse/highlight iPhone checks in the replacement build.
+  Highlights are whole verses selected by their number, not arbitrary text spans.
+  No additional Edge Function deployment is needed for this storage migration.

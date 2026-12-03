@@ -60,6 +60,8 @@ test("the paywall leads with what people come for, says what stays free, in ever
   assert.equal(copy.en.title, "Grow closer to God, a little each day");
   assert.match(copy.en.alwaysFree, /^Always free: your journal, Advent, prayer, candles and community/);
   const paywall = read("src/components/ProPaywall.tsx");
-  assert.match(paywall, /\[c\.devotional, c\.together, c\.journal, c\.study, c\.context\]/);
+  assert.match(paywall, /\[c\.devotional, c\.together, c\.journal, c\.study, c\.context, markCopy\[profile\.language\]\.benefit\]/);
+  const marks = JSON.parse(read("src/lib/study-marks-copy.json"));
+  for (const lang of ["en", "pt", "es", "ru"]) assert.ok(marks[lang].benefit.trim());
   assert.match(paywall, /\{c\.alwaysFree\} \{c\.keep\}/);
 });
