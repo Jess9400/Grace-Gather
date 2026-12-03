@@ -37,6 +37,8 @@ export default function VerseNotes(props: {
   onSaved?: () => void;
   collapsed?: boolean;
   placeholder?: string;
+  /** Raise this number to open the editor and put the cursor in the note. */
+  focusKey?: number;
 }) {
   const { userId } = useCommunity();
   return (
@@ -55,6 +57,7 @@ function NoteEditor({
   contextId = "",
   collapsed = false,
   placeholder,
+  focusKey = 0,
 }: {
   verse: string;
   reference: string;
@@ -64,6 +67,7 @@ function NoteEditor({
   onSaved?: () => void;
   collapsed?: boolean;
   placeholder?: string;
+  focusKey?: number;
 }) {
   const c = copy[language],
     n = notebookCopy[language];
@@ -106,6 +110,28 @@ function NoteEditor({
       active = false;
     };
   }, [verse, kind, contextId, attempt, c.loadError]);
+  // Add a note on the study page: open the editor and put the cursor in it.
+  // A focused field is what brings the note into view under a long chapter:
+  // the page scrolls a focused field clear of the keyboard, and a browser
+  // scrolls to it. A request made before this note was on screen is ignored,
+  // so moving to another verse never opens the keyboard by itself.
+  const [asked, setAsked] = useState(focusKey);
+  if (asked !== focusKey) {
+    setAsked(focusKey);
+    setPreview(false);
+  }
+  const focused = useRef(focusKey);
+  useEffect(() => {
+    if (collapsed || !ready || preview || focused.current === focusKey) return;
+    focused.current = focusKey;
+    const field = input.current;
+    field?.focus();
+    if (Platform.OS === "web")
+      (field as unknown as Element | null)?.scrollIntoView?.({
+        block: "center",
+        behavior: "smooth",
+      });
+  }, [collapsed, focusKey, preview, ready]);
   async function save(remove = false) {
     if (!remove && !(await requireProAction(() => {}))) return;
     if (busy) return;

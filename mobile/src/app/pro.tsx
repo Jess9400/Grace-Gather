@@ -203,6 +203,8 @@ export default function StudyWorkspace() {
   const [selectedVerse, setSelectedVerse] = useState<ReadingVerse | null>(null);
   const [scope, setScope] = useState<"verse" | "chapter">("verse");
   const [noteOpen, setNoteOpen] = useState(false);
+  // Each press of Add a note asks the note under the scripture for the cursor.
+  const [noteFocus, setNoteFocus] = useState(0);
   const chapter = useMemo(() => studyChapter(selectedVerse), [selectedVerse]);
   const wholeChapter = scope === "chapter" ? (chapter ?? undefined) : undefined;
   const [picker, setPicker] = useState(false);
@@ -724,7 +726,10 @@ export default function StudyWorkspace() {
     {
       title: scopeCopy.addNote,
       icon: "create-outline",
-      onPress: () => setNoteOpen(true),
+      onPress: () => {
+        setNoteOpen(true);
+        setNoteFocus((value) => value + 1);
+      },
       needsVerse: true,
     },
   ];
@@ -1124,6 +1129,23 @@ export default function StudyWorkspace() {
                 </Text>
               </Pressable>
             ))}
+            {/* The notebook holds the person's own pages, so it sits with
+                the tools at the top, always within reach, with a gold edge
+                to set it apart from the tools for this passage. */}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setNotebook(true)}
+              style={({ pressed }) => [
+                s.toolTile,
+                s.notebookTile,
+                pressed && s.pressed,
+              ]}
+            >
+              <Ionicons name="book-outline" size={24} color={colors.goldInk} />
+              <Text style={s.toolText} numberOfLines={2}>
+                {n.myNotes}
+              </Text>
+            </Pressable>
           </View>
           {selectedVerse && (
             <>
@@ -1133,11 +1155,15 @@ export default function StudyWorkspace() {
                 chapter={wholeChapter}
                 language={profile.language}
               />
+              {/* The note is written right under the scripture it is about.
+                  Add a note puts the cursor in it, and the page brings it
+                  into view, so a long chapter cannot hide it. */}
               <VerseNotes
                 verse={wholeChapter?.noteId ?? selectedVerse.id}
                 reference={wholeChapter?.reference ?? selectedVerse.reference}
                 language={profile.language}
                 collapsed={!noteOpen}
+                focusKey={noteFocus}
                 placeholder={
                   wholeChapter ? scopeCopy.chapterPlaceholder : undefined
                 }
@@ -1147,19 +1173,7 @@ export default function StudyWorkspace() {
           )}
           {loading && <ActivityIndicator color={colors.goldInk} />}
           {readError && <Body>{c.unavailable}</Body>}
-          <View style={s.row}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setNotebook(true)}
-              style={s.textLink}
-            >
-              <Ionicons
-                name="document-text-outline"
-                size={17}
-                color={colors.goldInk}
-              />
-              <Text style={s.gold}>{n.myNotes}</Text>
-            </Pressable>
+          <View style={s.sourcesRow}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={c.sources}
@@ -1250,6 +1264,9 @@ export default function StudyWorkspace() {
                       verse={selectedVerse}
                     />
                   ))}
+                {original && (
+                  <Body small>{originalCopy[profile.language].intro}</Body>
+                )}
                 {original &&
                   (wholeChapter ? (
                     <ChapterOriginalStudy
@@ -1607,6 +1624,10 @@ export default function StudyWorkspace() {
             panel={tool}
             language={profile.language}
             onClose={closeTool}
+            onAsk={() => {
+              setTool(null);
+              setAskAI(true);
+            }}
           />
         ) : (
           <StudyPage
@@ -1940,6 +1961,8 @@ const s = StyleSheet.create({
   grow: { flex: 1 },
   keep: { flexShrink: 0 },
   shrink: { flexShrink: 1 },
+  notebookTile: { borderWidth: 1, borderColor: "#C9A45C4D" },
+  sourcesRow: { flexDirection: "row", justifyContent: "flex-end" },
   shade: { flex: 1, justifyContent: "flex-end", backgroundColor: "#0A0806A6" },
   sheet: {
     maxHeight: "90%",
