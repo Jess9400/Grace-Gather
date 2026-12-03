@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
 import { StudyAction as Button, StudyHeader } from "./StudyControls";
 import { Body, colors } from "./quiet-ui";
+import { NoteBox } from "./NoteBox";
 import type { Language } from "../lib/content";
 import { useCommunity } from "../lib/discussion-state";
 import { friends, type Friend } from "../lib/friends";
@@ -28,6 +29,30 @@ import notebookCopy from "../lib/notebook-copy.json";
 import copy from "../lib/study-workspace-copy.json";
 import proCopy from "../lib/pro-study-preview.json";
 
+/** Who a reading is shared with: each person's initial in a gold ring. */
+function Rings({ names }: { names: string[] }) {
+  return (
+    <View
+      style={s.rings}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      {names.length ? (
+        names.slice(0, 3).map((name, index) => (
+          <View key={index} style={[s.ring, index > 0 && s.ringNext]}>
+            <Text style={s.ringText}>
+              {(Array.from(name.trim())[0] ?? "·").toUpperCase()}
+            </Text>
+          </View>
+        ))
+      ) : (
+        <View style={s.ring}>
+          <Ionicons name="people-outline" size={18} color={colors.goldInk} />
+        </View>
+      )}
+    </View>
+  );
+}
 type Props = {
   language: Language;
   plan: number | null;
@@ -175,6 +200,13 @@ function Together({
       setTab("readings");
       refreshPrayerBadges();
     });
+  // The other people in a shared reading, for its rings and caption.
+  const peopleOf = (invite: PlanInvite) =>
+    invite.group
+      ? (invite.members ?? [])
+          .filter((member) => member.peer !== userId)
+          .map((member) => member.name)
+      : [invite.name];
   const open = (invite: PlanInvite) => {
     setSelected(invite);
     setTab("readings");
@@ -215,30 +247,32 @@ function Together({
                     }}
                   />
                   {invitePlan === null ? (
-                    p.planTitles.map((title, index) => (
-                      <Pressable
-                        key={index}
-                        accessibilityRole="button"
-                        onPress={() => {
-                          setInvitePlan(index);
-                          setChosen([]);
-                          inviteRequest.current = null;
-                        }}
-                        style={s.row}
-                      >
-                        <Ionicons
-                          name="book-outline"
-                          size={21}
-                          color={colors.goldInk}
-                        />
-                        <Text style={s.rowTitle}>{title}</Text>
-                        <Ionicons
-                          name="chevron-forward"
-                          size={18}
-                          color={colors.muted}
-                        />
-                      </Pressable>
-                    ))
+                    <View style={s.list}>
+                      {p.planTitles.map((title, index) => (
+                        <Pressable
+                          key={index}
+                          accessibilityRole="button"
+                          onPress={() => {
+                            setInvitePlan(index);
+                            setChosen([]);
+                            inviteRequest.current = null;
+                          }}
+                          style={({ pressed }) => [s.row, pressed && s.pressed]}
+                        >
+                          <Ionicons
+                            name="book-outline"
+                            size={21}
+                            color={colors.goldInk}
+                          />
+                          <Text style={s.rowTitle}>{title}</Text>
+                          <Ionicons
+                            name="chevron-forward"
+                            size={18}
+                            color={colors.muted}
+                          />
+                        </Pressable>
+                      ))}
+                    </View>
                   ) : (
                     <>
                       <Text style={s.planTitle}>
@@ -246,58 +280,60 @@ function Together({
                       </Text>
                       <Body small>{c.groupConsent}</Body>
                       <Body small>{c.groupLimit}</Body>
-                      {available.map((peer) => (
-                        <Pressable
-                          key={peer.peer}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{
-                            checked: chosen.includes(peer.peer),
-                            disabled:
+                      <View style={s.list}>
+                        {available.map((peer) => (
+                          <Pressable
+                            key={peer.peer}
+                            accessibilityRole="checkbox"
+                            accessibilityState={{
+                              checked: chosen.includes(peer.peer),
+                              disabled:
+                                busy ||
+                                (!chosen.includes(peer.peer) &&
+                                  chosen.length >= places),
+                            }}
+                            disabled={
                               busy ||
                               (!chosen.includes(peer.peer) &&
-                                chosen.length >= places),
-                          }}
-                          disabled={
-                            busy ||
-                            (!chosen.includes(peer.peer) &&
-                              chosen.length >= places)
-                          }
-                          onPress={() =>
-                            setChosen((old) =>
-                              old.includes(peer.peer)
-                                ? old.filter((id) => id !== peer.peer)
-                                : [...old, peer.peer],
-                            )
-                          }
-                          style={s.row}
-                        >
-                          <Ionicons
-                            name="person-circle-outline"
-                            size={30}
-                            color={colors.goldInk}
-                          />
-                          <Text style={s.rowTitle}>{peer.name}</Text>
-                          <Ionicons
-                            name={
-                              chosen.includes(peer.peer)
-                                ? "checkmark-circle"
-                                : "ellipse-outline"
+                                chosen.length >= places)
                             }
-                            size={23}
-                            color={
-                              chosen.includes(peer.peer)
-                                ? colors.goldInk
-                                : colors.muted
+                            onPress={() =>
+                              setChosen((old) =>
+                                old.includes(peer.peer)
+                                  ? old.filter((id) => id !== peer.peer)
+                                  : [...old, peer.peer],
+                              )
                             }
-                          />
-                        </Pressable>
-                      ))}
+                            style={[
+                              s.row,
+                              chosen.includes(peer.peer) && s.rowChosen,
+                            ]}
+                          >
+                            <Rings names={[peer.name]} />
+                            <Text style={s.rowTitle}>{peer.name}</Text>
+                            <Ionicons
+                              name={
+                                chosen.includes(peer.peer)
+                                  ? "checkmark-circle"
+                                  : "ellipse-outline"
+                              }
+                              size={23}
+                              color={
+                                chosen.includes(peer.peer)
+                                  ? colors.goldInk
+                                  : colors.muted
+                              }
+                            />
+                          </Pressable>
+                        ))}
+                      </View>
                       {!busy && !available.length && (
                         <Body small>
                           {peers.length ? c.noMorePartners : c.friendsEmpty}
                         </Body>
                       )}
                       <Button
+                        wide
                         icon="paper-plane-outline"
                         title={c.sendInvitations}
                         disabled={busy || !chosen.length}
@@ -338,15 +374,20 @@ function Together({
                           </Pressable>
                         )}
                       </View>
-                      <Text style={s.planTitle}>
-                        {p.planTitles[selected.plan]}
-                      </Text>
-                      <Text style={s.caption}>
-                        {selected.group ? c.readingGroup : selected.name}
-                      </Text>
+                      <View style={s.cardRow}>
+                        <Rings names={peopleOf(selected)} />
+                        <View style={s.cardText}>
+                          <Text style={s.planTitle}>
+                            {p.planTitles[selected.plan]}
+                          </Text>
+                          <Text style={s.caption}>
+                            {selected.group ? c.readingGroup : selected.name}
+                          </Text>
+                        </View>
+                      </View>
                     </>
                   )}
-                  <View style={s.tabs}>
+                  <View style={s.tabs} accessibilityRole="tablist">
                     {(
                       [
                         ["readings", c.sharedReading],
@@ -360,7 +401,10 @@ function Together({
                         onPress={() => setTab(id)}
                         style={[s.tab, tab === id && s.tabOn]}
                       >
-                        <Text style={[s.tabText, tab === id && s.tabTextOn]}>
+                        <Text
+                          numberOfLines={1}
+                          style={[s.tabText, tab === id && s.tabTextOn]}
+                        >
                           {title}
                         </Text>
                       </Pressable>
@@ -376,15 +420,17 @@ function Together({
                     />
                   ) : selected ? (
                     <>
+                      <Button
+                        wide
+                        icon="book-outline"
+                        title={p.continue}
+                        onPress={() => onReadPlan(selected.plan)}
+                      />
                       {selected.group && (
-                        <View style={{ gap: 4 }}>
+                        <NoteBox style={s.members}>
                           {selected.members?.map((member) => (
                             <View style={s.memberRow} key={member.peer}>
-                              <Ionicons
-                                name="person-outline"
-                                size={18}
-                                color={colors.goldInk}
-                              />
+                              <Rings names={[member.name]} />
                               <Text style={s.rowTitle}>{member.name}</Text>
                               <Text style={s.caption}>
                                 {member.status === "pending"
@@ -393,25 +439,8 @@ function Together({
                               </Text>
                             </View>
                           ))}
-                        </View>
+                        </NoteBox>
                       )}
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => onReadPlan(selected.plan)}
-                        style={s.row}
-                      >
-                        <Ionicons
-                          name="book-outline"
-                          size={21}
-                          color={colors.goldInk}
-                        />
-                        <Text style={s.rowTitle}>{p.continue}</Text>
-                        <Ionicons
-                          name="arrow-forward"
-                          size={19}
-                          color={colors.goldInk}
-                        />
-                      </Pressable>
                       {(!selected.group || selected.owner) && (
                         <Button
                           secondary
@@ -467,117 +496,137 @@ function Together({
                     </>
                   ) : (
                     <>
-                      <Button
-                        icon="person-add-outline"
-                        title={c.inviteSomeone}
-                        onPress={beginInvite}
-                      />
-                      {planRows.map((row) => (
-                        <View key={row.plan} style={s.invitation}>
-                          <Text style={s.planTitle}>
-                            {p.planTitles[row.plan]}
-                          </Text>
-                          {row.rooms
-                            .filter(
-                              (invite) =>
-                                invite.group ||
-                                invite.status === "pending" ||
-                                showPrivate ||
-                                !row.rooms.some((room) => room.group),
-                            )
-                            .map((invite) => (
-                              <View style={s.room} key={invite.id}>
-                                {invite.status === "pending" && (
-                                  <Text style={s.planTitle}>
-                                    {invite.group
-                                      ? invite.name
-                                        ? `${c.readingGroup} · ${invite.name}`
-                                        : c.readingGroup
-                                      : invite.name}
-                                  </Text>
-                                )}
-                                {invite.status === "accepted" ? (
+                      {planRows.map((row) =>
+                        row.rooms
+                          .filter(
+                            (invite) =>
+                              invite.group ||
+                              invite.status === "pending" ||
+                              showPrivate ||
+                              !row.rooms.some((room) => room.group),
+                          )
+                          .map((invite) => {
+                            const plan = p.planTitles[row.plan];
+                            const people = peopleOf(invite);
+                            const who = invite.group
+                              ? [c.readingGroup, people.join(", ")]
+                                  .filter(Boolean)
+                                  .join(" · ")
+                              : invite.name;
+                            // A shared reading: one card, opened with a tap.
+                            if (invite.status === "accepted")
+                              return (
+                                <Pressable
+                                  key={invite.id}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`${plan}, ${who}`}
+                                  onPress={() => open(invite)}
+                                  style={({ pressed }) => pressed && s.pressed}
+                                >
+                                  <NoteBox style={s.cardRow}>
+                                    <Rings names={people} />
+                                    <View style={s.cardText}>
+                                      <Text style={s.cardTitle}>{plan}</Text>
+                                      <Text style={s.caption} numberOfLines={2}>
+                                        {who}
+                                      </Text>
+                                    </View>
+                                    <Ionicons
+                                      name="chevron-forward"
+                                      size={18}
+                                      color={colors.goldInk}
+                                    />
+                                  </NoteBox>
+                                </Pressable>
+                              );
+                            // An invitation the person sent, still unanswered.
+                            if (invite.outgoing)
+                              return (
+                                <NoteBox key={invite.id}>
+                                  <View style={s.cardRow}>
+                                    <Rings names={people} />
+                                    <View style={s.cardText}>
+                                      <Text style={s.cardTitle}>{plan}</Text>
+                                      <Text style={s.caption} numberOfLines={2}>
+                                        {who} · {c.pending}
+                                      </Text>
+                                    </View>
+                                  </View>
                                   <Button
                                     secondary
-                                    title={
-                                      invite.group
-                                        ? (invite.members ?? [])
-                                            .filter(
-                                              (member) =>
-                                                member.peer !== userId,
-                                            )
-                                            .map((member) => member.name)
-                                            .join(", ") || c.readingGroup
-                                        : invite.name
+                                    title={c.cancelInvite}
+                                    disabled={busy}
+                                    onPress={() =>
+                                      void run(async () => {
+                                        await studyNotebook("leave", {
+                                          invitation: invite.id,
+                                        });
+                                        await load();
+                                      })
                                     }
-                                    icon="people-outline"
-                                    onPress={() => open(invite)}
                                   />
-                                ) : invite.outgoing ? (
-                                  <View style={s.toolbar}>
-                                    <Body small>{c.pending}</Body>
-                                    <Button
-                                      secondary
-                                      title={c.cancelInvite}
-                                      disabled={busy}
-                                      onPress={() =>
-                                        void run(async () => {
-                                          await studyNotebook("leave", {
-                                            invitation: invite.id,
-                                          });
-                                          await load();
-                                        })
-                                      }
-                                    />
+                                </NoteBox>
+                              );
+                            // An invitation to answer: a gold edge sets it apart.
+                            return (
+                              <NoteBox key={invite.id} style={s.invited}>
+                                <View style={s.cardRow}>
+                                  <Rings names={[invite.name]} />
+                                  <View style={s.cardText}>
+                                    {invite.group && (
+                                      <Text style={s.eyebrow}>
+                                        {c.readingGroup}
+                                      </Text>
+                                    )}
+                                    <Text style={s.cardTitle}>
+                                      {c.invitedYou
+                                        .replace("{name}", invite.name)
+                                        .replace("{plan}", plan)}
+                                    </Text>
                                   </View>
-                                ) : (
-                                  <>
-                                    <Body small>
-                                      {invite.group
-                                        ? c.groupConsent
-                                        : c.consent}
-                                    </Body>
-                                    <View style={s.toolbar}>
-                                      <Button
-                                        title={c.accept}
-                                        disabled={busy}
-                                        onPress={() =>
-                                          void run(async () => {
-                                            await studyNotebook("respond", {
-                                              invitation: invite.id,
-                                              response: "accepted",
-                                            });
-                                            const rows = await load();
-                                            const accepted = rows.find(
-                                              (i) => i.id === invite.id,
-                                            );
-                                            if (accepted) open(accepted);
-                                            refreshPrayerBadges();
-                                          })
-                                        }
-                                      />
-                                      <Button
-                                        secondary
-                                        title={c.decline}
-                                        disabled={busy}
-                                        onPress={() =>
-                                          void run(async () => {
-                                            await studyNotebook("respond", {
-                                              invitation: invite.id,
-                                              response: "declined",
-                                            });
-                                            await load();
-                                            refreshPrayerBadges();
-                                          })
-                                        }
-                                      />
-                                    </View>
-                                  </>
-                                )}
-                              </View>
-                            ))}
-                        </View>
-                      ))}
+                                </View>
+                                <Body small>
+                                  {invite.group ? c.groupConsent : c.consent}
+                                </Body>
+                                <View style={s.answer}>
+                                  <Button
+                                    title={c.accept}
+                                    disabled={busy}
+                                    onPress={() =>
+                                      void run(async () => {
+                                        await studyNotebook("respond", {
+                                          invitation: invite.id,
+                                          response: "accepted",
+                                        });
+                                        const rows = await load();
+                                        const accepted = rows.find(
+                                          (i) => i.id === invite.id,
+                                        );
+                                        if (accepted) open(accepted);
+                                        refreshPrayerBadges();
+                                      })
+                                    }
+                                  />
+                                  <Button
+                                    secondary
+                                    title={c.decline}
+                                    disabled={busy}
+                                    onPress={() =>
+                                      void run(async () => {
+                                        await studyNotebook("respond", {
+                                          invitation: invite.id,
+                                          response: "declined",
+                                        });
+                                        await load();
+                                        refreshPrayerBadges();
+                                      })
+                                    }
+                                  />
+                                </View>
+                              </NoteBox>
+                            );
+                          }),
+                      )}
                       {invites.some(
                         (invite) =>
                           !invite.group && invite.status === "accepted",
@@ -612,6 +661,18 @@ function Together({
                 </>
               )}
             </SheetScroll>
+            {/* Inviting is the one main action here, so it stays in view
+                under the list however long the list grows. */}
+            {!inviting && !selected && tab === "readings" && (
+              <View style={s.footer}>
+                <Button
+                  wide
+                  icon="person-add-outline"
+                  title={c.inviteSomeone}
+                  onPress={beginInvite}
+                />
+              </View>
+            )}
           </View>
         </View>
       </KeyboardLift>
@@ -635,34 +696,78 @@ const s = StyleSheet.create({
     padding: 20,
   },
   content: { paddingVertical: 12, gap: 16 },
+  // The same pill tabs as the Bible Study page.
   tabs: {
     flexDirection: "row",
-    borderBottomWidth: 1,
-    borderColor: colors.line,
+    gap: 4,
+    padding: 4,
+    borderRadius: 999,
+    backgroundColor: colors.white,
   },
   tab: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 44,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 8,
-    paddingVertical: 10,
-    borderBottomWidth: 2,
-    borderBottomColor: "transparent",
   },
-  tabOn: { borderBottomColor: colors.goldInk },
-  tabText: { fontSize: 16, color: colors.muted },
-  tabTextOn: { color: colors.ink, fontWeight: "600" },
+  tabOn: { backgroundColor: colors.green },
+  tabText: { fontSize: 15, fontWeight: "500", color: colors.muted },
+  tabTextOn: { color: colors.paper, fontWeight: "600" },
+  list: { gap: 8 },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     minHeight: 56,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderColor: colors.line,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "transparent",
+    backgroundColor: colors.white,
   },
+  rowChosen: { borderColor: colors.gold },
   rowTitle: { flex: 1, fontSize: 16, lineHeight: 23, color: colors.ink },
+  rings: { flexDirection: "row", alignItems: "center" },
+  ring: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.gold,
+    backgroundColor: colors.paper,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ringNext: { marginLeft: -14 },
+  ringText: { color: colors.goldInk, fontSize: 16, fontWeight: "600" },
+  cardRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  cardText: { flex: 1, minWidth: 0, gap: 2 },
+  cardTitle: {
+    color: colors.ink,
+    fontSize: 17,
+    lineHeight: 24,
+    fontWeight: "600",
+  },
+  eyebrow: {
+    color: colors.goldInk,
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  invited: { borderColor: colors.gold },
+  answer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 18,
+    flexWrap: "wrap",
+  },
+  members: { gap: 4, paddingVertical: 8 },
+  footer: { paddingTop: 14 },
+  pressed: { opacity: 0.7 },
   planTitle: {
     color: colors.ink,
     fontSize: 20,
@@ -683,17 +788,10 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  invitation: {
-    gap: 10,
-    paddingVertical: 18,
-    borderBottomWidth: 1,
-    borderColor: colors.line,
-  },
-  room: { gap: 8, paddingVertical: 6 },
   memberRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingVertical: 8,
+    gap: 12,
+    paddingVertical: 6,
   },
 });
