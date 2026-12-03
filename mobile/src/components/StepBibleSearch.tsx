@@ -1,3 +1,4 @@
+import type { StudyChapter } from "../lib/chapter-study";
 import { useEffect, useMemo, useState } from "react";
 import {
   View,
@@ -18,16 +19,20 @@ import type { Language } from "../lib/content";
 export default function StepBibleSearch({
   language,
   verse,
+  chapter,
+  initialQuery = "",
 }: {
   language: Language;
   verse?: ReadingVerse | null;
+  chapter?: StudyChapter;
+  initialQuery?: string;
 }) {
   const c = copy[language];
   const [rows, setRows] = useState<StepWord[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [showSource, setShowSource] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [ask, setAsk] = useState<StepWord | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   useEffect(() => {
@@ -52,6 +57,7 @@ export default function StepBibleSearch({
       {ask && (
         <StudyAskAI
           verse={verse}
+          chapter={chapter}
           word={ask}
           language={language}
           onClose={() => setAsk(null)}

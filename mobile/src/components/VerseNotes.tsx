@@ -35,6 +35,8 @@ export default function VerseNotes(props: {
   kind?: "personal" | "plan" | "devotional";
   contextId?: string;
   onSaved?: () => void;
+  collapsed?: boolean;
+  placeholder?: string;
 }) {
   const { userId } = useCommunity();
   return (
@@ -51,6 +53,8 @@ function NoteEditor({
   onSaved,
   kind = "personal",
   contextId = "",
+  collapsed = false,
+  placeholder,
 }: {
   verse: string;
   reference: string;
@@ -58,6 +62,8 @@ function NoteEditor({
   kind?: "personal" | "plan" | "devotional";
   contextId?: string;
   onSaved?: () => void;
+  collapsed?: boolean;
+  placeholder?: string;
 }) {
   const c = copy[language],
     n = notebookCopy[language];
@@ -132,6 +138,7 @@ function NoteEditor({
       setBusy(false);
     }
   }
+  if (collapsed && !body && !error) return null;
   // A note is the reader's own writing, so it sits on the cream letter page.
   return (
     <LetterSurface>
@@ -275,7 +282,7 @@ function NoteEditor({
                   editable={!busy}
                   textAlignVertical="top"
                   accessibilityLabel={c.notes}
-                  placeholder={c.placeholder}
+                  placeholder={placeholder ?? c.placeholder}
                   placeholderTextColor={letter.muted}
                   value={body}
                   onSelectionChange={(event) => {

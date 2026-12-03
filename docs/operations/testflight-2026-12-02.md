@@ -156,3 +156,25 @@ and JWT settings were preserved. No database migration was needed.
 - [ ] Read together → choose a group: members and its Shared notes are one
       screen, with no repeated plan selector or Open shared notes shortcut.
       Older pair conversations remain accessible under Earlier private readings.
+
+### Pro study scope and paper reading layout
+
+- [ ] Free Bible Study stays verse-only with its existing explanations.
+- [ ] Pro Study keeps the same top navigation and passage picker. Verse / Whole
+      chapter changes the reference; tool labels stay readable on a small phone.
+- [ ] Scripture appears below the tiles on cream paper. Whole chapter starts
+      with four verses; Show all / Show less expands and collapses the real text.
+- [ ] Add a note opens the editor in either scope. Save different notes for a
+      verse and its chapter, switch scopes, and verify each reopens automatically.
+      Formatting, timestamp, ten-note notebook pages and export remain intact.
+- [ ] Context and Theology: verse mode still uses the existing study page.
+      Chapter mode shows source-backed overviews and references across the
+      chapter, with accurate passage labels and collapsed attribution. Unverified
+      edition numbering and missing coverage must be stated, never silently paired.
+- [ ] Chapter Words covers the chapter's original words; tapping one uses the
+      existing dictionary. Parallel reading shows numbered original/translation
+      pairs; Explore this verse keeps grammar and concordance available.
+- [ ] Ask AI receives the full selected chapter, retains consent and the same
+      monthly quota, and rejects oversized context rather than truncating Scripture.
+- [ ] Recheck Free/Pro/admin gates and all four languages. Closing a study tool
+      returns to the same Pro tab and scope. No pricing or public-enforcement change.

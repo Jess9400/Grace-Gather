@@ -397,3 +397,22 @@ a style; the stable plain-text editor remains available via Edit note.
   notes are included. Verify keyboard and large text without Simulator claims.
 - [ ] With consenting accounts, open a group directly and switch Shared
   reading/Shared notes. Older private readings remain separate, never merged.
+
+## Additive Pro chapter study (2 December 2026, approved layout follow-up)
+
+Jessica approved reintroducing whole-chapter scope only inside Pro, alongside
+unchanged verse study. Scripture uses cream paper; Add a note is available in
+both scopes. Chapter commentary keeps source ranges across the chapter and
+labels the scope; existing single-verse source selection is unchanged.
+
+No new server deployment or migration is required. The existing notebook RPC
+accepts separate chapter keys, and Bible Ask AI already accepts bounded, chunked
+context for a complete chapter. Consent, membership checks, quotas and the
+payments/enforcement rollout remain unchanged. The previous chapter removal
+above describes the earlier correction, not the approved additive follow-up.
+
+- [x] Typecheck, lint and automated scope/source/edition/AI-budget checks.
+- [x] Local browser fixture: passage picking, four-verse expansion, separate
+  verse/chapter notes, chapter word dictionary and parallel reading, plus
+  localized chapter references. Fixture checks do not claim real account writes.
+- [ ] Complete the new Pro study section in the replacement iPhone checklist.

@@ -1,3 +1,4 @@
+import { chapterStudyContext, type StudyChapter } from "../lib/chapter-study";
 import { studyMessages } from "../lib/study-messages";
 import notebookCopy from "../lib/notebook-copy.json";
 import { randomUUID } from "expo-crypto";
@@ -30,21 +31,33 @@ import type { ReadingVerse } from "../lib/bible";
 type Message = { role: "user" | "assistant"; content: string };
 export default function StudyAskAI({
   verse,
+  chapter,
   word,
   language,
   onClose,
 }: {
   verse?: ReadingVerse | null;
+  chapter?: StudyChapter;
   word?: StepWord;
   language: Language;
   onClose: () => void;
 }) {
   const { profile } = useApp();
   const c = collaborationCopy(language);
-  const tooLong =
-    !!verse &&
-    verse.text.length + verse.reference.length + verse.editionName.length + 50 >
-      18000;
+  const passageContext = chapter
+    ? chapterStudyContext(chapter)
+    : verse
+      ? `Selected passage (${verse.reference}; ${verse.editionName}): ${verse.text}`
+      : "";
+  const context = [
+    passageContext,
+    word
+      ? `STEPBible dictionary entry (CC BY 4.0): ${JSON.stringify(word).slice(0, 3500)}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const tooLong = context.length > 18000;
   const [messages, setMessages] = useState<Message[]>([]),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
@@ -74,16 +87,6 @@ export default function StudyAskAI({
     setError(false);
     try {
       const { client } = await requireUser();
-      const context = [
-        verse
-          ? `Selected passage (${verse.reference}; ${verse.editionName}): ${verse.text}`
-          : "",
-        word
-          ? `STEPBible dictionary entry (CC BY 4.0): ${JSON.stringify(word).slice(0, 3500)}`
-          : "",
-      ]
-        .filter(Boolean)
-        .join("\n");
       const outgoing = studyMessages(context, question, messages);
       const { data, error: failure } = await client.functions.invoke(
         "bible-study",
@@ -172,7 +175,7 @@ export default function StudyAskAI({
             >
               {verse && (
                 <Body small>
-                  {verse.reference} · {verse.editionName}
+                  {chapter?.reference ?? verse.reference} · {verse.editionName}
                 </Body>
               )}
               {word && (

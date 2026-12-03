@@ -79,7 +79,22 @@ export async function fetchOpenStudyNotes(
 ): Promise<OpenStudyNotes | null> {
   const ref = sourceReference(id);
   if (!ref) return null;
-  const key = `${language}/${ref.book}`;
+  const rows = await loadBookNotes(ref.book, language);
+  return wholeChapterLastVerse
+    ? selectChapterStudyNotes(
+        rows,
+        ref.chapter,
+        wholeChapterLastVerse,
+        language,
+      )
+    : selectOpenStudyNotes(rows, ref.chapter, ref.verse, language);
+}
+
+async function loadBookNotes(
+  book: string,
+  language: Language,
+): Promise<NoteRow[]> {
+  const key = `${language}/${book}`;
   const base =
     Platform.OS === "web" ? "" : "https://grace-gather.findflockie.workers.dev";
   let request = cache.get(key);
@@ -104,15 +119,71 @@ export async function fetchOpenStudyNotes(
       if (cache.get(key) === pending) cache.delete(key);
     });
   }
-  const rows = await request;
-  return wholeChapterLastVerse
-    ? selectChapterStudyNotes(
-        rows,
-        ref.chapter,
-        wholeChapterLastVerse,
-        language,
-      )
-    : selectOpenStudyNotes(rows, ref.chapter, ref.verse, language);
+  return request;
+}
+
+export type ChapterStudyReference = OpenStudyNote & {
+  start: number;
+  end: number;
+  wholeChapter: boolean;
+};
+
+/** Retain source ranges throughout the chapter; never call verse 1 a chapter overview. */
+export function selectChapterStudyReferences(
+  rows: NoteRow[],
+  chapter: number,
+  lastVerse: number,
+  language: Language,
+): ChapterStudyReference[] {
+  const first = chapter * 1000 + 1,
+    last = chapter * 1000 + lastVerse;
+  const seen = new Set<string>();
+  return rows
+    .filter(
+      (row) =>
+        (row[5] === "Professional" || language === "pt" || language === "es") &&
+        row[0] <= last &&
+        row[1] >= first,
+    )
+    .sort((a, b) => {
+      const wholeA = a[0] <= first && a[1] >= last;
+      const wholeB = b[0] <= first && b[1] >= last;
+      return (
+        Number(wholeB) - Number(wholeA) ||
+        (wholeA && wholeB ? a[1] - a[0] - (b[1] - b[0]) : 0) ||
+        a[0] - b[0] ||
+        a[1] - b[1]
+      );
+    })
+    .flatMap((row) => {
+      const key = `${row[4]}:${row[0]}:${row[1]}:${row[3]}`;
+      if (seen.has(key)) return [];
+      seen.add(key);
+      return [
+        {
+          title: row[2],
+          text: row[3],
+          source: row[4],
+          reviewLevel: row[5],
+          start: row[0],
+          end: row[1],
+          wholeChapter: row[0] <= first && row[1] >= last,
+        },
+      ];
+    });
+}
+
+/** The caller supplies a chapter whose complete edition alignment has been checked. */
+export async function fetchChapterStudyReferences(
+  ref: { book: string; chapter: number; lastVerse: number },
+  language: Language,
+) {
+  return selectChapterStudyReferences(
+    await loadBookNotes(ref.book, language),
+    ref.chapter,
+    ref.lastVerse,
+    language,
+  );
 }
 
 /** Only a note covering the full chapter (or the book) qualifies as chapter context. */
