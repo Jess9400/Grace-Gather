@@ -78,7 +78,7 @@ import {
   type ReadingVerse,
 } from "../lib/bible";
 import { fromVerseRoute, toVerseRoute } from "../lib/verse-route";
-import { data } from "../lib/content";
+import { data, standInNote } from "../lib/content";
 import StudyArtwork, { studyGlyph } from "../components/StudyArtwork";
 import StudyPassagePicker from "../components/StudyPassagePicker";
 import { StudyPage } from "../components/VerseStudy";
@@ -273,6 +273,22 @@ export default function StudyWorkspace() {
   const edition = data.editions.find(
     (edition) => edition.id === profile.edition,
   );
+  // A reader whose tradition has no Bible in their language reads a named
+  // stand-in; say so once here, as onboarding and Preferences do.
+  const standIn = standInNote(edition, profile.tradition);
+  const standInKey = `stand-in-seen:${profile.edition}:${profile.tradition}`;
+  const [standInSeen, setStandInSeen] = useState<string | null>(standInKey);
+  useEffect(() => {
+    if (!standIn) return;
+    let live = true;
+    storage
+      .getItem(standInKey)
+      .then((seen) => live && setStandInSeen(seen ? standInKey : null))
+      .catch(() => live && setStandInSeen(null));
+    return () => {
+      live = false;
+    };
+  }, [standIn, standInKey]);
   const curated: ReadingVerse[] = (edition?.passages ?? []).map((verse) => ({
     ...verse,
     notes: [],
@@ -1048,6 +1064,23 @@ export default function StudyWorkspace() {
       )}
       {tab === 2 && (
         <>
+          {!!standIn && standInSeen !== standInKey && (
+            <View style={s.standIn} accessibilityLiveRegion="polite">
+              <Ionicons name="book-outline" size={18} color={colors.gold} />
+              <Text style={[s.small, s.standInText]}>{standIn}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={c.close}
+                hitSlop={10}
+                onPress={() => {
+                  setStandInSeen(standInKey);
+                  storage.setItem(standInKey, "1").catch(() => undefined);
+                }}
+              >
+                <Ionicons name="close" size={18} color={colors.muted} />
+              </Pressable>
+            </View>
+          )}
           <View style={s.anchor}>
             <Pressable
               accessibilityRole="button"
@@ -1903,6 +1936,17 @@ const s = StyleSheet.create({
   planSpacer: { backgroundColor: "transparent" },
   planTitle: { color: colors.ink, fontSize: 15, fontWeight: "600" },
   anchor: { gap: 12 },
+  standIn: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#C9A45C4D",
+    backgroundColor: colors.white,
+  },
+  standInText: { flex: 1, color: colors.ink },
   passagePill: {
     alignSelf: "flex-start",
     maxWidth: "100%",

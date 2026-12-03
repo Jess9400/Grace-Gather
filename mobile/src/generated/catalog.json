@@ -491,7 +491,8 @@
       "language": "ru",
       "traditions": [
         "orthodox",
-        "protestant"
+        "protestant",
+        "catholic"
       ],
       "canon": "Synodal translation; this digital source is a 66-book selection",
       "scope": "Шесть отрывков из Нового Завета и Псалом 22 в разделе «Обзор». Это подборка, а не полная Библия.",
@@ -581,14 +582,18 @@
             "ru": "Иисус плачет, увидев Марию и пришедших с ней людей, скорбящих о смерти Лазаря. Этот стих — часть повествования о дружбе, скорби и воскресении."
           }
         }
-      ]
+      ],
+      "standIn": {
+        "catholic": "В приложении пока нет католического перевода Библии на русском. Пока вы читаете Синодальный перевод. В нём нет книг Товита, Иудифи, Премудрости Соломона, Сираха, Варуха и Маккавейских."
+      }
     },
     {
       "id": "figueiredo",
       "name": "Figueiredo · 1866",
       "language": "pt",
       "traditions": [
-        "catholic"
+        "catholic",
+        "orthodox"
       ],
       "canon": "Bíblia católica, traduzida da Vulgata latina",
       "scope": "Seis passagens devocionais, o Salmo 22 em Explorar e um versículo para cada tema do diário, da tradução católica do Padre António Pereira de Figueiredo, com a ortografia original de 1866. É uma seleção, não a Bíblia completa.",
@@ -1120,14 +1125,18 @@
           "text": "Nem a altura, nem a profundidade, nem outra creatura alguma nos poderá apartar do amor de Deos, que está em Jesu Christo Senhor nosso.",
           "sourceUrl": "https://archive.org/details/biblia-sagrada-vulgata-antonio-pereira-de-figueiredo-1866/page/n1132/mode/1up"
         }
-      ]
+      ],
+      "standIn": {
+        "orthodox": "Ainda não há uma Bíblia ortodoxa em português no app. Enquanto isso, você lê a tradução católica do Padre António Pereira de Figueiredo."
+      }
     },
     {
       "id": "torresamat",
       "name": "Torres Amat · 1884",
       "language": "es",
       "traditions": [
-        "catholic"
+        "catholic",
+        "orthodox"
       ],
       "canon": "Biblia católica, traducida de la Vulgata latina",
       "scope": "Seis pasajes devocionales, el Salmo 22 en Explorar y un versículo para cada tema del diario, de la traducción católica de Félix Torres Amat, con la ortografía original de la edición de 1884. Es una selección, no la Biblia completa.",
@@ -1659,7 +1668,10 @@
           "text": "Ni todo lo que hay de mas alto, ni de mas profundo, ni otra ninguna criatura podrá jamás separarnos del amor de Dios, que se funda en Jesu-Christo nuestro Señor.",
           "sourceUrl": "https://archive.org/details/torresamatbiblia/page/n869/mode/1up"
         }
-      ]
+      ],
+      "standIn": {
+        "orthodox": "Todavía no hay una Biblia ortodoxa en español en la app. Mientras tanto, lees la traducción católica de Félix Torres Amat."
+      }
     }
   ],
   "COPY": {

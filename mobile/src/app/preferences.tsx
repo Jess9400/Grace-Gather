@@ -24,6 +24,7 @@ import {
   copy,
   languages,
   editionsFor,
+  standInNote,
   normalizeProfile,
   type Language,
   type Profile,
@@ -210,6 +211,17 @@ export default function Preferences() {
           </Row>
         )}
         {editions.length === 1 && <Body small>{editions[0].name}</Body>}
+        {!!standInNote(
+          editions.find((e) => e.id === p.edition),
+          p.tradition,
+        ) && (
+          <Body small>
+            {standInNote(
+              editions.find((e) => e.id === p.edition),
+              p.tradition,
+            )}
+          </Body>
+        )}
         {!editions.length && <Notice text={t("unavailable")} />}
       </Card>
 

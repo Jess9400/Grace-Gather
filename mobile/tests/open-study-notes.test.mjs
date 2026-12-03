@@ -50,6 +50,12 @@ test("unavailable Bible editions are not mapped to study notes", () => {
   assert.equal(sourceReference("matos:GEN.1.1"), null);
 });
 
+test("the Orthodox English New Testament uses the World English Bible notes; its Old Testament does not", () => {
+  const plain = (id) => JSON.parse(JSON.stringify(sourceReference(id)));
+  assert.deepEqual(plain("brenton:MAT.5.3"), { book: "MAT", chapter: 5, verse: 3 });
+  assert.deepEqual(plain("brenton:1JN.4.8"), { book: "1JN", chapter: 4, verse: 8 });
+  assert.equal(sourceReference("brenton:LEV.19.2"), null);
+});
 test("Portuguese and Spanish references include their source's review status", () => {
   for (const lang of ["en", "pt", "es", "ru"]) {
     const rows = JSON.parse(
