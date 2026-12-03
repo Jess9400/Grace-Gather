@@ -5,6 +5,25 @@ Supabase does not deploy from GitHub automatically: migrations and edge
 functions are applied by hand. When a step is done, tick it and add the date
 and who did it. Remove an item once it is done and verified.
 
+## Stand-in Bibles for traditions without one (3 Dec 2026)
+
+Portuguese and Spanish Orthodox readers now get the Catholic Figueiredo and
+Torres Amat Bibles, and Russian Catholic readers get the Synodal Bible, each
+with a note saying so. The app works with this on its own, but the server
+still rejects these combinations until the two functions that read the Bible
+list are redeployed.
+
+- [ ] Deploy `bible-study` and `llm-journey` from the repository root on `main`.
+  No database migration is needed.
+
+  ```bash
+  npx supabase functions deploy bible-study --no-verify-jwt --project-ref <project-ref>
+  npx supabase functions deploy llm-journey --no-verify-jwt --project-ref <project-ref>
+  ```
+
+- [ ] Check: with Orthodox + Portuguese, Ask AI on the Study tab answers
+  instead of failing, and a journal reply includes a Figueiredo verse.
+
 ## Shared-note alerts (new follow-up)
 
 - [x] Applied `20261201164019_shared_note_activity.sql` on 1 Dec 2026 by Codex

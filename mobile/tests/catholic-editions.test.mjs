@@ -17,8 +17,10 @@ test('Portuguese and Spanish Catholic readers have their own Catholic edition', 
       (e) => e.language === language && e.traditions.includes('catholic'),
     );
     assert.deepEqual(matches.map((e) => e.id), [id]);
-    // Only Catholic: never offered as a Protestant or Orthodox text.
-    assert.deepEqual(matches[0].traditions, ['catholic']);
+    // Catholic first; never offered as a Protestant text. Orthodox readers get
+    // it only as a named stand-in, because no Orthodox Bible exists in this language.
+    assert.deepEqual(matches[0].traditions, ['catholic', 'orthodox']);
+    assert.ok(matches[0].standIn.orthodox);
   }
 });
 

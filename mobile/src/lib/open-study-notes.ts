@@ -15,6 +15,11 @@ export type OpenStudyNotes = {
   overview?: OpenStudyNote;
 };
 const cache = new Map<string, Promise<NoteRow[]>>();
+const NEW_TESTAMENT = new Set(
+  "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(
+    " ",
+  ),
+);
 
 /** Do not infer different editions' verse numbering. Only use explicit mappings. */
 export function sourceReference(
@@ -30,6 +35,11 @@ export function sourceReference(
   // Acts 19 and 2 Corinthians 11 and 13 divide verses differently and are
   // not included. The Synodal Old Testament is not matched.
   const nt = /^([1-3]?[A-Z]{2,3})\.(\d+)\.\d+$/.exec(raw);
+  // The Orthodox English Bible's New Testament is the World English Bible,
+  // word for word and verse for verse (checked for all 260 chapters).
+  // Its Septuagint Old Testament is not matched.
+  const brentonNewTestament =
+    edition === "brenton" && !!nt && NEW_TESTAMENT.has(nt[1]);
   const synodalAligned =
     edition === "synodal" &&
     !!nt &&
@@ -38,7 +48,7 @@ export function sourceReference(
     );
   const reference =
     mapped ??
-    (synodalAligned ? raw : undefined) ??
+    (synodalAligned || brentonNewTestament ? raw : undefined) ??
     (["web", "blivre", "rv1909"].includes(edition) ? raw : undefined);
   if (!reference) return null;
   const match = /^([1-3]?[A-Z]{2,3})\.(\d+)\.(\d+)$/.exec(reference);

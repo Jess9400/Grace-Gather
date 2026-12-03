@@ -13,7 +13,7 @@ test('quiet replies use exactly the requested tradition, language and edition',(
   }
  }
  assert.equal(selectQuietPassage(editions,{tradition:'orthodox',scriptureLanguage:'pt',edition:'blivre'},'sad'),null);
- assert.equal(selectQuietPassage(editions,{tradition:'catholic',scriptureLanguage:'ru',edition:'synodal'},'sad'),null);
+ assert.equal(selectQuietPassage(editions,{tradition:'catholic',scriptureLanguage:'ru',edition:'synodal'},'sad').editionId,'synodal');
  assert.equal(selectQuietPassage(editions,{tradition:'catholic',scriptureLanguage:'en',edition:'web'},'sad'),null);
 });
 test('explicit feelings lead and unknown writing does not invent an emotion',()=>{
