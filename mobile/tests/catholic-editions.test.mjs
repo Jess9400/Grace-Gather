@@ -17,8 +17,10 @@ test('Portuguese and Spanish Catholic readers have their own Catholic edition', 
       (e) => e.language === language && e.traditions.includes('catholic'),
     );
     assert.deepEqual(matches.map((e) => e.id), [id]);
-    // Only Catholic: never offered as a Protestant or Orthodox text.
-    assert.deepEqual(matches[0].traditions, ['catholic']);
+    // Catholic first; never offered as a Protestant text. Orthodox readers get
+    // it only as a named stand-in, because no Orthodox Bible exists in this language.
+    assert.deepEqual(matches[0].traditions, ['catholic', 'orthodox']);
+    assert.ok(matches[0].standIn.orthodox);
   }
 });
 
@@ -87,4 +89,12 @@ test('every journal theme has its verse in each Catholic passage edition, from t
   assert.match(text('figueiredo'), /\bhum\b/);
   assert.match(text('torresamat'), /oracion/);
   assert.match(text('torresamat'), /Christo/);
+});
+
+test('the Study tab names a stand-in Bible once, until the reader closes the note', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const pro = await readFile(new URL('../src/app/pro.tsx', import.meta.url), 'utf8');
+  assert.match(pro, /standInNote\(edition, profile\.tradition\)/);
+  assert.match(pro, /stand-in-seen:\$\{profile\.edition\}:\$\{profile\.tradition\}/);
+  assert.match(pro, /storage\.setItem\(standInKey, "1"\)/);
 });

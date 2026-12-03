@@ -173,6 +173,16 @@ export function editionsFor(p: Preferences) {
       (e.traditions as string[]).includes(p.tradition),
   );
 }
+/**
+ * When no Bible of a tradition exists in a language, another tradition's Bible
+ * stands in, and says so in the reader's language (it is only offered there).
+ */
+export function standInNote(
+  edition: { standIn?: Partial<Record<Tradition, string>> } | undefined,
+  tradition: Tradition,
+) {
+  return edition?.standIn?.[tradition];
+}
 export function normalizeProfile(p: Profile): Profile {
   const normalized = { ...p, scriptureLanguage: p.language };
   const options = editionsFor(normalized);

@@ -15,12 +15,14 @@ test('Every advertised edition has six independently sourced, unique passages',(
     for(const p of e.passages){assert.ok(p.text.length>10);assert.match(p.sourceUrl,/^https:\/\//);assert.ok(p.reference);for(const lang of ['en','pt','es','ru'])assert.ok(p.context[lang]);}
   }
 });
-test('All tradition/language combinations either match precisely or return an honest empty selection',()=>{
+test('Every tradition/language combination gets a Bible in that language, its own tradition’s or a named stand-in',()=>{
   for(const tradition of ['protestant','catholic','orthodox'])for(const scriptureLanguage of ['en','pt','es','ru']){
     const p=normalizePrefs({tradition,scriptureLanguage},editions);
     const result=selectPassages(editions,p,'grateful');
     const available=compatibleEditions(editions,p);
-    assert.equal(result.length,available.length?5:0);
+    assert.ok(available.length);assert.equal(result.length,5);
+    const own=available.filter(e=>!e.standIn?.[tradition]);
+    if(!own.length)for(const e of available)assert.ok(e.standIn[tradition]);
     for(const passage of result){assert.equal(passage.language,scriptureLanguage);assert.equal(passage.tradition,tradition);}
   }
 });
@@ -30,7 +32,9 @@ test('Catholic Portuguese gets the Catholic Figueiredo edition, never a Protesta
   const selected=selectPassages(editions,p,'sad');
   assert.ok(selected.length);for(const v of selected)assert.match(v.id,/^figueiredo-/);
   const orthodox=normalizePrefs({language:'pt',scriptureLanguage:'pt',tradition:'orthodox',edition:'blivre'},editions);
-  assert.equal(orthodox.edition,'');assert.deepEqual(selectPassages(editions,orthodox,'sad'),[]);
+  // No Portuguese Orthodox Bible exists in the app yet: Figueiredo stands in, with a note.
+  assert.equal(orthodox.edition,'figueiredo');assert.ok(selectPassages(editions,orthodox,'sad').length);
+  assert.match(editions.find(e=>e.id==='figueiredo').standIn.orthodox,/ortodoxa/);
 });
 test('Interface and scripture language remain independent',()=>{
   const p=normalizePrefs({...DEFAULT_PREFS,language:'ru'},editions);

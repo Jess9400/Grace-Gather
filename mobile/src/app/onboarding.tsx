@@ -24,6 +24,7 @@ import {
   type Tradition,
   normalizeProfile,
   editionsFor,
+  standInNote,
 } from "../lib/content";
 import { q } from "../lib/quiet-copy";
 import { interfaceCopy } from "../lib/interface-copy";
@@ -203,6 +204,9 @@ export default function Onboarding() {
                         "No verified Bible for this tradition in this language yet. You can choose another language later.",
                       )}
                 </Body>
+                {!!standInNote(bible, p.tradition) && (
+                  <Body small>{standInNote(bible, p.tradition)}</Body>
+                )}
               </View>
             </View>
           )}
