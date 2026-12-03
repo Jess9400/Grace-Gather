@@ -29,6 +29,8 @@ import FormattedNote from "./FormattedNote";
 import notebookCopy from "../lib/notebook-copy.json";
 import copy from "../lib/study-workspace-copy.json";
 import proCopy from "../lib/pro-study-preview.json";
+import markCopy from "../lib/study-marks-copy.json";
+import SavedPassages from "./SavedPassages";
 
 export default function StudyNotebook({
   language,
@@ -40,7 +42,7 @@ export default function StudyNotebook({
 }: {
   language: Language;
   onClose: () => void;
-  onOpenVerse: (verse: string) => void;
+  onOpenVerse: (verse: string, openNote?: boolean) => void;
   onReadWithFriend?: () => void;
   onShared: (invitation: string) => void;
   shareRoom?: string;
@@ -70,7 +72,7 @@ function Notebook({
 }: {
   language: Language;
   onClose: () => void;
-  onOpenVerse: (verse: string) => void;
+  onOpenVerse: (verse: string, openNote?: boolean) => void;
   onReadWithFriend?: () => void;
   onShared: (invitation: string) => void;
   shareRoom?: string;
@@ -78,6 +80,8 @@ function Notebook({
   const c = copy[language];
   const p = proCopy[language];
   const nc = notebookCopy[language];
+  const mc = markCopy[language];
+  const [tab, setTab] = useState<"notes" | "saved" | "highlight">("notes");
   const [offset, setOffset] = useState(0);
   const [exportHTML, setExportHTML] = useState("");
   const [exportBusy, setExportBusy] = useState(false);
@@ -380,24 +384,26 @@ function Notebook({
                         />
                         <Text style={s.paperSmall}>{nc.private}</Text>
                       </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={nc.export}
-                        accessibilityState={{ disabled: exportBusy }}
-                        disabled={exportBusy}
-                        onPress={() => void prepareExport()}
-                        style={s.searchAction}
-                      >
-                        {exportBusy ? (
-                          <ActivityIndicator color={letter.gold} />
-                        ) : (
-                          <Ionicons
-                            name="download-outline"
-                            size={21}
-                            color={letter.gold}
-                          />
-                        )}
-                      </Pressable>
+                      {tab === "notes" && (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={nc.export}
+                          accessibilityState={{ disabled: exportBusy }}
+                          disabled={exportBusy}
+                          onPress={() => void prepareExport()}
+                          style={s.searchAction}
+                        >
+                          {exportBusy ? (
+                            <ActivityIndicator color={letter.gold} />
+                          ) : (
+                            <Ionicons
+                              name="download-outline"
+                              size={21}
+                              color={letter.gold}
+                            />
+                          )}
+                        </Pressable>
+                      )}
                     </View>
                     {privacyOpen && <Body small>{c.privateNotice}</Body>}
                     <View style={s.searchBox}>
@@ -407,8 +413,12 @@ function Notebook({
                         color={letter.muted}
                       />
                       <TextInput
-                        accessibilityLabel={c.searchNotes}
-                        placeholder={c.searchNotes}
+                        accessibilityLabel={
+                          tab === "notes" ? c.searchNotes : mc.search
+                        }
+                        placeholder={
+                          tab === "notes" ? c.searchNotes : mc.search
+                        }
                         placeholderTextColor={letter.muted}
                         value={search}
                         onChangeText={setSearch}
@@ -429,100 +439,145 @@ function Notebook({
                         />
                       </Pressable>
                     </View>
-                    <Text style={s.pagesLabel}>{nc.pages}</Text>
-                    {!!exportHTML && (
-                      <View style={{ gap: 8 }}>
-                        <Body small>{nc.exportReady}</Body>
-                        <Button
-                          secondary
-                          title={nc.savePDF}
-                          onPress={() => {
-                            void printJournal(exportHTML).catch(() =>
-                              setExportError(true),
-                            );
-                          }}
-                        />
-                      </View>
-                    )}
-                    {exportError && <Body small>{nc.exportError}</Body>}
-                    {rows.map((note) => (
-                      <View
-                        key={
-                          note.id ??
-                          `${note.kind}:${note.context_id}:${note.verse}`
-                        }
-                        style={s.noteBox}
-                      >
-                        <Pressable
-                          accessibilityRole="button"
-                          style={s.note}
-                          onPress={() => choose(note)}
-                        >
-                          <View style={s.refLine}>
-                            <Text style={s.paperReference} numberOfLines={2}>
-                              {note.reference}
-                            </Text>
-                            <Text style={s.paperDate}>
-                              {noteTimestamp(note.updated_at, language)}
-                            </Text>
-                          </View>
-                          {note.kind !== "personal" && note.kind && (
-                            <Text style={s.tag}>
-                              {note.kind === "devotional"
-                                ? nc.devotional
-                                : `${nc.plan} · ${context(note)}`}
-                            </Text>
-                          )}
-                          <FormattedNote
-                            style={s.paperText}
-                            numberOfLines={3}
-                            body={note.body}
-                            formatting={note.formatting}
-                          />
-                        </Pressable>
-                        <View style={s.noteFooter}>
-                          <View style={{ flex: 1 }} />
+                    <View accessibilityRole="tablist" style={s.tabs}>
+                      {(["notes", "saved", "highlight"] as const).map(
+                        (value) => (
                           <Pressable
-                            accessibilityRole="button"
-                            accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
-                            onPress={() => openShare(note)}
-                            style={s.shareIcon}
+                            key={value}
+                            accessibilityRole="tab"
+                            accessibilityState={{ selected: value === tab }}
+                            onPress={() => setTab(value)}
+                            style={[s.tab, value === tab && s.activeTab]}
                           >
-                            <Ionicons
-                              name="share-outline"
-                              size={20}
-                              color={letter.gold}
-                            />
+                            <Text
+                              style={[
+                                s.tabText,
+                                value === tab && s.activeTabText,
+                              ]}
+                            >
+                              {value === "notes"
+                                ? mc.notes
+                                : value === "saved"
+                                  ? mc.saved
+                                  : mc.highlights}
+                            </Text>
                           </Pressable>
-                        </View>
-                      </View>
-                    ))}
-                    {!busy && !error && !rows.length && (
-                      <Body>{c.emptyNotes}</Body>
-                    )}
-                    {(offset > 0 || more) && (
-                      <View style={s.exportRow}>
-                        <Button
-                          secondary
-                          title={nc.previous}
-                          disabled={busy || offset === 0}
-                          onPress={() => void load(Math.max(0, offset - PAGE))}
-                        />
-                        <Text style={s.paperSmall}>
-                          {nc.page} {Math.floor(offset / PAGE) + 1}
-                        </Text>
-                        <Button
-                          secondary
-                          title={nc.next}
-                          disabled={busy || !more}
-                          onPress={() => void load(offset + PAGE)}
-                        />
-                      </View>
+                        ),
+                      )}
+                    </View>
+                    {tab !== "notes" ? (
+                      <SavedPassages
+                        key={`${tab}:${query}`}
+                        kind={tab}
+                        query={query}
+                        language={language}
+                        onOpenVerse={(id) => onOpenVerse(id, false)}
+                      />
+                    ) : (
+                      <>
+                        <Text style={s.pagesLabel}>{nc.pages}</Text>
+                        {!!exportHTML && (
+                          <View style={{ gap: 8 }}>
+                            <Body small>{nc.exportReady}</Body>
+                            <Button
+                              secondary
+                              title={nc.savePDF}
+                              onPress={() => {
+                                void printJournal(exportHTML).catch(() =>
+                                  setExportError(true),
+                                );
+                              }}
+                            />
+                          </View>
+                        )}
+                        {exportError && <Body small>{nc.exportError}</Body>}
+                        {rows.map((note) => (
+                          <View
+                            key={
+                              note.id ??
+                              `${note.kind}:${note.context_id}:${note.verse}`
+                            }
+                            style={s.noteBox}
+                          >
+                            <Pressable
+                              accessibilityRole="button"
+                              style={s.note}
+                              onPress={() => choose(note)}
+                            >
+                              <View style={s.refLine}>
+                                <Text
+                                  style={s.paperReference}
+                                  numberOfLines={2}
+                                >
+                                  {note.reference}
+                                </Text>
+                                <Text style={s.paperDate}>
+                                  {noteTimestamp(note.updated_at, language)}
+                                </Text>
+                              </View>
+                              {note.kind !== "personal" && note.kind && (
+                                <Text style={s.tag}>
+                                  {note.kind === "devotional"
+                                    ? nc.devotional
+                                    : `${nc.plan} · ${context(note)}`}
+                                </Text>
+                              )}
+                              <FormattedNote
+                                style={s.paperText}
+                                numberOfLines={3}
+                                body={note.body}
+                                formatting={note.formatting}
+                              />
+                            </Pressable>
+                            <View style={s.noteFooter}>
+                              <View style={{ flex: 1 }} />
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={`${c.shareWithFriend}: ${note.reference}`}
+                                onPress={() => openShare(note)}
+                                style={s.shareIcon}
+                              >
+                                <Ionicons
+                                  name="share-outline"
+                                  size={20}
+                                  color={letter.gold}
+                                />
+                              </Pressable>
+                            </View>
+                          </View>
+                        ))}
+                        {!busy && !error && !rows.length && (
+                          <Body>{c.emptyNotes}</Body>
+                        )}
+                        {(offset > 0 || more) && (
+                          <View style={s.exportRow}>
+                            <Button
+                              secondary
+                              title={nc.previous}
+                              disabled={busy || offset === 0}
+                              onPress={() =>
+                                void load(Math.max(0, offset - PAGE))
+                              }
+                            />
+                            <Text style={s.paperSmall}>
+                              {nc.page} {Math.floor(offset / PAGE) + 1}
+                            </Text>
+                            <Button
+                              secondary
+                              title={nc.next}
+                              disabled={busy || !more}
+                              onPress={() => void load(offset + PAGE)}
+                            />
+                          </View>
+                        )}
+                      </>
                     )}
                   </>
                 )}
-                {busy && <ActivityIndicator color={colors.goldInk} />}
-                {error && (
+                {tab === "notes" && busy && (
+                  <ActivityIndicator color={colors.goldInk} />
+                )}
+                {tab === "notes" && error && (
                   <>
                     <Body>{c.loadError}</Body>
                     <Button
@@ -541,6 +596,23 @@ function Notebook({
   );
 }
 const s = StyleSheet.create({
+  tabs: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 16,
+    borderBottomWidth: 1,
+    borderColor: letter.line,
+  },
+  tab: {
+    minHeight: 44,
+    justifyContent: "center",
+    borderBottomWidth: 2,
+    borderColor: "transparent",
+    paddingHorizontal: 2,
+  },
+  activeTab: { borderColor: letter.gold },
+  tabText: { color: letter.muted, fontSize: 14 },
+  activeTabText: { color: letter.ink, fontWeight: "600" },
   paperSheet: {
     backgroundColor: letter.paper,
     borderRadius: 22,

@@ -43,6 +43,21 @@ test cohort is separate from public enforcement, which remains off.
 
 ### Membership and study
 
+- [ ] My study notebook remains the existing button in the panel grid, with no
+      duplicate shortcut. Add a note opens/focuses its editor ABOVE the passage,
+      including after expanding a long chapter. Verify keyboard and large text.
+- [ ] Save a verse and highlight a verse. In chapter mode, tap its verse number
+      first. Confirm immediate visual feedback, account persistence after reopen,
+      correct text/edition/reference and separate Notes / Saved verses / Highlights
+      tabs. Marking saves automatically; authored notes still use Save note.
+- [ ] Notebook: search each collection and paginate 10 items per page. Remove a
+      bookmark/highlight, close the notebook and confirm the reading is updated.
+      Open a saved verse without opening a blank note editor. Account switching
+      must never show another member's marks. Test write gates with a controlled
+      Free account; expired Pro keeps reading/removing its saved library.
+- [ ] Membership card lists study notes, saved verses and highlights in all four
+      languages. Context/Theology/Words/Parallel reading retain their existing
+      verse/chapter scope and accurate source/edition labels.
 - [ ] In verse and whole-chapter study, Add a note → type → × closes the
       editor. Reopen it and verify the draft is retained during that visit.
       Save, close and reopen: saved text/formatting stay intact. × never deletes

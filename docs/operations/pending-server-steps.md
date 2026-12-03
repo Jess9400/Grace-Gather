@@ -442,3 +442,23 @@ above describes the earlier correction, not the approved additive follow-up.
   verse/chapter notes, chapter word dictionary and parallel reading, plus
   localized chapter references. Fixture checks do not claim real account writes.
 - [ ] Complete the new Pro study section in the replacement iPhone checklist.
+
+## Private saved verses and highlights (3 December 2026)
+
+- [x] Applied `20261203103009_study_saved_passages.sql` (live history version
+  `20261203104811`, name `study_saved_passages`). Owner-only private storage is
+  separate from authored notes. The authenticated invoker RPC uses the existing
+  verified-account, participation and Pro guards for writes. Anonymous calls and
+  direct table reads are denied. Account deletion cascades to these marks.
+- [x] Rollback-only synthetic Postgres checks: duplicate save/upsert, separate
+  save/highlight kinds, literal search, 10-item pages plus a sentinel, cursor
+  export, stranger isolation, suspended/unverified/signed-out rejection, Pro
+  write enforcement, and read/remove after expiry. Live RLS/privileges verified;
+  security/performance advisory counts remain unchanged. No real member data was
+  created during verification. Public enforcement remains OFF.
+- [x] Browser fixture: verse and chapter marking, separate notebook tabs, note
+  opening above Scripture, and unchanged notebook grid button. Existing Context,
+  Theology, original-text alignment and commentary selection are not modified.
+- [ ] Complete the saved verse/highlight iPhone checks in the replacement build.
+  Highlights are whole verses selected by their number, not arbitrary text spans.
+  No additional Edge Function deployment is needed for this storage migration.
