@@ -89,7 +89,7 @@ export default function ChapterStudyPanel({
   const empty =
     panel !== "sources" && !curated.length && (!ref || rows?.length === 0);
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={close}>
+    <Modal visible={allowed} transparent animationType="fade" onRequestClose={close}>
       <View style={s.shade}>
         <View style={s.sheet}>
           <StudyHeader

@@ -99,32 +99,44 @@ test("closing the loading sheet prevents a late access check from reopening it",
   assert.deepEqual(screen.updates, [null]);
 });
 
-test("the Theology tile opens its checking sheet immediately instead of waiting behind another gate", () => {
-  const workspaceSource = readFileSync(new URL("../src/app/pro.tsx", import.meta.url), "utf8");
-  const workspace = ts.createSourceFile("pro.tsx", workspaceSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  let tile, press;
+test("Pro tool tiles verify before mounting a native tool modal, including Theology", async () => {
+  const source = readFileSync(new URL("../src/app/pro.tsx", import.meta.url), "utf8");
+  const parsed = ts.createSourceFile("pro.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let gate;
   function visit(node) {
-    if (ts.isObjectLiteralExpression(node) && node.properties.some(prop =>
-      ts.isPropertyAssignment(prop) && prop.name.getText(workspace) === "onPress" &&
-      prop.initializer.getText(workspace).includes('setTool("theology")'))) tile = node;
-    if (ts.isJsxAttribute(node) && node.name.text === "onPress" &&
-      node.initializer?.expression?.getText(workspace).includes("item.accessInPanel")) press = node.initializer.expression;
+    if (ts.isFunctionDeclaration(node) && node.name?.text === "openStudyTool") gate = node;
     ts.forEachChild(node, visit);
   }
-  visit(workspace);
-  assert.ok(tile && press);
-  assert.ok(tile.properties.some(prop => ts.isPropertyAssignment(prop) &&
-    prop.name.getText(workspace) === "accessInPanel" && prop.initializer.kind === ts.SyntaxKind.TrueKeyword));
-  const pressCode = ts.transpileModule(`(${press.getText(workspace)})()`, {
+  visit(parsed);
+  assert.ok(gate);
+  assert.doesNotMatch(source, /accessInPanel/);
+  assert.match(source, /openStudyTool\(item.title, item.onPress\)/);
+  const gateCode = ts.transpileModule(gate.getText(parsed), {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  for (const accessInPanel of [true, false]) {
-    let opened = 0, checks = 0;
-    runInNewContext(pressCode, {
-      item: { accessInPanel, onPress: () => opened++ },
-      requireProAction: action => { checks++; action(); },
-    });
-    assert.equal(opened, 1);
-    assert.equal(checks, accessInPanel ? 0 : 1);
+  for (const allowed of [true, false]) {
+    let resolve, opened = 0, checks = 0;
+    const states = [], toolRequest = { current: 0 }, toolBusy = { current: false };
+    const context = { toolRequest, toolBusy, setCheckingTool: value => states.push(value),
+      requireProAction: async (action, active) => {
+        checks++;
+        await new Promise(done => { resolve = done; });
+        if (allowed && active()) action();
+      },
+    };
+    runInNewContext(gateCode + "globalThis.open = openStudyTool", context);
+    const pending = context.open("Theology", () => opened++);
+    await context.open("Words", () => opened++); // Ignore a second tap during verification.
+    assert.equal(checks, 1);
+    assert.equal(opened, 0, "no native tool sheet is mounted while access is unknown");
+    assert.deepEqual(states, ["Theology"]);
+    resolve();
+    await pending;
+    assert.equal(opened, Number(allowed));
+    assert.equal(states.at(-1), null);
+    assert.equal(toolBusy.current, false);
   }
+  const chapter = readFileSync(new URL("../src/components/ChapterStudyPanel.tsx", import.meta.url), "utf8");
+  assert.match(chapter, /<Modal visible=\{allowed\}/);
+  assert.match(source, /ActivityIndicator/);
 });

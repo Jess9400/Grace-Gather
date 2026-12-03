@@ -698,7 +698,7 @@ export function StudyPage({
   ];
   const readingPanel = (
     <Modal
-      visible={layer !== null}
+      visible={layer !== null && layer !== "checking"}
       transparent
       animationType={reducedMotion ? "none" : "slide"}
       onRequestClose={closePanel}

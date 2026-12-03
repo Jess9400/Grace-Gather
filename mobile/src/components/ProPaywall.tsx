@@ -1,7 +1,6 @@
 import { membershipPresentation } from "../lib/membership-presentation";
 import allowanceCopy from "../lib/journal-allowance-copy.json";
 import { journalLimitNotice } from "../lib/journal-allowance";
-import JournalLimitNotice from "./JournalLimitNotice";
 import { router } from "expo-router";
 import BrandMark from "./BrandMark";
 import {
@@ -61,7 +60,7 @@ export default function ProPaywall() {
     [chosen, setChosen] = useState(""),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(""),
-    [loading, setLoading] = useState(false);
+    [loading, setLoading] = useState(true);
   const [purchaseHelp, setPurchaseHelp] = useState(false);
   const sequence = useRef(0);
   const load = useCallback(async () => {
@@ -205,13 +204,13 @@ export default function ProPaywall() {
               <BrandMark size={32} />
               <Text style={s.eyebrow}>GRACE &amp; GATHER · PRO</Text>
             </View>
-            {!journalNotice && <Text style={s.title} accessibilityRole="header">
+            <Text style={s.title} accessibilityRole="header">
               {!billingEnabled
                 ? c.membership
                 : (limit ?? (reason === "membership" ? c.membership : c.title))}
-            </Text>}
-            {!paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
-            {billingEnabled && limit && reset && !journalNotice && (
+            </Text>
+            {!loading && member && !paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
+            {billingEnabled && limit && reset && (
               <Text style={s.description}>
                 {(reason === "journal_entry_limit" ? allowanceCopy[profile.language].entryReset
                   : reason === "journal_followup_limit" ? allowanceCopy[profile.language].replyReset : c.reset).replace(
@@ -232,23 +231,22 @@ export default function ProPaywall() {
             )}
             {!billingEnabled ? (
               <Text style={s.description}>{c.preparing}</Text>
-            ) : view.paused && journalNotice && member ? (
-              <JournalLimitNotice
-                reason={reason}
-                member={member}
-                language={profile.language}
-                onClose={closeUpgrade}
-                onWrite={() => { closeUpgrade(); router.navigate("/diary"); }}
-                onJournal={() => { closeUpgrade(); router.navigate("/library"); }}
-              />
-            ) : view.paused ? (
-              <Pressable
+            ) : loading ? <ActivityIndicator color={colors.goldInk} />
+            : view.paused ? (
+              <View style={{ gap: 12 }}>
+                {journalNotice && <Text style={s.description}>{journalNotice.intro}</Text>}
+                {journalNotice?.canWrite && <Pressable accessibilityRole="button"
+                  onPress={() => { closeUpgrade(); router.navigate("/diary"); }} style={s.textAction}>
+                  <Text style={s.link}>{allowanceCopy[profile.language].newEntry}</Text>
+                </Pressable>}
+                <Pressable
                 accessibilityRole="button"
                 onPress={closeUpgrade}
                 style={s.textAction}
               >
                 <Text style={s.link}>{c.done}</Text>
               </Pressable>
+              </View>
             ) : (
               <>
                 <Text style={s.description}>
@@ -337,22 +335,6 @@ export default function ProPaywall() {
                       </View>
                       {!!selected && (
                         <>
-                          <Pressable
-                            disabled={busy}
-                            onPress={() => void purchase()}
-                            style={s.cta}
-                            accessibilityRole="button"
-                          >
-                            {busy ? (
-                              <ActivityIndicator color={colors.paper} />
-                            ) : (
-                              <Text style={s.ctaLabel}>
-                                {selected.trial && selected.trialEligible
-                                  ? trialButton(profile.language, selected.trial)
-                                  : c.continue}
-                              </Text>
-                            )}
-                          </Pressable>
                           <Text style={s.legal}>
                             {selected.trial && selected.trialEligible
                               ? `${trialTerms(profile.language, selected.trial, selected.price, selected.kind === "monthly" ? c.monthlyUnit : c.yearlyUnit)} `
@@ -448,6 +430,12 @@ export default function ProPaywall() {
           </ScrollView>
           {!paid && (
             <View style={s.freeFooter}>
+              {!loading && view.showOffers && selected && <Pressable
+                disabled={busy} onPress={() => void purchase()} style={s.cta} accessibilityRole="button">
+                {busy ? <ActivityIndicator color={colors.paper} /> : <Text style={s.ctaLabel}>
+                  {selected.trial && selected.trialEligible ? trialButton(profile.language, selected.trial) : c.continue}
+                </Text>}
+              </Pressable>}
               <Pressable
                 accessibilityRole="button"
                 onPress={closeUpgrade}

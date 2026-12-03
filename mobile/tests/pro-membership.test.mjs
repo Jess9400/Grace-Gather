@@ -19,6 +19,8 @@ function moduleFor(file, mocks, billingEnabled = "true") {
       Error,
       Date,
       Intl,
+      setTimeout,
+      clearTimeout,
       process: { env: { EXPO_PUBLIC_PRO_BILLING_ENABLED: billingEnabled } },
       require: (name) => mocks[name],
     },

@@ -61,10 +61,22 @@ export function upgradeForError(error: unknown) {
   return false;
 }
 export async function membershipStatus(): Promise<Membership> {
-  const { client } = await requireUser();
-  const { data, error } = await client.rpc("membership_status");
-  if (error || !data) throw Error("membership_unavailable");
-  return data as Membership;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      (async () => {
+        const { client } = await requireUser();
+        const { data, error } = await client.rpc("membership_status");
+        if (error || !data) throw Error("membership_unavailable");
+        return data as Membership;
+      })(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(Error("membership_unavailable")), 12000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 export async function syncPurchases(): Promise<Membership> {
   const { client } = await requireUser();

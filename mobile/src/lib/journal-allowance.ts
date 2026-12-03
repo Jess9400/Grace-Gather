@@ -2,6 +2,10 @@ import type { Language } from "./content";
 import type { Membership, UpgradeReason } from "./membership";
 import copy from "./journal-allowance-copy.json";
 
+export function journalEntryBlocked(member: Membership | null) {
+  return !!member?.enforced && !member.admin && member.entries <= 0;
+}
+
 // Hermes does not implement Intl.PluralRules. These integer counters need only
 // singular/plural in en/pt/es, and Russian's one/few/many forms. Keep this pure
 // so rendering a saved journal or opening Membership cannot throw on iPhone.

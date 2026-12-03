@@ -9,7 +9,7 @@ const read = (file) => readFileSync(root + file, "utf8");
 test("the personal reply is saved with the entry and shown above the verse", () => {
   const contract = read("src/lib/llm-contract.ts");
   assert.match(contract, /reflection: safeReflection\(candidate\.reflection\)/);
-  for (const file of ["src/components/DiaryPage.tsx", "src/components/JournalGuidanceStatus.tsx"])
+  for (const file of ["src/lib/journal-entry-submit.ts", "src/components/JournalGuidanceStatus.tsx"])
     assert.match(read(file), /suggestedReflection: result\.reflection/, file);
   // An edited entry never keeps the reply written for the old text.
   assert.match(read("src/components/DiaryPage.tsx"), /suggestedReflection: undefined/);
