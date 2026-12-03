@@ -22,11 +22,14 @@ export default function ChapterStudyPanel({
   panel,
   language,
   onClose,
+  onAsk,
 }: {
   chapter: StudyChapter;
   panel: "deeper" | "theology" | "sources";
   language: Language;
   onClose: () => void;
+  /** Closes this sheet and opens the question box for the chapter. */
+  onAsk?: () => void;
 }) {
   const [allowed, setAllowed] = useState(false);
   const cancelAccess = useRef<() => void>(() => {});
@@ -81,6 +84,10 @@ export default function ChapterStudyPanel({
   const passages = rows?.filter((row) => !row.wholeChapter) ?? [];
   const sourceRows = rows ?? [];
   const curated = chapterStudyContent(chapter.verses, language);
+  // Nothing to read for this chapter: either this edition's chapters are not
+  // matched to the study sources yet, or the sources have nothing for it.
+  const empty =
+    panel !== "sources" && !curated.length && (!ref || rows?.length === 0);
   return (
     <Modal visible transparent animationType="fade" onRequestClose={close}>
       <View style={s.shade}>
@@ -126,9 +133,25 @@ export default function ChapterStudyPanel({
                     }}
                   />
                 )}
-                {!ref && <Body small>{c.editionAlignment}</Body>}
-                {rows?.length === 0 && !curated.length && (
-                  <Body>{c.noReferences}</Body>
+                {empty && (
+                  <>
+                    <Body>
+                      {ref
+                        ? c.noReferences
+                        : c.emptyChapter.replace("{verse}", c.verse)}
+                    </Body>
+                    {onAsk && (
+                      <StudyAction
+                        wide
+                        icon="sparkles-outline"
+                        title={c.askChapter}
+                        onPress={() => {
+                          cancelAccess.current();
+                          onAsk();
+                        }}
+                      />
+                    )}
+                  </>
                 )}
                 {panel !== "sources" && (
                   <>

@@ -1,6 +1,7 @@
 {
   "en": {
-    "title": "Parallel reading",
+    "title": "Original text",
+    "intro": "Your translation beside the original Greek or Hebrew. Tap a word to see what it means.",
     "tap": "Tap a word to explore it",
     "greek": "Greek New Testament",
     "hebrew": "Hebrew Old Testament",
@@ -17,7 +18,8 @@
     "source": "Sources & editions",
     "notice": "STEP transliteration and word meanings are supplied in English. A word’s meaning depends on its sentence.",
     "numbering": "This source uses a different verse division here. The texts are shown separately rather than treated as an exact match.",
-    "missing": "An aligned original text is not available for this passage. Choose another passage below.",
+    "missing": "The original text is not available for this verse. Choose another passage.",
+    "unmatched": "The original text is not matched to this passage in your Bible edition yet. Another passage is shown below. Tap its name to choose a different one.",
     "empty": "No dictionary entry for this form.",
     "parallel": "Your translation",
     "view": "Read this passage",
@@ -36,7 +38,8 @@
     "theology": "Christian perspectives"
   },
   "pt": {
-    "title": "Leitura paralela",
+    "title": "Texto original",
+    "intro": "Sua tradução ao lado do original grego ou hebraico. Toque em uma palavra para ver o que ela significa.",
     "tap": "Toque em uma palavra para explorar",
     "greek": "Novo Testamento em grego",
     "hebrew": "Antigo Testamento em hebraico",
@@ -53,7 +56,8 @@
     "source": "Fontes e edições",
     "notice": "A transliteração e os significados do STEP estão em inglês. O sentido de uma palavra depende da frase.",
     "numbering": "Esta fonte divide os versículos de outra forma aqui. Os textos aparecem separadamente, sem indicar uma correspondência exata.",
-    "missing": "Não há texto original alinhado para esta passagem. Escolha outra passagem abaixo.",
+    "missing": "O texto original não está disponível para este versículo. Escolha outra passagem.",
+    "unmatched": "O texto original ainda não está associado a esta passagem na sua edição da Bíblia. Outra passagem aparece abaixo. Toque no nome dela para escolher uma diferente.",
     "empty": "Não há verbete para esta forma.",
     "parallel": "Sua tradução",
     "view": "Ler esta passagem",
@@ -72,7 +76,8 @@
     "theology": "Perspectivas cristãs"
   },
   "es": {
-    "title": "Lectura paralela",
+    "title": "Texto original",
+    "intro": "Tu traducción junto al original griego o hebreo. Toca una palabra para ver qué significa.",
     "tap": "Toca una palabra para explorarla",
     "greek": "Nuevo Testamento en griego",
     "hebrew": "Antiguo Testamento en hebreo",
@@ -89,7 +94,8 @@
     "source": "Fuentes y ediciones",
     "notice": "La transliteración y los significados de STEP están en inglés. El sentido de una palabra depende de su oración.",
     "numbering": "Esta fuente divide los versículos de otra manera aquí. Los textos se muestran por separado, sin indicar una correspondencia exacta.",
-    "missing": "No hay texto original alineado para este pasaje. Elige otro pasaje abajo.",
+    "missing": "El texto original no está disponible para este versículo. Elige otro pasaje.",
+    "unmatched": "El texto original aún no está vinculado a este pasaje en tu edición de la Biblia. Abajo se muestra otro pasaje. Toca su nombre para elegir uno distinto.",
     "empty": "No hay entrada para esta forma.",
     "parallel": "Tu traducción",
     "view": "Leer este pasaje",
@@ -108,7 +114,8 @@
     "theology": "Perspectivas cristianas"
   },
   "ru": {
-    "title": "Параллельное чтение",
+    "title": "Текст оригинала",
+    "intro": "Ваш перевод рядом с греческим или еврейским оригиналом. Нажмите на слово, чтобы увидеть его значение.",
     "tap": "Нажмите на слово, чтобы изучить его",
     "greek": "Греческий Новый Завет",
     "hebrew": "Ветхий Завет на иврите",
@@ -125,7 +132,8 @@
     "source": "Источники и издания",
     "notice": "Транслитерация и значения STEP приведены на английском. Значение слова зависит от предложения.",
     "numbering": "Здесь источник иначе делит стихи. Тексты показаны отдельно без утверждения о точном соответствии.",
-    "missing": "Для этого отрывка нет сопоставленного оригинала. Выберите другой ниже.",
+    "missing": "Для этого стиха оригинальный текст недоступен. Выберите другой отрывок.",
+    "unmatched": "В вашем издании Библии оригинальный текст пока не сопоставлен с этим отрывком. Ниже показан другой отрывок. Нажмите на его название, чтобы выбрать иной.",
     "empty": "Для этой формы нет словарной статьи.",
     "parallel": "Ваш перевод",
     "view": "Читать отрывок",
