@@ -21,6 +21,16 @@ Use regular Free and Pro accounts, plus one admin comparison. An admin alone
 cannot verify allowance rendering because admins skip that code. The operator
 test cohort is separate from public enforcement, which remains off.
 
+Latest 3 December validation: 406 mobile tests, TypeScript and ESLint pass after
+including main through #331. Private Scripture-mark SQL checks pass in disposable
+Postgres; live storage permissions and advisory counts are verified. The broader
+legacy root suite is not green: 234/251 pass. Three retired Worker tests import
+the absent `worker/api.js`; thirteen native-backend checks share a fixture setup
+failure because PGlite has no `cron` schema; one landing test still expects
+“coming soon” instead of the released App Store link. These test-harness issues
+are separate from physical iPhone validation; this PR does not claim an all-suite
+pass or change the released landing page to satisfy a stale assertion.
+
 ### Journal, limits and navigation
 
 - [ ] Submit a written Free entry: save once, receive its verse, explanation
@@ -42,6 +52,29 @@ test cohort is separate from public enforcement, which remains off.
       recording/transcription retain writing and do not create duplicates.
 
 ### Membership and study
+
+- [ ] My study notebook remains the existing button in the panel grid, with no
+      duplicate shortcut. Add a note opens/focuses its editor ABOVE the passage,
+      including after expanding a long chapter. Verify keyboard and large text.
+- [ ] Save a verse and highlight a verse. In chapter mode, tap its verse number
+      first. Confirm immediate visual feedback, account persistence after reopen,
+      correct text/edition/reference and separate Notes / Saved verses / Highlights
+      tabs. Marking saves automatically; authored notes still use Save note.
+- [ ] Notebook: search each collection and paginate 10 items per page. Remove a
+      bookmark/highlight, close the notebook and confirm the reading is updated.
+      Open a saved verse without opening a blank note editor. Account switching
+      must never show another member's marks. Test write gates with a controlled
+      Free account; expired Pro keeps reading/removing its saved library.
+- [ ] Membership card lists study notes, saved verses and highlights in all four
+      languages. Context/Theology/Words/Parallel reading retain their existing
+      verse/chapter scope and accurate source/edition labels.
+- [ ] In verse and whole-chapter study, Add a note → type → × closes the
+      editor. Reopen it and verify the draft is retained during that visit.
+      Save, close and reopen: saved text/formatting stay intact. × never deletes
+      a note and does not implicitly save an unfinished draft to the account.
+- [ ] Approve a pending item using moderator A. Moderator B must see the same
+      decision after foreground/refresh; the unchanged item must not return
+      six hours later. A new member report can still request another review.
 
 - [ ] Profile → Membership opens without a crash on both Free and Pro.
 - [ ] Manage subscription opens Apple's management screen; return to the app

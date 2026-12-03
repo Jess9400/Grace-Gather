@@ -14,7 +14,7 @@ test("Add a note writes under the scripture and asks for the cursor there", () =
   assert.doesNotMatch(pro, /visible=\{noteOpen/);
   assert.match(
     pro,
-    /<VerseNotes[\s\S]{0,260}collapsed=\{!noteOpen\}\s*focusKey=\{noteFocus\}/,
+    /<VerseNotes[\s\S]{0,260}collapsed=\{noteOpen !== true\}[\s\S]{0,180}focusKey=\{noteFocus\}/,
   );
   assert.match(
     pro,

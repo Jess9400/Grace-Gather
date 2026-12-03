@@ -28,6 +28,12 @@ import {
 import { noteTimestamp } from "../lib/notebook-export";
 import notebookCopy from "../lib/notebook-copy.json";
 import copy from "../lib/study-workspace-copy.json";
+const closeNotes = {
+  en: "Close notes",
+  pt: "Fechar notas",
+  es: "Cerrar notas",
+  ru: "Закрыть заметки",
+};
 export default function VerseNotes(props: {
   verse: string;
   reference: string;
@@ -36,6 +42,8 @@ export default function VerseNotes(props: {
   contextId?: string;
   onSaved?: () => void;
   collapsed?: boolean;
+  hidden?: boolean;
+  onClose?: () => void;
   placeholder?: string;
   /** Raise this number to open the editor and put the cursor in the note. */
   focusKey?: number;
@@ -56,6 +64,8 @@ function NoteEditor({
   kind = "personal",
   contextId = "",
   collapsed = false,
+  hidden = false,
+  onClose,
   placeholder,
   focusKey = 0,
 }: {
@@ -66,6 +76,8 @@ function NoteEditor({
   contextId?: string;
   onSaved?: () => void;
   collapsed?: boolean;
+  hidden?: boolean;
+  onClose?: () => void;
   placeholder?: string;
   focusKey?: number;
 }) {
@@ -164,7 +176,8 @@ function NoteEditor({
       setBusy(false);
     }
   }
-  if (collapsed && !body && !error) return null;
+  // Keep the editor mounted so closing and reopening does not discard a draft.
+  if (hidden || (collapsed && !body && !error)) return null;
   // A note is the reader's own writing, so it sits on the cream letter page.
   return (
     <LetterSurface>
@@ -193,6 +206,16 @@ function NoteEditor({
               color={letter.muted}
             />
           </Pressable>
+          {onClose && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={closeNotes[language]}
+              onPress={onClose}
+              style={s.privacy}
+            >
+              <Ionicons name="close" size={21} color={letter.ink} />
+            </Pressable>
+          )}
         </View>
         {privacyOpen && (
           <View style={{ gap: 5 }}>

@@ -202,8 +202,8 @@ export default function StudyWorkspace() {
   const initialVerse = params.verse ? fromVerseRoute(params.verse) : null;
   const [selectedVerse, setSelectedVerse] = useState<ReadingVerse | null>(null);
   const [scope, setScope] = useState<"verse" | "chapter">("verse");
-  const [noteOpen, setNoteOpen] = useState(false);
-  // Each press of Add a note asks the note under the scripture for the cursor.
+  const [noteOpen, setNoteOpen] = useState<boolean | null>(null);
+  // Each press of Add a note asks the editor above the scripture for the cursor.
   const [noteFocus, setNoteFocus] = useState(0);
   const chapter = useMemo(() => studyChapter(selectedVerse), [selectedVerse]);
   const wholeChapter = scope === "chapter" ? (chapter ?? undefined) : undefined;
@@ -657,7 +657,7 @@ export default function StudyWorkspace() {
   };
   const chooseVerse = (verse: ReadingVerse) => {
     setSelectedVerse(verse);
-    setNoteOpen(false);
+    setNoteOpen(null);
     setPicker(false);
   };
 
@@ -1112,7 +1112,7 @@ export default function StudyWorkspace() {
                   disabled={value === "chapter" && !chapter}
                   onPress={() => {
                     setScope(value);
-                    setNoteOpen(false);
+                    setNoteOpen(null);
                   }}
                   style={[s.scopeOption, scope === value && s.scopeSelected]}
                 >
@@ -1182,25 +1182,26 @@ export default function StudyWorkspace() {
           </View>
           {selectedVerse && (
             <>
-              <StudyReading
-                key={`${selectedVerse.id}:${scope}`}
-                verse={selectedVerse}
-                chapter={wholeChapter}
-                language={profile.language}
-              />
-              {/* The note is written right under the scripture it is about.
-                  Add a note puts the cursor in it, and the page brings it
-                  into view, so a long chapter cannot hide it. */}
+              {/* Keep the editor in view above even a fully expanded chapter. */}
               <VerseNotes
                 verse={wholeChapter?.noteId ?? selectedVerse.id}
                 reference={wholeChapter?.reference ?? selectedVerse.reference}
                 language={profile.language}
-                collapsed={!noteOpen}
+                collapsed={noteOpen !== true}
+                hidden={noteOpen === false}
+                onClose={() => setNoteOpen(false)}
                 focusKey={noteFocus}
                 placeholder={
                   wholeChapter ? scopeCopy.chapterPlaceholder : undefined
                 }
                 onSaved={() => setNoteRevision((n) => n + 1)}
+              />
+              <StudyReading
+                key={`${selectedVerse.id}:${scope}`}
+                verse={selectedVerse}
+                chapter={wholeChapter}
+                language={profile.language}
+                revision={noteRevision}
               />
             </>
           )}
@@ -1689,7 +1690,7 @@ export default function StudyWorkspace() {
             setNotebook(false);
             setTogether({ plan: null });
           }}
-          onOpenVerse={async (id) => {
+          onOpenVerse={async (id, openNote = true) => {
             // A chapter note reopens its chapter; a verse note keeps its scope.
             const verseId = chapterNoteVerse(id) ?? id;
             const location = readingLocation(verseId);
@@ -1705,7 +1706,8 @@ export default function StudyWorkspace() {
             if (verse) {
               setSelectedVerse(verse);
               setScope(chapterNoteVerse(id) ? "chapter" : "verse");
-              setNoteOpen(true);
+              setNoteOpen(openNote);
+              setNoteRevision((n) => n + 1);
               setTab(2);
               setNotebook(false);
             } else {
