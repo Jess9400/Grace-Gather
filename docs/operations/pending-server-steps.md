@@ -13,8 +13,10 @@ with a note saying so. The app works with this on its own, but the server
 still rejects these combinations until the two functions that read the Bible
 list are redeployed.
 
-- [ ] Deploy `bible-study` and `llm-journey` from the repository root on `main`.
-  No database migration is needed.
+- [x] Deployed `bible-study` (version 12) and `llm-journey` (version 33) on
+  3 Dec 2026 by Claude Code at the owner's request, from `main` at commit
+  15d481c. Both are ACTIVE with JWT verification still off. No database
+  migration was needed.
 
   ```bash
   npx supabase functions deploy bible-study --no-verify-jwt --project-ref <project-ref>
