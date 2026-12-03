@@ -141,12 +141,10 @@ function ReadingSurface({
     ? chapter.verses.slice(0, expanded ? undefined : 4)
     : [verse];
   const c = copy[language];
-  return (
-    <LetterSurface>
-      <View style={s.paper}>
-        <Text style={s.reference}>{chapter?.reference ?? verse.reference}</Text>
-        {chapter && <Text style={s.edition}>{m.hint}</Text>}
-        {picked && (
+  const controls = () =>
+    picked && (
+      <>
+        {
           <View style={s.actions}>
             {chapter && <Text style={s.picked}>{picked.reference}</Text>}
             {(["saved", "highlight"] as const).map((kind) => (
@@ -209,7 +207,7 @@ function ReadingSurface({
               </Pressable>
             )}
           </View>
-        )}
+        }
         {!!notice && (
           <Text accessibilityLiveRegion="polite" style={s.edition}>
             {notice}
@@ -229,30 +227,47 @@ function ReadingSurface({
             </Text>
           </Pressable>
         )}
-        <Text selectable style={s.scripture}>
-          {rows.map((row, index) => (
-            <Text key={row.id}>
-              {index > 0 ? " " : ""}
-              {chapter && (
+      </>
+    );
+  return (
+    <LetterSurface>
+      <View style={s.paper}>
+        <Text style={s.reference}>{chapter?.reference ?? verse.reference}</Text>
+        {chapter && <Text style={s.edition}>{m.hint}</Text>}
+        {rows.map((row) => (
+          <View key={row.id} style={s.verseBlock}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${row.reference}. ${row.text}`}
+              accessibilityHint={m.choose}
+              accessibilityState={{
+                selected: row.id === selected,
+                disabled: busy,
+              }}
+              disabled={busy}
+              onPress={() => {
+                setSelected(row.id);
+                setNotice("");
+              }}
+              style={s.verseTarget}
+            >
+              <Text selectable={false} style={s.scripture}>
+                {chapter && (
+                  <Text style={s.number}>
+                    {row.id.split(".").pop()}
+                    {has(row.id, "saved") ? " ▪" : ""}{" "}
+                  </Text>
+                )}
                 <Text
-                  accessibilityRole="button"
-                  accessibilityLabel={`${row.reference} · ${m.choose}`}
-                  onPress={() => {
-                    setSelected(row.id);
-                    setNotice("");
-                  }}
-                  style={[s.number, selected === row.id && s.chosen]}
+                  style={has(row.id, "highlight") ? s.highlight : undefined}
                 >
-                  {row.id.split(".").pop()}
-                  {has(row.id, "saved") ? " ▪" : ""}{" "}
+                  {row.text}
                 </Text>
-              )}
-              <Text style={has(row.id, "highlight") ? s.highlight : undefined}>
-                {row.text}
               </Text>
-            </Text>
-          ))}
-        </Text>
+            </Pressable>
+            {row.id === selected && picked && controls()}
+          </View>
+        ))}
         {chapter && chapter.verses.length > 4 && (
           <Pressable
             accessibilityRole="button"
@@ -293,7 +308,8 @@ const s = StyleSheet.create({
   },
   picked: { color: letter.muted, fontSize: 13 },
   highlight: { backgroundColor: "#D8B66B66", color: letter.ink },
-  chosen: { textDecorationLine: "underline" },
+  verseBlock: { gap: 4 },
+  verseTarget: { minHeight: 44, paddingVertical: 4 },
   paper: {
     padding: 24,
     gap: 16,

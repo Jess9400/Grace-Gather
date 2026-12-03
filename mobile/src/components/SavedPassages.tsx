@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { LetterSurface, colors, letter, serif } from "./quiet-ui";
+import { letter, serif } from "./quiet-ui";
 import {
   studyMarks,
   type StudyMark,
@@ -93,45 +93,43 @@ export default function SavedPassages({
   return (
     <View style={s.list}>
       {rows.map((row) => (
-        <LetterSurface key={row.id}>
-          <View style={s.row}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={row.reference}
-              onPress={() => onOpenVerse(row.verse)}
-              style={s.open}
-            >
-              <View style={s.meta}>
-                <Text style={s.reference}>{row.reference}</Text>
-                <Text style={s.date}>
-                  {noteTimestamp(row.created_at, language)}
-                </Text>
-              </View>
-              <Text
-                numberOfLines={5}
-                style={[s.text, kind === "highlight" && s.highlight]}
-              >
-                {row.body}
+        <View key={row.id} style={s.row}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={row.reference}
+            onPress={() => onOpenVerse(row.verse)}
+            style={s.open}
+          >
+            <View style={s.meta}>
+              <Text style={s.reference}>{row.reference}</Text>
+              <Text style={s.date}>
+                {noteTimestamp(row.created_at, language)}
               </Text>
-              {!!row.edition && <Text style={s.edition}>{row.edition}</Text>}
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${kind === "saved" ? c.unsave : c.unhighlight}: ${row.reference}`}
-              disabled={busy}
-              onPress={() => void remove(row)}
-              style={s.icon}
+            </View>
+            <Text
+              numberOfLines={5}
+              style={[s.text, kind === "highlight" && s.highlight]}
             >
-              <Ionicons
-                name={kind === "saved" ? "bookmark" : "color-fill-outline"}
-                size={20}
-                color={letter.gold}
-              />
-            </Pressable>
-          </View>
-        </LetterSurface>
+              {row.body}
+            </Text>
+            {!!row.edition && <Text style={s.edition}>{row.edition}</Text>}
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${kind === "saved" ? c.unsave : c.unhighlight}: ${row.reference}`}
+            disabled={busy}
+            onPress={() => void remove(row)}
+            style={s.icon}
+          >
+            <Ionicons
+              name={kind === "saved" ? "bookmark" : "color-fill-outline"}
+              size={20}
+              color={letter.gold}
+            />
+          </Pressable>
+        </View>
       ))}
-      {busy && <ActivityIndicator color={colors.goldInk} />}
+      {busy && <ActivityIndicator color={letter.gold} />}
       {error && (
         <Pressable
           accessibilityRole="button"
@@ -181,9 +179,9 @@ export default function SavedPassages({
 const s = StyleSheet.create({
   list: { gap: 16 },
   row: {
-    backgroundColor: letter.paper,
-    borderRadius: 18,
-    padding: 18,
+    borderBottomWidth: 1,
+    borderColor: letter.line,
+    paddingVertical: 14,
     gap: 4,
   },
   open: { gap: 10 },
@@ -199,7 +197,7 @@ const s = StyleSheet.create({
   text: { color: letter.ink, fontFamily: serif, fontSize: 18, lineHeight: 28 },
   highlight: { backgroundColor: "#D8B66B55" },
   edition: { color: letter.muted, fontSize: 12, lineHeight: 19 },
-  outside: { color: colors.muted, fontSize: 13, lineHeight: 20 },
+  outside: { color: letter.muted, fontSize: 13, lineHeight: 20 },
   icon: {
     alignSelf: "flex-end",
     width: 44,
@@ -215,6 +213,6 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   retry: { minHeight: 44, justifyContent: "center" },
-  link: { color: colors.goldInk, fontSize: 14, fontWeight: "600" },
+  link: { color: letter.gold, fontSize: 14, fontWeight: "600" },
   disabled: { opacity: 0.4 },
 });

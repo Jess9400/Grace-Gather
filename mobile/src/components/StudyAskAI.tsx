@@ -18,6 +18,7 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import { Body, colors } from "./quiet-ui";
+import { Disclosure } from "./CommunityControls";
 import { StudyAction, StudyHeader } from "./StudyControls";
 import JournalAIPermissionDialog from "./JournalAIPermissionDialog";
 import { useApp } from "../lib/state";
@@ -183,7 +184,6 @@ export default function StudyAskAI({
                   {word.word} · {word.transliteration} · {word.id}
                 </Body>
               )}
-              <Body small>{c.aiHint}</Body>
               {messages.map((message, index) => (
                 <View
                   key={index}
@@ -228,6 +228,9 @@ export default function StudyAskAI({
               disabled={busy || !question.trim() || tooLong}
               onPress={() => void send()}
             />
+            <Disclosure title={c.aboutAI}>
+              <Body small>{c.aiHint}</Body>
+            </Disclosure>
           </View>
         </View>
         <JournalAIPermissionDialog

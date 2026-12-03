@@ -56,8 +56,9 @@ pass or change the released landing page to satisfy a stale assertion.
 - [ ] My study notebook remains the existing button in the panel grid, with no
       duplicate shortcut. Add a note opens/focuses its editor ABOVE the passage,
       including after expanding a long chapter. Verify keyboard and large text.
-- [ ] Save a verse and highlight a verse. In chapter mode, tap its verse number
-      first. Confirm immediate visual feedback, account persistence after reopen,
+- [ ] Save a verse and highlight a verse. Tap anywhere on the verse text;
+      controls appear directly below it, including deep in an expanded chapter.
+      Confirm immediate visual feedback, account persistence after reopen,
       correct text/edition/reference and separate Notes / Saved verses / Highlights
       tabs. Marking saves automatically; authored notes still use Save note.
 - [ ] Notebook: search each collection and paginate 10 items per page. Remove a
@@ -65,6 +66,11 @@ pass or change the released landing page to satisfy a stale assertion.
       Open a saved verse without opening a blank note editor. Account switching
       must never show another member's marks. Test write gates with a controlled
       Free account; expired Pro keeps reading/removing its saved library.
+- [ ] Notebook keeps one continuous cream page with a binding, simple dividers,
+      timestamps and Devotional / Reading plan tags. Saved verses and Highlights
+      use the same page. The existing notebook button in the panel grid is unchanged.
+- [ ] Ask AI uses a short question placeholder in all four languages. Its accuracy
+      reminder is available under the collapsed About Ask AI disclosure.
 - [ ] Membership card lists study notes, saved verses and highlights in all four
       languages. Context/Theology/Words/Parallel reading retain their existing
       verse/chapter scope and accurate source/edition labels.
