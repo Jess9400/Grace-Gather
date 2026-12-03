@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   TextInput,
+  useWindowDimensions,
   View,
   StyleSheet,
   Text,
@@ -89,6 +90,16 @@ function NoteEditor({
   const [timestamp, setTimestamp] = useState("");
   const [createdAt, setCreatedAt] = useState("");
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  // While someone types on a phone, the field holds one height and long text
+  // scrolls inside it. A field that grew with every line pushed Save down
+  // behind the keyboard; a steady one keeps the whole note page, Save
+  // included, where the keyboard opening left it.
+  const [typing, setTyping] = useState(false);
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
+  const typingHeight =
+    Platform.OS !== "web" || windowWidth < 700
+      ? Math.round(Math.min(200, Math.max(120, windowHeight * 0.2)))
+      : undefined;
   // Deleting takes two taps: the bin opens the Delete button.
   const [removeOpen, setRemoveOpen] = useState(false);
   // How formatting works, shown when a style is tapped with nothing selected.
@@ -290,8 +301,10 @@ function NoteEditor({
                 <TextInput
                   ref={input}
                   onFocus={() => {
+                    setTyping(true);
                     void requireProAction(() => {});
                   }}
+                  onBlur={() => setTyping(false)}
                   multiline
                   editable={!busy}
                   textAlignVertical="top"
@@ -317,7 +330,10 @@ function NoteEditor({
                     setSaved(false);
                   }}
                   maxLength={20000}
-                  style={s.input}
+                  style={[
+                    s.input,
+                    typing && !!typingHeight && { height: typingHeight },
+                  ]}
                 />
                 {hint && <Text style={s.caption}>{n.selectText}</Text>}
               </>

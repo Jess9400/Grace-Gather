@@ -79,6 +79,9 @@ export default function Advent() {
       : verses[0].reference
     : "";
   const until = localDate(new Date());
+  // Every day that has opened so far. The row stays whichever day is being
+  // read, so day 1 can lead back to day 2 or to today.
+  const opened = adventDays.slice(0, 25).filter((day) => day.date <= until);
   return (
     <Screen back home>
       <Text style={s.eyebrow}>{eyebrow}</Text>
@@ -123,14 +126,11 @@ export default function Advent() {
       {framing === "catholic" && !!current.day.catholic?.[lang] && (
         <Body small>{current.day.catholic[lang]}</Body>
       )}
-      {current.number > 1 && (
+      {opened.length > 1 && (
         <View style={{ gap: 10 }}>
           <Text style={s.label}>{adventCopy(lang, "earlier")}</Text>
           <View style={s.days}>
-            {adventDays
-              .slice(0, 25)
-              .map((day, i) =>
-                day.date > until ? null : (
+            {opened.map((day, i) => (
                   <Pressable
                     key={day.date}
                     accessibilityRole="button"
@@ -143,8 +143,7 @@ export default function Advent() {
                       {i + 1}
                     </Text>
                   </Pressable>
-                ),
-              )}
+            ))}
           </View>
         </View>
       )}

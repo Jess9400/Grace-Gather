@@ -112,3 +112,18 @@ test("Orthodox readers get their own wording on the candle Sundays and Christmas
   assert.match(read("src/app/advent.tsx"), /adventText\(current\.day, lang, framing === "orthodox"\)/);
   assert.match(day("2026-12-24").es.reflection, /Nochebuena/);
 });
+
+test("the row of opened days stays on every day, including day 1", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const screen = await readFile(
+    new URL("../src/app/advent.tsx", import.meta.url),
+    "utf8",
+  );
+  // Shown whenever more than one day has opened, not only past day 1.
+  assert.match(screen, /\{opened\.length > 1 && \(/);
+  assert.doesNotMatch(screen, /current\.number > 1 &&/);
+  assert.match(
+    screen,
+    /const opened = adventDays\.slice\(0, 25\)\.filter\(\(day\) => day\.date <= until\);/,
+  );
+});
