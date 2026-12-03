@@ -43,6 +43,14 @@ test cohort is separate from public enforcement, which remains off.
 
 ### Membership and study
 
+- [ ] In verse and whole-chapter study, Add a note → type → × closes the
+      editor. Reopen it and verify the draft is retained during that visit.
+      Save, close and reopen: saved text/formatting stay intact. × never deletes
+      a note and does not implicitly save an unfinished draft to the account.
+- [ ] Approve a pending item using moderator A. Moderator B must see the same
+      decision after foreground/refresh; the unchanged item must not return
+      six hours later. A new member report can still request another review.
+
 - [ ] Profile → Membership opens without a crash on both Free and Pro.
 - [ ] Manage subscription opens Apple's management screen; return to the app
       and confirm access remains correct. Cancellation is managed by Apple.

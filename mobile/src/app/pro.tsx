@@ -202,7 +202,7 @@ export default function StudyWorkspace() {
   const initialVerse = params.verse ? fromVerseRoute(params.verse) : null;
   const [selectedVerse, setSelectedVerse] = useState<ReadingVerse | null>(null);
   const [scope, setScope] = useState<"verse" | "chapter">("verse");
-  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState<boolean | null>(null);
   const chapter = useMemo(() => studyChapter(selectedVerse), [selectedVerse]);
   const wholeChapter = scope === "chapter" ? (chapter ?? undefined) : undefined;
   const [picker, setPicker] = useState(false);
@@ -639,7 +639,7 @@ export default function StudyWorkspace() {
   };
   const chooseVerse = (verse: ReadingVerse) => {
     setSelectedVerse(verse);
-    setNoteOpen(false);
+    setNoteOpen(null);
     setPicker(false);
   };
 
@@ -1074,7 +1074,7 @@ export default function StudyWorkspace() {
                   disabled={value === "chapter" && !chapter}
                   onPress={() => {
                     setScope(value);
-                    setNoteOpen(false);
+                    setNoteOpen(null);
                   }}
                   style={[s.scopeOption, scope === value && s.scopeSelected]}
                 >
@@ -1137,7 +1137,9 @@ export default function StudyWorkspace() {
                 verse={wholeChapter?.noteId ?? selectedVerse.id}
                 reference={wholeChapter?.reference ?? selectedVerse.reference}
                 language={profile.language}
-                collapsed={!noteOpen}
+                collapsed={noteOpen !== true}
+                hidden={noteOpen === false}
+                onClose={() => setNoteOpen(false)}
                 placeholder={
                   wholeChapter ? scopeCopy.chapterPlaceholder : undefined
                 }

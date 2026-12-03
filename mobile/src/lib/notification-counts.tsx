@@ -14,6 +14,10 @@ export type UnreadCounts = {
 };
 const Counts = createContext<UnreadCounts | null>(null);
 const listeners = new Set<() => void>();
+export function onNotificationRefresh(fn: () => void) {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
 export function refreshPrayerBadges() {
   listeners.forEach((fn) => fn());
 }

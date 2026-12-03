@@ -1,5 +1,31 @@
 # Pending server steps
 
+## Human moderation decisions (3 Dec 2026)
+
+- [x] Applied `20261203093403_moderation_human_decision.sql` on 3 Dec 2026.
+  The six-hour check was reopening an unchanged confession after a human
+  approval, and that approval scheduled another check. Human decisions now
+  settle that job and invalidate its lease; authenticated staff review RPCs
+  use the same rule for other content. New member reports remain reviewable.
+- [x] Verified the deployed trigger, private-only helper grants and consistent
+  content-before-job lock order in both recheck finishers. Two moderator
+  identities return identical live queue counts. No private content was read
+  or auto-approved during the audit. An item already reopened by the old
+  worker remains pending until a moderator reviews it again.
+- [x] Disposable PostgreSQL regression: automatic approval still queues a
+  check; human review clears its priority and unsent alerts; an old worker
+  cannot undo the decision; a new report remains pending; another moderator
+  sees the same status. Reproduce in an empty LOCAL database with
+  `node mobile/scripts/moderation-regression.mjs | psql <local-connection> -v ON_ERROR_STOP=1`.
+- [x] Compared all deployed source files for `bible-study` v11,
+  `llm-journey` v32 and `confessions` v16 with this checkout: all match.
+  Live controlled Free/Pro access checks pass. Public enforcement remains OFF;
+  the two scoped test accounts remain enabled. No Edge Function redeploy needed.
+- [ ] Two-account iPhone check: approve once, foreground the other moderator's
+  app and verify the item disappears. A previously delivered iPhone alert
+  is history; opening it checks the current queue. New app code refreshes
+  the moderator inbox every 10 seconds while visible and on foreground.
+
 Server changes merged into `main` that are not live until someone applies them.
 Supabase does not deploy from GitHub automatically: migrations and edge
 functions are applied by hand. When a step is done, tick it and add the date
