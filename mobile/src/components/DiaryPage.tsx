@@ -1,11 +1,15 @@
 import { noteFirstEntry } from "../lib/first-entry-offer";
-import { upgradeForError } from "../lib/membership";
+import { membershipStatus, onUpgrade, proBillingUIEnabled, showUpgrade, subscribeMembershipAccount, upgradeForError, upgradeSnapshot, type Membership } from "../lib/membership";
+import { journalEntryBlocked } from "../lib/journal-allowance";
+import { submitJournalEntry } from "../lib/journal-entry-submit";
+import allowanceCopy from "../lib/journal-allowance-copy.json";
+import membershipCopy from "../lib/membership-copy.json";
 import { unclearWriting, UNCLEAR_REPLY } from "../generated/unclear-writing";
 import { useCallback, useRef, useState } from "react";
-import { View, Text, TextInput, StyleSheet, Platform, Pressable, useWindowDimensions } from "react-native";
+import { AppState, View, Text, TextInput, StyleSheet, Platform, Pressable, useWindowDimensions } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { randomUUID } from "expo-crypto";
-import { Screen, Button, Notice, colors, letter, serif } from "./quiet-ui";
+import { Screen, Button, Body, Notice, colors, letter, serif } from "./quiet-ui";
 import Recorder from "./QuietRecorder";
 import { useApp } from "../lib/state";
 import { useQuiet } from "../lib/quiet-state";
@@ -44,6 +48,11 @@ export default function Diary() {
   // failed partway) keeps its id, so trying again cannot make a duplicate.
   const saving = useRef<string | undefined>(undefined);
   const askedForGuidance = useRef(false);
+  const submitLock = useRef(false);
+  const [member, setMember] = useState<Membership | null>(null);
+  const [accessChecking, setAccessChecking] = useState(false);
+  const [accessFailed, setAccessFailed] = useState(false);
+  const [accessAttempt, setAccessAttempt] = useState(0);
   const [busy, setBusy] = useState(false),
     // While someone is typing, the page gives the letter the whole screen
     // above the keyboard.
@@ -82,6 +91,35 @@ export default function Diary() {
       : copy(lang, "prompt");
   // Editing a saved prayer, opened from its Edit button.
   const editing = entries.find((e) => e.id === draft.entryId && !e.deletedAt);
+  const checkAccess = !!backend && proBillingUIEnabled() && useAI && !editing;
+  const entryBlocked = checkAccess && journalEntryBlocked(member);
+  useFocusEffect(useCallback(() => {
+    if (!checkAccess) return;
+    void accessAttempt; // Explicit Retry reruns this focus subscription.
+    let active = true, sequence = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function refresh(offer = false) {
+      const ticket = ++sequence;
+      clearTimeout(timer);
+      setAccessChecking(true);
+      setAccessFailed(false);
+      try {
+        const next = await membershipStatus();
+        if (!active || ticket !== sequence) return;
+        setMember(next);
+        if (offer && journalEntryBlocked(next)) showUpgrade("journal_entry_limit");
+        const untilReset = Date.parse(next.resetsAt) - Date.now();
+        if (Number.isFinite(untilReset)) timer = setTimeout(() => void refresh(), Math.min(86400000, Math.max(1000, untilReset + 1000)));
+      } catch { if (active && ticket === sequence) setAccessFailed(true); }
+      finally { if (active && ticket === sequence) setAccessChecking(false); }
+    }
+    void refresh(true);
+    const foreground = AppState.addEventListener("change", state => { if (state === "active") void refresh(); });
+    const account = subscribeMembershipAccount(() => { setMember(null); void refresh(); });
+    const upgrade = onUpgrade(() => { if (!upgradeSnapshot()) void refresh(); });
+    return () => { active = false; sequence++; clearTimeout(timer); foreground.remove(); account?.unsubscribe(); upgrade(); };
+  }, [checkAccess, accessAttempt]));
+  const composerBlocked = checkAccess && (entryBlocked || accessChecking || accessFailed || !member);
   function transcribe() {
     if (!draft.audio) return;
     setBusy(true);
@@ -92,6 +130,7 @@ export default function Diary() {
       .finally(() => setBusy(false));
   }
   async function submit(settings: Profile = profile) {
+    if (submitLock.current) return;
     if (
       !draft.text.trim() &&
       !draft.audio &&
@@ -100,6 +139,7 @@ export default function Diary() {
       setError(copy(lang, "needEntry"));
       return;
     }
+    submitLock.current = true;
     setBusy(true);
     setError("");
     const mood = quietMood(draft.text, draft.chosen, lang),
@@ -159,35 +199,23 @@ export default function Diary() {
       },
     };
     try {
-      await saveEntry(entry, true);
+      const guided = settings.journalAIConsentVersion === AI_CONSENT_VERSION && !!draft.text.trim() && !safety && !unclear;
+      if (guided && proBillingUIEnabled()) {
+        const latest = await membershipStatus();
+        setMember(latest);
+        if (!editing && journalEntryBlocked(latest)) throw Error("journal_entry_limit");
+      }
       saving.current = entry.id;
-      if (settings.journalAIConsentVersion === AI_CONSENT_VERSION && draft.text.trim() && !safety && !unclear) {
-        try {
+      entry = await submitJournalEntry(entry, settings, entries, {
+        request: guided ? async () => {
           // Without an account the server cannot reply; the entry page
           // offers to add an email and then writes the reply.
           if (!(await isSignedIn())) throw Error("signed_out");
-          const result = await suggestJourney(draft.text, settings, entry.id);
-          entry = {
-            ...entry,
-            mood: result.path,
-            guidance: "ai",
-            safety: result.support,
-            passageIds: result.passageIds,
-            actionIds: result.actionIds,
-            themeId: result.themeId,
-            suggestedAction: result.suggestedAction,
-            suggestedActionExplanation: result.actionExplanation,
-            suggestedReflection: result.reflection,
-          };
-        } catch (error) {
-          upgradeForError(error);
-          entry = { ...entry, aiUnavailable: true };
-        }
-        await saveEntry(entry, true);
-      }
-      const response = await resolveJournalResponse(entry, settings, entries);
-      if (response.verse || entry.safety)
-        await saveEntry({ ...entry, response }, true);
+          return suggestJourney(draft.text, settings, entry.id);
+        } : undefined,
+        resolve: resolveJournalResponse,
+        save: saveEntry,
+      });
       // Only that an entry was saved, never what it says. "first" marks the
       // person's first entry, the moment they first receive a verse.
       const first = !entries.some((e) => e.id !== entry.id && !e.deletedAt);
@@ -198,10 +226,15 @@ export default function Diary() {
       // "Talk to God", finds a fresh page; editing goes through Edit.
       saving.current = undefined;
       clear();
-    } catch {
+    } catch (error) {
+      if (upgradeForError(error)) {
+        setMember(current => current ? { ...current, entries: 0 } : current);
+        return;
+      }
       setError(journalCopy(lang, "cloudSaveFailed"));
     } finally {
       setBusy(false);
+      submitLock.current = false;
     }
   }
   return (
@@ -216,19 +249,20 @@ export default function Diary() {
       footer={
         <View style={s.footer}>
           <Button
-            title={
+            title={entryBlocked ? membershipCopy[lang][member?.plan === "pro" ? "membership" : "continue"] :
               busy
                 ? aiCopy(lang, "working")
                 : q(lang, editing ? "saveChanges" : "done")
             }
             onPress={() => {
+              if (entryBlocked) { showUpgrade("journal_entry_limit"); return; }
               if (!useAI && backend && draft.text.trim() && !needsSupport(draft.text) && !askedForGuidance.current) {
                 askedForGuidance.current = true;
                 setPermissionIntent("submit");
                 setPermissionOpen(true);
               } else void submit();
             }}
-            disabled={busy || recording}
+            disabled={busy || recording || (composerBlocked && !entryBlocked)}
             loading={busy}
           />
         </View>
@@ -259,7 +293,15 @@ export default function Diary() {
           )}
         </Text>
       )}
-      {Platform.OS !== "web" && !writing && (
+      {composerBlocked && <View style={{ gap: 12 }}>
+        {entryBlocked && member ? <>
+          <Body>{allowanceCopy[lang].entryReset.replace("{date}", new Date(member.resetsAt).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" }))}</Body>
+          <Body small>{member.plan === "free" ? allowanceCopy[lang].entryUpgrade : allowanceCopy[lang].entryIntro}</Body>
+          <Button secondary title={allowanceCopy[lang].done} onPress={() => router.navigate("/history")} />
+        </> : <Body>{accessFailed ? membershipCopy[lang].statusUnavailable : aiCopy(lang, "working")}</Body>}
+        {accessFailed && <Button secondary title={membershipCopy[lang].retry} onPress={() => setAccessAttempt(n => n + 1)} />}
+      </View>}
+      {!composerBlocked && Platform.OS !== "web" && !writing && (
         <View style={{ gap: 10 }}>
           <Text
             accessibilityRole="header"
@@ -286,7 +328,7 @@ export default function Diary() {
           )}
         </View>
       )}
-      <View
+      {!composerBlocked && <View
         style={[s.paper, writing && s.paperWriting, focused && s.paperFocused]}
         onLayout={writing ? (event) => setPaperHeight(event.nativeEvent.layout.height) : undefined}
       >
@@ -351,7 +393,7 @@ export default function Diary() {
             />
           )}
         </View>
-      </View>
+      </View>}
       <Notice text={error} />
       {editing && !writing && (
         <Button

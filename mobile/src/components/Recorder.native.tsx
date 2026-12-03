@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { recordingCopy, recordingTime } from "../lib/recording-copy";
-import { protectAudio, removeAudio } from "../lib/storage";
+import { protectAudio, removeAudio, getItem, setItem, removeItem } from "../lib/storage";
 import { Language, copy } from "../lib/content";
 export default function Recorder({
   language,
@@ -37,6 +37,20 @@ export default function Recorder({
     [busy, setBusy] = useState(false);
   const wasRecording = useRef(false),
     saving = useRef(false);
+  const elapsed = useRef(0);
+  const [savedDuration, setSavedDuration] = useState<number | null>(null);
+  useEffect(() => {
+    if (state.isRecording) elapsed.current = Math.max(elapsed.current, state.durationMillis);
+  }, [state.isRecording, state.durationMillis]);
+  useEffect(() => {
+    let active = true;
+    if (!value) return;
+    void getItem(`recording-duration:${value}`).then(raw => {
+      const duration = Number(raw);
+      if (active) setSavedDuration(duration > 0 ? duration : null);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [value]);
   useEffect(() => {
     onBusyChange(state.isRecording || busy);
   }, [state.isRecording, busy, onBusyChange]);
@@ -52,18 +66,25 @@ export default function Recorder({
       saving.current = true;
       setBusy(true);
       protectAudio(recorder.uri, randomUUID())
-        .then(onChange)
+        .then(async id => {
+          const duration = Math.max(elapsed.current, state.durationMillis);
+          setSavedDuration(duration > 0 ? duration : null);
+          if (duration > 0) await setItem(`recording-duration:${id}`, String(duration)).catch(() => {});
+          onChange(id);
+        })
         .catch(() => setError(copy(language, "storageError")))
         .finally(() => {
           saving.current = false;
           setBusy(false);
         });
     }
-  }, [state.isRecording, recorder.uri, language, onChange]);
+  }, [state.isRecording, state.durationMillis, recorder.uri, language, onChange]);
   async function start() {
     if (saving.current || busy || state.isRecording) return;
     setError("");
     setBusy(true);
+    elapsed.current = 0;
+    setSavedDuration(null);
     try {
       const permission = await AudioModule.requestRecordingPermissionsAsync();
       if (!permission.granted) {
@@ -100,12 +121,12 @@ export default function Recorder({
                 ? c.recording
                 : c.ready}
         </Text>
-        <Text
+        {(!value || savedDuration !== null) && <Text
           style={s.timer}
-          accessibilityLabel={recordingTime(state.durationMillis)}
+          accessibilityLabel={recordingTime(value ? savedDuration! : state.durationMillis)}
         >
-          {recordingTime(state.durationMillis)}
-        </Text>
+          {recordingTime(value ? savedDuration! : state.durationMillis)}
+        </Text>}
         <Text style={s.limit}>{c.limit}</Text>
         {busy ? (
           <ActivityIndicator color={colors.ink} />
@@ -118,11 +139,18 @@ export default function Recorder({
             onPress={() => {
               if (value)
                 void removeAudio(value)
-                  .then(() => onChange(undefined))
+                  .then(async () => {
+                    await removeItem(`recording-duration:${value}`).catch(() => {});
+                    elapsed.current = 0;
+                    setSavedDuration(null);
+                    onChange(undefined);
+                  })
                   .catch(() => setError(copy(language, "storageError")));
               else if (state.isRecording)
-                void recorder
-                  .stop()
+                void Promise.resolve().then(() => {
+                  elapsed.current = Math.max(elapsed.current, recorder.getStatus().durationMillis);
+                  return recorder.stop();
+                })
                   .catch(() => setError(copy(language, "micError")));
               else void start();
             }}

@@ -202,6 +202,25 @@ export default function StudyWorkspace() {
   const initialVerse = params.verse ? fromVerseRoute(params.verse) : null;
   const [selectedVerse, setSelectedVerse] = useState<ReadingVerse | null>(null);
   const [scope, setScope] = useState<"verse" | "chapter">("verse");
+  const [checkingTool, setCheckingTool] = useState<string | null>(null);
+  const toolRequest = useRef(0);
+  const toolBusy = useRef(false);
+  useFocusEffect(useCallback(() => {
+    toolBusy.current = false;
+    setCheckingTool(null);
+    return () => { toolRequest.current++; toolBusy.current = false; };
+  }, []));
+  async function openStudyTool(title: string, action: () => void) {
+    if (toolBusy.current) return;
+    toolBusy.current = true;
+    const ticket = ++toolRequest.current;
+    setCheckingTool(title);
+    try {
+      await requireProAction(action, () => ticket === toolRequest.current);
+    } finally {
+      if (ticket === toolRequest.current) { toolBusy.current = false; setCheckingTool(null); }
+    }
+  }
   const [noteOpen, setNoteOpen] = useState<boolean | null>(null);
   // Each press of Add a note asks the editor above the scripture for the cursor.
   const [noteFocus, setNoteFocus] = useState(0);
@@ -213,7 +232,7 @@ export default function StudyWorkspace() {
   const [tool, setTool] = useState<"deeper" | "sources" | "theology" | null>(
     null,
   );
-  const closeTool = useCallback(() => setTool(null), []);
+  const closeTool = useCallback(() => setTool(null), [setTool]);
   const [notebook, setNotebook] = useState(false);
   const [notebookShareRoom, setNotebookShareRoom] = useState<
     string | undefined
@@ -698,7 +717,6 @@ export default function StudyWorkspace() {
     icon: ComponentProps<typeof Ionicons>["name"];
     onPress: () => void;
     needsVerse?: boolean;
-    accessInPanel?: boolean;
   }[] = [
     {
       title: c.toolWords,
@@ -731,7 +749,6 @@ export default function StudyWorkspace() {
       icon: "library-outline",
       onPress: () => setTool("theology"),
       needsVerse: true,
-      accessInPanel: true,
     },
     {
       title: collaborationCopy(profile.language).askAI,
@@ -1143,12 +1160,11 @@ export default function StudyWorkspace() {
               <Pressable
                 key={item.title}
                 accessibilityRole="button"
-                disabled={item.needsVerse && !selectedVerse}
+                disabled={!!checkingTool || (item.needsVerse && !selectedVerse)}
                 onPress={() => {
-                  // Theology owns its access check so the loading sheet opens
-                  // immediately, without a second invisible membership request.
-                  if (item.accessInPanel) item.onPress();
-                  else void requireProAction(item.onPress);
+                  // Check BEFORE mounting a native tool modal: presenting an
+                  // upgrade modal over a dismissing chapter sheet can freeze iOS.
+                  void openStudyTool(item.title, item.onPress);
                 }}
                 style={({ pressed }) => [
                   s.toolTile,
@@ -1156,7 +1172,8 @@ export default function StudyWorkspace() {
                   item.needsVerse && !selectedVerse && s.disabled,
                 ]}
               >
-                <Ionicons name={item.icon} size={24} color={colors.goldInk} />
+                {checkingTool === item.title ? <ActivityIndicator color={colors.goldInk} /> :
+                  <Ionicons name={item.icon} size={24} color={colors.goldInk} />}
                 <Text style={s.toolText} numberOfLines={2}>
                   {item.title}
                 </Text>

@@ -24,5 +24,6 @@ const words: Record<string, Record<Language, string>> = {
 };
 
 export function roomCopy(language: Language, key: string, protestant: boolean): string {
-  return (protestant && words[key]?.[language]) || copy(language, key);
+  // These generic controls also appear for Catholic/Orthodox audio comfort.
+  return ((protestant || key === "previewBurden" || key === "editBurden") && words[key]?.[language]) || copy(language, key);
 }

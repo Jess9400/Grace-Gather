@@ -511,6 +511,27 @@ export default function ConfessionRoom() {
     setReport(null);
     setBlockTarget(null);
   }
+  useFocusEffect(useCallback(() => {
+    if (page !== "mine" && page !== "list") return;
+    let active = true;
+    let pending = false;
+    async function refresh() {
+      if (pending) return;
+      pending = true;
+      try {
+        const result = await confessionAPI(page, { language });
+        if (active) { setItems(result.items); setReserved(result.reserved || []); }
+      } catch {
+        // Keep the last loaded list and its manual Retry control on a network error.
+      } finally { pending = false; }
+    }
+    void refresh();
+    const timer = setInterval(refresh, 10000);
+    const foreground = AppState.addEventListener("change", state => {
+      if (state === "active") void refresh();
+    });
+    return () => { active = false; clearInterval(timer); foreground.remove(); };
+  }, [page, language]));
   // "Offer comfort" opens its page at once and fills it when the list
   // arrives, so the tap is answered straight away. If the list cannot be
   // fetched, the room comes back with the reason.
@@ -666,7 +687,8 @@ export default function ConfessionRoom() {
       },
       audio,
     );
-    if (audio) await removeAudio(audio);
+    // Publication succeeded: local cleanup must not turn success into an error.
+    if (audio) await removeAudio(audio).catch(() => {});
     setAudio(undefined);
     setAIModerationConsent(false);
     setBody("");
