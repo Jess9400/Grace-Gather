@@ -194,6 +194,7 @@ export default function DailyDevotional({
   );
   const read = (entry: Devotional) =>
     history.find((row) => row.id === entry.id);
+  const readRows = rows.filter((entry) => read(entry)?.completedAt).length;
   // Read, Reflect, Pray and Act, ticked as each step is finished.
   const cardSteps = [study.readStep, study.reflect, study.pray, study.actShort];
   const stepDone = (index: number) =>
@@ -299,7 +300,28 @@ export default function DailyDevotional({
                 onClose={() => setArchive(false)}
               />
               <SheetScroll style={{ flex: 1 }} contentContainerStyle={s.stack}>
-                <ScrollView horizontal>
+                <View style={s.tally}>
+                  <Text style={s.tallyText}>
+                    {c.readOf
+                      .replace("{read}", String(readRows))
+                      .replace("{total}", String(rows.length))}
+                  </Text>
+                  <View style={s.tallyTrack}>
+                    <View
+                      style={[
+                        s.tallyFill,
+                        {
+                          width: `${rows.length ? (100 * readRows) / rows.length : 0}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                </View>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={s.monthScroll}
+                >
                   <View style={s.months}>
                     {["", ...months].map((value) => (
                       <Pressable
@@ -310,13 +332,13 @@ export default function DailyDevotional({
                           setMonth(value);
                           setLimit(20);
                         }}
-                        style={s.month}
+                        style={[s.month, month === value && s.monthOn]}
                       >
                         <Text
-                          style={{
-                            color:
-                              month === value ? colors.goldInk : colors.muted,
-                          }}
+                          style={[
+                            s.monthText,
+                            month === value && s.monthTextOn,
+                          ]}
                         >
                           {value ? monthName(value, language) : c.all}
                         </Text>
@@ -324,23 +346,77 @@ export default function DailyDevotional({
                     ))}
                   </View>
                 </ScrollView>
-                {rows.slice(0, limit).map((entry) => (
-                  <Pressable
-                    key={entry.id}
-                    accessibilityRole="button"
-                    onPress={() => {
-                      setArchive(false);
-                      open(entry);
-                    }}
-                    style={s.row}
-                  >
-                    <Text style={s.eyebrow}>
-                      {friendlyDate(entry.date, language, w)}
-                      {read(entry)?.completedAt ? ` · ✓ ${c.seen}` : ""}
-                    </Text>
-                    <Text style={s.title}>{entry[language][0]}</Text>
-                  </Pressable>
-                ))}
+                {rows.slice(0, limit).map((entry) => {
+                  const seen = read(entry);
+                  const finished = !!seen?.completedAt;
+                  const day = new Date(`${entry.date}T12:00:00`);
+                  const when = friendlyDate(entry.date, language, w);
+                  // The leaf already shows the day and month, so older days
+                  // only add the weekday; "Today" and "Yesterday" stay words.
+                  const label =
+                    when === w.today || when === w.yesterday
+                      ? when
+                      : new Intl.DateTimeFormat(language, {
+                          weekday: "long",
+                        }).format(day);
+                  return (
+                    <Pressable
+                      key={entry.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${when}. ${entry[language][0]}${finished ? `. ${c.seen}` : ""}`}
+                      onPress={() => {
+                        setArchive(false);
+                        open(entry);
+                      }}
+                      style={({ pressed }) => [
+                        s.entry,
+                        entry.id === today?.id && s.entryToday,
+                        pressed && s.entryPressed,
+                      ]}
+                    >
+                      <View style={s.leaf}>
+                        <Text style={s.leafMonth}>
+                          {new Intl.DateTimeFormat(language, { month: "short" })
+                            .format(day)
+                            .replace(".", "")}
+                        </Text>
+                        <Text style={s.leafDay}>{day.getDate()}</Text>
+                      </View>
+                      <View style={s.entryBody}>
+                        <Text style={s.entryWhen}>{label}</Text>
+                        <Text style={s.title}>{entry[language][0]}</Text>
+                        <View style={s.steps}>
+                          {[0, 1, 2, 3].map((index) => (
+                            <View
+                              key={index}
+                              style={[
+                                s.step,
+                                (finished ||
+                                  !!((seen?.steps ?? 0) & (1 << index))) &&
+                                  s.stepOn,
+                              ]}
+                            />
+                          ))}
+                        </View>
+                      </View>
+                      {finished ? (
+                        <View style={s.entryDone}>
+                          <Ionicons
+                            name="checkmark"
+                            size={16}
+                            color={colors.paper}
+                          />
+                        </View>
+                      ) : (
+                        <Ionicons
+                          name="chevron-forward"
+                          size={18}
+                          color={colors.muted}
+                        />
+                      )}
+                    </Pressable>
+                  );
+                })}
                 {rows.length > limit && (
                   <StudyAction
                     secondary
@@ -538,15 +614,85 @@ const s = StyleSheet.create({
     gap: 18,
   },
   eyebrow: { fontSize: 13, color: colors.muted, paddingVertical: 6 },
-  months: { flexDirection: "row", gap: 10 },
-  month: { padding: 12 },
-  row: {
-    gap: 5,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
+  tally: { gap: 8 },
+  tallyText: { fontSize: 13, color: colors.muted },
+  tallyTrack: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.white,
+    overflow: "hidden",
   },
-  title: { fontSize: 22, fontFamily: serif, color: colors.ink },
+  tallyFill: { height: 4, borderRadius: 2, backgroundColor: colors.gold },
+  monthScroll: { flexGrow: 0, marginHorizontal: -22 },
+  months: { flexDirection: "row", gap: 8, paddingHorizontal: 22 },
+  month: {
+    minHeight: 40,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.line,
+    justifyContent: "center",
+  },
+  monthOn: { backgroundColor: colors.green, borderColor: colors.green },
+  monthText: { fontSize: 14, color: colors.muted },
+  monthTextOn: { color: colors.paper, fontWeight: "600" },
+  entry: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    padding: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "transparent",
+    backgroundColor: colors.white,
+  },
+  entryToday: { borderColor: "#C9A45C73" },
+  entryPressed: { opacity: 0.8 },
+  leaf: {
+    width: 52,
+    paddingVertical: 8,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#C9A45C4D",
+    alignItems: "center",
+    gap: 1,
+  },
+  leafMonth: {
+    fontSize: 11,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    color: colors.goldInk,
+  },
+  leafDay: {
+    fontFamily: serif,
+    fontSize: 22,
+    lineHeight: 26,
+    color: colors.ink,
+  },
+  entryBody: { flex: 1, minWidth: 0, gap: 4 },
+  entryWhen: { fontSize: 12, color: colors.muted },
+  steps: { flexDirection: "row", gap: 4, paddingTop: 4 },
+  step: {
+    width: 22,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: "#F4EBDA26",
+  },
+  stepOn: { backgroundColor: colors.gold },
+  entryDone: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.gold,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 19,
+    lineHeight: 25,
+    fontFamily: serif,
+    color: colors.ink,
+  },
   scripture: {
     fontSize: 27,
     fontFamily: serif,
