@@ -499,20 +499,9 @@ export default function DailyDevotional({
                           </>
                         ))}
                       {step === 1 && (
-                        <>
-                          <Text style={s.reflection}>
-                            {selected?.[language][1]}
-                          </Text>
-                          {selected && verse && (
-                            <VerseNotes
-                              verse={verse.id}
-                              reference={verse.reference}
-                              kind="devotional"
-                              contextId={selected.id}
-                              language={language}
-                            />
-                          )}
-                        </>
+                        <Text style={s.reflection}>
+                          {selected?.[language][1]}
+                        </Text>
                       )}
                       {step === 2 && (
                         <Text style={s.reflection}>
@@ -531,6 +520,17 @@ export default function DailyDevotional({
                         </Text>
                       )}
                     </DevotionalStage>
+                    {/* The note is its own page under the reading, not a
+                        card inside the card, so there is room to write. */}
+                    {step === 1 && selected && verse && (
+                      <VerseNotes
+                        verse={verse.id}
+                        reference={verse.reference}
+                        kind="devotional"
+                        contextId={selected.id}
+                        language={language}
+                      />
+                    )}
                     {selected && !selected.approved && (
                       <Body small>{c.draft}</Body>
                     )}

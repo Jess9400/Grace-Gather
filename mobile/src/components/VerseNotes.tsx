@@ -77,6 +77,10 @@ function NoteEditor({
   const [timestamp, setTimestamp] = useState("");
   const [createdAt, setCreatedAt] = useState("");
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  // Deleting takes two taps: the bin opens the Delete button.
+  const [removeOpen, setRemoveOpen] = useState(false);
+  // How formatting works, shown when a style is tapped with nothing selected.
+  const [hint, setHint] = useState(false);
   const [selection, setSelection] = useState({ start: 0, end: 0 });
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const selectedRange = useRef({ start: 0, end: 0 });
@@ -156,6 +160,8 @@ function NoteEditor({
       setTimestamp(now);
       if (!savedBody) setCreatedAt(now);
       setPreview(!remove);
+      setRemoveOpen(false);
+      setHint(false);
       setSaved(true);
       onSaved?.();
     } catch {
@@ -164,14 +170,33 @@ function NoteEditor({
       setBusy(false);
     }
   }
+  // A saved note shows the style buttons only while words are selected.
+  const styles: NoteStyle[] =
+    !preview || selection.start !== selection.end
+      ? ["bold", "underline", "highlight"]
+      : [];
+  const applyStyle = (style: NoteStyle) => {
+    const range = selectedRange.current;
+    const chosen = range.end > range.start;
+    // With nothing selected, say how formatting works instead.
+    setHint(!chosen);
+    if (chosen) {
+      setFormatting(
+        toggleMark(body, formatting, range.start, range.end, style),
+      );
+      // Show the styled text immediately; the native editor stays a plain
+      // TextInput to preserve stable typing.
+      setPreview(true);
+      setSaved(false);
+    }
+  };
   if (collapsed && !body && !error) return null;
   // A note is the reader's own writing, so it sits on the cream letter page.
   return (
     <LetterSurface>
       <View style={s.page}>
         <View style={s.heading}>
-          <View style={{ flex: 1, gap: 5 }}>
-            <Text style={s.eyebrow}>{c.notes}</Text>
+          <View style={{ flex: 1, gap: 3 }}>
             <Text style={s.reference}>{reference}</Text>
             {!!(createdAt || timestamp) && (
               <Text style={s.caption}>
@@ -180,11 +205,24 @@ function NoteEditor({
               </Text>
             )}
           </View>
+          {!!savedBody && !preview && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={c.remove}
+              accessibilityState={{ expanded: removeOpen }}
+              onPress={() => setRemoveOpen(!removeOpen)}
+              hitSlop={6}
+              style={s.privacy}
+            >
+              <Ionicons name="trash-outline" size={17} color={letter.muted} />
+            </Pressable>
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={n.private}
             accessibilityState={{ expanded: privacyOpen }}
             onPress={() => setPrivacyOpen(!privacyOpen)}
+            hitSlop={6}
             style={s.privacy}
           >
             <Ionicons
@@ -204,92 +242,18 @@ function NoteEditor({
             )}
           </View>
         )}
+        {removeOpen && !!savedBody && !preview && (
+          <Button
+            secondary
+            icon="trash-outline"
+            title={c.remove}
+            disabled={busy}
+            onPress={() => void save(true)}
+          />
+        )}
         {!ready && !error && <ActivityIndicator color={letter.gold} />}
         {ready && (
           <>
-            <View style={s.toolbar}>
-              {preview && (
-                <Button
-                  secondary
-                  title={n.edit}
-                  onPress={() => {
-                    selectedRange.current = { start: 0, end: 0 };
-                    setSelection(selectedRange.current);
-                    setPreview(false);
-                  }}
-                />
-              )}
-              {(["bold", "underline", "highlight"] as NoteStyle[]).map(
-                (style) => (
-                  <Pressable
-                    key={style}
-                    accessibilityRole="button"
-                    accessibilityLabel={n[style]}
-                    accessibilityState={{
-                      selected: hasNoteStyle(
-                        body,
-                        formatting,
-                        selection.start,
-                        selection.end,
-                        style,
-                      ),
-                    }}
-                    disabled={busy || selection.start === selection.end}
-                    onPressIn={(event) => {
-                      // A mouse/touch on the toolbar must not discard the
-                      // browser's text selection before onPress runs.
-                      if (Platform.OS === "web") event.preventDefault();
-                    }}
-                    onPress={() => {
-                      const range = selectedRange.current;
-                      setFormatting(
-                        toggleMark(
-                          body,
-                          formatting,
-                          range.start,
-                          range.end,
-                          style,
-                        ),
-                      );
-                      // Show the styled text immediately; the native editor
-                      // stays a plain TextInput to preserve stable typing.
-                      setPreview(true);
-                      setSaved(false);
-                    }}
-                    style={[
-                      s.formatAction,
-                      hasNoteStyle(
-                        body,
-                        formatting,
-                        selection.start,
-                        selection.end,
-                        style,
-                      ) && s.formatSelected,
-                      selection.start === selection.end && { opacity: 0.4 },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        s.formatText,
-                        style === "bold" && { fontWeight: "700" },
-                        style === "underline" && {
-                          textDecorationLine: "underline",
-                        },
-                        style === "highlight" && {
-                          backgroundColor: "#D9B974",
-                        },
-                      ]}
-                    >
-                      {style === "bold"
-                        ? "B"
-                        : style === "underline"
-                          ? "U"
-                          : "H"}
-                    </Text>
-                  </Pressable>
-                ),
-              )}
-            </View>
             {preview ? (
               <FormattedNote
                 selectable
@@ -325,40 +289,96 @@ function NoteEditor({
                     selectedRange.current = { start: 0, end: 0 };
                     setSelection(selectedRange.current);
                     setBody(value);
+                    setHint(false);
                     setSaved(false);
                   }}
                   maxLength={20000}
                   style={s.input}
                 />
-                <Text style={s.caption}>{n.selectText}</Text>
+                {hint && <Text style={s.caption}>{n.selectText}</Text>}
               </>
             )}
-            {(!preview ||
-              body.trim() !== savedBody ||
-              JSON.stringify(trimNote(body, formatting).formatting) !==
-                savedFormatting ||
-              busy) && (
-              <Button
-                title={c.save}
-                disabled={
-                  !body.trim() ||
-                  (body.trim() === savedBody &&
-                    JSON.stringify(trimNote(body, formatting).formatting) ===
-                      savedFormatting) ||
-                  busy
-                }
-                loading={busy}
-                onPress={() => void save()}
-              />
-            )}
-            {!!savedBody && !preview && (
-              <Button
-                secondary
-                title={c.remove}
-                disabled={busy}
-                onPress={() => void save(true)}
-              />
-            )}
+            <View style={s.toolbar}>
+              {preview && (
+                <Button
+                  secondary
+                  title={n.edit}
+                  onPress={() => {
+                    selectedRange.current = { start: 0, end: 0 };
+                    setSelection(selectedRange.current);
+                    setPreview(false);
+                  }}
+                />
+              )}
+              {styles.map((style) => (
+                <Pressable
+                  key={style}
+                  accessibilityRole="button"
+                  accessibilityLabel={n[style]}
+                  accessibilityState={{
+                    selected: hasNoteStyle(
+                      body,
+                      formatting,
+                      selection.start,
+                      selection.end,
+                      style,
+                    ),
+                  }}
+                  disabled={busy}
+                  onPressIn={(event) => {
+                    // A mouse/touch on the toolbar must not discard the
+                    // browser's text selection before onPress runs.
+                    if (Platform.OS === "web") event.preventDefault();
+                  }}
+                  onPress={() => applyStyle(style)}
+                  style={[
+                    s.formatAction,
+                    hasNoteStyle(
+                      body,
+                      formatting,
+                      selection.start,
+                      selection.end,
+                      style,
+                    ) && s.formatSelected,
+                    selection.start === selection.end && { opacity: 0.4 },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      s.formatText,
+                      style === "bold" && { fontWeight: "700" },
+                      style === "underline" && {
+                        textDecorationLine: "underline",
+                      },
+                      style === "highlight" && {
+                        backgroundColor: "#D9B974",
+                      },
+                    ]}
+                  >
+                    {style === "bold" ? "B" : style === "underline" ? "U" : "H"}
+                  </Text>
+                </Pressable>
+              ))}
+              <View style={{ flex: 1 }} />
+              {(!preview ||
+                body.trim() !== savedBody ||
+                JSON.stringify(trimNote(body, formatting).formatting) !==
+                  savedFormatting ||
+                busy) && (
+                <Button
+                  title={c.save}
+                  disabled={
+                    !body.trim() ||
+                    (body.trim() === savedBody &&
+                      JSON.stringify(trimNote(body, formatting).formatting) ===
+                        savedFormatting) ||
+                    busy
+                  }
+                  loading={busy}
+                  onPress={() => void save()}
+                />
+              )}
+            </View>
           </>
         )}
         {saved && <Body small>{c.saved}</Body>}
@@ -382,30 +402,27 @@ function NoteEditor({
   );
 }
 const s = StyleSheet.create({
-  heading: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  eyebrow: {
-    color: letter.muted,
-    fontSize: 11,
-    letterSpacing: 1,
-    textTransform: "uppercase",
-  },
+  heading: { flexDirection: "row", alignItems: "center", gap: 4 },
   privacy: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: 36,
+    minHeight: 36,
     alignItems: "center",
     justifyContent: "center",
   },
-  reference: { color: letter.ink, fontSize: 19, fontWeight: "600" },
+  reference: { color: letter.ink, fontSize: 17, fontWeight: "600" },
   caption: { color: letter.muted, fontSize: 13, lineHeight: 20 },
   toolbar: {
     flexDirection: "row",
     alignItems: "center",
     flexWrap: "wrap",
-    gap: 8,
+    gap: 6,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderColor: letter.line,
   },
   formatAction: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: 40,
+    minHeight: 40,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 10,
@@ -415,30 +432,27 @@ const s = StyleSheet.create({
   formatText: { color: letter.ink, fontSize: 18 },
   formatSelected: { backgroundColor: "#E8D9B8", borderColor: letter.gold },
   preview: {
-    minHeight: 100,
+    minHeight: 84,
     color: letter.ink,
     fontFamily: serif,
     fontSize: 19,
     lineHeight: 28,
-    paddingVertical: 12,
+    paddingVertical: 6,
   },
   page: {
-    gap: 12,
-    padding: 20,
+    gap: 10,
+    padding: 18,
     borderRadius: 20,
     backgroundColor: letter.paper,
   },
   input: {
-    minHeight: 120,
+    minHeight: 96,
     maxHeight: 280,
-    paddingVertical: 12,
+    paddingVertical: 6,
     paddingHorizontal: 2,
     fontFamily: serif,
     fontSize: 19,
     lineHeight: 28,
     color: letter.ink,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: letter.line,
   },
 });
