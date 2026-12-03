@@ -1,3 +1,4 @@
+import type { StudyChapter } from "../lib/chapter-study";
 import StudyAskAI from "./StudyAskAI";
 import { collaborationCopy } from "../lib/study-collaboration-copy";
 import { useEffect, useMemo, useState } from "react";
@@ -33,9 +34,11 @@ import type { Language } from "../lib/content";
 import copy from "../lib/original-study-copy.json";
 export default function OriginalScripture({
   verse,
+  chapter: studyScope,
   language,
 }: {
   verse: ReadingVerse | null;
+  chapter?: StudyChapter;
   language: Language;
 }) {
   const c = copy[language];
@@ -211,6 +214,11 @@ export default function OriginalScripture({
     <View style={s.stack}>
       {askWord && (
         <StudyAskAI
+          chapter={
+            ref.book === mapped?.book && ref.chapter === mapped?.chapter
+              ? studyScope
+              : undefined
+          }
           verse={
             translation ??
             (mapped?.book === ref.book &&

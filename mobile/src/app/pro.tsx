@@ -1,4 +1,8 @@
-import { chapterNoteVerse } from "../lib/chapter-study";
+import StudyReading from "../components/StudyReading";
+import ChapterStudyPanel from "../components/ChapterStudyPanel";
+import ChapterOriginalStudy from "../components/ChapterOriginalStudy";
+import chapterCopy from "../lib/chapter-study-copy.json";
+import { chapterNoteVerse, studyChapter } from "../lib/chapter-study";
 import DevotionalStage from "../components/DevotionalStage";
 import DevotionalSteps from "../components/DevotionalSteps";
 import { requireProAction } from "../lib/membership";
@@ -10,6 +14,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
@@ -196,6 +201,10 @@ export default function StudyWorkspace() {
   }>();
   const initialVerse = params.verse ? fromVerseRoute(params.verse) : null;
   const [selectedVerse, setSelectedVerse] = useState<ReadingVerse | null>(null);
+  const [scope, setScope] = useState<"verse" | "chapter">("verse");
+  const [noteOpen, setNoteOpen] = useState(false);
+  const chapter = useMemo(() => studyChapter(selectedVerse), [selectedVerse]);
+  const wholeChapter = scope === "chapter" ? (chapter ?? undefined) : undefined;
   const [picker, setPicker] = useState(false);
   const [selectionError, setSelectionError] = useState(false);
   const [selectionAttempt, setSelectionAttempt] = useState(0);
@@ -258,6 +267,7 @@ export default function StudyWorkspace() {
   const [planIntro, setPlanIntro] = useState(true);
   const c = copy[profile.language];
   const n = workspaceCopy[profile.language];
+  const scopeCopy = chapterCopy[profile.language];
   const edition = data.editions.find(
     (edition) => edition.id === profile.edition,
   );
@@ -629,6 +639,7 @@ export default function StudyWorkspace() {
   };
   const chooseVerse = (verse: ReadingVerse) => {
     setSelectedVerse(verse);
+    setNoteOpen(false);
     setPicker(false);
   };
 
@@ -710,12 +721,19 @@ export default function StudyWorkspace() {
       onPress: () => setAskAI(true),
       needsVerse: true,
     },
+    {
+      title: scopeCopy.addNote,
+      icon: "create-outline",
+      onPress: () => setNoteOpen(true),
+      needsVerse: true,
+    },
   ];
   return (
     <Screen back home place="bible">
       {askAI && (
         <StudyAskAI
           verse={selectedVerse}
+          chapter={wholeChapter}
           language={profile.language}
           onClose={() => setAskAI(false)}
         />
@@ -1028,12 +1046,14 @@ export default function StudyWorkspace() {
           <View style={s.anchor}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${c.changePassage}: ${selectedVerse?.reference ?? c.loading}`}
+              accessibilityLabel={`${c.changePassage}: ${wholeChapter?.reference ?? selectedVerse?.reference ?? c.loading}`}
               onPress={() => setPicker(true)}
               style={s.passagePill}
             >
               <Text style={[s.text, s.keep]} numberOfLines={1}>
-                {selectedVerse?.reference ?? c.loading}
+                {wholeChapter?.reference ??
+                  selectedVerse?.reference ??
+                  c.loading}
               </Text>
               {selectedVerse && (
                 <Text style={[s.small, s.shrink]} numberOfLines={1}>
@@ -1042,11 +1062,33 @@ export default function StudyWorkspace() {
               )}
               <Ionicons name="chevron-down" size={15} color={colors.gold} />
             </Pressable>
-            {selectedVerse && (
-              <Text selectable style={s.anchorText}>
-                {selectedVerse.text}
-              </Text>
-            )}
+            <View style={s.scopeToggle} accessibilityRole="tablist">
+              {(["verse", "chapter"] as const).map((value) => (
+                <Pressable
+                  key={value}
+                  accessibilityRole="tab"
+                  accessibilityState={{
+                    selected: scope === value,
+                    disabled: value === "chapter" && !chapter,
+                  }}
+                  disabled={value === "chapter" && !chapter}
+                  onPress={() => {
+                    setScope(value);
+                    setNoteOpen(false);
+                  }}
+                  style={[s.scopeOption, scope === value && s.scopeSelected]}
+                >
+                  <Text
+                    style={[
+                      s.scopeLabel,
+                      scope === value && s.scopeSelectedLabel,
+                    ]}
+                  >
+                    {value === "verse" ? scopeCopy.verse : scopeCopy.chapter}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
           {selectionError && (
             <Button
@@ -1077,19 +1119,31 @@ export default function StudyWorkspace() {
                 ]}
               >
                 <Ionicons name={item.icon} size={24} color={colors.goldInk} />
-                <Text style={s.toolText} numberOfLines={1}>
+                <Text style={s.toolText} numberOfLines={2}>
                   {item.title}
                 </Text>
               </Pressable>
             ))}
           </View>
           {selectedVerse && (
-            <VerseNotes
-              verse={selectedVerse.id}
-              reference={selectedVerse.reference}
-              language={profile.language}
-              onSaved={() => setNoteRevision((n) => n + 1)}
-            />
+            <>
+              <StudyReading
+                key={`${selectedVerse.id}:${scope}`}
+                verse={selectedVerse}
+                chapter={wholeChapter}
+                language={profile.language}
+              />
+              <VerseNotes
+                verse={wholeChapter?.noteId ?? selectedVerse.id}
+                reference={wholeChapter?.reference ?? selectedVerse.reference}
+                language={profile.language}
+                collapsed={!noteOpen}
+                placeholder={
+                  wholeChapter ? scopeCopy.chapterPlaceholder : undefined
+                }
+                onSaved={() => setNoteRevision((n) => n + 1)}
+              />
+            </>
           )}
           {loading && <ActivityIndicator color={colors.goldInk} />}
           {readError && <Body>{c.unavailable}</Body>}
@@ -1182,18 +1236,34 @@ export default function StudyWorkspace() {
                 }
                 contentContainerStyle={s.sheetContent}
               >
-                {words && (
-                  <StepBibleSearch
-                    language={profile.language}
-                    verse={selectedVerse}
-                  />
-                )}
-                {original && (
-                  <OriginalScripture
-                    verse={selectedVerse}
-                    language={profile.language}
-                  />
-                )}
+                {words &&
+                  (wholeChapter ? (
+                    <ChapterOriginalStudy
+                      key={wholeChapter.noteId}
+                      chapter={wholeChapter}
+                      language={profile.language}
+                      mode="words"
+                    />
+                  ) : (
+                    <StepBibleSearch
+                      language={profile.language}
+                      verse={selectedVerse}
+                    />
+                  ))}
+                {original &&
+                  (wholeChapter ? (
+                    <ChapterOriginalStudy
+                      key={wholeChapter.noteId}
+                      chapter={wholeChapter}
+                      language={profile.language}
+                      mode="parallel"
+                    />
+                  ) : (
+                    <OriginalScripture
+                      verse={selectedVerse}
+                      language={profile.language}
+                    />
+                  ))}
                 {devotional && (
                   <>
                     <View style={s.eyebrow}>
@@ -1519,7 +1589,8 @@ export default function StudyWorkspace() {
       </Modal>
       {picker && (
         <StudyPassagePicker
-          key={profile.edition}
+          key={`${profile.edition}:${scope}`}
+          wholeChapter={scope === "chapter"}
           collection={collection}
           curated={curated}
           language={profile.language}
@@ -1527,14 +1598,24 @@ export default function StudyWorkspace() {
           onClose={() => setPicker(false)}
         />
       )}
-      {tool && selectedVerse && (
-        <StudyPage
-          key={`${selectedVerse.id}:${tool}`}
-          id={selectedVerse.id}
-          panel={tool}
-          onPanelClose={closeTool}
-        />
-      )}
+      {tool &&
+        selectedVerse &&
+        (wholeChapter ? (
+          <ChapterStudyPanel
+            key={`${wholeChapter.noteId}:${tool}:${profile.language}`}
+            chapter={wholeChapter}
+            panel={tool}
+            language={profile.language}
+            onClose={closeTool}
+          />
+        ) : (
+          <StudyPage
+            key={`${selectedVerse.id}:${tool}`}
+            id={selectedVerse.id}
+            panel={tool}
+            onPanelClose={closeTool}
+          />
+        ))}
       {notebook && (
         <StudyNotebook
           language={profile.language}
@@ -1555,8 +1636,7 @@ export default function StudyWorkspace() {
             setTogether({ plan: null });
           }}
           onOpenVerse={async (id) => {
-            // Previously saved chapter notes remain readable in the notebook.
-            // Their passage link now opens the first verse, never chapter study.
+            // A chapter note reopens its chapter; a verse note keeps its scope.
             const verseId = chapterNoteVerse(id) ?? id;
             const location = readingLocation(verseId);
             if (location) {
@@ -1570,6 +1650,8 @@ export default function StudyWorkspace() {
             const verse = getReadingVerse(verseId);
             if (verse) {
               setSelectedVerse(verse);
+              setScope(chapterNoteVerse(id) ? "chapter" : "verse");
+              setNoteOpen(true);
               setTab(2);
               setNotebook(false);
             } else {
@@ -1810,6 +1892,23 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#C9A45C73",
   },
+  scopeToggle: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    padding: 4,
+    gap: 4,
+  },
+  scopeOption: {
+    minHeight: 44,
+    paddingHorizontal: 18,
+    justifyContent: "center",
+    borderRadius: 12,
+  },
+  scopeSelected: { backgroundColor: colors.green },
+  scopeLabel: { fontSize: 15, color: colors.muted },
+  scopeSelectedLabel: { color: colors.paper, fontWeight: "600" },
   anchorText: {
     color: colors.ink,
     fontFamily: serif,
@@ -1829,7 +1928,7 @@ const s = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: colors.white,
   },
-  toolText: { color: colors.ink, fontSize: 13 },
+  toolText: { color: colors.ink, fontSize: 13, textAlign: "center" },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.45 },
   textLink: {

@@ -25,12 +25,14 @@ export default function StudyPassagePicker({
   curated,
   language,
   onSelect,
+  wholeChapter = false,
   onClose,
 }: {
   collection: CollectionId | null;
   curated: ReadingVerse[];
   language: Language;
   onSelect: (verse: ReadingVerse) => void;
+  wholeChapter?: boolean;
   onClose: () => void;
 }) {
   const c = { ...copy[language], ...workspaceCopy[language] };
@@ -109,7 +111,14 @@ export default function StudyPassagePicker({
                           accessibilityRole="button"
                           accessibilityLabel={`${index.books[book].name} ${i + 1}`}
                           key={i}
-                          onPress={() => setChapter(i + 1)}
+                          onPress={() => {
+                            const first =
+                              wholeChapter && collection
+                                ? chapterRows(book, i + 1, collection)[0]
+                                : null;
+                            if (first) onSelect(first);
+                            else setChapter(i + 1);
+                          }}
                           style={s.number}
                         >
                           <Text style={s.text}>{i + 1}</Text>
