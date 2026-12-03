@@ -224,7 +224,11 @@ export default function ProPaywall() {
               </Text>
             )}
             {billingEnabled && limit && member && !paid && (
-              <Text style={s.description}>{c.backTomorrow}</Text>
+              <Text style={s.description}>
+                {reason === "journal_entry_limit" ? allowanceCopy[profile.language].entryUpgrade
+                  : reason === "journal_followup_limit" ? allowanceCopy[profile.language].replyUpgrade
+                    : c.backTomorrow}
+              </Text>
             )}
             {!billingEnabled ? (
               <Text style={s.description}>{c.preparing}</Text>

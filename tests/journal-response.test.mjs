@@ -141,3 +141,30 @@ test('every supported action has an understandable localized fallback reason', (
   assert.notEqual(result.invitation, actionInvitation(lang,'unknown'),`${lang} ${id}`);
  }
 });
+
+test('every theme offers five different real passages in each chosen Bible edition', async () => {
+  const { versePaths } = load('mobile/src/lib/journal-verse-path.ts');
+  assert.equal(Object.keys(versePaths).length, themes.length);
+  for (const edition of data.editions) for (const theme of themes) {
+    const p = prefs(edition), journal = [], selected = [];
+    for (let n = 0; n < 5; n++) {
+      const value = entry(p, { id: `${edition.id}-${theme.id}-${n}`, themeId: theme.id,
+        text: 'An entry with a known thematic selection.', createdAt: `2026-12-03T10:0${n}:00Z` });
+      const response = await resolveJournalResponse(value, p, journal);
+      assert.ok(response.verse?.text, `${edition.id} ${theme.id} ${n} missing text`);
+      assert.ok(versePaths[theme.id].includes(response.reference), `${edition.id} ${theme.id} left its theme`);
+      selected.push(response.reference);
+      journal.push({ ...value, response });
+    }
+    assert.equal(new Set(selected).size, 5, `${edition.id} ${theme.id} repeated within five entries`);
+  }
+});
+
+test('overlapping themes avoid the last two displayed verses without mutating history', async () => {
+  const p = prefs(data.editions[0]);
+  const journal = [entry(p, { id: 'earlier', themeId: 'hope', createdAt: '2026-12-03T09:00:00Z', response: { reference: 'ROM.15.13' } })];
+  const before = JSON.stringify(journal);
+  const response = await resolveJournalResponse(entry(p, { id: 'new', themeId: 'hope', createdAt: '2026-12-03T10:00:00Z' }), p, journal);
+  assert.notEqual(response.reference, 'ROM.15.13');
+  assert.equal(JSON.stringify(journal), before);
+});

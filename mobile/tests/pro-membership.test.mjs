@@ -91,9 +91,16 @@ test("quota errors open the relevant closeable sheet; unrelated provider errors 
   assert.match(read("src/components/StudyAskAI.tsx"), /studyRemaining/);
   assert.match(
     read("src/components/ProPaywall.tsx"),
-    /billingEnabled && limit && member && !paid && \([\s\S]*?\{c\.backTomorrow\}/,
+    /billingEnabled && limit && member && !paid && \([\s\S]*?c\.backTomorrow/,
     "the explicit reset-or-upgrade message belongs only to free members at a limit",
   );
+  const allowance = JSON.parse(read("src/lib/journal-allowance-copy.json"));
+  assert.match(read("src/components/ProPaywall.tsx"), /reason === "journal_entry_limit" \? allowanceCopy\[profile.language\].entryUpgrade/);
+  assert.match(read("src/components/ProPaywall.tsx"), /reason === "journal_followup_limit" \? allowanceCopy\[profile.language\].replyUpgrade/);
+  for (const language of ["en", "pt", "es", "ru"]) {
+    assert.ok(allowance[language].entryUpgrade?.length > 60);
+    assert.ok(allowance[language].replyUpgrade?.length > 60);
+  }
   const copy = JSON.parse(read("src/lib/membership-copy.json"));
   for (const language of ["en", "pt", "es", "ru"])
     assert.ok(copy[language].backTomorrow?.trim());
@@ -207,6 +214,13 @@ test("membership is discoverable and account deletion never requires cancellatio
   assert.match(profile, /deletionNotice/);
   assert.match(profile, /apps.apple.com\/account\/subscriptions/);
   assert.match(profile, /functions.invoke\(\s*"account-delete"/);
+  const allowance = JSON.parse(read("src/lib/journal-allowance-copy.json"));
+  assert.match(read("src/components/ProPaywall.tsx"), /reason === "journal_entry_limit" \? allowanceCopy\[profile.language\].entryUpgrade/);
+  assert.match(read("src/components/ProPaywall.tsx"), /reason === "journal_followup_limit" \? allowanceCopy\[profile.language\].replyUpgrade/);
+  for (const language of ["en", "pt", "es", "ru"]) {
+    assert.ok(allowance[language].entryUpgrade?.length > 60);
+    assert.ok(allowance[language].replyUpgrade?.length > 60);
+  }
   const copy = JSON.parse(read("src/lib/membership-copy.json"));
   for (const language of ["en", "pt", "es", "ru"])
     for (const key of [

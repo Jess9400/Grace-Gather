@@ -45,7 +45,7 @@ function shownVerse(edition, reference) {
 }
 
 test('every verse the journal can offer has an explanation, and nothing else is keyed', () => {
-  assert.equal(themeVerses.length, 65);
+  assert.equal(themeVerses.length, 77);
   assert.deepEqual(Object.keys(studies).sort(), [...themeVerses].sort());
 });
 
@@ -120,8 +120,13 @@ test('the accessor returns the reader’s language and nothing for unknown refer
 test('the verse each edition shows for a theme leads back to that theme’s explanation', () => {
   for (const edition of catalog.editions) for (const reference of themeVerses) {
     const verse = shownVerse(edition, reference);
-    // Every edition shows every theme and path verse (Brenton's Lamentations
-    // 3:22-23 are its 3:21a-21b).
+    // Full-reader editions carry the expanded pool. Passage-only Catholic
+    // editions retain their verified scan texts; selection filters unavailable
+    // additions before rotating (covered by the end-to-end selection test).
+    if (!verse && ['figueiredo', 'torresamat'].includes(edition.id)) {
+      assert.ok(new Set(['EPH.2.19', 'GAL.6.2', 'GAL.6.10', '1PE.4.10', 'ROM.12.15', 'ROM.12.18', 'EPH.4.26', 'EPH.4.29', 'HEB.4.16', 'HEB.13.5', 'ROM.8.1', 'COL.3.15']).has(reference), `${edition.id} lost an existing passage: ${reference}`);
+      continue;
+    }
     assert.ok(verse, `${edition.id} ${reference}`);
     assert.equal(references.journalStudyReference(verse.id, reference), reference, `${edition.id} ${reference}`);
     // What the verse screen does: an existing English study first, otherwise the journal one.
