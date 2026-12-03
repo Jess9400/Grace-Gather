@@ -90,3 +90,11 @@ test('every journal theme has its verse in each Catholic passage edition, from t
   assert.match(text('torresamat'), /oracion/);
   assert.match(text('torresamat'), /Christo/);
 });
+
+test('the Study tab names a stand-in Bible once, until the reader closes the note', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const pro = await readFile(new URL('../src/app/pro.tsx', import.meta.url), 'utf8');
+  assert.match(pro, /standInNote\(edition, profile\.tradition\)/);
+  assert.match(pro, /stand-in-seen:\$\{profile\.edition\}:\$\{profile\.tradition\}/);
+  assert.match(pro, /storage\.setItem\(standInKey, "1"\)/);
+});
