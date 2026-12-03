@@ -47,3 +47,15 @@ test("in a devotional the note is its own page under the reading card", () => {
     /\{step === 1 && selected && verse && \(\s*<VerseNotes/,
   );
 });
+
+test("while typing on a phone the note field holds one height, so Save stays above the keyboard", () => {
+  const notes = read("components/VerseNotes.tsx");
+  assert.match(notes, /onFocus=\{\(\) => \{\s*setTyping\(true\);/);
+  assert.match(notes, /onBlur=\{\(\) => setTyping\(false\)\}/);
+  assert.match(notes, /typing && !!typingHeight && \{ height: typingHeight \}/);
+  // Sized from the screen, between 120 and 200, and not on a wide web page.
+  assert.match(
+    notes,
+    /Platform\.OS !== "web" \|\| windowWidth < 700\s*\? Math\.round\(Math\.min\(200, Math\.max\(120, windowHeight \* 0\.2\)\)\)\s*: undefined/,
+  );
+});
