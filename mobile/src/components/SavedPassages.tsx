@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { letter, serif } from "./quiet-ui";
+import { LetterSurface, colors, letter, serif } from "./quiet-ui";
 import {
   studyMarks,
   type StudyMark,
@@ -93,56 +93,58 @@ export default function SavedPassages({
   return (
     <View style={s.list}>
       {rows.map((row) => (
-        <View key={row.id} style={s.row}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={row.reference}
-            onPress={() => onOpenVerse(row.verse)}
-            style={s.open}
-          >
-            <View style={s.meta}>
-              <Text style={s.reference}>{row.reference}</Text>
-              <Text style={s.date}>
-                {noteTimestamp(row.created_at, language)}
-              </Text>
-            </View>
-            <Text
-              numberOfLines={5}
-              style={[s.text, kind === "highlight" && s.highlight]}
+        <LetterSurface key={row.id}>
+          <View style={s.row}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={row.reference}
+              onPress={() => onOpenVerse(row.verse)}
+              style={s.open}
             >
-              {row.body}
-            </Text>
-            {!!row.edition && <Text style={s.edition}>{row.edition}</Text>}
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${kind === "saved" ? c.unsave : c.unhighlight}: ${row.reference}`}
-            disabled={busy}
-            onPress={() => void remove(row)}
-            style={s.icon}
-          >
-            <Ionicons
-              name={kind === "saved" ? "bookmark" : "color-fill-outline"}
-              size={20}
-              color={letter.gold}
-            />
-          </Pressable>
-        </View>
+              <View style={s.meta}>
+                <Text style={s.reference}>{row.reference}</Text>
+                <Text style={s.date}>
+                  {noteTimestamp(row.created_at, language)}
+                </Text>
+              </View>
+              <Text
+                numberOfLines={5}
+                style={[s.text, kind === "highlight" && s.highlight]}
+              >
+                {row.body}
+              </Text>
+              {!!row.edition && <Text style={s.edition}>{row.edition}</Text>}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${kind === "saved" ? c.unsave : c.unhighlight}: ${row.reference}`}
+              disabled={busy}
+              onPress={() => void remove(row)}
+              style={s.icon}
+            >
+              <Ionicons
+                name={kind === "saved" ? "bookmark" : "color-fill-outline"}
+                size={20}
+                color={letter.gold}
+              />
+            </Pressable>
+          </View>
+        </LetterSurface>
       ))}
-      {busy && <ActivityIndicator color={letter.gold} />}
+      {busy && <ActivityIndicator color={colors.goldInk} />}
       {error && (
         <Pressable
           accessibilityRole="button"
           onPress={() => void load(offset)}
           style={s.retry}
         >
-          <Text style={s.edition}>
+          <Text style={s.outside}>
             {c.loadError} · {w.tryAgain}
           </Text>
         </Pressable>
       )}
       {!busy && !error && !rows.length && (
-        <Text style={s.edition}>
+        <Text style={s.outside}>
           {kind === "saved" ? c.emptySaved : c.emptyHighlights}
         </Text>
       )}
@@ -158,7 +160,7 @@ export default function SavedPassages({
               {n.previous}
             </Text>
           </Pressable>
-          <Text style={s.edition}>
+          <Text style={s.outside}>
             {n.page} {Math.floor(offset / 10) + 1}
           </Text>
           <Pressable
@@ -179,9 +181,9 @@ export default function SavedPassages({
 const s = StyleSheet.create({
   list: { gap: 16 },
   row: {
-    borderBottomWidth: 1,
-    borderColor: letter.line,
-    paddingVertical: 12,
+    backgroundColor: letter.paper,
+    borderRadius: 18,
+    padding: 18,
     gap: 4,
   },
   open: { gap: 10 },
@@ -197,6 +199,7 @@ const s = StyleSheet.create({
   text: { color: letter.ink, fontFamily: serif, fontSize: 18, lineHeight: 28 },
   highlight: { backgroundColor: "#D8B66B55" },
   edition: { color: letter.muted, fontSize: 12, lineHeight: 19 },
+  outside: { color: colors.muted, fontSize: 13, lineHeight: 20 },
   icon: {
     alignSelf: "flex-end",
     width: 44,
@@ -212,6 +215,6 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   retry: { minHeight: 44, justifyContent: "center" },
-  link: { color: letter.gold, fontSize: 14, fontWeight: "600" },
+  link: { color: colors.goldInk, fontSize: 14, fontWeight: "600" },
   disabled: { opacity: 0.4 },
 });
