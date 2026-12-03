@@ -1,5 +1,5 @@
 {
-  "note": "Editorial explanations for the journal theme verses, keyed by the Hebrew-based reference in journal-map.json. Each note is drawn from the public-domain sources listed with it and written in plain words in each language, without quoting the sources or any edition.",
+  "note": "Editorial explanations keyed by the Hebrew-based reference. Sourced commentary names its sources; other notes are original short editorial explanations of the passage, not Scripture quotations or church-endorsed theological reviews. Each explanation is provided in the four interface languages.",
   "verses": {
     "PSA.34.18": {
       "en": {
@@ -18993,6 +18993,414 @@
             "url": "https://www.vatican.va/archive/ENG0015/__PX.HTM"
           }
         ]
+      }
+    },
+    "EPH.2.19": {
+      "en": {
+        "simple": "Belonging in God’s household is not limited by birthplace or distance.",
+        "context": "The letter describes Jews and Gentiles being reconciled through Christ and becoming a community.",
+        "meaning": "The household image gives people who were excluded a place among others.",
+        "theology": "Christian belonging is grounded in Christ and calls for welcome across old divisions.",
+        "today": "A move can disrupt familiar friendships. Look for one place where a new connection could grow.",
+        "question": "What would help me feel welcomed without hiding who I am?"
+      },
+      "pt": {
+        "simple": "Pertencer à família de Deus não depende do lugar onde você nasceu ou mora.",
+        "context": "A carta fala da reconciliação entre judeus e gentios em Cristo e da formação de uma comunidade.",
+        "meaning": "A imagem da família oferece um lugar a pessoas antes consideradas de fora.",
+        "theology": "O vínculo cristão nasce de Cristo e convida a acolher quem vive além das antigas divisões.",
+        "today": "Mudar de lugar pode afastar amizades conhecidas. Procure um espaço onde uma nova conexão possa crescer.",
+        "question": "O que me ajudaria a sentir acolhimento sem esconder quem sou?"
+      },
+      "es": {
+        "simple": "Pertenecer a la familia de Dios no depende del lugar donde naciste o vives.",
+        "context": "La carta habla de la reconciliación de judíos y gentiles en Cristo y de una comunidad nueva.",
+        "meaning": "La imagen de la familia ofrece un lugar a quienes antes quedaban fuera.",
+        "theology": "La pertenencia cristiana nace de Cristo e invita a acoger más allá de antiguas divisiones.",
+        "today": "Una mudanza puede alejar amistades conocidas. Busca un espacio donde pueda crecer una nueva conexión.",
+        "question": "¿Qué me ayudaría a sentir acogida sin ocultar quién soy?"
+      },
+      "ru": {
+        "simple": "Принадлежность к Божьей семье не зависит от места рождения или проживания.",
+        "context": "Послание говорит о примирении иудеев и язычников во Христе и об общей жизни верующих.",
+        "meaning": "Образ дома даёт место среди других тем, кого прежде считали чужими.",
+        "theology": "Христианское единство основано на Христе и требует гостеприимства вопреки старым разделениям.",
+        "today": "После переезда привычные связи могут ослабнуть. Найдите место, где возможно новое знакомство.",
+        "question": "Что поможет мне почувствовать принятие и оставаться собой?"
+      }
+    },
+    "GAL.6.2": {
+      "en": {
+        "simple": "Care can mean helping someone with something they cannot manage alone.",
+        "context": "Paul connects gentleness toward someone who struggles with mutual care and personal responsibility.",
+        "meaning": "Helping does not erase another person’s agency or require carrying every problem yourself.",
+        "theology": "The passage presents love shaped by Christ as a practice of shared responsibility.",
+        "today": "Offer one practical kindness, or let someone know what kind of help would actually be useful.",
+        "question": "What help could I offer or receive without ignoring healthy boundaries?"
+      },
+      "pt": {
+        "simple": "Cuidar pode ser ajudar alguém com algo que essa pessoa não consegue enfrentar sozinha.",
+        "context": "Paulo aproxima o cuidado mútuo da gentileza com quem enfrenta dificuldades e da responsabilidade pessoal.",
+        "meaning": "Ajudar não tira a autonomia do outro nem exige resolver todos os problemas por conta própria.",
+        "theology": "A passagem apresenta o amor inspirado em Cristo como uma responsabilidade partilhada.",
+        "today": "Ofereça uma ajuda concreta ou diga a alguém qual apoio seria realmente útil para você.",
+        "question": "Que ajuda posso oferecer ou receber respeitando limites saudáveis?"
+      },
+      "es": {
+        "simple": "Cuidar puede ser ayudar con algo que una persona no logra afrontar sola.",
+        "context": "Pablo relaciona el cuidado mutuo con la delicadeza hacia quien tropieza y la responsabilidad personal.",
+        "meaning": "Ayudar no elimina la autonomía ajena ni exige resolver todos los problemas por tu cuenta.",
+        "theology": "El pasaje presenta el amor inspirado en Cristo como una responsabilidad compartida.",
+        "today": "Ofrece una ayuda concreta o explica qué apoyo sería realmente útil para ti.",
+        "question": "¿Qué ayuda puedo ofrecer o recibir respetando límites saludables?"
+      },
+      "ru": {
+        "simple": "Забота может означать помощь в том, с чем человек пока не справляется один.",
+        "context": "Павел связывает взаимную помощь с бережным отношением к оступившемуся и личной ответственностью.",
+        "meaning": "Помощь не отменяет чужую самостоятельность и не требует решать все проблемы самому.",
+        "theology": "Здесь любовь по примеру Христа выражается во взаимной ответственности.",
+        "today": "Предложите конкретную помощь или объясните, какая поддержка действительно нужна вам.",
+        "question": "Какую помощь я могу предложить или принять, сохраняя здоровые границы?"
+      }
+    },
+    "GAL.6.10": {
+      "en": {
+        "simple": "Kindness begins with a real opportunity to help someone in front of you.",
+        "context": "Near the end of the letter, Paul encourages perseverance in doing good rather than losing heart.",
+        "meaning": "Care reaches beyond a closed circle, while the community also looks after its members.",
+        "theology": "A life shaped by faith bears fruit in practical love, without buying God’s favour.",
+        "today": "Choose a helpful act that fits your time and resources. Money is not required.",
+        "question": "What opportunity for kindness is realistic for me today?"
+      },
+      "pt": {
+        "simple": "A bondade começa numa oportunidade concreta de ajudar alguém ao seu alcance.",
+        "context": "No fim da carta, Paulo incentiva a perseverar no bem sem desanimar.",
+        "meaning": "O cuidado vai além do próprio círculo, enquanto a comunidade também apoia seus membros.",
+        "theology": "Uma vida de fé dá frutos no amor concreto; não se trata de comprar o favor de Deus.",
+        "today": "Escolha uma atitude que caiba no seu tempo e nas suas condições. Não é preciso gastar dinheiro.",
+        "question": "Que oportunidade de fazer o bem é possível para mim hoje?"
+      },
+      "es": {
+        "simple": "La bondad comienza con una oportunidad concreta de ayudar a alguien cercano.",
+        "context": "Al final de la carta, Pablo anima a perseverar en el bien sin desanimarse.",
+        "meaning": "El cuidado supera el círculo propio, mientras la comunidad también apoya a sus miembros.",
+        "theology": "Una vida de fe da frutos en el amor concreto; no se trata de comprar el favor de Dios.",
+        "today": "Elige una acción que se ajuste a tu tiempo y posibilidades. No hace falta gastar dinero.",
+        "question": "¿Qué oportunidad de hacer el bien es posible para mí hoy?"
+      },
+      "ru": {
+        "simple": "Доброта начинается с конкретной возможности помочь тому, кто рядом.",
+        "context": "В конце послания Павел призывает не уставать от добрых дел и не терять надежду.",
+        "meaning": "Забота выходит за пределы своего круга, а община поддерживает и своих членов.",
+        "theology": "Жизнь веры приносит плоды деятельной любви, а не покупает Божье расположение.",
+        "today": "Выберите помощь по своим силам и возможностям. Для этого не обязательно нужны деньги.",
+        "question": "Какая возможность проявить доброту доступна мне сегодня?"
+      }
+    },
+    "1PE.4.10": {
+      "en": {
+        "simple": "Something you have received can become a way to care for someone else.",
+        "context": "The letter addresses communities under pressure and connects hospitality, speech and service.",
+        "meaning": "Gifts are entrusted for others’ benefit, rather than as a measure of anyone’s importance.",
+        "theology": "God’s grace takes varied forms; service is stewardship, not a competition for worth.",
+        "today": "Think of a skill, patient attention or practical help you could share freely.",
+        "question": "What could I offer without exhausting myself or seeking recognition?"
+      },
+      "pt": {
+        "simple": "Algo que você recebeu pode se tornar uma forma de cuidar de outra pessoa.",
+        "context": "A carta se dirige a comunidades sob pressão e aproxima hospitalidade, palavras e serviço.",
+        "meaning": "Os dons são confiados para o bem dos outros, não para medir a importância de alguém.",
+        "theology": "A graça de Deus se manifesta de modos diversos; servir é cuidar do que foi recebido, não competir por valor.",
+        "today": "Pense numa habilidade, numa escuta paciente ou numa ajuda prática que possa oferecer livremente.",
+        "question": "O que posso oferecer sem me esgotar nem buscar reconhecimento?"
+      },
+      "es": {
+        "simple": "Algo que has recibido puede convertirse en una forma de cuidar a otra persona.",
+        "context": "La carta se dirige a comunidades bajo presión y relaciona hospitalidad, palabras y servicio.",
+        "meaning": "Los dones se confían para el bien ajeno, no para medir la importancia de nadie.",
+        "theology": "La gracia de Dios se manifiesta de formas diversas; servir es cuidar lo recibido, no competir por valor.",
+        "today": "Piensa en una habilidad, una escucha paciente o una ayuda práctica que puedas ofrecer libremente.",
+        "question": "¿Qué puedo ofrecer sin agotarme ni buscar reconocimiento?"
+      },
+      "ru": {
+        "simple": "То, что вы получили, может стать способом позаботиться о другом человеке.",
+        "context": "Послание обращено к общинам под давлением и связывает гостеприимство, речь и служение.",
+        "meaning": "Дары доверены для пользы других, а не для измерения чьей-либо значимости.",
+        "theology": "Божья благодать проявляется по-разному; служение означает бережно распоряжаться полученным.",
+        "today": "Подумайте об умении, внимательном слушании или практической помощи, которыми можно поделиться.",
+        "question": "Что я могу предложить, не истощая себя и не добиваясь признания?"
+      }
+    },
+    "ROM.12.15": {
+      "en": {
+        "simple": "You do not need to fix someone’s feelings to be present with them.",
+        "context": "Paul describes life in a community whose members have different gifts and learn to love sincerely.",
+        "meaning": "Making room for another person’s happiness or grief counters indifference and envy.",
+        "theology": "Christian love includes solidarity with another person’s lived experience.",
+        "today": "Listen without rushing to give advice, or let someone share a happy moment with you.",
+        "question": "Whose feelings could I make room for without trying to control them?"
+      },
+      "pt": {
+        "simple": "Você não precisa consertar os sentimentos de alguém para estar presente.",
+        "context": "Paulo descreve uma comunidade com dons diferentes, chamada a viver um amor sincero.",
+        "meaning": "Abrir espaço para a alegria ou a tristeza do outro combate a indiferença e a inveja.",
+        "theology": "O amor cristão inclui solidariedade com a experiência concreta de outra pessoa.",
+        "today": "Escute sem correr para dar conselhos ou deixe alguém dividir uma alegria com você.",
+        "question": "Para os sentimentos de quem posso abrir espaço sem tentar controlá-los?"
+      },
+      "es": {
+        "simple": "No necesitas arreglar los sentimientos de alguien para acompañarlo.",
+        "context": "Pablo describe una comunidad con dones distintos, llamada a vivir un amor sincero.",
+        "meaning": "Dar espacio a la alegría o al dolor ajenos combate la indiferencia y la envidia.",
+        "theology": "El amor cristiano incluye solidaridad con la experiencia concreta de otra persona.",
+        "today": "Escucha sin apresurarte a dar consejos o deja que alguien comparta una alegría contigo.",
+        "question": "¿A los sentimientos de quién puedo dar espacio sin intentar controlarlos?"
+      },
+      "ru": {
+        "simple": "Чтобы быть рядом, не обязательно исправлять чужие чувства.",
+        "context": "Павел описывает общину с разными дарами, призванную учиться искренней любви.",
+        "meaning": "Внимание к чужой радости и горю противостоит равнодушию и зависти.",
+        "theology": "Христианская любовь включает солидарность с конкретным опытом другого человека.",
+        "today": "Послушайте без поспешных советов или разделите с кем-то радостное событие.",
+        "question": "Чьим чувствам я могу дать место, не пытаясь ими управлять?"
+      }
+    },
+    "ROM.12.18": {
+      "en": {
+        "simple": "You can seek peace while recognising that another person’s choices are not yours to control.",
+        "context": "Paul’s guidance on community life moves into responses to hostility and refusing revenge.",
+        "meaning": "The qualification matters: reconciliation is not always possible or safe.",
+        "theology": "Peacemaking is an expression of love, not permission for abuse or a demand to remain in danger.",
+        "today": "Choose a calm response if it is safe. Distance and help can be necessary when someone is harmful.",
+        "question": "What part of this situation is mine to handle, and what is beyond my control?"
+      },
+      "pt": {
+        "simple": "Você pode buscar a paz reconhecendo que não controla as escolhas da outra pessoa.",
+        "context": "As orientações de Paulo sobre a comunidade passam à reação diante da hostilidade e à recusa da vingança.",
+        "meaning": "A ressalva importa: a reconciliação nem sempre é possível ou segura.",
+        "theology": "Buscar a paz expressa amor; não autoriza abuso nem exige permanecer em perigo.",
+        "today": "Escolha uma resposta calma se houver segurança. Distância e apoio podem ser necessários diante de agressões.",
+        "question": "Que parte desta situação cabe a mim, e o que está fora do meu controle?"
+      },
+      "es": {
+        "simple": "Puedes buscar la paz reconociendo que no controlas las decisiones ajenas.",
+        "context": "Las orientaciones de Pablo pasan de la vida comunitaria a responder a la hostilidad sin venganza.",
+        "meaning": "La condición importa: la reconciliación no siempre es posible ni segura.",
+        "theology": "Buscar la paz expresa amor; no permite el abuso ni exige permanecer en peligro.",
+        "today": "Elige una respuesta serena si es seguro. La distancia y el apoyo pueden ser necesarios ante el maltrato.",
+        "question": "¿Qué parte de esta situación me corresponde y qué queda fuera de mi control?"
+      },
+      "ru": {
+        "simple": "Можно стремиться к миру и признавать, что чужие решения вам не подвластны.",
+        "context": "От наставлений об общине Павел переходит к ответу на враждебность и отказу от мести.",
+        "meaning": "Оговорка важна: примирение не всегда возможно или безопасно.",
+        "theology": "Миротворчество выражает любовь, а не разрешает насилие и не требует оставаться в опасности.",
+        "today": "Если это безопасно, ответьте спокойно. При насилии могут потребоваться дистанция и помощь.",
+        "question": "Какая часть этой ситуации зависит от меня, а какая вне моего контроля?"
+      }
+    },
+    "EPH.4.26": {
+      "en": {
+        "simple": "Feeling anger is different from choosing to hurt someone with it.",
+        "context": "The letter contrasts old destructive habits with a renewed community life and then addresses anger.",
+        "meaning": "Unresolved anger can grow into harmful behaviour; naming it is a beginning, not a failure.",
+        "theology": "Renewed life involves truthful relationships and responsible choices, rather than denying emotion.",
+        "today": "Pause before sending an angry message. Urgency to reconcile does not override anyone’s safety.",
+        "question": "What could help me acknowledge anger without acting destructively?"
+      },
+      "pt": {
+        "simple": "Sentir raiva é diferente de escolher ferir alguém por causa dela.",
+        "context": "A carta contrasta hábitos destrutivos com uma vida comunitária renovada e depois aborda a raiva.",
+        "meaning": "A raiva não cuidada pode alimentar atitudes prejudiciais; reconhecê-la é um começo, não um fracasso.",
+        "theology": "Uma vida renovada envolve relações verdadeiras e escolhas responsáveis, sem negar as emoções.",
+        "today": "Faça uma pausa antes de enviar uma mensagem com raiva. A pressa de reconciliar não pode ignorar a segurança.",
+        "question": "O que me ajudaria a reconhecer a raiva sem agir de forma destrutiva?"
+      },
+      "es": {
+        "simple": "Sentir ira es distinto de elegir herir a alguien por ella.",
+        "context": "La carta contrasta hábitos destructivos con una vida comunitaria renovada y después aborda la ira.",
+        "meaning": "La ira desatendida puede alimentar conductas dañinas; reconocerla es un comienzo, no un fracaso.",
+        "theology": "Una vida renovada implica relaciones sinceras y decisiones responsables, sin negar las emociones.",
+        "today": "Haz una pausa antes de enviar un mensaje airado. La prisa por reconciliarse no debe ignorar la seguridad.",
+        "question": "¿Qué me ayudaría a reconocer la ira sin actuar de manera destructiva?"
+      },
+      "ru": {
+        "simple": "Чувствовать гнев не то же самое, что решать причинить кому-то вред.",
+        "context": "Послание противопоставляет разрушительным привычкам обновлённую жизнь общины и затем говорит о гневе.",
+        "meaning": "Неосмысленный гнев может вести к вредным поступкам; признать его означает сделать первый шаг.",
+        "theology": "Обновлённая жизнь требует честных отношений и ответственных решений, а не отрицания эмоций.",
+        "today": "Сделайте паузу перед гневным сообщением. Спешка к примирению не должна отменять безопасность.",
+        "question": "Что поможет мне признать гнев и не действовать разрушительно?"
+      }
+    },
+    "EPH.4.29": {
+      "en": {
+        "simple": "Words can help another person when they respond to what that person actually needs.",
+        "context": "Paul’s instructions about renewed life include honesty, anger, work and the way people speak.",
+        "meaning": "The focus is speech that helps its hearer, rather than speech used to humiliate or dominate.",
+        "theology": "Grace received in Christ should shape how a community treats its members.",
+        "today": "Before replying, ask whether your words clarify, encourage or repair something.",
+        "question": "What does this person need to hear, rather than what do I want to say?"
+      },
+      "pt": {
+        "simple": "As palavras podem ajudar quando levam em conta o que a outra pessoa realmente precisa.",
+        "context": "As orientações de Paulo sobre a vida renovada incluem honestidade, raiva, trabalho e a maneira de falar.",
+        "meaning": "O foco está numa fala que ajuda quem escuta, em vez de humilhar ou dominar.",
+        "theology": "A graça recebida em Cristo deve orientar a forma como a comunidade trata seus membros.",
+        "today": "Antes de responder, pergunte se suas palavras esclarecem, encorajam ou ajudam a reparar algo.",
+        "question": "Do que essa pessoa precisa, além daquilo que eu tenho vontade de dizer?"
+      },
+      "es": {
+        "simple": "Las palabras pueden ayudar cuando tienen en cuenta lo que la otra persona realmente necesita.",
+        "context": "Las orientaciones de Pablo incluyen honestidad, ira, trabajo y la manera de hablar.",
+        "meaning": "El centro es una forma de hablar que ayuda a quien escucha, en vez de humillar o dominar.",
+        "theology": "La gracia recibida en Cristo debe orientar cómo se trata a los miembros de la comunidad.",
+        "today": "Antes de responder, pregunta si tus palabras aclaran, animan o ayudan a reparar algo.",
+        "question": "¿Qué necesita esta persona, además de lo que yo tengo ganas de decir?"
+      },
+      "ru": {
+        "simple": "Слова помогают, когда учитывают настоящую потребность другого человека.",
+        "context": "Наставления Павла касаются честности, гнева, труда и того, как люди разговаривают.",
+        "meaning": "Речь должна помогать слушателю, а не унижать его и не служить средством господства.",
+        "theology": "Принятая во Христе благодать должна определять отношения внутри общины.",
+        "today": "Перед ответом подумайте, помогут ли ваши слова прояснить, поддержать или исправить что-то.",
+        "question": "Что нужно услышать этому человеку, помимо того, что хочется сказать мне?"
+      }
+    },
+    "HEB.4.16": {
+      "en": {
+        "simple": "Need and weakness do not prevent you from bringing an honest prayer to God.",
+        "context": "Hebrews describes Jesus as a high priest who understands human weakness and opens access to God.",
+        "meaning": "Confidence in approaching God rests on mercy, not on having everything under control.",
+        "theology": "The passage connects Christ’s priesthood with grace and help for people in need.",
+        "today": "Name the help you need plainly. Prayer can sit alongside support from other people.",
+        "question": "What would I bring to God if I did not need to make it sound acceptable first?"
+      },
+      "pt": {
+        "simple": "Precisar de ajuda ou estar fragilizado não impede uma oração sincera a Deus.",
+        "context": "Hebreus apresenta Jesus como sumo sacerdote que compreende a fragilidade humana e abre o acesso a Deus.",
+        "meaning": "A confiança para se aproximar nasce da misericórdia, não de ter tudo sob controle.",
+        "theology": "A passagem liga o sacerdócio de Cristo à graça e ao auxílio de quem precisa.",
+        "today": "Diga com clareza de que ajuda você precisa. A oração pode caminhar junto com o apoio de outras pessoas.",
+        "question": "O que eu diria a Deus se não precisasse antes encontrar as palavras certas?"
+      },
+      "es": {
+        "simple": "Necesitar ayuda o sentir debilidad no impide una oración sincera a Dios.",
+        "context": "Hebreos presenta a Jesús como sumo sacerdote que comprende la fragilidad humana y abre el acceso a Dios.",
+        "meaning": "La confianza para acercarse nace de la misericordia, no de tener todo bajo control.",
+        "theology": "El pasaje vincula el sacerdocio de Cristo con la gracia y la ayuda a quien la necesita.",
+        "today": "Expresa con claridad qué ayuda necesitas. La oración puede acompañar el apoyo de otras personas.",
+        "question": "¿Qué diría a Dios si no tuviera que encontrar primero las palabras adecuadas?"
+      },
+      "ru": {
+        "simple": "Нужда и слабость не мешают обратиться к Богу с честной молитвой.",
+        "context": "Послание к Евреям описывает Иисуса как первосвященника, понимающего человеческую слабость.",
+        "meaning": "Уверенность при обращении к Богу основана на милости, а не на умении всё контролировать.",
+        "theology": "Здесь священство Христа связано с благодатью и помощью нуждающимся.",
+        "today": "Прямо назовите, какая помощь вам нужна. Молитва может сопровождаться поддержкой других людей.",
+        "question": "Что я скажу Богу, если мне не нужно сначала подбирать правильные слова?"
+      }
+    },
+    "HEB.13.5": {
+      "en": {
+        "simple": "Your security and worth need not rest entirely on money or possessions.",
+        "context": "Among practical instructions, Hebrews addresses attachment to wealth and confidence in God’s presence.",
+        "meaning": "The call concerns the hold money can have on us; it does not blame someone for poverty or real needs.",
+        "theology": "Trust in God’s faithfulness challenges greed without making material insecurity imaginary.",
+        "today": "Separate an urgent practical need from pressure to have more. It is reasonable to ask for help.",
+        "question": "What do I truly need today, and where could I seek practical support?"
+      },
+      "pt": {
+        "simple": "Sua segurança e seu valor não precisam depender apenas de dinheiro ou de bens.",
+        "context": "Entre orientações práticas, Hebreus aborda o apego à riqueza e a confiança na presença de Deus.",
+        "meaning": "O convite trata do domínio do dinheiro; não culpa ninguém pela pobreza nem nega necessidades reais.",
+        "theology": "Confiar na fidelidade de Deus questiona a ganância sem fingir que a insegurança material não existe.",
+        "today": "Separe uma necessidade urgente da pressão de ter mais. Pedir ajuda é legítimo.",
+        "question": "Do que realmente preciso hoje, e onde posso buscar apoio concreto?"
+      },
+      "es": {
+        "simple": "Tu seguridad y tu valor no tienen que depender solo del dinero o de las posesiones.",
+        "context": "Entre orientaciones prácticas, Hebreos aborda el apego a la riqueza y la confianza en la presencia de Dios.",
+        "meaning": "La invitación trata del poder del dinero; no culpa a nadie por la pobreza ni niega necesidades reales.",
+        "theology": "Confiar en la fidelidad de Dios cuestiona la codicia sin fingir que no existe la inseguridad material.",
+        "today": "Distingue una necesidad urgente de la presión por tener más. Pedir ayuda es legítimo.",
+        "question": "¿Qué necesito realmente hoy y dónde puedo buscar apoyo concreto?"
+      },
+      "ru": {
+        "simple": "Ваша безопасность и ценность не обязаны целиком зависеть от денег и имущества.",
+        "context": "Среди практических наставлений послание говорит о привязанности к богатству и доверии Божьему присутствию.",
+        "meaning": "Речь о власти денег над человеком; здесь нет обвинения бедных или отрицания реальных нужд.",
+        "theology": "Доверие Божьей верности противостоит жадности, не объявляя материальную тревогу вымышленной.",
+        "today": "Отделите срочную нужду от давления иметь больше. Просить помощи вполне разумно.",
+        "question": "Что мне действительно нужно сегодня и где можно получить практическую помощь?"
+      }
+    },
+    "ROM.8.1": {
+      "en": {
+        "simple": "Failure does not need to become a verdict on your whole identity.",
+        "context": "After describing a struggle with sin, Paul turns to life in Christ and the work of the Spirit.",
+        "meaning": "Freedom from condemnation belongs with a changed life, not with denying responsibility.",
+        "theology": "Paul grounds hope in Christ rather than in a person’s flawless performance.",
+        "today": "Admit what needs repair without calling yourself worthless. Support can help with a repeated habit.",
+        "question": "How can I take responsibility without reducing myself to my worst action?"
+      },
+      "pt": {
+        "simple": "Um erro não precisa se tornar uma sentença sobre quem você é.",
+        "context": "Depois de descrever a luta com o pecado, Paulo se volta para a vida em Cristo e a ação do Espírito.",
+        "meaning": "A liberdade da condenação acompanha uma vida transformada; não significa negar a responsabilidade.",
+        "theology": "Paulo fundamenta a esperança em Cristo, não num desempenho humano sem falhas.",
+        "today": "Reconheça o que precisa de reparação sem se tratar como alguém sem valor. Apoio pode ajudar com um hábito recorrente.",
+        "question": "Como posso assumir responsabilidade sem me reduzir ao meu pior ato?"
+      },
+      "es": {
+        "simple": "Un error no tiene que convertirse en una sentencia sobre quién eres.",
+        "context": "Después de describir la lucha con el pecado, Pablo se vuelve hacia la vida en Cristo y la acción del Espíritu.",
+        "meaning": "La libertad de la condena acompaña una vida transformada; no significa negar la responsabilidad.",
+        "theology": "Pablo fundamenta la esperanza en Cristo, no en un desempeño humano sin fallos.",
+        "today": "Reconoce lo que necesita reparación sin tratarte como alguien sin valor. El apoyo puede ayudar con un hábito repetido.",
+        "question": "¿Cómo puedo asumir responsabilidad sin reducirme a mi peor acto?"
+      },
+      "ru": {
+        "simple": "Ошибка не должна становиться приговором всей вашей личности.",
+        "context": "После описания борьбы с грехом Павел обращается к жизни во Христе и действию Духа.",
+        "meaning": "Освобождение от осуждения связано с изменением жизни, а не с отрицанием ответственности.",
+        "theology": "Павел основывает надежду на Христе, а не на безупречном поведении человека.",
+        "today": "Признайте то, что требует исправления, не объявляя себя ничтожным. Поддержка помогает менять повторяющиеся привычки.",
+        "question": "Как принять ответственность и не сводить себя к своему худшему поступку?"
+      }
+    },
+    "COL.3.15": {
+      "en": {
+        "simple": "Peace and gratitude belong within relationships as well as within a person’s thoughts.",
+        "context": "The letter speaks of compassion, patience and forgiveness before describing a community shaped by peace.",
+        "meaning": "Peace is a guide for shared life, rather than a demand to suppress every difficult feeling.",
+        "theology": "Belonging to Christ joins personal renewal with the life of a community.",
+        "today": "Notice one relationship where patient attention or a word of thanks could make space for peace.",
+        "question": "Where could gratitude and patience change the way I respond today?"
+      },
+      "pt": {
+        "simple": "A paz e a gratidão fazem parte das relações, não apenas dos pensamentos de cada pessoa.",
+        "context": "A carta fala de compaixão, paciência e perdão antes de descrever uma comunidade guiada pela paz.",
+        "meaning": "A paz orienta a vida em comum; não exige esconder todos os sentimentos difíceis.",
+        "theology": "Pertencer a Cristo liga a renovação pessoal à vida da comunidade.",
+        "today": "Observe uma relação em que a atenção paciente ou uma palavra de gratidão possa abrir espaço para a paz.",
+        "question": "Onde a gratidão e a paciência podem mudar minha resposta hoje?"
+      },
+      "es": {
+        "simple": "La paz y la gratitud forman parte de las relaciones, no solo de los pensamientos personales.",
+        "context": "La carta habla de compasión, paciencia y perdón antes de describir una comunidad guiada por la paz.",
+        "meaning": "La paz orienta la vida compartida; no exige ocultar todos los sentimientos difíciles.",
+        "theology": "Pertenecer a Cristo une la renovación personal con la vida de la comunidad.",
+        "today": "Observa una relación donde la atención paciente o una palabra de gratitud pueda abrir espacio para la paz.",
+        "question": "¿Dónde podrían la gratitud y la paciencia cambiar mi respuesta hoy?"
+      },
+      "ru": {
+        "simple": "Мир и благодарность относятся к отношениям между людьми, а не только к личным мыслям.",
+        "context": "Послание говорит о сострадании, терпении и прощении, прежде чем описать общину, живущую в мире.",
+        "meaning": "Мир направляет совместную жизнь, а не требует скрывать каждое трудное чувство.",
+        "theology": "Принадлежность Христу связывает личное обновление с жизнью общины.",
+        "today": "Заметьте отношения, где терпеливое внимание или благодарность могли бы дать место миру.",
+        "question": "Где благодарность и терпение могут изменить мой сегодняшний ответ?"
       }
     }
   }

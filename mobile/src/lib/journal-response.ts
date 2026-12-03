@@ -15,7 +15,10 @@ import { journalAction, journalTheme } from "./journal-guidance";
 import { journalVerseFor } from "./journal-verse-path";
 import { journalActionCopy } from "./journal-copy";
 import { journalScripture } from "./journal-verse-reference";
-import { availableJournalAction, needsActivityCheck } from "./journal-gathering";
+import {
+  availableJournalAction,
+  needsActivityCheck,
+} from "./journal-gathering";
 import { refreshPortuguesePrayerCopy } from "./journal-prayer-copy";
 import { safeReflection } from "./llm-contract";
 
@@ -25,17 +28,51 @@ export async function resolveJournalResponse(
   journal: Entry[] = [],
 ): Promise<JournalResponse> {
   if (entry.response) {
-    if (!needsActivityCheck(entry.response.actionId)) return refreshPortuguesePrayerCopy(entry.response, entry.prefs.language);
+    if (!needsActivityCheck(entry.response.actionId))
+      return refreshPortuguesePrayerCopy(entry.response, entry.prefs.language);
     const theme = journalTheme(entry);
-    const safeAction = await availableJournalAction(entry.response.actionId, theme.id, entry.prefs.language, entry.text);
+    const safeAction = await availableJournalAction(
+      entry.response.actionId,
+      theme.id,
+      entry.prefs.language,
+      entry.text,
+    );
     if (safeAction === entry.response.actionId) return entry.response;
-    const copy = journalActionCopy(entry.prefs.language, theme.id, safeAction ?? "A08");
-    return { ...entry.response, actionId: safeAction ?? "A08", actionTitle: copy.title, invitation: copy.invitation, actionPrompt: copy.prompt };
+    const copy = journalActionCopy(
+      entry.prefs.language,
+      theme.id,
+      safeAction ?? "A08",
+    );
+    return {
+      ...entry.response,
+      actionId: safeAction ?? "A08",
+      actionTitle: copy.title,
+      invitation: copy.invitation,
+      actionPrompt: copy.prompt,
+    };
   }
   const theme = journalTheme(entry),
     collection = collectionFor(entry.prefs);
-  // A path step this edition does not carry falls back to the theme's verse.
-  const step = journalVerseFor(entry, journal, theme, (e) => journalTheme(e).id);
+  // Filter before selecting: a smaller passage edition rotates through its
+  // available thematic verses instead of repeatedly falling back to one.
+  if (collection && !entry.safety) {
+    try {
+      await ensureCollection(collection);
+    } catch {
+      /* Bundled passage fallback below. */
+    }
+  }
+  const step = journalVerseFor(
+    entry,
+    journal,
+    theme,
+    (e) => journalTheme(e).id,
+    (reference) =>
+      !!(
+        (collection && journalScripture(collection, reference)) ||
+        themeVerse(entry.prefs, reference)
+      ),
+  );
   const references = [...new Set([step, theme.verse])];
   let verse: ReadingVerse | null = null,
     reference: string | undefined;
@@ -59,7 +96,13 @@ export async function resolveJournalResponse(
     if (fallback) verse = getReadingVerse(fallback.id);
   }
   const proposed = journalAction(entry, profile, journal);
-  const actionId = await availableJournalAction(proposed, theme.id, entry.prefs.language, entry.text) ?? "A08";
+  const actionId =
+    (await availableJournalAction(
+      proposed,
+      theme.id,
+      entry.prefs.language,
+      entry.text,
+    )) ?? "A08";
   const lang = entry.prefs.language;
   const action = journalActionCopy(lang, theme.id, actionId);
   return {
@@ -67,7 +110,13 @@ export async function resolveJournalResponse(
     reference,
     actionId,
     actionTitle: action.title,
-    invitation: entry.suggestedAction === actionId && typeof entry.suggestedActionExplanation === "string" && entry.suggestedActionExplanation.trim() && entry.suggestedActionExplanation.length <= 240 ? entry.suggestedActionExplanation : action.invitation,
+    invitation:
+      entry.suggestedAction === actionId &&
+      typeof entry.suggestedActionExplanation === "string" &&
+      entry.suggestedActionExplanation.trim() &&
+      entry.suggestedActionExplanation.length <= 240
+        ? entry.suggestedActionExplanation
+        : action.invitation,
     actionPrompt: action.prompt,
     ...(safeReflection(entry.suggestedReflection)
       ? { reflection: safeReflection(entry.suggestedReflection) }

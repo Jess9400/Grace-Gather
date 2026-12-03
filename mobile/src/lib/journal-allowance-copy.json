@@ -25,7 +25,9 @@
     "entryFew": "guided entries left",
     "replyFew": "follow-up replies left",
     "savedEntry": "Open a saved entry",
-    "replyCountdown": "Journal follow-up replies reset in {time} (hours:minutes), on {date}. Your messages are saved."
+    "replyCountdown": "Journal follow-up replies reset in {time} (hours:minutes), on {date}. Your messages are saved.",
+    "entryUpgrade": "Wait for your guided journal entries to reset, or upgrade to Pro. Other free features remain available.",
+    "replyUpgrade": "Wait for your journal follow-up replies to reset, or upgrade to Pro. Other free features remain available."
   },
   "pt": {
     "eyebrow": "SEU DIÁRIO HOJE",
@@ -53,7 +55,9 @@
     "entryFew": "registros com orientação restantes",
     "replyFew": "respostas de acompanhamento restantes",
     "savedEntry": "Abrir um registro salvo",
-    "replyCountdown": "Respostas no diário disponíveis novamente em {time} (horas:minutos), em {date}. Suas mensagens estão salvas."
+    "replyCountdown": "Respostas no diário disponíveis novamente em {time} (horas:minutos), em {date}. Suas mensagens estão salvas.",
+    "entryUpgrade": "Espere suas entradas com orientação no diário ficarem disponíveis de novo ou assine o Pro. Os outros recursos gratuitos continuam disponíveis.",
+    "replyUpgrade": "Espere as respostas do diário ficarem disponíveis de novo ou assine o Pro. Os outros recursos gratuitos continuam disponíveis."
   },
   "es": {
     "eyebrow": "TU DIARIO HOY",
@@ -81,7 +85,9 @@
     "entryFew": "entradas con orientación disponibles",
     "replyFew": "respuestas de seguimiento disponibles",
     "savedEntry": "Abrir una entrada guardada",
-    "replyCountdown": "Las respuestas del diario se renuevan en {time} (horas:minutos), el {date}. Tus mensajes están guardados."
+    "replyCountdown": "Las respuestas del diario se renuevan en {time} (horas:minutos), el {date}. Tus mensajes están guardados.",
+    "entryUpgrade": "Espera a que se renueven tus entradas con orientación del diario o pásate a Pro. Las demás funciones gratuitas siguen disponibles.",
+    "replyUpgrade": "Espera a que se renueven las respuestas de tu diario o pásate a Pro. Las demás funciones gratuitas siguen disponibles."
   },
   "ru": {
     "eyebrow": "ВАШ ДНЕВНИК СЕГОДНЯ",
@@ -109,6 +115,8 @@
     "entryFew": "записи с откликом остались",
     "replyFew": "дополнительных ответа осталось",
     "savedEntry": "Открыть сохранённую запись",
-    "replyCountdown": "Ответы в дневнике снова доступны через {time} (часы:минуты), {date}. Ваши сообщения сохранены."
+    "replyCountdown": "Ответы в дневнике снова доступны через {time} (часы:минуты), {date}. Ваши сообщения сохранены.",
+    "entryUpgrade": "Дождитесь обновления лимита записей дневника с откликом или выберите Pro. Другие бесплатные функции остаются доступны.",
+    "replyUpgrade": "Дождитесь обновления лимита дополнительных ответов в дневнике или выберите Pro. Другие бесплатные функции остаются доступны."
   }
 }
