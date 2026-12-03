@@ -8,7 +8,8 @@
     "overview": "Chapter overview",
     "passages": "Across the chapter",
     "noReferences": "Chapter-wide references are not available in this language yet. You can explore the historical setting or ask about this chapter.",
-    "editionAlignment": "Chapter numbering has not been verified against these study sources for this edition.",
+    "emptyChapter": "Study notes for this chapter are not ready in your Bible edition yet. Choose {verse} to study one verse at a time, or ask a question about the chapter.",
+    "askChapter": "Ask about this chapter",
     "traditions": "These references reflect their authors’ interpretations. Christian traditions may differ.",
     "review": "The source does not specify a professional review of this translation.",
     "retry": "Try again",
@@ -16,7 +17,7 @@
     "more": "Show more",
     "wholeScope": "Whole chapter · {reference}",
     "selectedWord": "Explore this verse",
-    "noOriginal": "An aligned original text is not available for this chapter in your edition. The dictionary is still available.",
+    "noOriginal": "The original text is not matched to this chapter in your Bible edition yet. You can still look up any word in the dictionary below.",
     "chapterPlaceholder": "What stands out to you across this chapter?"
   },
   "pt": {
@@ -28,7 +29,8 @@
     "overview": "Visão geral do capítulo",
     "passages": "Ao longo do capítulo",
     "noReferences": "Ainda não há referências sobre este capítulo neste idioma. Você pode explorar o contexto histórico ou perguntar sobre o capítulo.",
-    "editionAlignment": "A numeração deste capítulo ainda não foi conferida com estas fontes para a sua edição.",
+    "emptyChapter": "As notas de estudo deste capítulo ainda não estão prontas na sua edição da Bíblia. Escolha {verse} para estudar um versículo por vez ou faça uma pergunta sobre o capítulo.",
+    "askChapter": "Perguntar sobre este capítulo",
     "traditions": "Estas referências refletem as interpretações dos autores. As tradições cristãs podem diferir.",
     "review": "A fonte não informa se esta tradução teve revisão profissional.",
     "retry": "Tentar novamente",
@@ -36,7 +38,7 @@
     "more": "Ver mais",
     "wholeScope": "Capítulo completo · {reference}",
     "selectedWord": "Explorar este versículo",
-    "noOriginal": "Não há texto original alinhado a este capítulo na sua edição. O dicionário continua disponível.",
+    "noOriginal": "O texto original ainda não está associado a este capítulo na sua edição da Bíblia. Você ainda pode procurar qualquer palavra no dicionário abaixo.",
     "chapterPlaceholder": "O que mais chamou sua atenção neste capítulo?"
   },
   "es": {
@@ -48,7 +50,8 @@
     "overview": "Panorama del capítulo",
     "passages": "A lo largo del capítulo",
     "noReferences": "Todavía no hay referencias sobre este capítulo en este idioma. Puedes explorar el contexto histórico o preguntar sobre el capítulo.",
-    "editionAlignment": "La numeración de este capítulo aún no se ha verificado con estas fuentes para tu edición.",
+    "emptyChapter": "Las notas de estudio de este capítulo aún no están listas en tu edición de la Biblia. Elige {verse} para estudiar un versículo a la vez o haz una pregunta sobre el capítulo.",
+    "askChapter": "Preguntar sobre este capítulo",
     "traditions": "Estas referencias reflejan las interpretaciones de sus autores. Las tradiciones cristianas pueden diferir.",
     "review": "La fuente no indica si esta traducción tuvo una revisión profesional.",
     "retry": "Intentar de nuevo",
@@ -56,7 +59,7 @@
     "more": "Ver más",
     "wholeScope": "Capítulo completo · {reference}",
     "selectedWord": "Explorar este versículo",
-    "noOriginal": "No hay texto original alineado con este capítulo en tu edición. El diccionario sigue disponible.",
+    "noOriginal": "El texto original aún no está vinculado a este capítulo en tu edición de la Biblia. Aún puedes buscar cualquier palabra en el diccionario de abajo.",
     "chapterPlaceholder": "¿Qué te ha llamado la atención en este capítulo?"
   },
   "ru": {
@@ -68,7 +71,8 @@
     "overview": "Обзор главы",
     "passages": "По всей главе",
     "noReferences": "Материалов по этой главе на выбранном языке пока нет. Можно изучить исторический контекст или задать вопрос о главе.",
-    "editionAlignment": "Нумерация этой главы в вашем издании ещё не сверена с этими источниками.",
+    "emptyChapter": "Учебные заметки к этой главе в вашем издании Библии пока не готовы. Выберите «{verse}», чтобы изучать по одному стиху, или задайте вопрос о главе.",
+    "askChapter": "Спросить об этой главе",
     "traditions": "Заметки отражают толкования авторов. Христианские традиции могут различаться.",
     "review": "Источник не указывает, была ли профессиональная проверка перевода.",
     "retry": "Повторить",
@@ -76,7 +80,7 @@
     "more": "Показать ещё",
     "wholeScope": "Вся глава · {reference}",
     "selectedWord": "Изучить этот стих",
-    "noOriginal": "Для этой главы в вашем издании нет сверенного оригинального текста. Словарь остаётся доступным.",
+    "noOriginal": "В вашем издании Библии оригинальный текст пока не сопоставлен с этой главой. Любое слово можно найти в словаре ниже.",
     "chapterPlaceholder": "Что особенно запомнилось в этой главе?"
   }
 }

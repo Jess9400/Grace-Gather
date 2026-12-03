@@ -232,7 +232,7 @@ export default function OriginalScripture({
           onClose={() => setAskWord(null)}
         />
       )}
-      {verse && !mapped && <Body small>{c.missing}</Body>}
+      {verse && !mapped && <Body small>{c.unmatched}</Body>}
       <Text style={s.label}>{hebrew ? c.hebrew : c.greek}</Text>
       <Pressable
         accessibilityRole="button"
