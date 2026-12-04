@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useApp } from "../lib/state";
 import { colors, serif } from "./quiet-ui";
-import WeekArt from "./WeekArt";
+import GatherPhotoCard from "./GatherPhotoCard";
 import WeekCandles from "./WeekCandles";
 import {
   weekCommand,
@@ -48,7 +48,7 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
       };
     }, [lang]),
   );
-  if (!lang) return null;
+  if (!lang) return <>{fallback}</>;
   if (!state) return failed ? <>{fallback}</> : null;
   const mine = state.mine && !state.mine.ended ? state.mine : null;
   const topic = weekTopic(mine?.topic ?? weekTopicIds[0], lang);
@@ -85,34 +85,14 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
 
   const count = mine ? mine.count : (state.forming[topic.id]?.count ?? 0);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${weekCopy(lang, "eyebrow")}. ${topic.title}. ${weekFormingLine(lang, count)}`}
+    <GatherPhotoCard
+      tradition={profile.tradition}
+      eyebrow={`${weekCopy(lang, "eyebrow")} · ${weekCopy(lang, "opensMonday")}`}
+      title={topic.title}
+      detail={`${mine ? weekCopy(lang, "youreIn") + " " : ""}${weekFormingLine(lang, count)}`}
+      action={weekCopy(lang, mine ? "open" : count > 0 ? "join" : "joinFirst")}
       onPress={open}
-      style={({ pressed }) => [s.card, pressed && { opacity: 0.85 }]}
-    >
-      {/* The church picture, with its cross above the words. */}
-      <WeekArt tradition={profile.tradition} crossAt={70} style={s.art}>
-        <View style={s.veilTop} />
-        <View style={s.veil}>
-          <Text style={s.eyebrow}>
-            {`${weekCopy(lang, "eyebrow")} · ${weekCopy(lang, "opensMonday")}`.toUpperCase()}
-          </Text>
-          <Text style={s.title}>{topic.title}</Text>
-          <View style={s.row}>
-            <Text style={s.note}>
-              {mine ? weekCopy(lang, "youreIn") + " " : ""}
-              {weekFormingLine(lang, count)}
-            </Text>
-            <View style={s.button}>
-              <Text style={s.buttonText}>
-                {weekCopy(lang, mine ? "open" : count > 0 ? "join" : "joinFirst")}
-              </Text>
-            </View>
-          </View>
-        </View>
-      </WeekArt>
-    </Pressable>
+    />
   );
 }
 const s = StyleSheet.create({
@@ -124,12 +104,7 @@ const s = StyleSheet.create({
     backgroundColor: colors.white,
   },
   mine: { padding: 18, gap: 8, backgroundColor: "#3A2817" },
-  art: { minHeight: 270, justifyContent: "flex-end" },
-  veilTop: { flex: 1 },
-  // Dark enough for the words, light enough that the church shows through.
-  veil: { padding: 18, gap: 8, backgroundColor: "#1B1612B8" },
   eyebrow: { color: colors.goldInk, fontSize: 11.5, letterSpacing: 2, fontWeight: "600" },
-  title: { color: "#FFF8E9", fontFamily: serif, fontSize: 28, lineHeight: 33 },
   question: { color: "#FFF8E9", fontFamily: serif, fontSize: 23, lineHeight: 29 },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   fresh: { color: colors.goldInk, fontWeight: "600" },

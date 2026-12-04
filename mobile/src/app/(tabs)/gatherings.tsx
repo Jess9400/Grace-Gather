@@ -3,7 +3,7 @@ import { useClock } from "../../lib/use-clock";
 import SafetyFooter from "../../components/SafetyFooter";
 import { useCallback, useState, useEffect } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Text, View, ScrollView, useWindowDimensions } from "react-native";
+import { Text, View } from "react-native";
 import { colors } from "../../components/quiet-ui";
 import {
   Screen,
@@ -18,17 +18,18 @@ import {
 } from "../../components/community-ui";
 import { FilterStrip, TextAction } from "../../components/CommunityControls";
 import GatheringCalendar from "../../components/GatheringCalendar";
-import { LiveNowBanner, ChatsStrip } from "../../components/GatherHighlights";
+import { ChatsStrip } from "../../components/GatherHighlights";
+import LiveSessionCarousel from "../../components/LiveSessionCarousel";
+import { GatheringCover } from "../../components/GatherPhotoCard";
 import { gatheringTheme } from "../../lib/gathering-theme";
 import { useApp } from "../../lib/state";
 import { communityCopy } from "../../lib/community-copy";
 import { backend } from "../../lib/backend";
 import { gathering, audioCommand, Gathering } from "../../lib/gatherings";
-import { nextSessionPerSeries } from "../../lib/gathering-list";
+import { featuredGatherings, nextSessionPerSeries } from "../../lib/gathering-list";
 import { storyText } from "../../lib/discover";
 import { journalReturnId } from "../../lib/journal-navigation";
 export default function Gatherings() {
-  const { width } = useWindowDimensions();
   const now = useClock();
   const { journalMatch, returnEntry } = useLocalSearchParams<{
     journalMatch?: string;
@@ -39,6 +40,7 @@ export default function Gatherings() {
   const [items, setItems] = useState<Gathering[]>([]),
     [counts, setCounts] = useState<Record<string, number>>({}),
     [tab, setTab] = useState("upcoming"),
+    [format, setFormat] = useState("sessions"),
     [search, setSearch] = useState(""),
     [page, setPage] = useState(0),
     [error, setError] = useState(""),
@@ -112,36 +114,13 @@ export default function Gatherings() {
   const sorted = nextSessionPerSeries(visible);
   const pages = Math.max(1, Math.ceil(sorted.length / 6));
   const activePage = Math.min(page, pages - 1);
-  // Only real, published sessions within their scheduled time appear here.
-  const liveNow = items
-    .filter(
-      (g) =>
-        g.status === "published" &&
-        Date.parse(g.starts_at) <= now &&
-        Date.parse(g.ends_at) > now,
-    )
-    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const sessions = featuredGatherings(items, now);
   const openGathering = (id: string) =>
     router.push({ pathname: "/gathering/[id]", params: { id } });
-  const liveBanner = (live: Gathering) => (
-    <LiveNowBanner
-      eyebrow={c("liveNow")}
-      title={storyText(live.title, profile.language)}
-      detail={
-        (counts[live.id] > 0
-          ? counts[live.id] + " " + c("listening")
-          : c("readyToJoin")) + " · " + c("hostedBy") + " " + live.host_name
-      }
-      action={c("joinNow")}
-      onPress={() => openGathering(live.id)}
-    />
-  );
   return (
     <Screen place="gather" back={!!journalReturnId(returnEntry, entries)} home>
       <Heading>{c("gatherings")}</Heading>
       <Body>{c("gatherIntro")}</Body>
-      {/* This week's small group: an invitation, or your group once you are in. */}
-      <WeekCard />
       {journalMatch === "none" && (
         <Body>
           {
@@ -154,16 +133,28 @@ export default function Gatherings() {
           }
         </Body>
       )}
-      {liveNow.length === 1 && liveBanner(liveNow[0])}
-      {liveNow.length > 1 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ gap: 12 }}>
-          {liveNow.map((live) => (
-            <View key={live.id} style={{ width: Math.max(220, Math.min(width - 88, 440)) }}>
-              {liveBanner(live)}
-            </View>
-          ))}
-        </ScrollView>
-      )}
+      <FilterStrip
+        value={format}
+        options={[
+          { value: "sessions", label: c("liveSessions") },
+          { value: "groups", label: c("chatGroups") },
+        ]}
+        onChange={setFormat}
+      />
+      {format === "groups" ? (
+        <WeekCard fallback={<Body small>{c("noChatGroups")}</Body>} />
+      ) : sessions.length > 0 ? (
+        <LiveSessionCarousel
+          sessions={sessions}
+          counts={counts}
+          now={now}
+          tradition={profile.tradition}
+          language={profile.language}
+          onOpen={openGathering}
+        />
+      ) : !loading && !error ? (
+        <Body small>{c("noUpcoming")}</Body>
+      ) : null}
       {!!reservationNotice && <Notice text={reservationNotice} />}
       <ChatsStrip
         title={c("chats")}
@@ -255,6 +246,7 @@ export default function Gatherings() {
         const going = !!g.reserved && !started;
         return (
           <Card key={g.id}>
+            <GatheringCover title={storyText(g.title, "en")} />
             <View
               style={{
                 flexDirection: "row",

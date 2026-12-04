@@ -65,7 +65,9 @@ test("the card says how close a group is to opening", () => {
 });
 
 test("the group sits on the Gather tab, is for adults, and keeps people safe", () => {
-  assert.match(read("src/app/(tabs)/gatherings.tsx"), /<Body>\{c\("gatherIntro"\)\}<\/Body>\s*\{\/\*[^*]*\*\/\}\s*<WeekCard \/>/);
+  const gatherings = read("src/app/(tabs)/gatherings.tsx");
+  assert.match(gatherings, /value: "groups", label: c\("chatGroups"\)/);
+  assert.match(gatherings, /format === "groups" \? \(\s*<WeekCard\b[\s\S]*?<GatheringCalendar\b/);
   assert.match(read("src/app/_layout.tsx"), /"week",\s*"week-people",/);
   const screen = read("src/app/week.tsx");
   assert.match(screen, /const ready = isAdult && \(!needsName \|\| name\.trim\(\)\.length >= 2\);/);
