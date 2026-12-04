@@ -1,3 +1,4 @@
+import type { Language } from "../lib/content";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -21,14 +22,22 @@ const TREE = require("../../assets/season/christmas-tree.png");
 // readers wait for 7 January.
 const CHRISTMAS_READING = advent.days[advent.days.length - 1].date;
 
-function Tree() {
+function Tree({ slim = false }: { slim?: boolean }) {
   return (
     <Image
       source={TREE}
-      style={{ width: 64, height: 48 }}
+      style={slim ? { width: 44, height: 33 } : { width: 64, height: 48 }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     />
+  );
+}
+
+/** Whether Home has a season line today (a reading, or a Christmas-season greeting). */
+export function seasonLineShown(profile: Parameters<typeof adventFraming>[0] & { language: Language }, now = new Date()) {
+  return (
+    !!adventToday(profile.language, now) ||
+    !!christmasMoment(adventFraming(profile) === "orthodox", now)
   );
 }
 
@@ -40,12 +49,27 @@ function Tree() {
 //   the Magi on 6 January, and for Orthodox readers a countdown to 7 January
 //   and the Christmas greeting.
 // Readings show only once approved and in a language already written.
-export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
+// `slim` is one short row, used when Home also shows a group line beneath it,
+// so the two together take no more room than this line alone.
+export default function AdventCard({ onOpen, slim = false }: { onOpen?: () => void; slim?: boolean }) {
   const { profile } = useApp();
   const lang = profile.language;
   const now = new Date();
   const orthodox = adventFraming(profile) === "orthodox";
   const today = adventToday(lang, now);
+  const words = (eyebrow: string, title: string, short = eyebrow) =>
+    slim ? (
+      <Text style={s.slimText} numberOfLines={1}>
+        <Text style={s.slimEyebrow}>{short.toUpperCase()}  </Text>
+        {title}
+      </Text>
+    ) : (
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text>
+        <Text style={s.title}>{title}</Text>
+      </View>
+    );
+  const frame = slim ? s.slim : s.card;
   if (!today) {
     const moment = christmasMoment(orthodox, now);
     if (!moment) return null;
@@ -79,11 +103,8 @@ export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
         : null;
     const body = (
       <>
-        <Tree />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={s.eyebrow}>{line.eyebrow.toUpperCase()}</Text>
-          <Text style={s.title}>{line.title}</Text>
-        </View>
+        <Tree slim={slim} />
+        {words(line.eyebrow, line.title)}
         {open && <Ionicons name="chevron-forward" size={18} color="#E6CE99" />}
       </>
     );
@@ -95,12 +116,12 @@ export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
           onOpen?.();
           open();
         }}
-        style={({ pressed }) => [s.card, pressed && { opacity: 0.8 }]}
+        style={({ pressed }) => [frame, pressed && { opacity: 0.8 }]}
       >
         {body}
       </Pressable>
     ) : (
-      <View accessible accessibilityLabel={`${line.eyebrow}. ${line.title}.`} style={s.card}>
+      <View accessible accessibilityLabel={`${line.eyebrow}. ${line.title}.`} style={frame}>
         {body}
       </View>
     );
@@ -125,22 +146,22 @@ export default function AdventCard({ onOpen }: { onOpen?: () => void }) {
         onOpen?.();
         router.push("/advent");
       }}
-      style={({ pressed }) => [s.card, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => [frame, pressed && { opacity: 0.8 }]}
     >
       {week > 0 ? (
-        <AdventWreath week={week} rose={adventFraming(profile) === "catholic" && week >= 3} width={64} />
+        <AdventWreath week={week} rose={adventFraming(profile) === "catholic" && week >= 3} width={slim ? 44 : 64} />
       ) : (
-        <Tree />
+        <Tree slim={slim} />
       )}
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={s.eyebrow}>{eyebrow}</Text>
-        <Text style={s.title}>{text.title}</Text>
-      </View>
+      {words(eyebrow, text.title, adventCopy(lang, "day").replace("{n}", String(today.number)))}
       <Ionicons name="chevron-forward" size={18} color="#E6CE99" />
     </Pressable>
   );
 }
 const s = StyleSheet.create({
+  slim: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, paddingHorizontal: 12 },
+  slimText: { flex: 1, color: "#FFF8E9", fontSize: 16, lineHeight: 21, fontFamily: serif },
+  slimEyebrow: { color: "#D9B974", fontSize: 11, letterSpacing: 1.2, fontWeight: "600", fontFamily: "System" },
   card: {
     flexDirection: "row",
     alignItems: "center",

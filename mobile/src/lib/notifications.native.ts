@@ -13,6 +13,7 @@ import {
   REMINDER_PREFIX,
   type ReminderTime,
 } from "./evening-reminder";
+import { WEEK_REMINDER_PREFIX, type WeekReminder } from "./week-reminder";
 function requireRemotePush() {
   if (!canUseRemotePush(Platform.OS, process.env.EXPO_PUBLIC_ANDROID_REMOTE_PUSH_ENABLED))
     throw new Error("Phone alerts are not available in this test build.");
@@ -59,6 +60,44 @@ export async function refreshReminder(language: Language) {
   const { status } = await Notifications.getPermissionsAsync();
   if (status !== "granted") return;
   await scheduleEvenings(language, parseTime(await getItem(TIME_KEY)));
+}
+// Morning notifications for a one-week group (see week-reminder.ts). They are
+// on only after the person asks for them, and are planned again whenever the
+// app learns something new about the group.
+const WEEK_KEY = "week-mornings";
+async function clearWeekMornings() {
+  for (const old of await Notifications.getAllScheduledNotificationsAsync())
+    if (old.identifier.startsWith(WEEK_REMINDER_PREFIX))
+      await Notifications.cancelScheduledNotificationAsync(old.identifier);
+}
+export async function weekMorningsOn() {
+  return (
+    (await getItem(WEEK_KEY)) === "on" &&
+    (await Notifications.getPermissionsAsync()).status === "granted"
+  );
+}
+/** Plans the group's mornings again; does nothing unless they are on. */
+export async function refreshWeekMornings(plan: WeekReminder[]) {
+  if (!(await weekMorningsOn())) return;
+  await clearWeekMornings();
+  for (const item of plan)
+    await Notifications.scheduleNotificationAsync({
+      identifier: item.id,
+      content: { title: item.title, body: item.body, data: item.data, sound: false },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: item.at },
+    });
+}
+/** Asks for permission if needed; false when the person or the phone says no. */
+export async function enableWeekMornings(plan: WeekReminder[]) {
+  const { status } = await Notifications.requestPermissionsAsync();
+  if (status !== "granted") return false;
+  await setItem(WEEK_KEY, "on");
+  await refreshWeekMornings(plan);
+  return true;
+}
+export async function disableWeekMornings() {
+  await setItem(WEEK_KEY, "off");
+  await clearWeekMornings();
 }
 export async function registerGatheringPush() {
   requireRemotePush();

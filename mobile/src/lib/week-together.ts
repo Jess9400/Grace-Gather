@@ -97,6 +97,20 @@ export async function weekCommand<T>(action: string, payload: Record<string, unk
   return result as T;
 }
 
+// Home shows one line about the group; it can live with an answer up to a
+// minute old, so opening Home does not ask the server every time.
+let remembered: { at: number; language: string; state: WeekState } | null = null;
+export async function weekStateFor(language: WeekLanguage, maxAgeMs = 0) {
+  if (remembered && remembered.language === language && Date.now() - remembered.at < maxAgeMs)
+    return remembered.state;
+  const state = await weekCommand<WeekState>("state", { language });
+  remembered = { at: Date.now(), language, state };
+  return state;
+}
+export function forgetWeekState() {
+  remembered = null;
+}
+
 /** Reporting and blocking reuse the group chat safety tools staff already review. */
 export async function weekSafety(action: "report" | "block", message: string) {
   const { error } = await requireBackend().rpc("group_chat_command", {

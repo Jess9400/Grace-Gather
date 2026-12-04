@@ -22,6 +22,8 @@ export default function ModeratorPushListener() {
         if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) router.push({ pathname: "/advent", params: { date } });
         else router.push("/(tabs)/diary");
       }
+      // A morning question from the person's one-week group.
+      else if (response.notification.request.content.data?.screen === "week") router.push("/week");
       else if (response.notification.request.content.data?.screen === "story") {
         const id = response.notification.request.content.data?.id;
         if (typeof id === "string" && /^testimony-[0-9a-f-]{36}$/i.test(id)) router.push({ pathname: "/story/[id]", params: { id, comments: "1" } });

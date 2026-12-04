@@ -1,3 +1,4 @@
+import HomeToday from "../../components/HomeToday";
 import AdventCard from "../../components/AdventCard";
 import AccountMenuContent from "../../components/AccountMenuContent";
 import { BlurView, BlurTargetView } from "expo-blur";
@@ -744,8 +745,9 @@ export default function Home() {
                 ) : (
                   <>
                     <View accessibilityElementsHidden importantForAccessibility="no" style={s.grabHandle} />
-                    {/* During Advent, today's reading sits above the prompt. */}
-                    <AdventCard onOpen={() => setInvitation(false)} />
+                    {/* Above the prompt: today's season line and the person's
+                        one-week group (see HomeToday). */}
+                    <HomeToday onOpen={() => setInvitation(false)} />
                     <Text accessibilityRole="header" style={s.promptTitle}>
                       {tr("What would you like to tell God today?")}
                     </Text>
