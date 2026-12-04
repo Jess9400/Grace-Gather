@@ -228,7 +228,10 @@ export default function EntryScreen() {
       router.push({
         pathname:
           selectedAction === "A19" ? "/(tabs)/explore" : "/(tabs)/gatherings",
-        params: { returnEntry: entry!.id },
+        params: {
+          returnEntry: entry!.id,
+          ...(selectedAction === "A19" ? { category: "all" } : {}),
+        },
       });
       return;
     }

@@ -30,7 +30,13 @@ export default function Explore() {
       category?: string;
       returnEntry?: string;
     }>();
-  const category = requested === "discussions" || requested === "groups" ? requested : "all";
+  const groupLanguage = weekLanguage(profile.language);
+  const category =
+    requested === "groups" || requested === "discussions" || requested === "all"
+      ? requested
+      : groupLanguage
+        ? "groups"
+        : "all";
   const [search, setSearch] = useState(""),
     [query, setQuery] = useState(""),
     [groupSearch, setGroupSearch] = useState("");
@@ -72,9 +78,9 @@ export default function Explore() {
       }}
     >
       {[
-        { value: "all", label: tr("Testimonies & stories") },
-        { value: "discussions", label: tr("Discussions") },
         { value: "groups", label: c("chatGroups") },
+        { value: "discussions", label: tr("Discussions") },
+        { value: "all", label: tr("Testimonies & stories") },
       ].map((option) => {
         const selected = category === option.value;
         return (
@@ -129,7 +135,7 @@ export default function Explore() {
       {category === "discussions" ? (
         <PublicDiscussions query={query} />
       ) : category === "groups" ? (
-        weekLanguage(profile.language) ? (
+        groupLanguage ? (
           <WeekCard key={profile.language} browse query={groupSearch} />
         ) : (
           <Body>{c("noChatGroups")}</Body>

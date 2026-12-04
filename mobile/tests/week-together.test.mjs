@@ -68,7 +68,8 @@ test("Discover lists every group topic and Gather keeps its session filters", ()
   const discover = read("src/app/(tabs)/explore.tsx");
   const gatherings = read("src/app/(tabs)/gatherings.tsx");
   const cards = read("src/components/WeekCard.tsx");
-  assert.match(discover, /value: "groups", label: c\("chatGroups"\)/);
+  assert.match(discover, /value: "groups", label: c\("chatGroups"\)[\s\S]*?value: "discussions"[\s\S]*?value: "all", label: tr\("Testimonies & stories"\)/);
+  assert.match(read("src/app/entry/[id].tsx"), /selectedAction === "A19" \? \{ category: "all" \}/);
   assert.match(discover, /<WeekCard\b[^>]*\bbrowse\b[^>]*\/>/);
   assert.match(cards, /const topics = weekTopicIds[\s\S]*?topics\.map\(/);
   assert.match(cards, /params: \{ topic: item\.id \}/);
