@@ -73,9 +73,9 @@ test("Discover lists every group topic and Gather keeps its session filters", ()
   assert.match(discover, /<WeekCard\b[^>]*\bbrowse\b[^>]*\/>/);
   assert.match(cards, /const topics = weekTopicIds[\s\S]*?topics\.map\(/);
   assert.match(cards, /params: \{ topic: item\.id \}/);
-  assert.match(gatherings, /<ChatsStrip[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
+  assert.match(gatherings, /<ChatsStrip\s+title=\{c\("chatGroups"\)\}[\s\S]*?pathname: "\/explore", params: \{ category: "groups" \}[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
   assert.match(gatherings, /gathering\("reserve", \{ id: g\.id \}\)/);
-  assert.doesNotMatch(gatherings, /LiveSessionCarousel|WeekCard|chatGroups/);
+  assert.doesNotMatch(gatherings, /LiveSessionCarousel|WeekCard/);
 });
 
 test("joining the selected group still requires age confirmation and keeps people safe", () => {
@@ -127,7 +127,6 @@ test("Your people has Chats, Friends and Discussions, with direct links from Dis
   assert.match(friends, /params\.view === "friends" \|\| params\.view === "find" \|\| !!params\.add\s*\? "friends"/);
   assert.match(friends, /: "discussions",\s*\),/);
   assert.match(read("src/components/AccountMenuContent.tsx"), /pathname: "\/friends", params: \{ view: "friends" \}/);
-  assert.match(read("src/app/(tabs)/gatherings.tsx"), /pathname: "\/friends", params: \{ view: "discussions" \}/);
   assert.match(read("src/app/week-people.tsx"), /params: \{ view: "friends", requests: "1" \}/);
 });
 

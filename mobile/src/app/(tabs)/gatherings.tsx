@@ -131,10 +131,10 @@ export default function Gatherings() {
       )}
       {!!reservationNotice && <Notice text={reservationNotice} />}
       <ChatsStrip
-        title={c("chats")}
-        hint={c("chatsHint")}
+        title={c("chatGroups")}
+        hint={c("chatGroupsHint")}
         onPress={() =>
-          router.push({ pathname: "/friends", params: { view: "discussions" } })
+          router.navigate({ pathname: "/explore", params: { category: "groups" } })
         }
       />
       <Card>
