@@ -40,7 +40,9 @@ export type AnalyticsEvent =
   | "restore_completed"
   | "reminder_enabled"
   | "reminder_offer_declined"
-  | "verse_shared";
+  | "verse_shared"
+  // Joined a one-week group (only the topic, never what is written there).
+  | "week_joined";
 // Only short, fixed values: a kind, a language, a yes/no, a count.
 type Detail = string | number | boolean;
 

@@ -1,0 +1,415 @@
+import { useCallback, useRef, useState } from "react";
+import { Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { router, useFocusEffect } from "expo-router";
+import { Body, Busy, Button, Field, Notice, Screen, colors, serif } from "../components/quiet-ui";
+import { CelestialAvatar } from "../components/MemberAvatar";
+import HelpLine from "../components/HelpLine";
+import WeekCandles from "../components/WeekCandles";
+import WeekArt from "../components/WeekArt";
+import { useApp } from "../lib/state";
+import { avatarVariant } from "../lib/avatar";
+import { needsSupport } from "../lib/safety";
+import { track } from "../lib/analytics";
+import {
+  WEEK_MINIMUM,
+  setWeekName,
+  weekCommand,
+  weekDayNumber,
+  weekError,
+  weekLanguage,
+  weekSafety,
+  weekTopic,
+  weekTopicIds,
+  type WeekMessage,
+  type WeekState,
+} from "../lib/week-together";
+import { weekCopy, weekFormingLine } from "../lib/week-copy";
+
+// "A week together": one screen that is the invitation, the waiting room and
+// the group itself, depending on where the person is.
+export default function Week() {
+  const { profile } = useApp();
+  const lang = weekLanguage(profile.language);
+  const [state, setState] = useState<WeekState | null>(null);
+  const [messages, setMessages] = useState<WeekMessage[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [draft, setDraft] = useState("");
+  const [adult, setAdult] = useState(false);
+  const [name, setName] = useState("");
+  const [support, setSupport] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
+  // After a finished week, "See the next group" shows the invitation again.
+  const [again, setAgain] = useState(false);
+  const alive = useRef(true);
+
+  const load = useCallback(async () => {
+    if (!lang) return;
+    try {
+      const next = await weekCommand<WeekState>("state", { language: lang });
+      if (!alive.current) return;
+      setState(next);
+      setFailed(false);
+      if (next.mine?.status === "open") {
+        const list = await weekCommand<WeekMessage[]>("messages");
+        if (alive.current) setMessages(list);
+      }
+    } catch {
+      if (alive.current) setFailed(true);
+    }
+  }, [lang]);
+
+  useFocusEffect(
+    useCallback(() => {
+      alive.current = true;
+      void load();
+      // New answers appear while the group is on screen, and only then.
+      const timer = setInterval(() => void load(), 20000);
+      return () => {
+        alive.current = false;
+        clearInterval(timer);
+      };
+    }, [load]),
+  );
+  if (!lang) return null;
+  const say = (key: Parameters<typeof weekCopy>[1], values?: Record<string, number | string>) =>
+    weekCopy(lang, key, values);
+  const run = async (work: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      await work();
+      await load();
+    } catch (error) {
+      const code = weekError(error);
+      setNotice(say(code.includes("no_links") ? "noLinks" : code.includes("rate_limited") ? "slow" : "failed"));
+    } finally {
+      if (alive.current) setBusy(false);
+    }
+  };
+
+  if (!state)
+    return (
+      <Screen back>
+        {failed ? <Notice text={say("failed")} /> : <Busy />}
+      </Screen>
+    );
+
+  const mine = state.mine;
+  const topic = weekTopic(mine?.topic ?? weekTopicIds[0], lang);
+  if (!topic) return null;
+
+  // 1. The invitation: nobody has joined yet, or last week is over.
+  if (!mine || (mine.ended && again)) {
+    const count = state.forming[topic.id]?.count ?? 0;
+    const needsName = !state.name;
+    // Someone who confirmed their age before does not need to again.
+    const isAdult = adult || state.adult;
+    const ready = isAdult && (!needsName || name.trim().length >= 2);
+    return (
+      <Screen back keyboard>
+        <WeekArt tradition={profile.tradition} crossAt={125} style={s.art} />
+        <Text style={s.eyebrow}>{`${say("eyebrow")} · ${say("opensMonday")}`.toUpperCase()}</Text>
+        <Text style={s.big}>{topic.title}</Text>
+        <Text style={s.lead}>{topic.lead}</Text>
+        <Text style={s.muted}>{weekFormingLine(lang, count)}</Text>
+        <View style={s.rule} />
+        <Text style={s.eyebrow}>{say("beforeTitle").toUpperCase()}</Text>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isAdult }}
+          onPress={() => setAdult(!isAdult)}
+          style={s.check}
+        >
+          <View style={[s.box, isAdult && s.boxOn]}>
+            {isAdult && <Ionicons name="checkmark" size={16} color={colors.paper} />}
+          </View>
+          <Text style={s.lead}>{say("adult")}</Text>
+        </Pressable>
+        <Text style={s.muted}>{say("rules")}</Text>
+        {needsName && (
+          <>
+            <Field label={say("nameLabel")} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" />
+            <Text style={s.muted}>{say("nameHint")}</Text>
+          </>
+        )}
+        {!!notice && <Notice text={notice} />}
+        <Button
+          title={say(count > 0 ? "join" : "joinFirst")}
+          disabled={!ready}
+          loading={busy}
+          onPress={() =>
+            void run(async () => {
+              if (!state.adult) await weekCommand("adult");
+              if (needsName) await setWeekName(name.trim());
+              await weekCommand("join", { topic: topic.id, language: lang });
+              track("week_joined", { topic: topic.id });
+              setAgain(false);
+            })
+          }
+        />
+      </Screen>
+    );
+  }
+
+  // 2. Waiting for Monday.
+  if (mine.status === "forming") {
+    return (
+      <Screen back centered>
+        <View style={s.center}>
+          <WeekCandles lit={0} />
+        </View>
+        <Text style={[s.eyebrow, s.centerText]}>
+          {`${topic.title} · ${say("opensMonday")}`.toUpperCase()}
+        </Text>
+        <Text style={[s.question, s.centerText]}>{say("youreIn")}</Text>
+        <View style={[s.rule, s.centerRule]} />
+        <Text style={[s.lead, s.centerText]}>
+          {say(mine.count >= WEEK_MINIMUM ? "inEnough" : "inWaiting", { n: mine.count })}
+        </Text>
+        {!!notice && <Notice text={notice} />}
+        <Button title={say("invite")} onPress={() => void Share.share({ message: say("inviteText") }).catch(() => {})} />
+        <Button
+          secondary
+          title={say("changeMind")}
+          loading={busy}
+          onPress={() => void run(() => weekCommand("leave"))}
+        />
+      </Screen>
+    );
+  }
+
+  // 3. The group itself.
+  const day = weekDayNumber(mine.startsOn);
+  const today = mine.week === 1 ? topic.days[day - 1] : null;
+  const last = messages.at(-1)?.id;
+  const send = () =>
+    void run(async () => {
+      const text = draft.trim();
+      if (!text) return;
+      await weekCommand("send", { body: text });
+      setDraft("");
+      // Someone who writes something worrying sees where help is, privately.
+      if (needsSupport(text)) setSupport(true);
+    });
+  return (
+    <Screen
+      back
+      scrollToEndKey={last}
+      footer={
+        mine.ended ? undefined : (
+          <View style={s.composer}>
+            <TextInput
+              accessibilityLabel={say("write")}
+              placeholder={say("write")}
+              placeholderTextColor={colors.muted}
+              value={draft}
+              onChangeText={setDraft}
+              maxLength={1000}
+              multiline
+              editable={!busy}
+              style={s.input}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={say("send")}
+              accessibilityState={{ disabled: busy || !draft.trim() }}
+              disabled={busy || !draft.trim()}
+              onPress={send}
+              style={[s.send, (busy || !draft.trim()) && { opacity: 0.4 }]}
+            >
+              <Ionicons name="arrow-forward" size={20} color={colors.paper} />
+            </Pressable>
+          </View>
+        )
+      }
+    >
+      <View style={s.center}>
+        <WeekCandles lit={mine.ended ? 7 : day} />
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={say("people")}
+        onPress={() => router.push("/week-people")}
+        style={s.center}
+      >
+        <Text style={[s.eyebrow, s.centerText]}>
+          {`${mine.week > 1 ? say("week", { n: mine.week }) + " · " : ""}${say("day", { n: day })} · ${topic.title}`.toUpperCase()}
+          {"  ›"}
+        </Text>
+      </Pressable>
+      {today ? (
+        <>
+          <Text style={[s.question, s.centerText]}>{today.question}</Text>
+          <Text style={[s.then, s.centerText]}>{today.then}</Text>
+          <View style={[s.rule, s.centerRule]} />
+          <Text style={[s.verse, s.centerText]}>
+            {`“${today.verse.text}” ${today.verse.ref}`}
+          </Text>
+        </>
+      ) : (
+        <Text style={[s.question, s.centerText]}>{say("openWeek")}</Text>
+      )}
+      {mine.ended && (
+        <>
+          <Notice text={say("ended")} />
+          <Button title={say("next")} onPress={() => setAgain(true)} />
+        </>
+      )}
+      {messages.length === 0 && !mine.ended && <Text style={[s.muted, s.centerText]}>{say("empty")}</Text>}
+      {messages.map((m) =>
+        m.mine ? (
+          <View key={m.id} style={s.mine}>
+            <Text style={s.mineText}>{m.body}</Text>
+          </View>
+        ) : (
+          <View key={m.id} style={s.message}>
+            <CelestialAvatar variant={avatarVariant(m.key)} size={38} />
+            <View style={{ flex: 1, gap: 3 }}>
+              <View style={s.nameRow}>
+                <Text style={s.name}>{m.name}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${say("report")}, ${say("block")}`}
+                  hitSlop={12}
+                  onPress={() => setMenu(menu === m.id ? null : m.id)}
+                >
+                  <Ionicons name="ellipsis-horizontal" size={16} color={colors.muted} />
+                </Pressable>
+              </View>
+              <Text style={s.said}>{m.body}</Text>
+              {menu === m.id && (
+                <View style={s.menu}>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      void run(async () => {
+                        await weekSafety("report", m.id);
+                        setMenu(null);
+                        setNotice(say("reported"));
+                      })
+                    }
+                  >
+                    <Text style={s.menuText}>{say("report")}</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      void run(async () => {
+                        await weekSafety("block", m.id);
+                        setMenu(null);
+                      })
+                    }
+                  >
+                    <Text style={s.menuText}>{say("block")}</Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          </View>
+        ),
+      )}
+      {support && <HelpLine gentle />}
+      {!!notice && <Notice text={notice} />}
+      {/* The last evening: the group decides together whether to carry on. */}
+      {day === 7 && !mine.ended && (
+        <View style={s.keep}>
+          <Text style={s.keepTitle}>{say("keepTitle")}</Text>
+          <Body small>{say("keepBody", { n: mine.staying, m: mine.count })}</Body>
+          <View style={s.keepRow}>
+            <View style={{ flex: 1 }}>
+              <Button
+                title={say("keepYes")}
+                secondary={mine.stay !== true}
+                onPress={() => void run(() => weekCommand("stay", { stay: true }))}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                title={say("keepNo")}
+                secondary={mine.stay !== false}
+                onPress={() => void run(() => weekCommand("stay", { stay: false }))}
+              />
+            </View>
+          </View>
+        </View>
+      )}
+    </Screen>
+  );
+}
+const s = StyleSheet.create({
+  eyebrow: { color: colors.goldInk, fontSize: 11.5, letterSpacing: 2, fontWeight: "600" },
+  art: { height: 250, borderRadius: 26 },
+  big: { color: "#FFF8E9", fontFamily: serif, fontSize: 40, lineHeight: 46 },
+  lead: { color: colors.ink, fontSize: 17, lineHeight: 26 },
+  muted: { color: colors.muted, fontSize: 14.5, lineHeight: 21 },
+  rule: { width: 34, height: 2, backgroundColor: colors.gold, marginVertical: 6 },
+  centerRule: { alignSelf: "center" },
+  center: { alignItems: "center" },
+  centerText: { textAlign: "center" },
+  check: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48 },
+  box: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: colors.gold,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  boxOn: { backgroundColor: colors.green, borderColor: colors.green },
+  question: { color: "#FFF8E9", fontFamily: serif, fontSize: 28, lineHeight: 37 },
+  then: { color: colors.goldInk, fontSize: 15, lineHeight: 22 },
+  verse: { color: colors.muted, fontSize: 14.5, lineHeight: 22, fontStyle: "italic" },
+  message: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  name: { color: colors.muted, fontSize: 13 },
+  said: { color: colors.ink, fontSize: 17, lineHeight: 25 },
+  menu: { flexDirection: "row", gap: 22, paddingTop: 4 },
+  menuText: { color: colors.goldInk, fontSize: 14, fontWeight: "600", paddingVertical: 8 },
+  mine: {
+    alignSelf: "flex-end",
+    maxWidth: "82%",
+    backgroundColor: colors.green,
+    borderRadius: 22,
+    borderBottomRightRadius: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  mineText: { color: colors.paper, fontSize: 17, lineHeight: 24 },
+  keep: {
+    borderWidth: 1,
+    borderColor: "#C9A45C66",
+    backgroundColor: "#C9A45C1A",
+    borderRadius: 22,
+    padding: 16,
+    gap: 10,
+  },
+  keepTitle: { color: "#FFF8E9", fontFamily: serif, fontSize: 21, lineHeight: 27 },
+  keepRow: { flexDirection: "row", gap: 10 },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
+  input: {
+    flex: 1,
+    minHeight: 48,
+    maxHeight: 130,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#C9A45C44",
+    backgroundColor: colors.white,
+    color: colors.ink,
+    fontSize: 16,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  send: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.green,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

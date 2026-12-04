@@ -515,3 +515,22 @@ above describes the earlier correction, not the approved additive follow-up.
 - [ ] Complete the saved verse/highlight iPhone checks in the replacement build.
   Highlights are whole verses selected by their number, not arbitrary text spans.
   No additional Edge Function deployment is needed for this storage migration.
+
+## A week together: one-week groups on the Gather tab
+
+Small private groups that open on Monday with at least four people and meet
+for seven days, one question a day. Until the migration is applied the app
+simply shows no group card (the card hides itself when the server says no).
+
+- [ ] **1. Apply the migration** `supabase/migrations/20261204120000_week_together.sql`
+  (SQL editor, or `npx supabase db push`). It adds three tables and the
+  `week_together` command, and schedules an hourly check so groups open on
+  time. It changes no existing table or function and is safe to run again.
+- [ ] **2. Check with two or more accounts:** on the Gather tab, join "Feeling
+  lonely" (confirm 18+, choose a name). With four accounts in, run
+  `update private.week_groups set starts_on = current_date where status='forming';`
+  then reopen the tab: the group opens on day 1. Send a message, try a link
+  (it is refused), report a message (it appears in Admin with the chat
+  reports), and add a friend from "People in this group".
+- [ ] **3. Founders join the first groups** as ordinary members, so the first
+  weeks have people in them.
