@@ -87,7 +87,7 @@ test("Orthodox readers see the Nativity Fast; Catholic readers their feasts; exp
 
 test("Home shows the card, the journal takes the question, and the screen sits behind sign-in", () => {
   const home = read("src/app/(tabs)/index.tsx");
-  assert.match(home, /<AdventCard onOpen=\{\(\) => setInvitation\(false\)\} \/>/);
+  assert.match(home, /<HomeToday onOpen=\{\(\) => setInvitation\(false\)\} \/>/);
   assert.match(home, /<AdventCard \/>/);
   assert.match(read("src/app/_layout.tsx"), /"advent",/);
   const diary = read("src/components/DiaryPage.tsx");

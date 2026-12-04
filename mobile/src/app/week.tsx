@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { Body, Busy, Button, Field, Notice, Screen, colors, serif } from "../components/quiet-ui";
@@ -12,8 +12,16 @@ import { avatarVariant } from "../lib/avatar";
 import { needsSupport } from "../lib/safety";
 import { track } from "../lib/analytics";
 import {
+  disableWeekMornings,
+  enableWeekMornings,
+  refreshWeekMornings,
+  weekMorningsOn,
+} from "../lib/notifications";
+import { weekMorningPlan } from "../lib/week-reminder";
+import {
   WEEK_MINIMUM,
   setWeekName,
+  forgetWeekState,
   weekCommand,
   weekDayNumber,
   weekError,
@@ -44,6 +52,8 @@ export default function Week() {
   // After a finished week, "See the next group" shows the invitation again.
   const [again, setAgain] = useState(false);
   const alive = useRef(true);
+  // Morning notifications: null until we know, and never offered on the web.
+  const [mornings, setMornings] = useState<boolean | null>(null);
 
   const load = useCallback(async () => {
     if (!lang) return;
@@ -52,6 +62,9 @@ export default function Week() {
       if (!alive.current) return;
       setState(next);
       setFailed(false);
+      // Keep the planned mornings in step with the group (only if they are on).
+      void refreshWeekMornings(weekMorningPlan(next.mine, profile.language)).catch(() => {});
+      void weekMorningsOn().then((on) => alive.current && setMornings(on)).catch(() => {});
       if (next.mine?.status === "open") {
         const list = await weekCommand<WeekMessage[]>("messages");
         if (alive.current) setMessages(list);
@@ -59,7 +72,7 @@ export default function Week() {
     } catch {
       if (alive.current) setFailed(true);
     }
-  }, [lang]);
+  }, [lang, profile.language]);
 
   useFocusEffect(
     useCallback(() => {
@@ -82,6 +95,7 @@ export default function Week() {
     setNotice("");
     try {
       await work();
+      forgetWeekState();
       await load();
     } catch (error) {
       const code = weekError(error);
@@ -101,6 +115,33 @@ export default function Week() {
   const mine = state.mine;
   const topic = weekTopic(mine?.topic ?? weekTopicIds[0], lang);
   if (!topic) return null;
+  // "Tell me each morning": asked for once, and easy to turn off again.
+  const morningControl =
+    Platform.OS === "web" || mornings === null || !mine || mine.ended ? null : mornings ? (
+      <View style={s.morning}>
+        <Text style={s.muted}>{say("morningOn")}</Text>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={10}
+          onPress={() => void disableWeekMornings().then(() => setMornings(false))}
+        >
+          <Text style={s.morningOff}>{say("morningOff")}</Text>
+        </Pressable>
+      </View>
+    ) : (
+      <Button
+        secondary
+        title={say("morning")}
+        onPress={() =>
+          void enableWeekMornings(weekMorningPlan(mine, profile.language))
+            .then((on) => {
+              setMornings(on);
+              if (!on) setNotice(say("morningDenied"));
+            })
+            .catch(() => setNotice(say("failed")))
+        }
+      />
+    );
 
   // 1. The invitation: nobody has joined yet, or last week is over.
   if (!mine || (mine.ended && again)) {
@@ -172,6 +213,7 @@ export default function Week() {
         </Text>
         {!!notice && <Notice text={notice} />}
         <Button title={say("invite")} onPress={() => void Share.share({ message: say("inviteText") }).catch(() => {})} />
+        {morningControl}
         <Button
           secondary
           title={say("changeMind")}
@@ -312,6 +354,7 @@ export default function Week() {
           </View>
         ),
       )}
+      {morningControl}
       {support && <HelpLine gentle />}
       {!!notice && <Notice text={notice} />}
       {/* The last evening: the group decides together whether to carry on. */}
@@ -390,6 +433,8 @@ const s = StyleSheet.create({
   },
   keepTitle: { color: "#FFF8E9", fontFamily: serif, fontSize: 21, lineHeight: 27 },
   keepRow: { flexDirection: "row", gap: 10 },
+  morning: { flexDirection: "row", alignItems: "center", gap: 12, justifyContent: "center" },
+  morningOff: { color: colors.goldInk, fontSize: 14.5, fontWeight: "600" },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
   input: {
     flex: 1,
