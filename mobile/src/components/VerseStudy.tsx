@@ -49,6 +49,7 @@ import {
   type OpenStudyNotes,
 } from "../lib/open-study-notes";
 import StudyGeography from "./StudyGeography";
+import ChristianStudyReferences from "./ChristianStudyReferences";
 type Layer = "simple" | "deeper" | "theology" | "sources";
 // The fuller study notes add these to the basic explanation. Every claim in
 // them is drawn from the sources they list.
@@ -759,13 +760,21 @@ export function StudyPage({
                         {explanation.simple}
                       </Section>
                     ) : openNotes?.detail || openNotes?.overview ? (
-                      <SourcedStudyNote
-                        note={(openNotes.overview ?? openNotes.detail)!}
-                        heading={
-                          openNotes.overview ? overviewHeading : openHeading
-                        }
-                        lang={lang}
-                      />
+                      <ChristianStudyReferences
+                        key={`${id}:${lang}:${showEnglish}`}
+                        tradition={profile.tradition}
+                        language={lang}
+                        hasOwnStudy={!!explanation}
+                        available={true}
+                      >
+                        <SourcedStudyNote
+                          note={(openNotes.overview ?? openNotes.detail)!}
+                          heading={
+                            openNotes.overview ? overviewHeading : openHeading
+                          }
+                          lang={lang}
+                        />
+                      </ChristianStudyReferences>
                     ) : notesLoading ? (
                       <Body small>{loadingLabel}</Body>
                     ) : notesUnavailable ? (
@@ -848,20 +857,28 @@ export function StudyPage({
                         />
                       </>
                     )}
-                    {openNotes?.detail && (
-                      <SourcedStudyNote
-                        note={openNotes.detail}
-                        heading={openHeading}
-                        lang={lang}
-                      />
-                    )}
-                    {openNotes?.overview && (
-                      <SourcedStudyNote
-                        note={openNotes.overview}
-                        heading={overviewHeading}
-                        lang={lang}
-                      />
-                    )}
+                    <ChristianStudyReferences
+                      key={`${id}:${lang}:${showEnglish}`}
+                      tradition={profile.tradition}
+                      language={lang}
+                      hasOwnStudy={!!explanation}
+                      available={!!(openNotes?.detail || openNotes?.overview)}
+                    >
+                      {openNotes?.detail && (
+                        <SourcedStudyNote
+                          note={openNotes.detail}
+                          heading={openHeading}
+                          lang={lang}
+                        />
+                      )}
+                      {openNotes?.overview && (
+                        <SourcedStudyNote
+                          note={openNotes.overview}
+                          heading={overviewHeading}
+                          lang={lang}
+                        />
+                      )}
+                    </ChristianStudyReferences>
                     {!!rich.echoes && (
                       <Echoes
                         title={tr("Where Scripture picks this up")}
@@ -897,13 +914,24 @@ export function StudyPage({
                           <Paragraph key={i}>{paragraph}</Paragraph>
                         ))
                     )}
-                    {!explanation && openNotes?.detail && (
-                      <SourcedStudyNote
-                        note={openNotes.detail}
-                        heading={openHeading}
-                        lang={lang}
-                      />
-                    )}
+                    {!explanation &&
+                      (openNotes?.detail || openNotes?.overview) && (
+                        <ChristianStudyReferences
+                          key={`${id}:${lang}:${showEnglish}`}
+                          tradition={profile.tradition}
+                          language={lang}
+                          hasOwnStudy={!!explanation}
+                          available={true}
+                        >
+                          <SourcedStudyNote
+                            note={(openNotes.detail ?? openNotes.overview)!}
+                            heading={
+                              openNotes.detail ? openHeading : overviewHeading
+                            }
+                            lang={lang}
+                          />
+                        </ChristianStudyReferences>
+                      )}
                     {!!rich.differences && (
                       <>
                         <Heading>{tr("Where Christians differ")}</Heading>

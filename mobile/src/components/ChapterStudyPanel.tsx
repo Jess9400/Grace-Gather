@@ -15,6 +15,8 @@ import {
 import type { Language } from "../lib/content";
 import copy from "../lib/chapter-study-copy.json";
 import toolsCopy from "../lib/pro-study-preview.json";
+import { useApp } from "../lib/state";
+import ChristianStudyReferences from "./ChristianStudyReferences";
 
 /** Additive chapter reader. Single-verse StudyPage and its source selection stay intact. */
 export default function ChapterStudyPanel({
@@ -31,6 +33,7 @@ export default function ChapterStudyPanel({
   /** Closes this sheet and opens the question box for the chapter. */
   onAsk?: () => void;
 }) {
+  const { profile } = useApp();
   const [allowed, setAllowed] = useState(false);
   const cancelAccess = useRef<() => void>(() => {});
   const close = () => {
@@ -89,7 +92,12 @@ export default function ChapterStudyPanel({
   const empty =
     panel !== "sources" && !curated.length && (!ref || rows?.length === 0);
   return (
-    <Modal visible={allowed} transparent animationType="fade" onRequestClose={close}>
+    <Modal
+      visible={allowed}
+      transparent
+      animationType="fade"
+      onRequestClose={close}
+    >
       <View style={s.shade}>
         <View style={s.sheet}>
           <StudyHeader
@@ -154,7 +162,13 @@ export default function ChapterStudyPanel({
                   </>
                 )}
                 {panel !== "sources" && (
-                  <>
+                  <ChristianStudyReferences
+                    key={`${chapter.noteId}:${language}`}
+                    tradition={profile.tradition}
+                    language={language}
+                    hasOwnStudy={curated.length > 0}
+                    available={!!rows?.length}
+                  >
                     {overviews.length > 0 && (
                       <View style={s.section}>
                         <Text style={s.heading}>{c.overview}</Text>
@@ -208,7 +222,7 @@ export default function ChapterStudyPanel({
                         )}
                       </View>
                     )}
-                  </>
+                  </ChristianStudyReferences>
                 )}
                 <Disclosure compact title={c.sources}>
                   {Array.from(
