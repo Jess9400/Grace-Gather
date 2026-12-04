@@ -109,14 +109,13 @@ private struct VerseView: View {
             }
             .foregroundStyle(gold)
             Text(entry.verse.text)
-                .font(.system(size: small ? (entry.verse.text.count > 65 ? 14 : 17) : 21, weight: .regular, design: .serif))
+                .font(.system(size: small ? (entry.verse.text.count > 65 ? 13 : 16) : 19, weight: .regular, design: .serif))
                 .foregroundStyle(ivory)
                 .lineSpacing(2)
                 .lineLimit(small ? 6 : 4)
                 .minimumScaleFactor(0.72)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
             Spacer(minLength: 0)
             HStack(alignment: .bottom, spacing: 8) {
@@ -138,7 +137,10 @@ private struct VerseView: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(1)
+        // In addition to WidgetKit's margins, keep the verse away from the arch
+        // and rounded edges. Let Text shrink within the remaining height.
+        .padding(.horizontal, small ? 4 : 8)
+        .padding(.vertical, small ? 4 : 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .containerBackground(for: .widget) {
             ZStack(alignment: .trailing) {
