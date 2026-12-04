@@ -25,7 +25,6 @@ import {
 import { refreshPrayerBadges } from "../lib/prayers";
 import { studyNotebook, type PlanInvite } from "../lib/study-notebook";
 import SharedReadingNotes from "./SharedReadingNotes";
-import notebookCopy from "../lib/notebook-copy.json";
 import copy from "../lib/study-workspace-copy.json";
 import proCopy from "../lib/pro-study-preview.json";
 
@@ -83,7 +82,6 @@ function Together({
   const [selected, setSelected] = useState<PlanInvite | null>(null);
   const [tab, setTab] = useState<"readings" | "notes">(initialTab);
   const planRows = readingPlanGroups(invites, userId);
-  const [showPrivate, setShowPrivate] = useState(false);
   const [inviting, setInviting] = useState(plan !== null);
   const [invitePlan, setInvitePlan] = useState<number | null>(plan);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -209,7 +207,6 @@ function Together({
       : [invite.name];
   const open = (invite: PlanInvite) => {
     setSelected(invite);
-    setTab("readings");
     setOptions(false);
     setLeaving(false);
   };
@@ -387,34 +384,36 @@ function Together({
                       </View>
                     </>
                   )}
-                  <View style={s.tabs} accessibilityRole="tablist">
-                    {(
-                      [
-                        ["readings", c.sharedReading],
-                        ["notes", c.sharedNotes],
-                      ] as const
-                    ).map(([id, title]) => (
-                      <Pressable
-                        key={id}
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected: tab === id }}
-                        onPress={() => setTab(id)}
-                        style={[s.tab, tab === id && s.tabOn]}
-                      >
-                        <Text
-                          numberOfLines={1}
-                          style={[s.tabText, tab === id && s.tabTextOn]}
+                  {!selected && (
+                    <View style={s.tabs} accessibilityRole="tablist">
+                      {(
+                        [
+                          ["readings", c.sharedReading],
+                          ["notes", c.sharedNotes],
+                        ] as const
+                      ).map(([id, title]) => (
+                        <Pressable
+                          key={id}
+                          accessibilityRole="tab"
+                          accessibilityState={{ selected: tab === id }}
+                          onPress={() => setTab(id)}
+                          style={[s.tab, tab === id && s.tabOn]}
                         >
-                          {title}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                  {tab === "notes" ? (
+                          <Text
+                            numberOfLines={1}
+                            style={[s.tabText, tab === id && s.tabTextOn]}
+                          >
+                            {title}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
+                  {!selected && tab === "notes" ? (
                     <SharedReadingNotes
-                      key={selected?.id ?? "all"}
+                      key="all"
                       language={language}
-                      room={selected}
+                      room={null}
                       rooms={invites}
                       onPublic={onClose}
                     />
@@ -426,7 +425,7 @@ function Together({
                         title={p.continue}
                         onPress={() => onReadPlan(selected.plan)}
                       />
-                      {selected.group && (
+                      {options && selected.group && (
                         <NoteBox style={s.members}>
                           {selected.members?.map((member) => (
                             <View style={s.memberRow} key={member.peer}>
@@ -441,7 +440,7 @@ function Together({
                           ))}
                         </NoteBox>
                       )}
-                      {(!selected.group || selected.owner) && (
+                      {options && (!selected.group || selected.owner) && (
                         <Button
                           secondary
                           icon="person-add-outline"
@@ -493,6 +492,14 @@ function Together({
                           )}
                         </>
                       )}
+                      <Text style={s.cardTitle}>{c.sharedNotes}</Text>
+                      <SharedReadingNotes
+                        key={selected.id}
+                        language={language}
+                        room={selected}
+                        rooms={invites}
+                        onPublic={onClose}
+                      />
                     </>
                   ) : (
                     <>
@@ -502,8 +509,10 @@ function Together({
                             (invite) =>
                               invite.group ||
                               invite.status === "pending" ||
-                              showPrivate ||
-                              !row.rooms.some((room) => room.group),
+                              !row.rooms.some(
+                                (room) =>
+                                  room.group && room.status === "accepted",
+                              ),
                           )
                           .map((invite) => {
                             const plan = p.planTitles[row.plan];
@@ -627,18 +636,6 @@ function Together({
                             );
                           }),
                       )}
-                      {invites.some(
-                        (invite) =>
-                          !invite.group && invite.status === "accepted",
-                      ) &&
-                        invites.some((invite) => invite.group) && (
-                          <Button
-                            secondary
-                            title={notebookCopy[language].privateReadings}
-                            icon={showPrivate ? "chevron-up" : "chevron-down"}
-                            onPress={() => setShowPrivate(!showPrivate)}
-                          />
-                        )}
                       {!busy && !error && !invites.length && (
                         <Body small>{c.noInvites}</Body>
                       )}
