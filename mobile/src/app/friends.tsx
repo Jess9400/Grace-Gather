@@ -23,6 +23,8 @@ import { useApp } from "../lib/state";
 import { useCommunity } from "../lib/discussion-state";
 import { friends, markFriendMessagesRead, friendInvite, friendLinkUrl, type Friend, type Message, friendUsername } from "../lib/friends";
 import { friendCopy } from "../lib/friends-copy";
+import { churchCopy } from "../lib/church-copy";
+import { communityCopy } from "../lib/community-copy";
 import { usernameSeed } from "../lib/username";
 import { UsernameField, useUsernameCheck } from "../components/UsernameField";
 import { friendShareContent } from "../lib/friend-share";
@@ -39,10 +41,8 @@ import WeekCard from "../components/WeekCard";
 import { weekLanguage } from "../lib/week-together";
 import { weekCopy } from "../lib/week-copy";
 
-// "Your people", opened from the profile: the one-week groups and 1:1 chats
-// with friends, as two tabs. Discussions anyone can start and join are this
-// screen too, on their own without the tabs: the Gather tab's Discussions
-// button and every link to a discussion in the app lead here.
+// Your people brings together chat groups, friends, and discussions. Direct
+// links can open a conversation or start on one of those tabs.
 // A discussion opened from a verse link waits for that verse's Bible to load,
 // so the verse is there from the first moment.
 export default function Friends() {
@@ -137,7 +137,7 @@ function FriendsScreen({
       params.view === "friends" || params.view === "find" || !!params.add
         ? "friends"
         : params.view === "groups"
-          ? groupLang ? "groups" : "friends"
+          ? "groups"
           : "discussions",
     ),
     [topic, setTopic] = useState<string | null>(params.topic ?? null),
@@ -504,17 +504,17 @@ function FriendsScreen({
   return (
     <Screen back home>
       <View style={{ gap: 6 }}>
-        <Heading>{c(view === "discussions" ? "Discussions" : "Your people")}</Heading>
+        <Heading>{c("Your people")}</Heading>
         <Text style={s.lede}>
           {c("Talk any day, not only at gatherings.")}
         </Text>
       </View>
-      {view !== "discussions" && groupLang && (
       <View accessibilityRole="tablist" style={s.tabs}>
         {(
           [
-            ["groups", weekCopy(groupLang, "groupsTab")],
+            ["groups", churchCopy(profile.language, "chats")],
             ["friends", c("Friends")],
+            ["discussions", c("Discussions")],
           ] as const
         ).map(([id, title]) => (
           <Pressable
@@ -533,12 +533,15 @@ function FriendsScreen({
           </Pressable>
         ))}
       </View>
-      )}
-      {view === "groups" && groupLang ? (
-        <>
-          <Text style={s.intro}>{weekCopy(groupLang, "groupsIntro")}</Text>
-          <WeekCard fallback={<Notice text={weekCopy(groupLang, "groupsOffline")} />} />
-        </>
+      {view === "groups" ? (
+        groupLang ? (
+          <>
+            <Text style={s.intro}>{weekCopy(groupLang, "groupsIntro")}</Text>
+            <WeekCard fallback={<Notice text={weekCopy(groupLang, "groupsOffline")} />} />
+          </>
+        ) : (
+          <Body>{communityCopy(profile.language, "noChatGroups")}</Body>
+        )
       ) : view === "discussions" ? (
         <Discussions
           initialFilter={params.view === "mine" ? "mine" : "all"}

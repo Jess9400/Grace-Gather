@@ -1,5 +1,5 @@
 import MemberAvatar from "./MemberAvatar";
-import React, { createContext, useContext, useRef } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import {
   ScrollView,
   KeyboardAvoidingView,
@@ -11,9 +11,12 @@ import {
   Linking,
   ActivityIndicator,
   TextInputProps,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { useIsFocused } from "expo-router/react-navigation";
 import { useApp } from "../lib/state";
 import { label } from "../lib/labels";
 import { useKeyboardReveal } from "../lib/keyboard-reveal";
@@ -72,6 +75,7 @@ export function Screen({
   background,
   home = false,
   dirty = false,
+  onNearEnd,
 }: {
   children: React.ReactNode;
   back?: boolean;
@@ -85,13 +89,32 @@ export function Screen({
   background?: React.ReactNode;
   home?: boolean;
   dirty?: boolean;
+  onNearEnd?: () => void;
 }) {
   const { profile } = useApp();
   const insets = useSafeAreaInsets();
   const theme = useContext(SurfaceContext);
   const ownScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scroll = scrollRef ?? ownScroll;
-  const onScroll = useKeyboardReveal(scroll);
+  const trackKeyboard = useKeyboardReveal(scroll);
+  const focused = useIsFocused();
+  const metrics = useRef({ height: 0, viewport: 0, offset: 0 });
+  const checkEnd = useCallback(() => {
+    const { height, viewport, offset } = metrics.current;
+    if (onNearEnd && focused && viewport > 0 && height > 0 && height - viewport - offset < 240)
+      onNearEnd();
+  }, [focused, onNearEnd]);
+  // Also check once loading settles, including when a page fits on screen.
+  useEffect(() => {
+    if (!onNearEnd) return;
+    const frame = requestAnimationFrame(checkEnd);
+    return () => cancelAnimationFrame(frame);
+  }, [checkEnd, onNearEnd]);
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    trackKeyboard(event);
+    metrics.current.offset = Math.max(0, event.nativeEvent.contentOffset.y);
+    checkEnd();
+  };
   const strip = useRoomStrip(place ?? "gather") && !!place && !quiet;
   const wrapRoom = (content: React.ReactNode) =>
     strip ? <View style={[s.page, s.roomPage]}>{content}</View> : content;
@@ -113,6 +136,14 @@ export function Screen({
           // under it stay above the keyboard.
           automaticallyAdjustKeyboardInsets
           onScroll={onScroll}
+          onLayout={(event) => {
+            metrics.current.viewport = event.nativeEvent.layout.height;
+            checkEnd();
+          }}
+          onContentSizeChange={(_width, height) => {
+            metrics.current.height = height;
+            checkEnd();
+          }}
           scrollEventThrottle={32}
           keyboardDismissMode={keyboardAware ? "interactive" : "none"}
           keyboardShouldPersistTaps="handled"

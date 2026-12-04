@@ -20,6 +20,7 @@ import WeekCard from "../../components/WeekCard";
 import { weekLanguage } from "../../lib/week-together";
 import { useApp } from "../../lib/state";
 import { useDiscover, useInteractions } from "../../lib/discover";
+import { friendCopy } from "../../lib/friends-copy";
 import { useInterfaceCopy } from "../../lib/use-interface-copy";
 import { journalReturnId } from "../../lib/journal-navigation";
 export default function Explore() {
@@ -49,8 +50,7 @@ export default function Explore() {
     const timer = setTimeout(() => setQuery(search), 300);
     return () => clearTimeout(timer);
   }, [search]);
-  // Discover keeps itself fresh: it reloads when you come back to it and every
-  // two minutes, unless you have scrolled further down the list.
+  // Refresh the newest stories on return and every two minutes, keeping older pages.
   const latest = useRef(feed);
   useEffect(() => {
     latest.current = feed;
@@ -129,17 +129,35 @@ export default function Explore() {
       {sections}
     </>
   );
+  const back = !!journalReturnId(returnEntry, entries);
+  if (category === "discussions")
+    return <PublicDiscussions query={query} header={discoverHeader} back={back} />;
   return (
-    <Screen place="window" back={!!journalReturnId(returnEntry, entries)} home>
+    <Screen
+      key={category}
+      place="window"
+      back={back}
+      home
+      onNearEnd={
+        category === "all" && feed.more && !feed.loading && !feed.error && query === search
+          ? () => void feed.load(true)
+          : undefined
+      }
+    >
       {discoverHeader}
-      {category === "discussions" ? (
-        <PublicDiscussions query={query} />
-      ) : category === "groups" ? (
-        groupLanguage ? (
-          <WeekCard key={profile.language} browse query={groupSearch} />
-        ) : (
-          <Body>{c("noChatGroups")}</Body>
-        )
+      {category === "groups" ? (
+        <>
+          <TextAction
+            icon="people-outline"
+            title={friendCopy(profile.language, "Your people")}
+            onPress={() => router.push({ pathname: "/friends", params: { view: "groups" } })}
+          />
+          {groupLanguage ? (
+            <WeekCard key={profile.language} browse query={groupSearch} />
+          ) : (
+            <Body>{c("noChatGroups")}</Body>
+          )}
+        </>
       ) : (
         <>
           <View
@@ -166,7 +184,7 @@ export default function Explore() {
             <Button
               secondary
               title={c("retry")}
-              onPress={() => void feed.load()}
+              onPress={() => void feed.retry()}
             />
           )}
           {visibleStories.map((item) => (
@@ -183,13 +201,6 @@ export default function Explore() {
                   : c("noStories")}
               </Body>
             )}
-          {feed.more && !feed.loading && (
-            <Button
-              secondary
-              title={c("moreStories")}
-              onPress={() => void feed.load(true)}
-            />
-          )}
         </>
       )}
       <SafetyFooter />

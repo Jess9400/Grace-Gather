@@ -73,9 +73,9 @@ test("Discover lists every group topic and Gather keeps its session filters", ()
   assert.match(discover, /<WeekCard\b[^>]*\bbrowse\b[^>]*\/>/);
   assert.match(cards, /const topics = weekTopicIds[\s\S]*?topics\.map\(/);
   assert.match(cards, /params: \{ topic: item\.id \}/);
-  assert.match(gatherings, /<ChatsStrip[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
+  assert.match(gatherings, /<ChatsStrip\s+title=\{c\("chatGroups"\)\}[\s\S]*?pathname: "\/explore", params: \{ category: "groups" \}[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
   assert.match(gatherings, /gathering\("reserve", \{ id: g\.id \}\)/);
-  assert.doesNotMatch(gatherings, /LiveSessionCarousel|WeekCard|chatGroups/);
+  assert.doesNotMatch(gatherings, /LiveSessionCarousel|WeekCard/);
 });
 
 test("joining the selected group still requires age confirmation and keeps people safe", () => {
@@ -117,17 +117,16 @@ test("answers are counted by person and by day", () => {
   assert.equal(week.weekAnsweredOn(list, "2026-12-07", 3), 0);
 });
 
-test("from the profile, Your people is Groups and Friends; Discussions stands on its own", () => {
+test("Your people has Chats, Friends and Discussions, with direct links from Discover", () => {
   const friends = read("src/app/friends.tsx");
-  assert.match(friends, /\["groups", weekCopy\(groupLang, "groupsTab"\)\],\s*\["friends", c\("Friends"\)\],/);
-  assert.doesNotMatch(friends, /\["discussions", "Discussions"\]/);
-  // The tabs never show beside Discussions, and only in a language that has groups.
-  assert.match(friends, /\{view !== "discussions" && groupLang && \(/);
+  assert.match(friends, /\["groups", churchCopy\(profile.language, "chats"\)\],\s*\["friends", c\("Friends"\)\],\s*\["discussions", c\("Discussions"\)\]/);
+  assert.match(friends, /initialFilter=\{params.view === "mine" \? "mine" : "all"\}/);
+  assert.match(read("src/app/(tabs)/explore.tsx"), /pathname: "\/friends", params: \{ view: "groups" \}/);
+  assert.match(read("src/components/PublicDiscussions.tsx"), /pathname: "\/friends", params: \{ view: "mine" \}/);
   // Every older link still lands where it did: Discussions unless it asks for friends.
   assert.match(friends, /params\.view === "friends" \|\| params\.view === "find" \|\| !!params\.add\s*\? "friends"/);
   assert.match(friends, /: "discussions",\s*\),/);
   assert.match(read("src/components/AccountMenuContent.tsx"), /pathname: "\/friends", params: \{ view: "friends" \}/);
-  assert.match(read("src/app/(tabs)/gatherings.tsx"), /pathname: "\/friends", params: \{ view: "discussions" \}/);
   assert.match(read("src/app/week-people.tsx"), /params: \{ view: "friends", requests: "1" \}/);
 });
 

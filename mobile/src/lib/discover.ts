@@ -49,16 +49,19 @@ export function useDiscover(
   search: string,
   language: Language,
 ) {
+  const feedKey = JSON.stringify([filter, search, language]);
   const [items, setItems] = useState<Story[]>([]),
-    [loadedLanguage, setLoadedLanguage] = useState<Language | null>(null),
+    [loadedFeed, setLoadedFeed] = useState<string | null>(null),
     [loading, setLoading] = useState(true),
     [more, setMore] = useState(false),
     [error, setError] = useState("");
   const generation = useRef(0),
     busy = useRef(false);
+  const failedPage = useRef({ append: false, preserveOlder: false });
   const load = useCallback(
     async (append = false, preserveOlder = false) => {
-      if (append && busy.current) return;
+      if ((append || preserveOlder) && busy.current) return;
+      if (append && loadedFeed !== feedKey) return;
       const version = ++generation.current;
       busy.current = true;
       setLoading(true);
@@ -80,7 +83,7 @@ export function useDiscover(
         );
         if (error) throw error;
         if (version !== generation.current) return;
-        const rows = (data ?? []).map(
+        const rows: Story[] = (data ?? []).map(
           (r: { data: Story; sort_at: string }) => ({
             ...r.data,
             sort_at: r.sort_at,
@@ -88,22 +91,27 @@ export function useDiscover(
         );
         setItems((old) =>
           mergeDiscoverPage(
-            loadedLanguage === language ? old : [],
+            loadedFeed === feedKey ? old : [],
             rows,
-            append && loadedLanguage === language,
-            preserveOlder && loadedLanguage === language,
+            append && loadedFeed === feedKey,
+            preserveOlder && loadedFeed === feedKey,
           ),
         );
-        setLoadedLanguage(language);
-        if (!preserveOlder || items.length <= 15 || rows.length < 15)
-          setMore(rows.length === 15);
+        setLoadedFeed(feedKey);
+        if (!preserveOlder || items.length <= 15 || rows.length < 15) {
+          const next = rows.at(-1);
+          const changedCursor = !last || next?.id !== last.id || next?.sort_at !== last.sort_at;
+          setMore(rows.length === 15 && changedCursor);
+        }
       } catch (e) {
-        if (version === generation.current)
+        if (version === generation.current) {
+          failedPage.current = { append, preserveOlder };
           setError(
             e instanceof Error
               ? e.message
               : "Discover could not load. Please try again.",
           );
+        }
       } finally {
         if (version === generation.current) {
           busy.current = false;
@@ -111,7 +119,7 @@ export function useDiscover(
         }
       }
     },
-    [filter, search, language, loadedLanguage, items],
+    [filter, search, language, feedKey, loadedFeed, items],
   );
   const loader = useRef(load);
   useEffect(() => {
@@ -125,13 +133,17 @@ export function useDiscover(
       busy.current = false;
     };
   }, [filter, search, language]);
-  // Never show the previous language while its replacement is loading.
+  // Only append to the current search and language.
   return {
-    items: loadedLanguage === language ? items : [],
-    loading,
+    items: loadedFeed === feedKey ? items : [],
+    loading: loading || (loadedFeed !== feedKey && !error),
     error,
-    more: loadedLanguage === language && more,
+    more: loadedFeed === feedKey && more,
     load,
+    retry: () => {
+      const { append, preserveOlder } = failedPage.current;
+      return load(append, preserveOlder);
+    },
   };
 }
 type Interaction = {
