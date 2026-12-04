@@ -11,6 +11,7 @@ import {
 } from "../../components/community-ui";
 import RoomControls from "../../components/RoomControls";
 import GatheringSafetyReport from "../../components/GatheringSafetyReport";
+import { GatheringCover } from "../../components/GatherPhotoCard";
 import SafetyFooter from "../../components/SafetyFooter";
 import { useAudioRoom } from "../../lib/audio-room";
 import { gathering, Gathering, speakerInviteLink } from "../../lib/gatherings";
@@ -64,6 +65,7 @@ export default function GatheringPage() {
   }, [id, invite]);
   return (
     <Screen back home>
+      {item && <GatheringCover title={storyText(item.title, "en")} />}
       <Heading>
         {item ? storyText(item.title, profile.language) : c("gatherings")}
       </Heading>
