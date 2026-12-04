@@ -1,4 +1,3 @@
-import WeekCard from "../../components/WeekCard";
 import { useClock } from "../../lib/use-clock";
 import SafetyFooter from "../../components/SafetyFooter";
 import { useCallback, useState, useEffect } from "react";
@@ -19,14 +18,13 @@ import {
 import { FilterStrip, TextAction } from "../../components/CommunityControls";
 import GatheringCalendar from "../../components/GatheringCalendar";
 import { ChatsStrip } from "../../components/GatherHighlights";
-import LiveSessionCarousel from "../../components/LiveSessionCarousel";
 import { GatheringCover } from "../../components/GatherPhotoCard";
 import { gatheringTheme } from "../../lib/gathering-theme";
 import { useApp } from "../../lib/state";
 import { communityCopy } from "../../lib/community-copy";
 import { backend } from "../../lib/backend";
 import { gathering, audioCommand, Gathering } from "../../lib/gatherings";
-import { featuredGatherings, nextSessionPerSeries } from "../../lib/gathering-list";
+import { nextSessionPerSeries } from "../../lib/gathering-list";
 import { storyText } from "../../lib/discover";
 import { journalReturnId } from "../../lib/journal-navigation";
 export default function Gatherings() {
@@ -40,7 +38,6 @@ export default function Gatherings() {
   const [items, setItems] = useState<Gathering[]>([]),
     [counts, setCounts] = useState<Record<string, number>>({}),
     [tab, setTab] = useState("upcoming"),
-    [format, setFormat] = useState("sessions"),
     [search, setSearch] = useState(""),
     [page, setPage] = useState(0),
     [error, setError] = useState(""),
@@ -114,7 +111,6 @@ export default function Gatherings() {
   const sorted = nextSessionPerSeries(visible);
   const pages = Math.max(1, Math.ceil(sorted.length / 6));
   const activePage = Math.min(page, pages - 1);
-  const sessions = featuredGatherings(items, now);
   const openGathering = (id: string) =>
     router.push({ pathname: "/gathering/[id]", params: { id } });
   return (
@@ -133,28 +129,6 @@ export default function Gatherings() {
           }
         </Body>
       )}
-      <FilterStrip
-        value={format}
-        options={[
-          { value: "sessions", label: c("liveSessions") },
-          { value: "groups", label: c("chatGroups") },
-        ]}
-        onChange={setFormat}
-      />
-      {format === "groups" ? (
-        <WeekCard fallback={<Body small>{c("noChatGroups")}</Body>} />
-      ) : sessions.length > 0 ? (
-        <LiveSessionCarousel
-          sessions={sessions}
-          counts={counts}
-          now={now}
-          tradition={profile.tradition}
-          language={profile.language}
-          onOpen={openGathering}
-        />
-      ) : !loading && !error ? (
-        <Body small>{c("noUpcoming")}</Body>
-      ) : null}
       {!!reservationNotice && <Notice text={reservationNotice} />}
       <ChatsStrip
         title={c("chats")}

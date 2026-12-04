@@ -16,6 +16,8 @@ import {
 import { TextAction } from "../../components/CommunityControls";
 import DiscoverPost from "../../components/DiscoverPost";
 import PublicDiscussions from "../../components/PublicDiscussions";
+import WeekCard from "../../components/WeekCard";
+import { weekLanguage } from "../../lib/week-together";
 import { useApp } from "../../lib/state";
 import { useDiscover, useInteractions } from "../../lib/discover";
 import { useInterfaceCopy } from "../../lib/use-interface-copy";
@@ -27,10 +29,11 @@ export default function Explore() {
     { category: requested, returnEntry } = useLocalSearchParams<{
       category?: string;
       returnEntry?: string;
-    }>(),
-    category = requested === "discussions" ? "discussions" : "all";
+    }>();
+  const category = requested === "discussions" || requested === "groups" ? requested : "all";
   const [search, setSearch] = useState(""),
-    [query, setQuery] = useState("");
+    [query, setQuery] = useState(""),
+    [groupSearch, setGroupSearch] = useState("");
   const feed = useDiscover("all", query, profile.language),
     reactions = useInteractions(feed.items.map((x) => x.id));
   const visibleStories = feed.items.filter(
@@ -61,6 +64,7 @@ export default function Explore() {
   );
   const sections = (
     <View
+      accessibilityRole="tablist"
       style={{
         flexDirection: "row",
         borderBottomWidth: 1,
@@ -70,6 +74,7 @@ export default function Explore() {
       {[
         { value: "all", label: tr("Testimonies & stories") },
         { value: "discussions", label: tr("Discussions") },
+        { value: "groups", label: c("chatGroups") },
       ].map((option) => {
         const selected = category === option.value;
         return (
@@ -104,15 +109,16 @@ export default function Explore() {
       })}
     </View>
   );
+  const searchLabel = c(category === "groups" ? "searchChatGroups" : "searchDiscover");
   const discoverHeader = (
     <>
       <Heading>{c("discover")}</Heading>
       <Field
-        label={c("searchDiscover")}
+        label={searchLabel}
         hideLabel
-        placeholder={c("searchDiscover")}
-        value={search}
-        onChangeText={setSearch}
+        placeholder={searchLabel}
+        value={category === "groups" ? groupSearch : search}
+        onChangeText={category === "groups" ? setGroupSearch : setSearch}
       />
       {sections}
     </>
@@ -122,6 +128,12 @@ export default function Explore() {
       {discoverHeader}
       {category === "discussions" ? (
         <PublicDiscussions query={query} />
+      ) : category === "groups" ? (
+        weekLanguage(profile.language) ? (
+          <WeekCard key={profile.language} browse query={groupSearch} />
+        ) : (
+          <Body>{c("noChatGroups")}</Body>
+        )
       ) : (
         <>
           <View

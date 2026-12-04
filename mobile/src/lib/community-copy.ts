@@ -567,8 +567,13 @@ const words: Record<string, string[]> = {
     "Встречи в кругу людей, которые чувствуют то же, что и вы, и хотят расти духовно. Приходите такими, какие вы есть.",
   ],
   liveNow: ["Live now", "Ao vivo agora", "En directo ahora", "Сейчас идёт"],
-  liveSessions: ["Live sessions", "Encontros ao vivo", "Encuentros en directo", "Онлайн-встречи"],
   chatGroups: ["Chat groups", "Grupos de conversa", "Grupos de conversación", "Группы общения"],
+  searchChatGroups: [
+    "Search chat groups",
+    "Buscar grupos de conversa",
+    "Buscar grupos de conversación",
+    "Поиск групп общения",
+  ],
   noChatGroups: [
     "No chat groups to show right now.",
     "Não há grupos de conversa para mostrar agora.",

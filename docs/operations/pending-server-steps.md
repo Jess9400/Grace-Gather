@@ -534,23 +534,24 @@ above describes the earlier correction, not the approved additive follow-up.
   Highlights are whole verses selected by their number, not arbitrary text spans.
   No additional Edge Function deployment is needed for this storage migration.
 
-## A week together: one-week groups on the Gather tab
+## A week together: one-week groups in Discover
 
 Small private groups that open on Monday with at least four people and meet
 for seven days, one question a day. Until the migration is applied the app
-simply shows no group card (the card hides itself when the server says no).
+shows that Chat groups could not load.
 
-- [ ] **1. Apply the migration** `supabase/migrations/20261204120000_week_together.sql`
-  (SQL editor, or `npx supabase db push`). It adds three tables and the
+- [x] **1. Verify the base group backend** from
+  `supabase/migrations/20261204120000_week_together.sql`. It adds three tables and the
   `week_together` command, and schedules an hourly check so groups open on
-  time. It changes no existing table or function and is safe to run again.
+  time. The tables, command, and active hourly job were verified in production
+  on 4 December 2026.
 - [ ] **1b. Then apply** `supabase/migrations/20261205120000_week_polish.sql`
   (after step 1; safe to run again). It replaces the two group functions: a
   group keeps meeting when at least three people say yes, a message you report
   disappears from your own screen at once, the whole week of messages loads,
   and the app can show "New answers". Without it the app still works; those
   four things simply behave as before.
-- [ ] **2. Check with two or more accounts:** on the Gather tab, join "Feeling
+- [ ] **2. Check with two or more accounts:** in Discover → Chat groups, join "Feeling
   lonely" (confirm 18+, choose a name). With four accounts in, run
   `update private.week_groups set starts_on = current_date where status='forming';`
   then reopen the tab: the group opens on day 1. Send a message, try a link

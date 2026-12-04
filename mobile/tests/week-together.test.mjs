@@ -64,12 +64,24 @@ test("the card says how close a group is to opening", () => {
   );
 });
 
-test("the group sits on the Gather tab, is for adults, and keeps people safe", () => {
+test("Discover lists every group topic and Gather keeps its session filters", () => {
+  const discover = read("src/app/(tabs)/explore.tsx");
   const gatherings = read("src/app/(tabs)/gatherings.tsx");
-  assert.match(gatherings, /value: "groups", label: c\("chatGroups"\)/);
-  assert.match(gatherings, /format === "groups" \? \(\s*<WeekCard\b[\s\S]*?<GatheringCalendar\b/);
+  const cards = read("src/components/WeekCard.tsx");
+  assert.match(discover, /value: "groups", label: c\("chatGroups"\)/);
+  assert.match(discover, /<WeekCard\b[^>]*\bbrowse\b[^>]*\/>/);
+  assert.match(cards, /const topics = weekTopicIds[\s\S]*?topics\.map\(/);
+  assert.match(cards, /params: \{ topic: item\.id \}/);
+  assert.match(gatherings, /<ChatsStrip[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
+  assert.match(gatherings, /gathering\("reserve", \{ id: g\.id \}\)/);
+  assert.doesNotMatch(gatherings, /LiveSessionCarousel|WeekCard|chatGroups/);
+});
+
+test("joining the selected group still requires age confirmation and keeps people safe", () => {
   assert.match(read("src/app/_layout.tsx"), /"week",\s*"week-people",/);
   const screen = read("src/app/week.tsx");
+  assert.match(screen, /weekTopic\(topicParam, lang\)/);
+  assert.match(screen, /weekCommand\("join", \{ topic: topic\.id, language: lang \}\)/);
   assert.match(screen, /const ready = isAdult && \(!needsName \|\| name\.trim\(\)\.length >= 2\);/);
   assert.match(screen, /if \(needsSupport\(text\)\) setSupport\(true\);/);
   assert.match(screen, /\{support && <HelpLine gentle \/>\}/);
