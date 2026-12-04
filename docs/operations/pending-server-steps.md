@@ -1,5 +1,23 @@
 # Pending server steps
 
+## Explicit Christian study-reference fallback (4 December 2026)
+
+No migration or Edge Function deployment is needed. When a Catholic or
+Orthodox reader has no existing study for a passage, matching shared study
+references are offered behind “View Christian study references.” The notice
+identifies them as other Christian sources; opening it never changes the
+reader's Bible or tradition. Existing source matching, chapter/book scope,
+attribution, English-language fallback and Pro checks remain in place.
+Unmatched or unavailable references are never advertised as available.
+
+- [x] Automated availability checks in all four languages; existing passage
+  alignment and Pro-access regressions pass. Typecheck and lint pass.
+- [ ] On the next app build, open an Orthodox New Testament passage with
+  shared notes and no curated study: the offer is collapsed initially;
+  opening it shows the reference and its sources. Check the same flow for
+  a Catholic passage with verified correspondence. Existing studies remain
+  visible, and unavailable/unmatched sources show no false offer.
+
 ## Discussions translated out of the reader's own language (4 Dec 2026)
 
 An English reader saw their own English discussion in Spanish. The

@@ -137,6 +137,6 @@ test("Pro tool tiles verify before mounting a native tool modal, including Theol
     assert.equal(toolBusy.current, false);
   }
   const chapter = readFileSync(new URL("../src/components/ChapterStudyPanel.tsx", import.meta.url), "utf8");
-  assert.match(chapter, /<Modal visible=\{allowed\}/);
+  assert.match(chapter, /<Modal\s+visible=\{allowed\}/);
   assert.match(source, /ActivityIndicator/);
 });

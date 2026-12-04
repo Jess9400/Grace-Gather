@@ -44,7 +44,75 @@ function load(path) {
 const { sourceReference, selectOpenStudyNotes } = load(
   resolve(root, "mobile/src/lib/open-study-notes.ts"),
 );
+const { christianStudyFallback } = load(
+  resolve(root, "mobile/src/lib/christian-study-fallback.ts"),
+);
 const asObject = (value) => value && JSON.parse(JSON.stringify(value));
+
+test("missing Catholic and Orthodox studies offer matching Christian references in all interface languages", () => {
+  for (const language of ["en", "pt", "es", "ru"]) {
+    const rows = JSON.parse(
+      readFileSync(
+        resolve(root, `mobile/public/study-notes/v1/${language}/JHN.json`),
+        "utf8",
+      ),
+    );
+    for (const tradition of ["catholic", "orthodox"]) {
+      const ref = sourceReference("brenton:JHN.3.16");
+      const notes = selectOpenStudyNotes(
+        rows,
+        ref.chapter,
+        ref.verse,
+        language,
+      );
+      const offer = christianStudyFallback(
+        tradition,
+        language,
+        false,
+        !!(notes.detail || notes.overview),
+      );
+      assert.ok(offer?.message, `${tradition}/${language}`);
+      assert.ok(offer?.view);
+      assert.ok(offer?.notice);
+      assert.notEqual(
+        offer.message,
+        christianStudyFallback(
+          tradition === "catholic" ? "orthodox" : "catholic",
+          language,
+          false,
+          true,
+        ).message,
+      );
+    }
+  }
+});
+
+test("the Christian reference offer never replaces existing study or promises unavailable content", () => {
+  for (const tradition of ["catholic", "orthodox", "protestant"]) {
+    for (const language of ["en", "pt", "es", "ru"]) {
+      assert.equal(
+        christianStudyFallback(tradition, language, true, true),
+        null,
+      );
+      assert.equal(
+        christianStudyFallback(tradition, language, false, false),
+        null,
+      );
+    }
+  }
+  assert.equal(christianStudyFallback("protestant", "en", false, true), null);
+  // A source with a different, unverified Psalm division remains unavailable.
+  assert.equal(sourceReference("brenton:PSA.22.1"), null);
+  assert.equal(
+    christianStudyFallback(
+      "orthodox",
+      "en",
+      false,
+      !!sourceReference("brenton:PSA.22.1"),
+    ),
+    null,
+  );
+});
 
 test("unavailable Bible editions are not mapped to study notes", () => {
   assert.equal(sourceReference("matos:GEN.1.1"), null);
