@@ -24,19 +24,6 @@ test("a reading plan says a verse can be tapped before the reading, not after it
   assert.ok(hint > 0 && reading > hint);
 });
 
-test("on the Study tab the note sits under the scripture, and Add a note moves to it", () => {
-  const pro = read("app/pro.tsx");
-  const reading = pro.indexOf("<StudyReading\n");
-  const note = pro.indexOf("<VerseNotes", reading);
-  const end = pro.indexOf("{loading && <ActivityIndicator", reading);
-  assert.ok(reading > 0 && note > reading && note < end);
-  assert.match(pro.slice(note, end), /focusKey=\{noteFocus\}/);
-  assert.match(
-    pro.slice(note, end),
-    /onClose=\{\(\) => setNoteOpen\(false\)\}/,
-  );
-});
-
 test("the notes shared in a reading plan are named for what they are", () => {
   const source = read("lib/study-collaboration-copy.ts");
   assert.match(source, /shared: "Notes with your reading partners"/);

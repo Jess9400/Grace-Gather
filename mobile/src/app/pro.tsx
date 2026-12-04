@@ -1199,16 +1199,7 @@ export default function StudyWorkspace() {
           </View>
           {selectedVerse && (
             <>
-              <StudyReading
-                key={`${selectedVerse.id}:${scope}`}
-                verse={selectedVerse}
-                chapter={wholeChapter}
-                language={profile.language}
-                revision={noteRevision}
-              />
-              {/* The note sits under the scripture it is about. Add a note
-                  puts the cursor in it, which scrolls the page down to it,
-                  even under a fully expanded chapter. */}
+              {/* Keep the editor in view above even a fully expanded chapter. */}
               <VerseNotes
                 verse={wholeChapter?.noteId ?? selectedVerse.id}
                 reference={wholeChapter?.reference ?? selectedVerse.reference}
@@ -1221,6 +1212,13 @@ export default function StudyWorkspace() {
                   wholeChapter ? scopeCopy.chapterPlaceholder : undefined
                 }
                 onSaved={() => setNoteRevision((n) => n + 1)}
+              />
+              <StudyReading
+                key={`${selectedVerse.id}:${scope}`}
+                verse={selectedVerse}
+                chapter={wholeChapter}
+                language={profile.language}
+                revision={noteRevision}
               />
             </>
           )}
