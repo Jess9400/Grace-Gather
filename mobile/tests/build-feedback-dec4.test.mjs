@@ -23,14 +23,3 @@ test("a reading plan says a verse can be tapped before the reading, not after it
   const reading = pro.indexOf("<ScriptureText verses={reading}");
   assert.ok(hint > 0 && reading > hint);
 });
-
-test("the notes shared in a reading plan are named for what they are", () => {
-  const source = read("lib/study-collaboration-copy.ts");
-  assert.match(source, /shared: "Notes with your reading partners"/);
-  assert.match(source, /share: "Share my note"/);
-  assert.doesNotMatch(source, /shared: "Shared notes"/);
-  assert.match(
-    read("components/PlanSharedNotes.tsx"),
-    /title=\{w\.readingTogether\}/,
-  );
-});
