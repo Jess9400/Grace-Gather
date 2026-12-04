@@ -28,3 +28,51 @@ test("translation rejects malformed, oversized or mismatched content", () => {
   assert.throws(() => translationOutput('{"translations":["Oi", ""]}', input));
   assert.throws(() => translationOutput("not json", input));
 });
+
+test("text already in the reader's language is shown as written, never re-translated", async () => {
+  const { likelyLanguage, languageNames, translationSystemPrompt } = await import(
+    "../../supabase/functions/_shared/translation-policy.js"
+  );
+  // The reported case: an English reader saw their English discussion in Spanish.
+  const texts = [
+    "Christian Expats",
+    "Share difficulties about life abroad, support each other",
+    "Sometimes I feel lonely. So difficult to find Christian friends abroad.",
+    "Hello",
+  ];
+  assert.equal(likelyLanguage(texts[1]), "en");
+  assert.equal(likelyLanguage(texts[2]), "en");
+  // Too short to tell: left to the model, which must name the source language.
+  assert.equal(likelyLanguage(texts[0]), null);
+  assert.equal(likelyLanguage(texts[3]), null);
+  const wrong = JSON.stringify({
+    translations: [
+      "Expatriados Cristianos",
+      "Compartir dificultades sobre la vida en el extranjero, apoyarnos mutuamente",
+      "A veces siento soledad. Tan difícil encontrar amigos cristianos fuera del país.",
+      "Hola",
+    ],
+    languages: ["en", "en", "en", "en"],
+  });
+  assert.deepEqual(translationOutput(wrong, { language: "en", texts }), texts);
+  // Even without the languages list, a reply that is clearly Spanish is refused.
+  const unlabelled = JSON.stringify({ translations: JSON.parse(wrong).translations });
+  const kept = translationOutput(unlabelled, { language: "en", texts });
+  assert.equal(kept[1], texts[1]);
+  assert.equal(kept[2], texts[2]);
+  // A real translation still goes through.
+  assert.deepEqual(
+    translationOutput(
+      JSON.stringify({ translations: ["Olá, como você está?"], languages: ["en"] }),
+      { language: "pt", texts: ["Hello, how are you?"] },
+    ),
+    ["Olá, como você está?"],
+  );
+  assert.equal(likelyLanguage("Às vezes eu me sinto sozinha, mas Deus está comigo."), "pt");
+  assert.equal(likelyLanguage("A veces me siento sola, pero Dios está conmigo."), "es");
+  assert.equal(likelyLanguage("Иногда мне одиноко, но Бог со мной."), "ru");
+  // The model is given the language by name, not a two-letter code.
+  assert.equal(languageNames.en, "English");
+  assert.match(translationSystemPrompt, /exactly unchanged/);
+  assert.match(translationSystemPrompt, /languages array/);
+});

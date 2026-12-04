@@ -1,5 +1,23 @@
 # Pending server steps
 
+## Discussions translated out of the reader's own language (4 Dec 2026)
+
+An English reader saw their own English discussion in Spanish. The
+translation function now names the language to the AI ("English", not the
+code "en"), skips text already in the reader's language, and refuses a reply
+that is clearly in another language. The app needs no new build for this.
+
+- [ ] Deploy `translate-conversation` from the repository root on `main`.
+  No database migration is needed.
+
+  ```bash
+  npx supabase functions deploy translate-conversation --no-verify-jwt --project-ref <project-ref>
+  ```
+
+- [ ] Check: with the app in English, open Discover → Discussions and a
+  discussion written in English. It stays in English, with no "See original".
+  A discussion written in another language is still translated.
+
 ## Build 19 journal reply recovery (3 Dec 2026)
 
 - [x] Deployed `llm-journey` v34 on 3 Dec 2026. A malformed required

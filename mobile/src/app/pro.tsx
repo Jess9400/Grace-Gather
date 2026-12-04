@@ -1199,7 +1199,16 @@ export default function StudyWorkspace() {
           </View>
           {selectedVerse && (
             <>
-              {/* Keep the editor in view above even a fully expanded chapter. */}
+              <StudyReading
+                key={`${selectedVerse.id}:${scope}`}
+                verse={selectedVerse}
+                chapter={wholeChapter}
+                language={profile.language}
+                revision={noteRevision}
+              />
+              {/* The note sits under the scripture it is about. Add a note
+                  puts the cursor in it, which scrolls the page down to it,
+                  even under a fully expanded chapter. */}
               <VerseNotes
                 verse={wholeChapter?.noteId ?? selectedVerse.id}
                 reference={wholeChapter?.reference ?? selectedVerse.reference}
@@ -1212,13 +1221,6 @@ export default function StudyWorkspace() {
                   wholeChapter ? scopeCopy.chapterPlaceholder : undefined
                 }
                 onSaved={() => setNoteRevision((n) => n + 1)}
-              />
-              <StudyReading
-                key={`${selectedVerse.id}:${scope}`}
-                verse={selectedVerse}
-                chapter={wholeChapter}
-                language={profile.language}
-                revision={noteRevision}
               />
             </>
           )}
@@ -1494,8 +1496,17 @@ export default function StudyWorkspace() {
                         <Heading>
                           {passageLabel(reading, readingPassages)}
                         </Heading>
+                        {/* Said before the reading, so nobody finishes the
+                            chapter before learning a verse can be opened. */}
+                        <View style={s.tapHint}>
+                          <Ionicons
+                            name="hand-left-outline"
+                            size={15}
+                            color={colors.goldInk}
+                          />
+                          <Text style={s.tapHintText}>{c.tapVerse}</Text>
+                        </View>
                         <ScriptureText verses={reading} onVerse={studyVerse} />
-                        <Body small>{c.tapVerse}</Body>
                         <Body small>{reading[0].attribution}</Body>
                         <Text style={s.sectionLabel}>{c.question}</Text>
                         <VerseNotes
@@ -1953,6 +1964,8 @@ const s = StyleSheet.create({
   planSpacer: { backgroundColor: "transparent" },
   planTitle: { color: colors.ink, fontSize: 15, fontWeight: "600" },
   anchor: { gap: 12 },
+  tapHint: { flexDirection: "row", alignItems: "center", gap: 8 },
+  tapHintText: { flex: 1, color: colors.goldInk, fontSize: 14, lineHeight: 20 },
   standIn: {
     flexDirection: "row",
     alignItems: "flex-start",

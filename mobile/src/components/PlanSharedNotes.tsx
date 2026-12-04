@@ -105,7 +105,7 @@ export default function PlanSharedNotes({
             <StudyAction
               secondary
               icon="people-outline"
-              title={w.sharedReading}
+              title={w.readingTogether}
               onPress={onManage}
             />
           )}
