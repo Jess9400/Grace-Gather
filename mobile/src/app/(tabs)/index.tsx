@@ -732,7 +732,7 @@ export default function Home() {
                 tint="dark"
                 style={StyleSheet.absoluteFill}
               />
-              <ScrollView style={s.promptScroll} contentContainerStyle={s.promptContent}>
+              <ScrollView contentContainerStyle={s.promptContent}>
                 {weeklyDue ? (
                   <StepCheckIn styles={{
                     grabHandle: s.grabHandle,
@@ -1071,15 +1071,12 @@ const s = StyleSheet.create({
   glass: {
     width: "100%",
     maxWidth: 360,
-    flexShrink: 1,
-    minHeight: 0,
     borderRadius: 26,
     borderWidth: 1,
     borderColor: "#E8BD8588",
     backgroundColor: "rgba(50,27,18,0.65)",
     overflow: "hidden",
   },
-  promptScroll: { flexGrow: 0, minHeight: 0 },
   promptContent: { paddingHorizontal: 20, paddingVertical: 12, gap: 10 },
   grabHandle: { alignSelf: "center", width: 34, height: 4, borderRadius: 3, backgroundColor: "#DFC2A27A", marginBottom: 2 },
   promptTitle: {

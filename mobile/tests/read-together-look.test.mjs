@@ -36,9 +36,18 @@ test("Invite someone stays in view under the list, outside the scroll area", () 
   assert.equal(source.split("title={c.inviteSomeone}").length - 1, 1);
 });
 
-test("the room list still hides one-to-one readings behind a plan's group", () => {
+test("the overview omits earlier private readings once a plan has an accepted group", () => {
   assert.match(
     source,
-    /invite\.group \|\|\s*invite\.status === "pending" \|\|\s*showPrivate \|\|\s*!row\.rooms\.some\(\(room\) => room\.group\)/,
+    /invite\.group \|\|\s*invite\.status === "pending" \|\|\s*!row\.rooms\.some\(\s*\(room\)\s*=>\s*room\.group && room\.status === "accepted",?\s*\)/,
   );
+  assert.doesNotMatch(source, /showPrivate|privateReadings/);
+});
+
+test("the overview alone has tabs and a selected plan shows its notes under Continue reading", () => {
+  assert.match(source, /!selected && \(\s*<View style=\{s.tabs\} accessibilityRole="tablist">/);
+  assert.match(source, /!selected && tab === "notes" \? \(\s*<SharedReadingNotes[\s\S]*?room=\{null\}/);
+  assert.match(source, /onPress=\{\(\) => onReadPlan\(selected.plan\)\}[\s\S]*?\{c.sharedNotes\}[\s\S]*?<SharedReadingNotes[\s\S]*?room=\{selected\}/);
+  assert.match(source, /options && selected.group && \(/);
+  assert.match(source, /options && \(!selected.group \|\| selected.owner\) && \(/);
 });
