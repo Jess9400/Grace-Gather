@@ -540,11 +540,11 @@ Small private groups that open on Monday with at least four people and meet
 for seven days, one question a day. Until the migration is applied the app
 simply shows no group card (the card hides itself when the server says no).
 
-- [ ] **1. Apply the migration** `supabase/migrations/20261204120000_week_together.sql`
+- [x] **1. Apply the migration** `supabase/migrations/20261204120000_week_together.sql`
   (SQL editor, or `npx supabase db push`). It adds three tables and the
   `week_together` command, and schedules an hourly check so groups open on
   time. It changes no existing table or function and is safe to run again.
-- [ ] **1b. Then apply** `supabase/migrations/20261205120000_week_polish.sql`
+- [x] **1b. Then apply** `supabase/migrations/20261205120000_week_polish.sql`
   (after step 1; safe to run again). It replaces the two group functions: a
   group keeps meeting when at least three people say yes, a message you report
   disappears from your own screen at once, the whole week of messages loads,
