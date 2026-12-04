@@ -22,6 +22,8 @@ import {
   WEEK_MINIMUM,
   setWeekName,
   forgetWeekState,
+  markWeekSeen,
+  weekAnsweredOn,
   weekCommand,
   weekDayNumber,
   weekError,
@@ -68,6 +70,8 @@ export default function Week() {
       if (next.mine?.status === "open") {
         const list = await weekCommand<WeekMessage[]>("messages");
         if (alive.current) setMessages(list);
+        // Opening the group is what marks its answers as seen.
+        void markWeekSeen(next.mine.latestAt).catch(() => {});
       }
     } catch {
       if (alive.current) setFailed(true);
@@ -171,6 +175,7 @@ export default function Week() {
           <Text style={s.lead}>{say("adult")}</Text>
         </Pressable>
         <Text style={s.muted}>{say("rules")}</Text>
+        {!needsName && <Text style={s.muted}>{say("appearAs", { name: state.name ?? "" })}</Text>}
         {needsName && (
           <>
             <Field label={say("nameLabel")} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" />
@@ -228,6 +233,30 @@ export default function Week() {
   const day = weekDayNumber(mine.startsOn);
   const today = mine.week === 1 ? topic.days[day - 1] : null;
   const last = messages.at(-1)?.id;
+  // In the first week each day has its own question, so the conversation is
+  // marked where a new day begins and answers stay with their question.
+  const dayOf = (m: WeekMessage) => (mine.week === 1 ? weekDayNumber(mine.startsOn, new Date(m.created_at)) : 0);
+  const answered = mine.week === 1 && !mine.ended ? weekAnsweredOn(messages, mine.startsOn, day) : 0;
+  const dayMark = (n: number) => {
+    const info = topic.days[n - 1];
+    const isToday = n === day && !mine.ended;
+    return (
+      <View key={`day-${n}`} style={s.dayMark} accessibilityRole="header">
+        <Text style={s.dayMarkTitle}>
+          {`${isToday ? say("today") : say("dayShort", { n })} · ${info.name}`.toUpperCase()}
+        </Text>
+        <Text style={s.dayMarkNote}>
+          {!isToday ? info.question : answered ? say("answered", { n: answered, m: Math.max(mine.count, answered) }) : say("empty")}
+        </Text>
+      </View>
+    );
+  };
+  const people = (key: "keepInTouch" | "keepInTouchEnded") => (
+    <>
+      <Text style={[s.muted, s.centerText]}>{say(key)}</Text>
+      <Button secondary title={say("seePeople")} onPress={() => router.push("/week-people")} />
+    </>
+  );
   const send = () =>
     void run(async () => {
       const text = draft.trim();
@@ -298,11 +327,13 @@ export default function Week() {
       {mine.ended && (
         <>
           <Notice text={say("ended")} />
+          {people("keepInTouchEnded")}
           <Button title={say("next")} onPress={() => setAgain(true)} />
         </>
       )}
       {messages.length === 0 && !mine.ended && <Text style={[s.muted, s.centerText]}>{say("empty")}</Text>}
-      {messages.map((m) =>
+      {messages.flatMap((m, i) => [
+        dayOf(m) > 0 && (i === 0 || dayOf(messages[i - 1]) !== dayOf(m)) ? dayMark(dayOf(m)) : null,
         m.mine ? (
           <View key={m.id} style={s.mine}>
             <Text style={s.mineText}>{m.body}</Text>
@@ -353,7 +384,9 @@ export default function Week() {
             </View>
           </View>
         ),
-      )}
+      ])}
+      {/* A new day nobody has answered yet still gets its mark under older answers. */}
+      {mine.week === 1 && !mine.ended && messages.length > 0 && answered === 0 && dayMark(day)}
       {morningControl}
       {support && <HelpLine gentle />}
       {!!notice && <Notice text={notice} />}
@@ -380,6 +413,7 @@ export default function Week() {
           </View>
         </View>
       )}
+      {day === 7 && !mine.ended && people("keepInTouch")}
     </Screen>
   );
 }
@@ -423,6 +457,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
   },
   mineText: { color: colors.paper, fontSize: 17, lineHeight: 24 },
+  dayMark: { alignItems: "center", gap: 3, paddingTop: 10, borderTopWidth: 1, borderColor: colors.line },
+  dayMarkTitle: { color: colors.goldInk, fontSize: 11.5, letterSpacing: 1.6, fontWeight: "600", textAlign: "center" },
+  dayMarkNote: { color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: "center" },
   keep: {
     borderWidth: 1,
     borderColor: "#C9A45C66",

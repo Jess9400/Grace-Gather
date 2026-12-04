@@ -570,10 +570,10 @@ const words: Record<string, string[]> = {
   joinNow: ["Join", "Entrar", "Entrar", "Присоединиться"],
   hostedBy: ["Hosted by", "Conduzido por", "Dirigido por", "Ведущий:"],
   chatsHint: [
-    "Talk together, and message your friends",
-    "Conversem juntos e escreva aos amigos",
-    "Conversen juntos y escribe a tus amigos",
-    "Общие беседы и переписка с друзьями",
+    "Talk together about a verse or anything on your heart",
+    "Conversem sobre um versículo ou o que estiver no coração",
+    "Conversen sobre un versículo o lo que lleven en el corazón",
+    "Обсуждайте стих или то, что у вас на сердце",
   ],
   reservedPlace: ["You're going", "Você vai", "Vas a ir", "Вы записаны"],
   hosts_only: [

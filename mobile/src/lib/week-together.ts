@@ -1,6 +1,7 @@
 import data from "./week-together.json";
 import type { Language } from "./content";
 import { requireBackend } from "./backend";
+import { getItem, setItem } from "./storage";
 
 // "A week together": small private groups that open on Monday with at least
 // four people and meet for seven days, one question a day. The questions live
@@ -60,6 +61,8 @@ export type WeekMine = {
   count: number;
   stay: boolean | null;
   staying: number;
+  /** When someone else last wrote (absent until the server knows it). */
+  latestAt?: string | null;
 };
 export type WeekState = {
   adult: boolean;
@@ -109,6 +112,27 @@ export async function weekStateFor(language: WeekLanguage, maxAgeMs = 0) {
 }
 export function forgetWeekState() {
   remembered = null;
+}
+
+// "New answers": the phone remembers when the group was last opened, and the
+// cards compare that with the time someone else last wrote.
+const SEEN_KEY = "week-seen";
+export async function weekSeenAt() {
+  return (await getItem(SEEN_KEY)) ?? "";
+}
+const time = (at: string | null | undefined) => (at ? Date.parse(at) || 0 : 0);
+export async function markWeekSeen(at: string | null | undefined) {
+  if (time(at) > time(await weekSeenAt())) await setItem(SEEN_KEY, at as string);
+}
+export function weekHasNew(mine: WeekMine | null, seenAt: string) {
+  return !!mine && mine.status === "open" && !mine.ended && time(mine.latestAt) > time(seenAt);
+}
+
+/** How many different people wrote on a given day of the first week. */
+export function weekAnsweredOn(messages: WeekMessage[], startsOn: string, day: number) {
+  return new Set(
+    messages.filter((m) => weekDayNumber(startsOn, new Date(m.created_at)) === day).map((m) => m.key),
+  ).size;
 }
 
 /** Reporting and blocking reuse the group chat safety tools staff already review. */

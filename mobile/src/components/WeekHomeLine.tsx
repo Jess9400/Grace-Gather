@@ -25,8 +25,11 @@ export default function WeekHomeLine({
   state,
   onOpen,
   slim = false,
+  fresh = false,
 }: {
   state: WeekState;
+  /** Someone has written since this person last opened the group. */
+  fresh?: boolean;
   onOpen?: () => void;
   slim?: boolean;
 }) {
@@ -42,8 +45,8 @@ export default function WeekHomeLine({
   let short: string;
   if (mine?.status === "open") {
     const day = weekDayNumber(mine.startsOn);
-    eyebrow = `${weekCopy(lang, "yourGroup")} · ${weekCopy(lang, "day", { n: day })}`;
-    short = weekCopy(lang, "dayShort", { n: day });
+    eyebrow = `${weekCopy(lang, "yourGroup")} · ${fresh ? weekCopy(lang, "newAnswers") : weekCopy(lang, "day", { n: day })}`;
+    short = fresh ? weekCopy(lang, "newAnswers") : weekCopy(lang, "dayShort", { n: day });
     title = mine.week > 1 ? weekCopy(lang, "openWeek") : topic.days[day - 1].question;
   } else if (mine) {
     eyebrow = `${weekCopy(lang, "eyebrow")} · ${weekCopy(lang, "youreInShort")}`;
