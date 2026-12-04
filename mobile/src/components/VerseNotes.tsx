@@ -481,7 +481,12 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  reference: { color: letter.ink, fontSize: 17, fontWeight: "600" },
+  reference: {
+    color: letter.gold,
+    fontSize: 15,
+    fontWeight: "600",
+    flexShrink: 1,
+  },
   caption: { color: letter.muted, fontSize: 13, lineHeight: 20 },
   toolbar: {
     flexDirection: "row",
