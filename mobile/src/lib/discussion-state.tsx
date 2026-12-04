@@ -166,7 +166,8 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         blocked: data.blocked,
         reports: data.reports,
       }));
-      setCursor(data.nextCursor);
+      const next = data.nextCursor;
+      setCursor(next?.before === cursor.before && next?.id === cursor.id ? null : next);
       setError("");
     } catch (e) {
       if (

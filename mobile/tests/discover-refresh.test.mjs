@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { mergeDiscoverPage } from "../src/lib/discover-page.ts";
 
 const item = (number) => ({
@@ -31,4 +32,14 @@ test("a short refresh replaces the list, and pagination deduplicates", () => {
     mergeDiscoverPage([item(2)], [item(2), item(1)], true, false),
     [item(2), item(1)],
   );
+});
+
+test("Discover loads older stories and discussions at the end of the feed", () => {
+  const source = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
+  const discover = source("app/(tabs)/explore.tsx");
+  const discussions = source("components/PublicDiscussions.tsx");
+  assert.match(discover, /onNearEnd=\{[\s\S]*?feed\.load\(true\)/);
+  assert.match(discussions, /onNearEnd=\{[^\n]*\? append : undefined\}/);
+  assert.doesNotMatch(discover, /c\("moreStories"\)/);
+  assert.doesNotMatch(discussions, /c\("More discussions"\)/);
 });

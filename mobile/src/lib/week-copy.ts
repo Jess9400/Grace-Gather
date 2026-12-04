@@ -78,7 +78,6 @@ const words = {
     "Groups could not be loaded just now. Please try again in a moment.",
     "Não foi possível carregar os grupos agora. Tente de novo daqui a pouco.",
   ],
-  groupsTab: ["Groups", "Grupos"],
   people: ["People in this group", "Pessoas neste grupo"],
   you: ["You", "Você"],
   addFriend: ["Add friend", "Adicionar"],
