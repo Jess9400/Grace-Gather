@@ -122,6 +122,8 @@ function Routes() {
                 "profile",
                 "study",
                 "advent",
+                "week",
+                "week-people",
                 "pro",
                 "library",
                 "community",

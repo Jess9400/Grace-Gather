@@ -1,0 +1,152 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+
+// A week together: small private groups that open on Monday with at least 4
+// people, last seven days, and leave friendships behind.
+const U=Array.from({length:12},(_,n)=>`00000000-0000-4000-8000-0000000000${String(n).padStart(2,'0')}`);
+async function setup() {
+  const db = new PGlite();
+  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth;
+    create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,phone_confirmed_at timestamptz);
+    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+    create function auth.jwt() returns jsonb language sql stable as $$select '{}'::jsonb$$;
+    grant usage on schema auth to authenticated,anon; grant execute on function auth.uid(),auth.jwt() to authenticated,anon;
+    create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+    create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
+    create function storage.foldername(name text) returns text[] language sql immutable as $$select (string_to_array(name,'/'))[1:array_length(string_to_array(name,'/'),1)-1]$$;
+    alter table storage.objects enable row level security; grant usage on schema storage to authenticated; grant select,insert,update,delete on storage.objects to authenticated;
+    alter default privileges in schema public grant all on tables to anon,authenticated,service_role;
+    alter default privileges in schema public grant execute on functions to anon,authenticated,service_role;`);
+  for (const file of (await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(f=>f.endsWith('.sql')).sort()) {
+    const sql=(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8')).replace(/^select cron\.schedule\([^\n]+;$/gm,'');
+    await db.exec(sql);
+  }
+  // Twelve members with a public name, all confirmed adults unless a test says otherwise.
+  for (let n=0;n<12;n++) {
+   await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())",[U[n],`m${n}@example.test`]);
+   await db.query("insert into private.friend_directory(user_id,name) values($1,$2)",[U[n],'Member '+n]);
+   await db.query("insert into private.week_adults(user_id) values($1)",[U[n]]);
+  }
+  await db.query("insert into private.staff(user_id,role) values($1,'moderator')",[U[11]]);
+  return db;
+}
+async function as(db,user,sql,args=[],role='authenticated') {
+  await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]); await db.exec('set role '+role);
+  try { return await db.query(sql,args); } finally { await db.exec('reset role'); }
+}
+const call=async(db,user,action,data={})=>(await as(db,user,'select public.week_together($1,$2::jsonb) as r',[action,JSON.stringify(data)])).rows[0].r;
+const state=(db,user)=>call(db,user,'state',{language:'en'});
+const join=(db,user)=>call(db,user,'join',{topic:'lonely',language:'en'});
+// Pretend the forming group's Monday has come.
+const monday=db=>db.exec("update private.week_groups set starts_on=(now() at time zone 'UTC')::date where status='forming'");
+
+test('a group needs four people to open; three wait for the next Monday and keep their place',async()=>{
+ const db=await setup(); try {
+  for (const n of [0,1,2]) await join(db,U[n]);
+  let s=await state(db,U[0]);
+  assert.equal(s.mine.status,'forming'); assert.equal(s.mine.count,3); assert.equal(s.forming.lonely.count,3);
+  await monday(db);
+  s=await state(db,U[0]);
+  assert.equal(s.mine.status,'forming','three is not enough');
+  assert.ok(new Date(s.mine.startsOn)>new Date(),'moved to the next Monday');
+  assert.equal(new Date(s.mine.startsOn+'T00:00:00Z').getUTCDay(),1);
+  await assert.rejects(call(db,U[0],'messages'),/not_open/);
+  await join(db,U[3]); await monday(db);
+  s=await state(db,U[3]);
+  assert.equal(s.mine.status,'open'); assert.equal(s.mine.count,4); assert.equal(s.mine.week,1);
+  assert.deepEqual(s.forming,{},'the waiting list is now a group');
+ } finally { await db.close(); }
+});
+
+test('nine people become two rooms; people join once, as adults with a name',async()=>{
+ const db=await setup(); try {
+  await db.query('delete from private.week_adults where user_id=$1',[U[9]]);
+  await assert.rejects(join(db,U[9]),/adult_required/);
+  await call(db,U[9],'adult'); 
+  await db.query('delete from private.friend_directory where user_id=$1',[U[10]]);
+  await assert.rejects(join(db,U[10]),/name_required/);
+  for (let n=0;n<9;n++) await join(db,U[n]);
+  await join(db,U[9]).catch(()=>{});
+  await assert.rejects(join(db,U[0]),/already_in/);
+  await call(db,U[9],'leave');
+  await monday(db); await state(db,U[0]);
+  const sizes=(await db.query("select count(*)::int as n from private.week_members group by group_id order by n desc")).rows.map(r=>r.n);
+  assert.deepEqual(sizes,[5,4]);
+  assert.equal((await db.query("select count(*)::int as n from private.group_chats where not open")).rows[0].n,2);
+  // A late joiner in the first two days takes a free place in the smaller room.
+  await join(db,U[9]);
+  assert.equal((await state(db,U[9])).mine.status,'open');
+  assert.deepEqual((await db.query("select count(*)::int as n from private.week_members group by group_id order by n desc")).rows.map(r=>r.n),[5,5]);
+ } finally { await db.close(); }
+});
+
+test('only members read and write; words only; the room is hidden from the open chats',async()=>{
+ const db=await setup(); try {
+  for (const n of [0,1,2,3]) await join(db,U[n]);
+  await monday(db); await state(db,U[0]);
+  await call(db,U[0],'send',{body:'Hello from Lisbon.'});
+  await assert.rejects(call(db,U[0],'send',{body:'see https://example.com'}),/no_links/);
+  await assert.rejects(call(db,U[0],'send',{body:'write me at mysite.com'}),/no_links/);
+  await assert.rejects(call(db,U[5],'messages'),/not_in_group/);
+  await assert.rejects(call(db,U[5],'send',{body:'hi'}),/not_in_group/);
+  const seen=await call(db,U[1],'messages');
+  assert.equal(seen.length,1); assert.equal(seen[0].name,'Member 0'); assert.equal(seen[0].mine,false);
+  assert.ok(!JSON.stringify(seen).includes(U[0]),'no user ids leave the server');
+  // The open group chats never list or serve a week room.
+  const open=(await as(db,U[5],"select public.group_chat_command('list','{}'::jsonb) as r")).rows[0].r;
+  assert.ok(open.chats.every(c=>!c.slug.startsWith('week-')));
+  const room=(await db.query('select chat_id from private.week_groups')).rows[0].chat_id;
+  await assert.rejects(as(db,U[5],"select public.group_chat_command('messages',$1::jsonb)",[JSON.stringify({chat:room})]),/unavailable/);
+  await assert.rejects(as(db,U[0],'select * from private.week_members'));
+  // Reports use the existing pipeline; two reports hide a message in a small room.
+  for (const n of [1,2]) await as(db,U[n],"select public.group_chat_command('report',$1::jsonb)",[JSON.stringify({message:seen[0].id,reason:'unkind'})]);
+  assert.equal((await call(db,U[3],'messages')).length,0);
+  assert.equal((await as(db,U[11],"select public.group_chat_command('reports','{}'::jsonb) as r")).rows[0].r.length,2);
+ } finally { await db.close(); }
+});
+
+test('friends are made the ordinary way: a request to someone in your group, which they accept',async()=>{
+ const db=await setup(); try {
+  for (const n of [0,1,2,3]) await join(db,U[n]);
+  await monday(db); await state(db,U[0]);
+  const members=await call(db,U[0],'members');
+  assert.equal(members.length,4); assert.ok(!JSON.stringify(members).includes(U[1]));
+  const other=members.find(m=>m.name==='Member 1');
+  await call(db,U[0],'befriend',{member:other.key});
+  assert.deepEqual((await db.query('select sender,recipient,status from private.friend_links')).rows,[{sender:U[0],recipient:U[1],status:'pending'}]);
+  assert.equal((await call(db,U[0],'members')).find(m=>m.name==='Member 1').friend,'sent');
+  assert.equal((await call(db,U[1],'members')).find(m=>m.name==='Member 0').friend,'incoming');
+  await assert.rejects(call(db,U[0],'befriend',{member:'0000000000000000'}),/invalid_target/);
+  await assert.rejects(call(db,U[5],'befriend',{member:other.key}),/not_in_group/);
+ } finally { await db.close(); }
+});
+
+test('after seven days the room is read-only, then deleted; most saying yes keeps it open',async()=>{
+ const db=await setup(); try {
+  for (const n of [0,1,2,3,4]) await join(db,U[n]);
+  await monday(db); await state(db,U[0]);
+  await call(db,U[0],'send',{body:'Day one.'});
+  for (const n of [0,1,2]) await call(db,U[n],'stay',{stay:true});
+  await call(db,U[3],'stay',{stay:false});
+  await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
+  let s=await state(db,U[0]);
+  assert.equal(s.mine.week,2,'three of five said yes'); assert.equal(s.mine.count,3); assert.equal(s.mine.ended,false);
+  assert.equal((await state(db,U[3])).mine,null,'those who did not say yes are free to join another');
+  await call(db,U[0],'send',{body:'Week two.'});
+  // The second week ends with no majority: read-only, and nobody is held back.
+  await call(db,U[0],'stay',{stay:true});
+  await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
+  s=await state(db,U[0]);
+  assert.equal(s.mine.ended,true);
+  await assert.rejects(call(db,U[0],'send',{body:'too late'}),/ended/);
+  assert.equal((await call(db,U[0],'messages')).length,2,'still readable');
+  await join(db,U[1]);
+  assert.equal((await state(db,U[1])).mine.status,'forming');
+  await db.exec("update private.week_groups set ends_at=now()-interval '4 days' where status='open'");
+  await state(db,U[0]);
+  assert.equal((await db.query("select count(*)::int as n from private.group_messages")).rows[0].n,0,'messages are deleted three days after the end');
+  assert.equal((await state(db,U[0])).mine,null);
+ } finally { await db.close(); }
+});

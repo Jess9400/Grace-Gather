@@ -1,0 +1,116 @@
+import data from "./week-together.json";
+import type { Language } from "./content";
+import { requireBackend } from "./backend";
+
+// "A week together": small private groups that open on Monday with at least
+// four people and meet for seven days, one question a day. The questions live
+// in week-together.json; the server (supabase week_together) decides who is in
+// which group and when it opens, closes and is deleted.
+
+export type WeekLanguage = "en" | "pt";
+export type WeekDay = {
+  name: string;
+  question: string;
+  then: string;
+  verse: { ref: string; text: string };
+};
+export const WEEK_MINIMUM = 4;
+
+/** Groups exist only in languages whose questions are written. */
+export function weekLanguage(language: Language): WeekLanguage | null {
+  return (data.languages as string[]).includes(language) ? (language as WeekLanguage) : null;
+}
+
+export const weekTopicIds = Object.keys(data.topics);
+
+export function weekTopic(id: string, language: WeekLanguage) {
+  const topic = (data.topics as Record<string, (typeof data.topics)["lonely"]>)[id];
+  if (!topic) return null;
+  return {
+    id,
+    title: topic.title[language],
+    lead: topic.lead[language],
+    days: topic.days.map(
+      (d): WeekDay => ({
+        name: d.name[language],
+        question: d.question[language],
+        then: d.then[language],
+        verse: { ref: d.verse.ref[language], text: d.verse.text[language] },
+      }),
+    ),
+  };
+}
+
+/** Day 1 to 7 of the week, by the person's own calendar. */
+export function weekDayNumber(startsOn: string, now = new Date()) {
+  const [y, m, d] = startsOn.split("-").map(Number);
+  const start = new Date(y, m - 1, d).getTime();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return Math.max(1, Math.min(7, Math.round((today - start) / 86400000) + 1));
+}
+
+export type WeekMine = {
+  topic: string;
+  language: string;
+  status: "forming" | "open";
+  startsOn: string;
+  endsAt: string | null;
+  week: number;
+  ended: boolean;
+  count: number;
+  stay: boolean | null;
+  staying: number;
+};
+export type WeekState = {
+  adult: boolean;
+  name: string | null;
+  forming: Record<string, { startsOn: string; count: number }>;
+  nextMonday: string;
+  mine: WeekMine | null;
+};
+export type WeekMessage = {
+  id: string;
+  body: string;
+  name: string;
+  mine: boolean;
+  created_at: string;
+  key: string;
+};
+export type WeekMember = {
+  key: string;
+  name: string;
+  mine: boolean;
+  friend: "friends" | "sent" | "incoming" | null;
+};
+
+/** The server's short error word ("no_links", "rate_limited", …). */
+export function weekError(error: unknown) {
+  return error instanceof Error ? error.message : "";
+}
+
+export async function weekCommand<T>(action: string, payload: Record<string, unknown> = {}) {
+  const { data: result, error } = await requireBackend().rpc("week_together", {
+    p_action: action,
+    p_data: payload,
+  });
+  if (error) throw Error(error.message);
+  return result as T;
+}
+
+/** Reporting and blocking reuse the group chat safety tools staff already review. */
+export async function weekSafety(action: "report" | "block", message: string) {
+  const { error } = await requireBackend().rpc("group_chat_command", {
+    p_action: action,
+    p_data: action === "report" ? { message, reason: "Reported in a week group" } : { message },
+  });
+  if (error) throw Error(error.message);
+}
+
+/** The public name others see, shared with friends and discussions. */
+export async function setWeekName(name: string) {
+  const { error } = await requireBackend().rpc("group_chat_command", {
+    p_action: "name",
+    p_data: { name },
+  });
+  if (error) throw Error(error.message);
+}

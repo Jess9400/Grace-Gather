@@ -1,0 +1,193 @@
+{
+ "note": "A week together: small groups of 4 to 8 people, one question a day for seven days. Each day has a question about the topic and a step toward someone else in the group. Verse text is the same for everyone in a group: World English Bible in English, Bíblia Livre in Portuguese (excerpts, marked with …). Approved in English on 4 December 2026; Portuguese written the same day.",
+ "languages": [
+  "en",
+  "pt"
+ ],
+ "editions": {
+  "en": "World English Bible",
+  "pt": "Bíblia Livre"
+ },
+ "topics": {
+  "lonely": {
+   "title": {
+    "en": "Feeling lonely",
+    "pt": "Sentindo-se só"
+   },
+   "lead": {
+    "en": "Seven days with a few people who feel it too. One question a day.",
+    "pt": "Sete dias com algumas pessoas que sentem o mesmo. Uma pergunta por dia."
+   },
+   "days": [
+    {
+     "name": {
+      "en": "Hello",
+      "pt": "Olá"
+     },
+     "question": {
+      "en": "Where are you writing from, and what made you choose this group?",
+      "pt": "De onde você escreve, e o que fez você escolher este grupo?"
+     },
+     "then": {
+      "en": "Welcome the person who wrote before you.",
+      "pt": "Dê as boas-vindas a quem escreveu antes de você."
+     },
+     "verse": {
+      "ref": {
+       "en": "Romans 15:7",
+       "pt": "Romanos 15:7"
+      },
+      "text": {
+       "en": "Accept one another, even as Christ also accepted you.",
+       "pt": "Recebei uns aos outros, assim como também Cristo nos recebeu."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "When it shows up",
+      "pt": "Quando ela aparece"
+     },
+     "question": {
+      "en": "When do you feel lonely most: a time of day, a place, a situation?",
+      "pt": "Quando a solidão pesa mais para você: uma hora do dia, um lugar, uma situação?"
+     },
+     "then": {
+      "en": "If someone’s answer sounds like yours, tell them “me too”.",
+      "pt": "Se a resposta de alguém parece com a sua, diga “eu também”."
+     },
+     "verse": {
+      "ref": {
+       "en": "Psalm 102:7",
+       "pt": "Salmos 102:7"
+      },
+      "text": {
+       "en": "I watch, and have become like a sparrow that is alone on the housetop.",
+       "pt": "Fico alerta e estou como um pardal solitário sobre o telhado."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "What you miss",
+      "pt": "Do que você sente falta"
+     },
+     "question": {
+      "en": "What do you miss most: someone to talk to, someone to do things with, or someone who shares your faith?",
+      "pt": "Do que você mais sente falta: alguém para conversar, alguém para fazer coisas junto, ou alguém que compartilhe a sua fé?"
+     },
+     "then": {
+      "en": "Find the person who misses the same thing, and say so.",
+      "pt": "Encontre quem sente falta da mesma coisa, e diga isso a essa pessoa."
+     },
+     "verse": {
+      "ref": {
+       "en": "Psalm 68:6",
+       "pt": "Salmos 68:6"
+      },
+      "text": {
+       "en": "God sets the lonely in families.",
+       "pt": "Deus… faz os solitários viverem em uma família."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "What gets in the way",
+      "pt": "O que atrapalha"
+     },
+     "question": {
+      "en": "What makes it hard to make friends where you are?",
+      "pt": "O que torna difícil fazer amizades aí onde você mora?"
+     },
+     "then": {
+      "en": "Reply to one person with an idea or a word of encouragement.",
+      "pt": "Responda a uma pessoa com uma ideia ou uma palavra de ânimo."
+     },
+     "verse": {
+      "ref": {
+       "en": "Ecclesiastes 4:9–10",
+       "pt": "Eclesiastes 4:9–10"
+      },
+      "text": {
+       "en": "Two are better than one… For if they fall, the one will lift up his fellow.",
+       "pt": "Dois são melhores do que um… Porque se vierem a cair, um levanta ao seu companheiro."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "What helps",
+      "pt": "O que ajuda"
+     },
+     "question": {
+      "en": "What has helped you on a lonely day: a habit, a verse, a place, a person?",
+      "pt": "O que já ajudou você num dia de solidão: um hábito, um versículo, um lugar, uma pessoa?"
+     },
+     "then": {
+      "en": "Choose one idea from someone else to try this week, and tell them.",
+      "pt": "Escolha uma ideia de outra pessoa para experimentar esta semana, e conte a ela."
+     },
+     "verse": {
+      "ref": {
+       "en": "1 Thessalonians 5:11",
+       "pt": "1 Tessalonicenses 5:11"
+      },
+      "text": {
+       "en": "Therefore exhort one another, and build each other up.",
+       "pt": "Portanto exortai-vos uns aos outros, e edificai-vos uns aos outros."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Praying for each other",
+      "pt": "Orar uns pelos outros"
+     },
+     "question": {
+      "en": "What can we pray for you about this?",
+      "pt": "Como podemos orar por você sobre isso?"
+     },
+     "then": {
+      "en": "Pray for the person who wrote before you, by name, and tell them you did.",
+      "pt": "Ore, pelo nome, por quem escreveu antes de você, e conte a essa pessoa que orou."
+     },
+     "verse": {
+      "ref": {
+       "en": "Galatians 6:2",
+       "pt": "Gálatas 6:2"
+      },
+      "text": {
+       "en": "Bear one another’s burdens, and so fulfill the law of Christ.",
+       "pt": "Levai as cargas uns dos outros, e assim cumprireis a lei de Cristo."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "The last evening",
+      "pt": "A última noite"
+     },
+     "question": {
+      "en": "What did someone here say this week that stayed with you? Tell them.",
+      "pt": "O que alguém aqui disse esta semana que ficou com você? Diga a essa pessoa."
+     },
+     "then": {
+      "en": "Decide together whether the group keeps meeting.",
+      "pt": "Decidam juntos se o grupo continua se encontrando."
+     },
+     "verse": {
+      "ref": {
+       "en": "Philemon 1:7",
+       "pt": "Filemom 1:7"
+      },
+      "text": {
+       "en": "The hearts of the saints have been refreshed through you.",
+       "pt": "Nós temos grande alegria e consolo em teu amor."
+      }
+     }
+    }
+   ]
+  }
+ }
+}

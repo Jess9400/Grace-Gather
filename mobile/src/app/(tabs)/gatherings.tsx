@@ -1,3 +1,4 @@
+import WeekCard from "../../components/WeekCard";
 import { useClock } from "../../lib/use-clock";
 import SafetyFooter from "../../components/SafetyFooter";
 import { useCallback, useState, useEffect } from "react";
@@ -139,6 +140,8 @@ export default function Gatherings() {
     <Screen place="gather" back={!!journalReturnId(returnEntry, entries)} home>
       <Heading>{c("gatherings")}</Heading>
       <Body>{c("gatherIntro")}</Body>
+      {/* This week's small group: an invitation, or your group once you are in. */}
+      <WeekCard />
       {journalMatch === "none" && (
         <Body>
           {

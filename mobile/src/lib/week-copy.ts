@@ -1,0 +1,90 @@
+import type { WeekLanguage } from "./week-together";
+
+// The words around "A week together", in the languages its questions are written in.
+const words = {
+  eyebrow: ["A week together", "Uma semana juntos"],
+  opensMonday: ["Opens Monday", "Abre na segunda-feira"],
+  first: ["Be the first. It opens with 4.", "Seja a primeira pessoa. Abre com 4."],
+  waiting: ["{n} are in. It opens with 4.", "{n} já entraram. Abre com 4."],
+  oneMore: ["{n} are in. One more and it opens.", "{n} já entraram. Falta só mais uma pessoa."],
+  enough: ["{n} are in. It opens Monday.", "{n} já entraram. Abre na segunda-feira."],
+  join: ["Join them", "Entrar no grupo"],
+  joinFirst: ["Join", "Entrar"],
+  open: ["Open", "Abrir"],
+  yourGroup: ["Your group", "Seu grupo"],
+  day: ["Day {n} of 7", "Dia {n} de 7"],
+  week: ["Week {n}", "Semana {n}"],
+  beforeTitle: ["Before you join", "Antes de entrar"],
+  adult: ["I am 18 or older", "Tenho 18 anos ou mais"],
+  rules: [
+    "Be kind. No dating, no selling. Words only: no links.",
+    "Trate todos com carinho. Nada de paquera, nada de vendas. Só palavras: sem links.",
+  ],
+  nameLabel: ["The name others will see", "O nome que as pessoas vão ver"],
+  nameHint: ["A first name is enough.", "Só o primeiro nome já basta."],
+  youreIn: ["You’re in.", "Você entrou."],
+  inEnough: [
+    "{n} people are here, so this group opens on Monday.",
+    "{n} pessoas já estão aqui, então este grupo abre na segunda-feira.",
+  ],
+  inWaiting: [
+    "{n} of 4 so far. The group opens on the first Monday with four people.",
+    "{n} de 4 até agora. O grupo abre na primeira segunda-feira com quatro pessoas.",
+  ],
+  invite: ["Invite a friend to this group", "Convidar alguém para este grupo"],
+  inviteText: [
+    "I joined a small group on Grace & Gather: seven days, one question a day. Come with me: https://www.graceandgather.online",
+    "Entrei em um pequeno grupo no Grace & Gather: sete dias, uma pergunta por dia. Vem comigo: https://www.graceandgather.online",
+  ],
+  changeMind: ["Change my mind", "Mudei de ideia"],
+  openWeek: [
+    "This week is yours. No questions, only each other.",
+    "Esta semana é de vocês. Sem perguntas, só uns com os outros.",
+  ],
+  write: ["Write to the group…", "Escreva para o grupo…"],
+  send: ["Send", "Enviar"],
+  empty: ["Be the first to answer.", "Seja a primeira pessoa a responder."],
+  keepTitle: ["Keep meeting next week?", "Continuar na próxima semana?"],
+  keepBody: [
+    "If most of you say yes, this group stays open another week. {n} of {m} have said yes.",
+    "Se a maioria disser sim, este grupo fica aberto por mais uma semana. {n} de {m} já disseram sim.",
+  ],
+  keepYes: ["Yes, I’ll stay", "Sim, eu fico"],
+  keepNo: ["This was enough", "Para mim foi o bastante"],
+  ended: [
+    "This week has ended. Its messages are deleted three days after the end.",
+    "Esta semana terminou. As mensagens são apagadas três dias depois do fim.",
+  ],
+  next: ["See the next group", "Ver o próximo grupo"],
+  people: ["People in this group", "Pessoas neste grupo"],
+  you: ["You", "Você"],
+  addFriend: ["Add friend", "Adicionar"],
+  sent: ["Request sent", "Pedido enviado"],
+  friends: ["Friends", "Amigos"],
+  incoming: ["Asked to be your friend", "Pediu sua amizade"],
+  peopleNote: [
+    "Friends can write to each other after the group ends, in Friends and messages.",
+    "Amigos podem continuar conversando depois que o grupo termina, em Amigos e mensagens.",
+  ],
+  leave: ["Leave group", "Sair do grupo"],
+  report: ["Report", "Denunciar"],
+  block: ["Block", "Bloquear"],
+  reported: ["Thank you. Our team will look at it.", "Obrigado. Nossa equipe vai olhar."],
+  noLinks: ["Words only here: please leave out links.", "Aqui só palavras: por favor, sem links."],
+  slow: ["A little slower, please. Try again in a moment.", "Um pouco mais devagar, por favor. Tente de novo daqui a pouco."],
+  failed: ["That did not go through. Please try again.", "Não deu certo. Tente de novo."],
+} satisfies Record<string, [string, string]>;
+
+export function weekCopy(language: WeekLanguage, key: keyof typeof words, values: Record<string, number | string> = {}) {
+  let text: string = words[key][language === "pt" ? 1 : 0];
+  for (const [name, value] of Object.entries(values)) text = text.replace(`{${name}}`, String(value));
+  return text;
+}
+
+/** What the card says about a group that has not opened yet. */
+export function weekFormingLine(language: WeekLanguage, count: number) {
+  if (count <= 0) return weekCopy(language, "first");
+  if (count >= 4) return weekCopy(language, "enough", { n: count });
+  if (count === 3) return weekCopy(language, "oneMore", { n: count });
+  return weekCopy(language, "waiting", { n: count });
+}
