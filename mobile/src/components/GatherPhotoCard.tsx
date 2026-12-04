@@ -1,17 +1,10 @@
-import {
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type ImageSourcePropType,
-} from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, serif } from "./quiet-ui";
 import WeekArt from "./WeekArt";
 
-export const christiansAbroadArt = require("../../assets/gatherings/christians-abroad.jpg");
+const christiansAbroadArt = require("../../assets/gatherings/christians-abroad.jpg");
 
-export function isChristiansAbroad(title: string) {
+function isChristiansAbroad(title: string) {
   return /^christians (?:(?:that|who) (?:live|leave|are living)|living) abroad\b/i.test(
     title.trim(),
   );
@@ -31,7 +24,6 @@ export function GatheringCover({ title }: { title: string }) {
 
 export default function GatherPhotoCard({
   tradition,
-  image,
   eyebrow,
   title,
   detail,
@@ -39,7 +31,6 @@ export default function GatherPhotoCard({
   onPress,
 }: {
   tradition: string;
-  image?: ImageSourcePropType;
   eyebrow: string;
   title: string;
   detail: string;
@@ -67,21 +58,9 @@ export default function GatherPhotoCard({
       onPress={onPress}
       style={({ pressed }) => [s.card, pressed && s.pressed]}
     >
-      {image ? (
-        <View style={s.art}>
-          <Image
-            source={image}
-            accessible={false}
-            resizeMode="cover"
-            style={s.background}
-          />
-          {content}
-        </View>
-      ) : (
-        <WeekArt tradition={tradition} crossAt={70} style={s.art}>
-          {content}
-        </WeekArt>
-      )}
+      <WeekArt tradition={tradition} crossAt={70} style={s.art}>
+        {content}
+      </WeekArt>
     </Pressable>
   );
 }
@@ -98,13 +77,6 @@ const s = StyleSheet.create({
   pressed: { opacity: 0.85 },
   cover: { width: "100%", height: 160, borderRadius: 16 },
   art: { flexGrow: 1, minHeight: 270, justifyContent: "flex-end" },
-  background: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100%",
-  },
   space: { flex: 1, minHeight: 80 },
   veil: { padding: 18, gap: 8, backgroundColor: "#1B1612D4" },
   eyebrow: {

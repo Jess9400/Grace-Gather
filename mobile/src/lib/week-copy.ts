@@ -95,6 +95,18 @@ const words = {
   reported: ["Thank you. Our team will look at it.", "Obrigado. Nossa equipe vai olhar."],
   youreInShort: ["You’re in", "Você entrou"],
   group: ["Group", "Grupo"],
+  chatGroup: ["Chat group", "Grupo de conversa"],
+  viewGroup: ["View group", "Ver grupo"],
+  noMatchingGroups: ["No groups match your search.", "Nenhum grupo corresponde à sua busca."],
+  joinAvailability: [
+    "You can join an open group with room, or join the next one as it forms.",
+    "Você pode entrar em um grupo aberto com vagas ou participar da formação do próximo.",
+  ],
+  alreadyInGroup: [
+    "You can join one chat group at a time.",
+    "Você pode participar de um grupo de conversa por vez.",
+  ],
+  openYourGroup: ["Open your group", "Abrir seu grupo"],
   dayShort: ["Day {n}", "Dia {n}"],
   morning: ["Tell me each morning", "Avise-me toda manhã"],
   morningOn: ["You’ll get each day’s question in the morning.", "Você vai receber a pergunta de cada dia pela manhã."],

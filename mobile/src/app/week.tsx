@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Body, Busy, Button, Field, Notice, Screen, colors, serif } from "../components/quiet-ui";
 import { CelestialAvatar } from "../components/MemberAvatar";
 import HelpLine from "../components/HelpLine";
@@ -40,6 +40,7 @@ import { weekCopy, weekFormingLine } from "../lib/week-copy";
 // the group itself, depending on where the person is.
 export default function Week() {
   const { profile } = useApp();
+  const { topic: topicParam } = useLocalSearchParams<{ topic?: string }>();
   const lang = weekLanguage(profile.language);
   const [state, setState] = useState<WeekState | null>(null);
   const [messages, setMessages] = useState<WeekMessage[]>([]);
@@ -117,7 +118,12 @@ export default function Week() {
     );
 
   const mine = state.mine;
-  const topic = weekTopic(mine?.topic ?? weekTopicIds[0], lang);
+  const requestedTopic = topicParam ? weekTopic(topicParam, lang) : null;
+  const viewingAnother = !!requestedTopic && !!mine && !mine.ended && requestedTopic.id !== mine.topic;
+  const showingInvitation = !mine || (mine.ended && (again || !!requestedTopic)) || viewingAnother;
+  const topic = showingInvitation
+    ? requestedTopic ?? weekTopic(weekTopicIds[0], lang)
+    : weekTopic(mine.topic, lang);
   if (!topic) return null;
   // "Tell me each morning": asked for once, and easy to turn off again.
   const morningControl =
@@ -147,8 +153,8 @@ export default function Week() {
       />
     );
 
-  // 1. The invitation: nobody has joined yet, or last week is over.
-  if (!mine || (mine.ended && again)) {
+  // 1. The invitation for the selected topic.
+  if (showingInvitation) {
     const count = state.forming[topic.id]?.count ?? 0;
     const needsName = !state.name;
     // Someone who confirmed their age before does not need to again.
@@ -157,46 +163,62 @@ export default function Week() {
     return (
       <Screen back keyboard>
         <WeekArt tradition={profile.tradition} crossAt={125} style={s.art} />
-        <Text style={s.eyebrow}>{`${say("eyebrow")} · ${say("opensMonday")}`.toUpperCase()}</Text>
+        <Text style={s.eyebrow}>
+          {(requestedTopic
+            ? say("eyebrow")
+            : `${say("eyebrow")} · ${say("opensMonday")}`).toUpperCase()}
+        </Text>
         <Text style={s.big}>{topic.title}</Text>
         <Text style={s.lead}>{topic.lead}</Text>
-        <Text style={s.muted}>{weekFormingLine(lang, count)}</Text>
-        <View style={s.rule} />
-        <Text style={s.eyebrow}>{say("beforeTitle").toUpperCase()}</Text>
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: isAdult }}
-          onPress={() => setAdult(!isAdult)}
-          style={s.check}
-        >
-          <View style={[s.box, isAdult && s.boxOn]}>
-            {isAdult && <Ionicons name="checkmark" size={16} color={colors.paper} />}
-          </View>
-          <Text style={s.lead}>{say("adult")}</Text>
-        </Pressable>
-        <Text style={s.muted}>{say("rules")}</Text>
-        {!needsName && <Text style={s.muted}>{say("appearAs", { name: state.name ?? "" })}</Text>}
-        {needsName && (
+        <Text style={s.muted}>
+          {viewingAnother
+            ? say("alreadyInGroup")
+            : requestedTopic
+              ? say("joinAvailability")
+              : weekFormingLine(lang, count)}
+        </Text>
+        {viewingAnother ? (
+          <Button title={say("openYourGroup")} onPress={() => router.replace("/week")} />
+        ) : (
           <>
-            <Field label={say("nameLabel")} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" />
-            <Text style={s.muted}>{say("nameHint")}</Text>
+            <View style={s.rule} />
+            <Text style={s.eyebrow}>{say("beforeTitle").toUpperCase()}</Text>
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: isAdult }}
+              onPress={() => setAdult(!isAdult)}
+              style={s.check}
+            >
+              <View style={[s.box, isAdult && s.boxOn]}>
+                {isAdult && <Ionicons name="checkmark" size={16} color={colors.paper} />}
+              </View>
+              <Text style={s.lead}>{say("adult")}</Text>
+            </Pressable>
+            <Text style={s.muted}>{say("rules")}</Text>
+            {!needsName && <Text style={s.muted}>{say("appearAs", { name: state.name ?? "" })}</Text>}
+            {needsName && (
+              <>
+                <Field label={say("nameLabel")} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" />
+                <Text style={s.muted}>{say("nameHint")}</Text>
+              </>
+            )}
+            {!!notice && <Notice text={notice} />}
+            <Button
+              title={say(count > 0 ? "join" : "joinFirst")}
+              disabled={!ready}
+              loading={busy}
+              onPress={() =>
+                void run(async () => {
+                  if (!state.adult) await weekCommand("adult");
+                  if (needsName) await setWeekName(name.trim());
+                  await weekCommand("join", { topic: topic.id, language: lang });
+                  track("week_joined", { topic: topic.id });
+                  setAgain(false);
+                })
+              }
+            />
           </>
         )}
-        {!!notice && <Notice text={notice} />}
-        <Button
-          title={say(count > 0 ? "join" : "joinFirst")}
-          disabled={!ready}
-          loading={busy}
-          onPress={() =>
-            void run(async () => {
-              if (!state.adult) await weekCommand("adult");
-              if (needsName) await setWeekName(name.trim());
-              await weekCommand("join", { topic: topic.id, language: lang });
-              track("week_joined", { topic: topic.id });
-              setAgain(false);
-            })
-          }
-        />
       </Screen>
     );
   }

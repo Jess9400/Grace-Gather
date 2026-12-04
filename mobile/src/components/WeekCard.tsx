@@ -2,7 +2,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useApp } from "../lib/state";
-import { colors, serif } from "./quiet-ui";
+import { Body, Busy, Notice, colors, serif } from "./quiet-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
 import WeekCandles from "./WeekCandles";
 import {
@@ -17,12 +17,17 @@ import {
 } from "../lib/week-together";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
 
-
-// On the Gather tab, under its opening sentence: this week's group. Before
-// you join it is an invitation; afterwards it is your group, with its candles
-// and today's question. Nothing shows in a language without questions yet,
-// or when the server cannot be reached.
-export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) {
+// Discover shows every available topic. Your people shows one way back into
+// the member's group, or the invitation if they have yet to join.
+export default function WeekCard({
+  fallback = null,
+  browse = false,
+  query = "",
+}: {
+  fallback?: ReactNode;
+  browse?: boolean;
+  query?: string;
+}) {
   const { profile } = useApp();
   const lang = weekLanguage(profile.language);
   const [state, setState] = useState<WeekState | null>(null);
@@ -49,39 +54,99 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
     }, [lang]),
   );
   if (!lang) return <>{fallback}</>;
-  if (!state) return failed ? <>{fallback}</> : null;
+  if (!state) {
+    if (!browse) return failed ? <>{fallback}</> : null;
+    return failed ? (
+      <Notice text={weekCopy(lang, "groupsOffline")} />
+    ) : (
+      <Busy />
+    );
+  }
   const mine = state.mine && !state.mine.ended ? state.mine : null;
   const topic = weekTopic(mine?.topic ?? weekTopicIds[0], lang);
   if (!topic) return null;
   const open = () => router.push("/week");
 
-  if (mine?.status === "open") {
-    const day = weekDayNumber(mine.startsOn);
-    const question = mine.week > 1 ? weekCopy(lang, "openWeek") : topic.days[day - 1].question;
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${weekCopy(lang, "yourGroup")}. ${weekCopy(lang, "day", { n: day })}. ${question}`}
-        onPress={open}
-        style={({ pressed }) => [s.card, s.mine, pressed && { opacity: 0.85 }]}
-      >
-        <WeekCandles lit={day} small />
-        <Text style={s.eyebrow}>
-          {`${weekCopy(lang, "yourGroup")} · ${weekCopy(lang, "day", { n: day })}`.toUpperCase()}
+  const openGroup = mine?.status === "open";
+  const day = openGroup ? weekDayNumber(mine.startsOn) : 1;
+  const question =
+    mine && mine.week > 1
+      ? weekCopy(lang, "openWeek")
+      : topic.days[day - 1].question;
+  const currentGroup = openGroup ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${weekCopy(lang, "yourGroup")}. ${weekCopy(lang, "day", { n: day })}. ${question}`}
+      onPress={open}
+      style={({ pressed }) => [s.card, s.mine, pressed && { opacity: 0.85 }]}
+    >
+      <WeekCandles lit={day} small />
+      <Text style={s.eyebrow}>
+        {`${weekCopy(lang, "yourGroup")} · ${weekCopy(lang, "day", { n: day })}`.toUpperCase()}
+      </Text>
+      <Text style={s.question}>{question}</Text>
+      <View style={s.row}>
+        <Text style={s.note}>
+          {topic.title}
+          {seen !== null && weekHasNew(mine, seen) && (
+            <Text
+              style={s.fresh}
+            >{`  ·  ${weekCopy(lang, "newAnswers")}`}</Text>
+          )}
         </Text>
-        <Text style={s.question}>{question}</Text>
-        <View style={s.row}>
-          <Text style={s.note}>
-            {topic.title}
-            {seen !== null && weekHasNew(mine, seen) && <Text style={s.fresh}>{`  ·  ${weekCopy(lang, "newAnswers")}`}</Text>}
-          </Text>
-          <View style={s.button}>
-            <Text style={s.buttonText}>{weekCopy(lang, "open")}</Text>
-          </View>
+        <View style={s.button}>
+          <Text style={s.buttonText}>{weekCopy(lang, "open")}</Text>
         </View>
-      </Pressable>
+      </View>
+    </Pressable>
+  ) : null;
+
+  if (browse) {
+    const filter = (value: string) =>
+      value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(lang);
+    const search = filter(query.trim());
+    const topics = weekTopicIds
+      .map((id) => weekTopic(id, lang))
+      .filter((item) => item !== null)
+      .filter((item) => filter(`${item.title} ${item.lead}`).includes(search));
+    if (!topics.length)
+      return <Body>{weekCopy(lang, "noMatchingGroups")}</Body>;
+
+    return (
+      <>
+        {topics.map((item) => {
+          const joined = mine?.topic === item.id;
+          return (
+            <View key={item.id}>
+              {joined && currentGroup ? (
+                currentGroup
+              ) : (
+                <GatherPhotoCard
+                  tradition={profile.tradition}
+                  eyebrow={weekCopy(lang, joined ? "yourGroup" : "chatGroup")}
+                  title={item.title}
+                  detail={
+                    joined ? weekFormingLine(lang, mine.count) : item.lead
+                  }
+                  action={weekCopy(lang, joined ? "open" : "viewGroup")}
+                  onPress={
+                    joined
+                      ? open
+                      : () =>
+                          router.push({
+                            pathname: "/week",
+                            params: { topic: item.id },
+                          })
+                  }
+                />
+              )}
+            </View>
+          );
+        })}
+      </>
     );
   }
+  if (currentGroup) return currentGroup;
 
   const count = mine ? mine.count : (state.forming[topic.id]?.count ?? 0);
   return (
@@ -104,8 +169,18 @@ const s = StyleSheet.create({
     backgroundColor: colors.white,
   },
   mine: { padding: 18, gap: 8, backgroundColor: "#3A2817" },
-  eyebrow: { color: colors.goldInk, fontSize: 11.5, letterSpacing: 2, fontWeight: "600" },
-  question: { color: "#FFF8E9", fontFamily: serif, fontSize: 23, lineHeight: 29 },
+  eyebrow: {
+    color: colors.goldInk,
+    fontSize: 11.5,
+    letterSpacing: 2,
+    fontWeight: "600",
+  },
+  question: {
+    color: "#FFF8E9",
+    fontFamily: serif,
+    fontSize: 23,
+    lineHeight: 29,
+  },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   fresh: { color: colors.goldInk, fontWeight: "600" },
   note: { color: colors.muted, fontSize: 14, lineHeight: 20, flex: 1 },
