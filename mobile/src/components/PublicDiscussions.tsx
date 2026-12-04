@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
-import { Text, View } from "react-native";
 import { useApp } from "../lib/state";
 import { useCommunity } from "../lib/discussion-state";
 import { canReadPost, visibleTopics } from "../lib/discussion-model";
 import { friendCopy } from "../lib/friends-copy";
-import { Body, Button, Notice, colors } from "./quiet-ui";
+import { Body, Button, Notice } from "./quiet-ui";
 import { TextAction } from "./CommunityControls";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
-import { CelestialAvatar } from "./MemberAvatar";
-import { avatarVariant } from "../lib/avatar";
-import DiscussionVerse from "./DiscussionVerse";
-import { TranslatedText } from "./TranslatedText";
+import { DiscussionCard } from "./Discussions";
+import { replyCount } from "../lib/plural";
 import {
   translationCopy,
   useConversationTranslations,
@@ -33,10 +30,6 @@ export default function PublicDiscussions({ query }: { query: string }) {
   const translatedItems = topics.flatMap((topic) => [
     { id: `title:${topic.id}`, reference: topic.id, text: topic.title, source: "community_title" as const },
     { id: `body:${topic.id}`, reference: topic.id, text: topic.body, source: "community_body" as const },
-    ...topic.replies
-      .filter((reply) => canReadPost(state, reply))
-      .slice(-2)
-      .map((reply) => ({ id: `reply:${reply.id}`, reference: reply.id, text: reply.body, source: "community_body" as const })),
   ]);
   const { translations, unavailable } = useConversationTranslations(
     translatedItems,
@@ -68,9 +61,8 @@ export default function PublicDiscussions({ query }: { query: string }) {
     );
   return (
     <>
-      <TextAction
+      <Button
         title={c("Start a discussion")}
-        icon="create-outline"
         onPress={() =>
           router.push({ pathname: "/friends", params: { compose: "1" } })
         }
@@ -79,105 +71,25 @@ export default function PublicDiscussions({ query }: { query: string }) {
       {unavailable && <Body small>{translationCopy(profile.language, "unavailable")}</Body>}
       {loading && <Body small>{c("Loading discussions…")}</Body>}
       {!loading &&
-        topics.map((topic) => {
-          const replies = topic.replies.filter((reply) =>
-            canReadPost(state, reply),
-          );
-          return (
-            <View
-              key={topic.id}
-              style={{
-                paddingVertical: 20,
-                borderBottomWidth: 1,
-                borderBottomColor: colors.line,
-                gap: 10,
-              }}
-            >
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
-              >
-                <CelestialAvatar
-                  variant={avatarVariant(topic.author)}
-                  size={34}
-                />
-                <Text
-                  style={{ fontSize: 13, color: colors.muted, flexShrink: 1 }}
-                >
-                  {topic.name}
-                </Text>
-              </View>
-              <TranslatedText
-                heading
-                language={profile.language}
-                original={topic.title}
-                translation={translations[`title:${topic.id}`]}
-                style={{
-                  fontSize: 20,
-                  lineHeight: 28,
-                  fontWeight: "600",
-                  color: colors.ink,
-                }}
-              />
-              <TranslatedText
-                language={profile.language}
-                original={topic.body}
-                translation={translations[`body:${topic.id}`]}
-                style={{ fontSize: 16, lineHeight: 24, color: colors.ink }}
-              />
-              <DiscussionVerse
-                id={topic.verseId}
-                reference={topic.reference}
-                fallbackTitle={topic.title}
-                compact
-              />
-              {replies.slice(-2).map((reply) => (
-                <View
-                  key={reply.id}
-                  style={{
-                    flexDirection: "row",
-                    gap: 8,
-                    paddingLeft: 12,
-                    alignItems: "baseline",
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: colors.ink,
-                      fontWeight: "600",
-                      fontSize: 13,
-                    }}
-                  >
-                    {reply.name}
-                  </Text>
-                  <TranslatedText
-                    fill
-                    lines={2}
-                    language={profile.language}
-                    original={reply.body}
-                    translation={translations[`reply:${reply.id}`]}
-                    style={{
-                      color: colors.ink,
-                      fontSize: 15,
-                      lineHeight: 22,
-                      flex: 1,
-                      minWidth: 0,
-                    }}
-                  />
-                </View>
-              ))}
-              <TextAction
-                title={c("Join discussion")}
-                icon="chatbubble-outline"
-                onPress={() =>
-                  router.push({
-                    pathname: "/friends",
-                    params: { topic: topic.id, from: "discover" },
-                  })
-                }
-              />
-            </View>
-          );
-        })}
+        topics.map((topic) => (
+          <DiscussionCard
+            key={topic.id}
+            topic={topic}
+            tag={topic.reference || c("Discussion")}
+            detail={replyCount(
+              profile.language,
+              topic.replies.filter((reply) => canReadPost(state, reply)).length,
+            )}
+            title={translations[`title:${topic.id}`]}
+            preview={translations[`body:${topic.id}`]}
+            onPress={() =>
+              router.push({
+                pathname: "/friends",
+                params: { topic: topic.id, from: "discover" },
+              })
+            }
+          />
+        ))}
       {!loading && !topics.length && !error && (
         <Body>
           {c(
