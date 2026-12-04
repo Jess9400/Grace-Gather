@@ -4,6 +4,7 @@ import { StudyAction as Button } from "./StudyControls";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
+  Switch,
   TextInput,
   useWindowDimensions,
   View,
@@ -12,7 +13,7 @@ import {
   Pressable,
   Platform,
 } from "react-native";
-import { Body, LetterSurface, letter, serif } from "./quiet-ui";
+import { Body, LetterSurface, letter, serif, switchColors } from "./quiet-ui";
 import { useCommunity } from "../lib/discussion-state";
 import type { Language } from "../lib/content";
 import { studyNotebook, type StudyNote } from "../lib/study-notebook";
@@ -35,6 +36,13 @@ const closeNotes = {
   es: "Cerrar notas",
   ru: "Закрыть заметки",
 };
+/** Who reads a note, shown in place of the lock, with a switch to change it. */
+export type NoteAudience = {
+  label: string;
+  on: boolean;
+  busy?: boolean;
+  onChange: (on: boolean) => void;
+};
 export default function VerseNotes(props: {
   verse: string;
   reference: string;
@@ -48,6 +56,7 @@ export default function VerseNotes(props: {
   placeholder?: string;
   /** Raise this number to open the editor and put the cursor in the note. */
   focusKey?: number;
+  audience?: NoteAudience;
 }) {
   const { userId } = useCommunity();
   return (
@@ -69,6 +78,7 @@ function NoteEditor({
   onClose,
   placeholder,
   focusKey = 0,
+  audience,
 }: {
   verse: string;
   reference: string;
@@ -81,6 +91,7 @@ function NoteEditor({
   onClose?: () => void;
   placeholder?: string;
   focusKey?: number;
+  audience?: NoteAudience;
 }) {
   const c = copy[language],
     n = notebookCopy[language];
@@ -241,20 +252,22 @@ function NoteEditor({
               <Ionicons name="trash-outline" size={17} color={letter.muted} />
             </Pressable>
           )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={n.private}
-            accessibilityState={{ expanded: privacyOpen }}
-            onPress={() => setPrivacyOpen(!privacyOpen)}
-            hitSlop={6}
-            style={s.privacy}
-          >
-            <Ionicons
-              name="lock-closed-outline"
-              size={17}
-              color={letter.muted}
-            />
-          </Pressable>
+          {!audience && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={n.private}
+              accessibilityState={{ expanded: privacyOpen }}
+              onPress={() => setPrivacyOpen(!privacyOpen)}
+              hitSlop={6}
+              style={s.privacy}
+            >
+              <Ionicons
+                name="lock-closed-outline"
+                size={17}
+                color={letter.muted}
+              />
+            </Pressable>
+          )}
           {onClose && (
             <Pressable
               accessibilityRole="button"
@@ -267,6 +280,23 @@ function NoteEditor({
             </Pressable>
           )}
         </View>
+        {audience && (
+          <View style={s.audience}>
+            <Ionicons
+              name={audience.on ? "people-outline" : "lock-closed-outline"}
+              size={17}
+              color={letter.muted}
+            />
+            <Text style={[s.caption, s.audienceText]}>{audience.label}</Text>
+            <Switch
+              accessibilityLabel={audience.label}
+              value={audience.on}
+              disabled={audience.busy}
+              onValueChange={audience.onChange}
+              {...switchColors}
+            />
+          </View>
+        )}
         {privacyOpen && (
           <View style={{ gap: 5 }}>
             <Body small>{c.privateNotice}</Body>
@@ -443,6 +473,8 @@ function NoteEditor({
 }
 const s = StyleSheet.create({
   heading: { flexDirection: "row", alignItems: "center", gap: 4 },
+  audience: { flexDirection: "row", alignItems: "center", gap: 8 },
+  audienceText: { flex: 1 },
   privacy: {
     minWidth: 36,
     minHeight: 36,

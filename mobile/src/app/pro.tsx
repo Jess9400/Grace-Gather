@@ -82,7 +82,7 @@ import { data, standInNote } from "../lib/content";
 import StudyArtwork, { studyGlyph } from "../components/StudyArtwork";
 import StudyPassagePicker from "../components/StudyPassagePicker";
 import { StudyPage } from "../components/VerseStudy";
-import PlanSharedNotes from "../components/PlanSharedNotes";
+import PlanNotes from "../components/PlanNotes";
 import VerseNotes from "../components/VerseNotes";
 import StudyNotebook from "../components/StudyNotebook";
 import ReadingTogether from "../components/ReadingTogether";
@@ -1507,22 +1507,15 @@ export default function StudyWorkspace() {
                         <ScriptureText verses={reading} onVerse={studyVerse} />
                         <Body small>{reading[0].attribution}</Body>
                         <Text style={s.sectionLabel}>{c.question}</Text>
-                        <VerseNotes
-                          kind="plan"
-                          contextId={String(detail)}
-                          verse={reading[0].id}
-                          reference={passageLabel(reading, readingPassages)}
-                          language={profile.language}
-                          onSaved={() => setNoteRevision((n) => n + 1)}
-                        />
-                        <PlanSharedNotes
-                          key={detail}
+                        <PlanNotes
+                          key={`${detail}:${reading[0].id}`}
                           onManage={() => {
                             const plan = detail;
                             close();
                             setTogether({ plan });
                           }}
                           onPublic={close}
+                          onSaved={() => setNoteRevision((n) => n + 1)}
                           plan={detail}
                           verse={reading[0].id}
                           reference={passageLabel(reading, readingPassages)}
