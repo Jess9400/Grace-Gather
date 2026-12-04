@@ -60,7 +60,7 @@ export default function WeekPeople() {
             ) : m.friend === "sent" ? (
               <Text style={s.state}>{say("sent")}</Text>
             ) : m.friend === "incoming" ? (
-              <Pressable accessibilityRole="button" onPress={() => router.push("/friends")} hitSlop={10}>
+              <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/friends", params: { view: "friends", requests: "1" } })} hitSlop={10}>
                 <Text style={s.action}>{say("incoming")}</Text>
               </Pressable>
             ) : (

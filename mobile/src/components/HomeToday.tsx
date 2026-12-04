@@ -6,7 +6,7 @@ import AdventCard, { seasonLineShown } from "./AdventCard";
 import WeekHomeLine, { weekLineShown } from "./WeekHomeLine";
 import { refreshWeekMornings } from "../lib/notifications";
 import { weekMorningPlan } from "../lib/week-reminder";
-import { weekLanguage, weekStateFor, type WeekState } from "../lib/week-together";
+import { weekHasNew, weekLanguage, weekSeenAt, weekStateFor, type WeekState } from "../lib/week-together";
 
 // What Home shows above its prompt today: the season line (Advent and the
 // Christmas season) and the line for "A week together". Home's card has a
@@ -16,15 +16,18 @@ export default function HomeToday({ onOpen }: { onOpen?: () => void }) {
   const { profile } = useApp();
   const lang = weekLanguage(profile.language);
   const [week, setWeek] = useState<WeekState | null>(null);
+  const [seen, setSeen] = useState<string | null>(null);
   useFocusEffect(
     useCallback(() => {
       if (!lang) return;
       let active = true;
       // Up to a minute old is fine here; the group screens always ask afresh.
       void weekStateFor(lang, 60000)
-        .then((next) => {
+        .then(async (next) => {
+          const at = await weekSeenAt().catch(() => "");
           if (!active) return;
           setWeek(next);
+          setSeen(at);
           void refreshWeekMornings(weekMorningPlan(next.mine, profile.language)).catch(() => {});
         })
         .catch(() => {});
@@ -35,18 +38,19 @@ export default function HomeToday({ onOpen }: { onOpen?: () => void }) {
   );
   const season = seasonLineShown(profile);
   const group = week && weekLineShown(week, profile.language) ? week : null;
+  const fresh = !!group && seen !== null && weekHasNew(group.mine, seen);
   if (season && group)
     return (
       <View style={s.box}>
         <AdventCard slim onOpen={onOpen} />
         <View style={s.divider} />
-        <WeekHomeLine slim state={group} onOpen={onOpen} />
+        <WeekHomeLine slim fresh={fresh} state={group} onOpen={onOpen} />
       </View>
     );
   return (
     <>
       <AdventCard onOpen={onOpen} />
-      {group && <WeekHomeLine state={group} onOpen={onOpen} />}
+      {group && <WeekHomeLine fresh={fresh} state={group} onOpen={onOpen} />}
     </>
   );
 }

@@ -123,7 +123,7 @@ test('friends are made the ordinary way: a request to someone in your group, whi
  } finally { await db.close(); }
 });
 
-test('after seven days the room is read-only, then deleted; most saying yes keeps it open',async()=>{
+test('after seven days the room is read-only, then deleted; three saying yes keeps it open',async()=>{
  const db=await setup(); try {
   for (const n of [0,1,2,3,4]) await join(db,U[n]);
   await monday(db); await state(db,U[0]);
@@ -135,7 +135,7 @@ test('after seven days the room is read-only, then deleted; most saying yes keep
   assert.equal(s.mine.week,2,'three of five said yes'); assert.equal(s.mine.count,3); assert.equal(s.mine.ended,false);
   assert.equal((await state(db,U[3])).mine,null,'those who did not say yes are free to join another');
   await call(db,U[0],'send',{body:'Week two.'});
-  // The second week ends with no majority: read-only, and nobody is held back.
+  // The second week ends with fewer than three saying yes: read-only, and nobody is held back.
   await call(db,U[0],'stay',{stay:true});
   await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
   s=await state(db,U[0]);
@@ -148,5 +148,40 @@ test('after seven days the room is read-only, then deleted; most saying yes keep
   await state(db,U[0]);
   assert.equal((await db.query("select count(*)::int as n from private.group_messages")).rows[0].n,0,'messages are deleted three days after the end');
   assert.equal((await state(db,U[0])).mine,null);
+ } finally { await db.close(); }
+});
+
+test('silent members do not stop the others from carrying on',async()=>{
+ const db=await setup(); try {
+  for (const n of [0,1,2,3,4,5,6,7]) await join(db,U[n]);
+  await monday(db); await state(db,U[0]);
+  for (const n of [0,1,2]) await call(db,U[n],'stay',{stay:true});
+  await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
+  const s=await state(db,U[0]);
+  assert.equal(s.mine.week,2,'three of eight said yes and five never answered'); assert.equal(s.mine.count,3);
+  assert.equal((await state(db,U[7])).mine,null);
+  // Two is not a group.
+  for (const n of [0,1]) await call(db,U[n],'stay',{stay:true});
+  await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
+  assert.equal((await state(db,U[0])).mine.ended,true);
+ } finally { await db.close(); }
+});
+
+test('a reported message leaves the reporter\'s screen at once, and the state says when others last wrote',async()=>{
+ const db=await setup(); try {
+  for (const n of [0,1,2,3]) await join(db,U[n]);
+  await monday(db);
+  assert.equal((await state(db,U[0])).mine.latestAt,null);
+  await call(db,U[0],'send',{body:'Hello from me.'});
+  assert.equal((await state(db,U[0])).mine.latestAt,null,'your own message is not news to you');
+  const at=(await state(db,U[1])).mine.latestAt;
+  assert.ok(at,'the others see that someone wrote');
+  const seen=await call(db,U[1],'messages');
+  assert.equal(new Date(seen[0].created_at).getTime(),new Date(at).getTime());
+  await as(db,U[1],"select public.group_chat_command('report',$1::jsonb)",[JSON.stringify({message:seen[0].id,reason:'unkind'})]);
+  assert.equal((await call(db,U[1],'messages')).length,0,'hidden from the person who reported it');
+  assert.equal((await state(db,U[1])).mine.latestAt,null);
+  assert.equal((await call(db,U[2],'messages')).length,1,'still there for the others until a second report');
+  assert.equal((await call(db,U[0],'messages')).length,1,'and for its author');
  } finally { await db.close(); }
 });

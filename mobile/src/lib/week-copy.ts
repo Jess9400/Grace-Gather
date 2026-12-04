@@ -5,6 +5,7 @@ const words = {
   eyebrow: ["A week together", "Uma semana juntos"],
   opensMonday: ["Opens Monday", "Abre na segunda-feira"],
   first: ["Be the first. It opens with 4.", "Seja a primeira pessoa. Abre com 4."],
+  waitingOne: ["1 person is in. It opens with 4.", "1 pessoa já entrou. Abre com 4."],
   waiting: ["{n} are in. It opens with 4.", "{n} já entraram. Abre com 4."],
   oneMore: ["{n} are in. One more and it opens.", "{n} já entraram. Falta só mais uma pessoa."],
   enough: ["{n} are in. It opens Monday.", "{n} já entraram. Abre na segunda-feira."],
@@ -46,8 +47,8 @@ const words = {
   empty: ["Be the first to answer.", "Seja a primeira pessoa a responder."],
   keepTitle: ["Keep meeting next week?", "Continuar na próxima semana?"],
   keepBody: [
-    "If most of you say yes, this group stays open another week. {n} of {m} have said yes.",
-    "Se a maioria disser sim, este grupo fica aberto por mais uma semana. {n} de {m} já disseram sim.",
+    "If at least three of you say yes, the group stays open another week for those who want to stay. Said yes so far: {n}.",
+    "Se pelo menos três disserem sim, o grupo fica aberto por mais uma semana para quem quiser ficar. Já disseram sim: {n}.",
   ],
   keepYes: ["Yes, I’ll stay", "Sim, eu fico"],
   keepNo: ["This was enough", "Para mim foi o bastante"],
@@ -56,6 +57,28 @@ const words = {
     "Esta semana terminou. As mensagens são apagadas três dias depois do fim.",
   ],
   next: ["See the next group", "Ver o próximo grupo"],
+  appearAs: ["Others will see you as {name}.", "As pessoas vão ver você como {name}."],
+  newAnswers: ["New answers", "Novas respostas"],
+  today: ["Today", "Hoje"],
+  answered: ["{n} of {m} have answered", "{n} de {m} já responderam"],
+  keepInTouch: [
+    "The group closes soon. Add the people you want to keep talking to as friends.",
+    "O grupo fecha em breve. Adicione como amigos as pessoas com quem você quer continuar conversando.",
+  ],
+  keepInTouchEnded: [
+    "You can still add people from this group as friends until its messages are deleted.",
+    "Você ainda pode adicionar pessoas deste grupo como amigos até as mensagens serem apagadas.",
+  ],
+  seePeople: ["See the people in this group", "Ver as pessoas deste grupo"],
+  groupsIntro: [
+    "A small group for seven days, one question a day.",
+    "Um pequeno grupo por sete dias, uma pergunta por dia.",
+  ],
+  groupsOffline: [
+    "Groups could not be loaded just now. Please try again in a moment.",
+    "Não foi possível carregar os grupos agora. Tente de novo daqui a pouco.",
+  ],
+  groupsTab: ["Groups", "Grupos"],
   people: ["People in this group", "Pessoas neste grupo"],
   you: ["You", "Você"],
   addFriend: ["Add friend", "Adicionar"],
@@ -96,6 +119,7 @@ export function weekCopy(language: WeekLanguage, key: keyof typeof words, values
 export function weekFormingLine(language: WeekLanguage, count: number) {
   if (count <= 0) return weekCopy(language, "first");
   if (count >= 4) return weekCopy(language, "enough", { n: count });
+  if (count === 1) return weekCopy(language, "waitingOne");
   if (count === 3) return weekCopy(language, "oneMore", { n: count });
   return weekCopy(language, "waiting", { n: count });
 }

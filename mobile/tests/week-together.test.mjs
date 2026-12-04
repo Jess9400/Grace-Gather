@@ -56,7 +56,12 @@ test("the card says how close a group is to opening", () => {
   assert.equal(copy.weekFormingLine("en", 3), "3 are in. One more and it opens.");
   assert.equal(copy.weekFormingLine("en", 5), "5 are in. It opens Monday.");
   assert.equal(copy.weekFormingLine("pt", 3), "3 já entraram. Falta só mais uma pessoa.");
-  assert.equal(copy.weekCopy("en", "keepBody", { n: 3, m: 5 }), "If most of you say yes, this group stays open another week. 3 of 5 have said yes.");
+  assert.equal(copy.weekFormingLine("en", 1), "1 person is in. It opens with 4.");
+  assert.equal(copy.weekFormingLine("pt", 1), "1 pessoa já entrou. Abre com 4.");
+  assert.equal(
+    copy.weekCopy("en", "keepBody", { n: 3 }),
+    "If at least three of you say yes, the group stays open another week for those who want to stay. Said yes so far: 3.",
+  );
 });
 
 test("the group sits on the Gather tab, is for adults, and keeps people safe", () => {
@@ -74,4 +79,48 @@ test("the group sits on the Gather tab, is for adults, and keeps people safe", (
   assert.doesNotMatch(screen + people, /match|chose each other/i);
   // Nobody is tracked for what they write: only that they joined, and the topic.
   assert.match(screen, /track\("week_joined", \{ topic: topic\.id \}\);/);
+});
+
+test("new answers are those written by others since the group was last opened", () => {
+  const mine = { status: "open", ended: false, latestAt: "2026-12-09T10:00:00.5+00:00" };
+  assert.equal(week.weekHasNew(mine, ""), true);
+  assert.equal(week.weekHasNew(mine, "2026-12-09T09:00:00+00:00"), true);
+  assert.equal(week.weekHasNew(mine, "2026-12-09T10:00:00.5+00:00"), false);
+  assert.equal(week.weekHasNew({ ...mine, latestAt: null }, ""), false);
+  assert.equal(week.weekHasNew({ ...mine, ended: true }, ""), false);
+  assert.equal(week.weekHasNew({ ...mine, status: "forming" }, ""), false);
+  assert.equal(week.weekHasNew(null, ""), false);
+  // An older server that does not send the time simply shows nothing.
+  assert.equal(week.weekHasNew({ status: "open", ended: false }, ""), false);
+});
+
+test("answers are counted by person and by day", () => {
+  const m = (key, at) => ({ key, created_at: at });
+  const list = [m("a", "2026-12-07T10:00:00"), m("a", "2026-12-07T11:00:00"), m("b", "2026-12-08T09:00:00"), m("a", "2026-12-08T12:00:00")];
+  assert.equal(week.weekAnsweredOn(list, "2026-12-07", 1), 1);
+  assert.equal(week.weekAnsweredOn(list, "2026-12-07", 2), 2);
+  assert.equal(week.weekAnsweredOn(list, "2026-12-07", 3), 0);
+});
+
+test("from the profile, Your people is Groups and Friends; Discussions stands on its own", () => {
+  const friends = read("src/app/friends.tsx");
+  assert.match(friends, /\["groups", weekCopy\(groupLang, "groupsTab"\)\],\s*\["friends", c\("Friends"\)\],/);
+  assert.doesNotMatch(friends, /\["discussions", "Discussions"\]/);
+  // The tabs never show beside Discussions, and only in a language that has groups.
+  assert.match(friends, /\{view !== "discussions" && groupLang && \(/);
+  // Every older link still lands where it did: Discussions unless it asks for friends.
+  assert.match(friends, /params\.view === "friends" \|\| params\.view === "find" \|\| !!params\.add\s*\? "friends"/);
+  assert.match(friends, /: "discussions",\s*\),/);
+  assert.match(read("src/components/AccountMenuContent.tsx"), /pathname: "\/friends", params: \{ view: "friends" \}/);
+  assert.match(read("src/app/(tabs)/gatherings.tsx"), /pathname: "\/friends", params: \{ view: "discussions" \}/);
+  assert.match(read("src/app/week-people.tsx"), /params: \{ view: "friends", requests: "1" \}/);
+});
+
+test("the conversation is marked by day, and the last day points to the people", () => {
+  const screen = read("src/app/week.tsx");
+  assert.match(screen, /dayOf\(messages\[i - 1\]\) !== dayOf\(m\)\) \? dayMark\(dayOf\(m\)\)/);
+  assert.match(screen, /\{day === 7 && !mine\.ended && people\("keepInTouch"\)\}/);
+  assert.match(screen, /\{people\("keepInTouchEnded"\)\}/);
+  assert.match(screen, /void markWeekSeen\(next\.mine\.latestAt\)/);
+  assert.match(screen, /\{!needsName && <Text style=\{s\.muted\}>\{say\("appearAs"/);
 });

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useApp } from "../lib/state";
@@ -7,6 +7,8 @@ import WeekArt from "./WeekArt";
 import WeekCandles from "./WeekCandles";
 import {
   weekCommand,
+  weekHasNew,
+  weekSeenAt,
   weekDayNumber,
   weekLanguage,
   weekTopic,
@@ -20,25 +22,34 @@ import { weekCopy, weekFormingLine } from "../lib/week-copy";
 // you join it is an invitation; afterwards it is your group, with its candles
 // and today's question. Nothing shows in a language without questions yet,
 // or when the server cannot be reached.
-export default function WeekCard() {
+export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) {
   const { profile } = useApp();
   const lang = weekLanguage(profile.language);
   const [state, setState] = useState<WeekState | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [seen, setSeen] = useState<string | null>(null);
   useFocusEffect(
     useCallback(() => {
       if (!lang) return;
       let active = true;
       void weekCommand<WeekState>("state", { language: lang })
-        .then((next) => {
-          if (active) setState(next);
+        .then(async (next) => {
+          const at = await weekSeenAt().catch(() => "");
+          if (!active) return;
+          setState(next);
+          setSeen(at);
+          setFailed(false);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (active) setFailed(true);
+        });
       return () => {
         active = false;
       };
     }, [lang]),
   );
-  if (!lang || !state) return null;
+  if (!lang) return null;
+  if (!state) return failed ? <>{fallback}</> : null;
   const mine = state.mine && !state.mine.ended ? state.mine : null;
   const topic = weekTopic(mine?.topic ?? weekTopicIds[0], lang);
   if (!topic) return null;
@@ -60,7 +71,10 @@ export default function WeekCard() {
         </Text>
         <Text style={s.question}>{question}</Text>
         <View style={s.row}>
-          <Text style={s.note}>{topic.title}</Text>
+          <Text style={s.note}>
+            {topic.title}
+            {seen !== null && weekHasNew(mine, seen) && <Text style={s.fresh}>{`  ·  ${weekCopy(lang, "newAnswers")}`}</Text>}
+          </Text>
           <View style={s.button}>
             <Text style={s.buttonText}>{weekCopy(lang, "open")}</Text>
           </View>
@@ -118,6 +132,7 @@ const s = StyleSheet.create({
   title: { color: "#FFF8E9", fontFamily: serif, fontSize: 28, lineHeight: 33 },
   question: { color: "#FFF8E9", fontFamily: serif, fontSize: 23, lineHeight: 29 },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  fresh: { color: colors.goldInk, fontWeight: "600" },
   note: { color: colors.muted, fontSize: 14, lineHeight: 20, flex: 1 },
   button: {
     backgroundColor: colors.green,

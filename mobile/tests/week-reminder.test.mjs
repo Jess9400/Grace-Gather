@@ -64,6 +64,32 @@ test("mornings are asked for, can be turned off, and a tap opens the group; Home
   // they are two slim rows in one box, so Home's fixed card never grows.
   const today = read("src/components/HomeToday.tsx");
   assert.match(today, /weekStateFor\(lang, 60000\)/);
-  assert.match(today, /if \(season && group\)\s*return \(\s*<View style=\{s\.box\}>\s*<AdventCard slim onOpen=\{onOpen\} \/>\s*<View style=\{s\.divider\} \/>\s*<WeekHomeLine slim state=\{group\} onOpen=\{onOpen\} \/>/);
-  assert.match(today, /<AdventCard onOpen=\{onOpen\} \/>\s*\{group && <WeekHomeLine state=\{group\} onOpen=\{onOpen\} \/>\}/);
+  assert.match(today, /if \(season && group\)\s*return \(\s*<View style=\{s\.box\}>\s*<AdventCard slim onOpen=\{onOpen\} \/>\s*<View style=\{s\.divider\} \/>\s*<WeekHomeLine slim fresh=\{fresh\} state=\{group\} onOpen=\{onOpen\} \/>/);
+  assert.match(today, /<AdventCard onOpen=\{onOpen\} \/>\s*\{group && <WeekHomeLine fresh=\{fresh\} state=\{group\} onOpen=\{onOpen\} \/>\}/);
+});
+
+test("east of UTC the opening note waits until the group has opened", () => {
+  const before = process.env.TZ;
+  try {
+    // Sydney is 11 hours ahead in December: at 9 on Monday the group is not open yet.
+    process.env.TZ = "Australia/Sydney";
+    const [note] = reminder.weekMorningPlan(
+      { topic: "lonely", language: "en", status: "forming", startsOn: "2026-12-07", endsAt: null, week: 1, ended: false, count: 4, stay: null, staying: 0 },
+      "en",
+      new Date("2026-12-04T00:00:00Z"),
+    );
+    assert.equal(note.at.toISOString(), "2026-12-07T00:10:00.000Z");
+    assert.equal(note.id, "week-morning-2026-12-07");
+    // In Los Angeles the group opened on Sunday afternoon; nine on Monday is right.
+    process.env.TZ = "America/Los_Angeles";
+    const [west] = reminder.weekMorningPlan(
+      { topic: "lonely", language: "en", status: "forming", startsOn: "2026-12-07", endsAt: null, week: 1, ended: false, count: 4, stay: null, staying: 0 },
+      "en",
+      new Date("2026-12-04T00:00:00Z"),
+    );
+    assert.equal(west.at.toISOString(), "2026-12-07T17:00:00.000Z");
+  } finally {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
 });
