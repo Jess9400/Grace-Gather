@@ -159,22 +159,16 @@ export default function Discussions({
   );
 }
 
-// One discussion in a list. Your people and Discover both use it, so a
-// discussion looks the same wherever it is found.
-export function DiscussionCard({
+// Compact cards for the discussion lists in Your people.
+function DiscussionCard({
   topic,
   tag,
   detail,
-  title = topic.title,
-  preview = topic.body,
   onPress,
 }: {
   topic: Topic;
   tag: string;
   detail?: string;
-  /** The title and first lines in the reader's language, when translated. */
-  title?: string;
-  preview?: string;
   onPress: () => void;
 }) {
   const { profile } = useApp();
@@ -182,7 +176,7 @@ export function DiscussionCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}. ${preview}`}
+      accessibilityLabel={`${topic.title}. ${topic.body}`}
       onPress={onPress}
       style={({ pressed }) => [
         s.card,
@@ -198,9 +192,9 @@ export function DiscussionCard({
         </View>
         {!!detail && <Text style={s.detail}>{detail}</Text>}
       </View>
-      <Text style={s.title}>{title}</Text>
+      <Text style={s.title}>{topic.title}</Text>
       <Text numberOfLines={2} style={s.preview}>
-        {preview}
+        {topic.body}
       </Text>
       <Text style={s.by}>
         {friendCopy(profile.language, "Started by")} {topic.name}

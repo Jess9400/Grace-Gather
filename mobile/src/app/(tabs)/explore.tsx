@@ -13,7 +13,7 @@ import {
   Button,
   colors,
 } from "../../components/community-ui";
-import { TextAction } from "../../components/CommunityControls";
+import DiscoverActions from "../../components/DiscoverActions";
 import DiscoverPost from "../../components/DiscoverPost";
 import PublicDiscussions from "../../components/PublicDiscussions";
 import WeekCard from "../../components/WeekCard";
@@ -147,10 +147,14 @@ export default function Explore() {
       {discoverHeader}
       {category === "groups" ? (
         <>
-          <TextAction
-            icon="people-outline"
-            title={friendCopy(profile.language, "Your people")}
-            onPress={() => router.push({ pathname: "/friends", params: { view: "groups" } })}
+          <DiscoverActions
+            actions={[
+              {
+                icon: "people-outline",
+                title: friendCopy(profile.language, "Your people"),
+                onPress: () => router.push({ pathname: "/friends", params: { view: "groups" } }),
+              },
+            ]}
           />
           {groupLanguage ? (
             <WeekCard key={profile.language} browse query={groupSearch} />
@@ -160,19 +164,21 @@ export default function Explore() {
         </>
       ) : (
         <>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-            }}
-          >
-            <TextAction
-              title={c("shareTestimony")}
-              icon="create-outline"
-              onPress={() => router.push("/testimonies/edit")}
-            />
-          </View>
+          <DiscoverActions
+            actions={[
+              {
+                icon: "create-outline",
+                title: c("shareTestimony"),
+                onPress: () => router.push("/testimonies/edit"),
+                emphasis: true,
+              },
+              {
+                icon: "document-text-outline",
+                title: c("myTestimonies"),
+                onPress: () => router.push("/testimonies"),
+              },
+            ]}
+          />
           <Notice
             text={
               feed.error && visibleStories.length
