@@ -71,3 +71,32 @@ fixes need a replacement iPhone build; a website deploy cannot update build 20.
 - [ ] Check visible lists refresh when a pending post is approved elsewhere.
 
 Do not submit the app for App Store review without Jessica's instruction.
+
+## Follow-up verification and widget spacing (4 December 2026)
+
+The live `reserve_journal_allowance` function was exercised with two synthetic
+non-admin accounts inside a rollback-only subtransaction. Free accepted one
+entry and one follow-up, then rejected the next of each. Pro accepted three
+entries and three follow-ups, then rejected the next of each. Free study was
+rejected with `pro_required`; Pro accepted 60 study requests and rejected the
+61st with `study_monthly_limit`. Synthetic users, entitlements and request rows
+were verified absent afterward. No real quota, subscription or journal changed.
+Anonymous and normal authenticated roles cannot execute the reservation RPC;
+only the service role can. The two live AI functions' purchase/quota helpers
+match the repository. Public enforcement is still OFF; two controlled accounts
+have time-limited enforcement, and admin exemptions remain intentional.
+
+Catholic/Orthodox parallel reading retains their selected wording where a
+verified mapping exists and uses the common original-language dataset. This is
+not universal canon/numbering coverage: unmatched Septuagint/Psalm divisions
+and books absent from the dataset are not silently paired with another verse.
+The existing unmatched notice and independent original-text selector remain.
+
+The widget's medium verse font is reduced from 21pt to 19pt; small verse fonts
+from 14/17pt to 13/16pt. Additional inner padding is 4pt on small and 8pt
+horizontal/6pt vertical on medium, beyond WidgetKit's system margins. Removing
+the verse's forced intrinsic height lets minimum scaling work within available
+height. Branding, background, selection and daily schedule are unchanged.
+Swift parsing, 31 focused widget/gate/chapter tests, typecheck and lint passed.
+Small/medium device appearance remains a next-build check, not a verified
+iPhone screenshot. This patch does not deploy a new binary or enable limits.
