@@ -2,10 +2,10 @@
 
 ## Private thank-you notes for comfort
 
-- [ ] Apply `20261205213143_confession_thank_you_notes.sql`, then deploy the
-  updated `confessions` Edge Function. Typed notes enter the Confession review
-  queue. The existing private heart alert is sent when a note is approved,
-  and a heart sent on its own is immediate.
+- [x] Applied `20261205213143_confession_thank_you_notes.sql` and deployed
+  the `confessions` Edge Function (v17) to production on 5 December 2026.
+  Supabase recorded the migration as `20261205214417`. Verified RLS on the
+  notes table, service-only RPC access, and HTTP 401 for signed-out requests.
 - [ ] With two test accounts, verify heart-only delivery and approved note
   delivery. Confirm the notification opens the reply with the heart animation
   and that the note text appears only in the recipient's reply detail.
