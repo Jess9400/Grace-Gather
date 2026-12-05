@@ -28,7 +28,7 @@ export default function Explore() {
       returnEntry?: string;
     }>();
   // Discover is for reading: testimonies and stories, and public discussions.
-  // Groups live in Your people (and behind the Gather tab's Groups button).
+  // Group discovery is on the Gatherings calendar.
   const category = requested === "discussions" ? "discussions" : "all";
   const [search, setSearch] = useState(""),
     [query, setQuery] = useState("");

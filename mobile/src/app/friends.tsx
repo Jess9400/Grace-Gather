@@ -798,7 +798,10 @@ function FriendsScreen({
                   accessibilityLabel={tabLabel(`${c("Chat")}: ${title}`, count)}
                   disabled={busy} onPress={() => void run(() => open(friend))}
                   style={s.friendManagementChat}>
-                  <Text style={s.rowName}>{title}</Text>
+                  <CelestialAvatar variant={avatarVariant(friend.peer)} size={40} />
+                  <View style={s.rowWho}>
+                    <Text style={s.rowName}>{title}</Text>
+                  </View>
                   <UnreadBadge language={profile.language} count={count} />
                 </Pressable>
                 <FriendOptions label={`${c("More")} · ${friend.name}`} disabled={busy}
@@ -939,7 +942,15 @@ const s = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,
   },
-  friendManagementChat: { flex: 1, minHeight: 52, paddingVertical: 8, gap: 5, alignItems: "flex-start", justifyContent: "center" },
+  friendManagementChat: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 52,
+    paddingVertical: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
   friendTabs: { flexDirection: "row", borderBottomWidth: 1, borderColor: colors.line },
   friendTab: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", paddingHorizontal: 8, paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: "transparent" },
   friendTabOn: { borderBottomColor: colors.gold },

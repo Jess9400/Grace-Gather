@@ -85,6 +85,34 @@ test('nine people become two rooms; people join once, as adults with a name',asy
  } finally { await db.close(); }
 });
 
+test('the directory separates live and upcoming joins and keeps rooms private', async () => {
+ const db = await setup();
+ try {
+  for (const n of [0, 1, 2, 3]) await join(db, U[n]);
+  await monday(db);
+  const outsider = await state(db, U[4]);
+  assert.equal(outsider.mine, null);
+  assert.deepEqual(Object.keys(outsider.live.lonely).sort(), ['endsAt', 'joinable', 'startsOn']);
+  assert.equal(outsider.live.lonely.joinable, true);
+  assert.deepEqual((await call(db, U[4], 'state', { language: 'pt' })).live, {});
+  await assert.rejects(call(db, U[4], 'messages'), /not_in_group/);
+
+  await call(db, U[4], 'join', { topic: 'lonely', language: 'en', stage: 'upcoming' });
+  assert.equal((await state(db, U[4])).mine.status, 'forming');
+  for (const n of [5, 6, 7, 8]) {
+   await call(db, U[n], 'join', { topic: 'lonely', language: 'en', stage: 'live' });
+  }
+  assert.equal((await state(db, U[5])).mine.status, 'open');
+  const full = await state(db, U[9]);
+  assert.equal(full.live.lonely.joinable, false);
+  assert.equal(full.forming.lonely.count, 1);
+  await assert.rejects(call(db, U[9], 'join', { topic: 'lonely', language: 'en', stage: 'live' }), /group_closed/);
+  assert.equal((await state(db, U[9])).mine, null);
+ } finally {
+  await db.close();
+ }
+});
+
 test('only members read and write; words only; the room is hidden from the open chats',async()=>{
  const db=await setup(); try {
   for (const n of [0,1,2,3]) await join(db,U[n]);

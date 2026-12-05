@@ -34,8 +34,8 @@ export default function GatherPhotoCard({
   eyebrow: string;
   title: string;
   detail: string;
-  action: string;
-  onPress: () => void;
+  action?: string;
+  onPress?: () => void;
 }) {
   const content = (
     <>
@@ -45,24 +45,30 @@ export default function GatherPhotoCard({
         <Text style={s.title}>{title}</Text>
         <View style={s.row}>
           <Text style={s.detail}>{detail}</Text>
-          <View style={s.button}>
-            <Text style={s.action}>{action}</Text>
-          </View>
+          {action && (
+            <View style={s.button}>
+              <Text style={s.action}>{action}</Text>
+            </View>
+          )}
         </View>
       </View>
     </>
   );
-  return (
+  const illustrated = (
+    <WeekArt tradition={tradition} crossAt={70} style={s.art}>
+      {content}
+    </WeekArt>
+  );
+  return onPress ? (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={[eyebrow, title, detail, action].filter(Boolean).join(". ")}
       onPress={onPress}
       style={({ pressed }) => [s.card, pressed && s.pressed]}
     >
-      <WeekArt tradition={tradition} crossAt={70} style={s.art}>
-        {content}
-      </WeekArt>
+      {illustrated}
     </Pressable>
-  );
+  ) : <View style={s.card}>{illustrated}</View>;
 }
 
 const s = StyleSheet.create({

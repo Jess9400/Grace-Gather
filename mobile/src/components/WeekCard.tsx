@@ -2,9 +2,10 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useApp } from "../lib/state";
-import { Body, Busy, Notice, colors, serif } from "./quiet-ui";
+import { Body, colors, serif } from "./quiet-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
 import WeekCandles from "./WeekCandles";
+import { TextAction } from "./CommunityControls";
 import UnreadBadge, { unreadLabel } from "./UnreadBadge";
 import { useUnreadCounts } from "../lib/notification-counts";
 import {
@@ -14,32 +15,20 @@ import {
   weekDayNumber,
   weekLanguage,
   weekTopic,
-  weekTopicIds,
   type WeekState,
 } from "../lib/week-together";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
 
-// Discover shows every available topic. Your people shows one way back into
-// the member's group, or the invitation if they have yet to join.
-export default function WeekCard({
-  fallback = null,
-  browse = false,
-  query = "",
-}: {
-  fallback?: ReactNode;
-  browse?: boolean;
-  query?: string;
-}) {
+export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) {
   const { profile } = useApp();
   const unread = useUnreadCounts()?.people.group;
   const preferredLanguage = weekLanguage(profile.language);
-  const queryLanguage = preferredLanguage ?? (browse ? null : "en");
+  const queryLanguage = preferredLanguage ?? "en";
   const [state, setState] = useState<WeekState | null>(null);
   const [failed, setFailed] = useState(false);
   const [seen, setSeen] = useState<string | null>(null);
   useFocusEffect(
     useCallback(() => {
-      if (!queryLanguage) return;
       let active = true;
       void weekCommand<WeekState>("state", { language: queryLanguage })
         .then(async (next) => {
@@ -57,26 +46,28 @@ export default function WeekCard({
       };
     }, [queryLanguage]),
   );
-  if (!queryLanguage) return <>{fallback}</>;
-  if (!state) {
-    if (!browse) return failed ? <>{fallback}</> : null;
-    return failed ? (
-      <Notice text={weekCopy(queryLanguage, "groupsOffline")} />
-    ) : (
-      <Busy />
-    );
-  }
-  const mine = state.mine && !state.mine.ended ? state.mine : null;
+  if (!state) return failed ? <>{fallback}</> : null;
+  const mine = state.mine;
   const lang = preferredLanguage ?? weekLanguage(mine?.language ?? "");
   if (!lang) return <>{fallback}</>;
-  const topic = weekTopic(mine?.topic ?? weekTopicIds[0], lang);
+  if (!mine) {
+    return (
+      <View style={s.empty}>
+        <Body>{weekCopy(lang, "noJoinedGroups")}</Body>
+        <TextAction title={weekCopy(lang, "exploreGroups")} icon="calendar-outline" onPress={() => router.push("/gatherings")} />
+      </View>
+    );
+  }
+  const topic = weekTopic(mine.topic, lang);
   if (!topic) return null;
   const open = () => router.push("/week");
 
-  const openGroup = mine?.status === "open";
+  const openGroup = mine.status === "open";
   const day = openGroup ? weekDayNumber(mine.startsOn) : 1;
-  const question =
-    mine && mine.week > 1
+  const status = mine.ended ? weekCopy(lang, "groupEnded") : weekCopy(lang, "day", { n: day });
+  const question = mine.ended
+    ? weekCopy(lang, "ended")
+    : mine.week > 1
       ? weekCopy(lang, "openWeek")
       : topic.days[day - 1].question;
   const groupUnread = unread ?? 0;
@@ -85,17 +76,17 @@ export default function WeekCard({
       accessibilityRole="button"
       accessibilityLabel={[
         weekCopy(lang, "yourGroup"),
-        weekCopy(lang, "day", { n: day }),
+        status,
         groupUnread > 0 && unreadLabel(profile.language, groupUnread),
         question,
       ].filter(Boolean).join(". ")}
       onPress={open}
       style={({ pressed }) => [s.card, s.mine, groupUnread > 0 && s.unread, pressed && { opacity: 0.85 }]}
     >
-      <WeekCandles lit={day} small />
+      <WeekCandles lit={mine.ended ? 7 : day} small />
       <View style={s.cardHeader}>
         <Text style={s.eyebrow}>
-          {`${weekCopy(lang, "yourGroup")} · ${weekCopy(lang, "day", { n: day })}`.toUpperCase()}
+          {`${weekCopy(lang, "yourGroup")} · ${status}`.toUpperCase()}
         </Text>
         <UnreadBadge language={profile.language} count={groupUnread} />
       </View>
@@ -116,66 +107,21 @@ export default function WeekCard({
     </Pressable>
   ) : null;
 
-  if (browse) {
-    const filter = (value: string) =>
-      value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(lang);
-    const search = filter(query.trim());
-    const topics = weekTopicIds
-      .map((id) => weekTopic(id, lang))
-      .filter((item) => item !== null)
-      .filter((item) => filter(`${item.title} ${item.lead}`).includes(search));
-    if (!topics.length)
-      return <Body>{weekCopy(lang, "noMatchingGroups")}</Body>;
-
-    return (
-      <>
-        {topics.map((item) => {
-          const joined = mine?.topic === item.id;
-          return (
-            <View key={item.id}>
-              {joined && currentGroup ? (
-                currentGroup
-              ) : (
-                <GatherPhotoCard
-                  tradition={profile.tradition}
-                  eyebrow={weekCopy(lang, joined ? "yourGroup" : "chatGroup")}
-                  title={item.title}
-                  detail={
-                    joined ? weekFormingLine(lang, mine.count) : item.lead
-                  }
-                  action={weekCopy(lang, joined ? "open" : "viewGroup")}
-                  onPress={
-                    joined
-                      ? open
-                      : () =>
-                          router.push({
-                            pathname: "/week",
-                            params: { topic: item.id },
-                          })
-                  }
-                />
-              )}
-            </View>
-          );
-        })}
-      </>
-    );
-  }
   if (currentGroup) return currentGroup;
 
-  const count = mine ? mine.count : (state.forming[topic.id]?.count ?? 0);
   return (
     <GatherPhotoCard
       tradition={profile.tradition}
       eyebrow={`${weekCopy(lang, "eyebrow")} · ${weekCopy(lang, "opensMonday")}`}
       title={topic.title}
-      detail={`${mine ? weekCopy(lang, "youreIn") + " " : ""}${weekFormingLine(lang, count)}`}
-      action={weekCopy(lang, mine ? "open" : count > 0 ? "join" : "joinFirst")}
+      detail={`${weekCopy(lang, "youreIn")} ${weekFormingLine(lang, mine.count)}`}
+      action={weekCopy(lang, "open")}
       onPress={open}
     />
   );
 }
 const s = StyleSheet.create({
+  empty: { alignItems: "flex-start", gap: 8 },
   card: {
     borderRadius: 26,
     overflow: "hidden",

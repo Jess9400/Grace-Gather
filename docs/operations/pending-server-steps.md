@@ -1,11 +1,22 @@
 # Pending server steps
 
+## Chat group discovery in Gatherings
+
+- [ ] Apply `20261205191422_gatherings_group_directory.sql` before releasing
+  the app. The existing group command returns topic availability and accepts
+  an explicit upcoming or live join. No Edge Function deployment is needed.
+- [ ] Verify both Gathering filters with signed-in accounts. Confirm that
+  choosing an upcoming group joins the waiting list and that a live group
+  with space opens after joining. Check that existing session reservations
+  still open from the calendar.
+
 ## Profile names and username lookup
 
-- [ ] Apply `20261205173736_canonical_friend_profile_names.sql` before
-  distributing the updated Profile and Friends screens. It synchronizes
-  existing directory names, enables username search and routes private
-  thank-you phone alerts. No Edge Function deployment is needed.
+- [x] Applied `20261205173736_canonical_friend_profile_names.sql` to
+  production on 5 December 2026. Supabase recorded it as `20261205184146`.
+  Verified existing directory names match Profile. A rolled-back test passed
+  for username lookup, friend links, and private thank-you routing. No Edge
+  Function deployment was needed.
 
 ## Friend chat alerts and incoming requests
 

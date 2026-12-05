@@ -63,10 +63,13 @@ export type WeekMine = {
   /** When someone else last wrote (absent until the server knows it). */
   latestAt?: string | null;
 };
+export type WeekGroupStage = "upcoming" | "live";
+export type WeekLiveTopic = { startsOn: string; endsAt: string; joinable: boolean };
 export type WeekState = {
   adult: boolean;
   name: string | null;
   forming: Record<string, { startsOn: string; count: number }>;
+  live?: Record<string, WeekLiveTopic>;
   nextMonday: string;
   mine: WeekMine | null;
 };

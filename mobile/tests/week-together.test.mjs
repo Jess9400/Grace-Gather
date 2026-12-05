@@ -64,16 +64,22 @@ test("the card says how close a group is to opening", () => {
   );
 });
 
-test("Groups live in Your people; Discover is stories and discussions; Gather keeps its session filters", () => {
+test("Gatherings lists group availability under the calendar; Your people has joined groups", () => {
   const discover = read("src/app/(tabs)/explore.tsx");
   const gatherings = read("src/app/(tabs)/gatherings.tsx");
-  const cards = read("src/components/WeekCard.tsx");
+  const cards = read("src/components/GatheringGroups.tsx");
   assert.match(discover, /value: "all", label: tr\("Testimonies & stories"\) \},\s*\{ value: "discussions", label: tr\("Discussions"\) \},\s*\]/);
   assert.doesNotMatch(discover, /WeekCard|"groups"/);
   assert.match(read("src/app/entry/[id].tsx"), /selectedAction === "A19" \? \{ category: "all" \}/);
-  assert.match(cards, /const topics = weekTopicIds[\s\S]*?topics\.map\(/);
-  assert.match(cards, /params: \{ topic: item\.id \}/);
-  assert.match(gatherings, /<ChatsStrip\s+title=\{c\("chatGroups"\)\}[\s\S]*?pathname: "\/friends", params: \{ view: "groups" \}[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
+  assert.match(cards, /weekTopicIds\.flatMap/);
+  assert.match(cards, /params: \{ topic, stage \}/);
+  assert.match(cards, /eyebrow=\{[^\n]*say\("chatGroup"\)/);
+  assert.match(gatherings, /<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\][\s\S]*?<GatheringGroups stage=\{tab\} query=\{search\}/);
+  assert.match(gatherings, /eyebrow=\{[^\n]*c\("liveSessionType"\)/);
+  assert.match(read("src/app/(tabs)/_layout.tsx"), /"gatherings",\s*churchCopy\(profile\.language, "gather"\),\s*"calendar-outline"/);
+  const yourGroups = read("src/components/WeekCard.tsx");
+  assert.match(yourGroups, /if \(!mine\)[\s\S]*?router\.push\("\/gatherings"\)/);
+  assert.doesNotMatch(yourGroups, /weekTopicIds/);
   assert.match(gatherings, /<ActivityRow[\s\S]*?onPress=\{\(\) => openGathering\(g\.id\)\}/);
   const detail = read("src/app/gathering/[id].tsx");
   assert.match(detail, /onPress=\{\(\) => void act\("reserve"\)\}/);
@@ -85,8 +91,8 @@ test("joining the selected group still requires age confirmation and keeps peopl
   assert.match(read("src/app/_layout.tsx"), /"week",\s*"week-people",/);
   const screen = read("src/app/week.tsx");
   assert.match(screen, /weekTopic\(topicParam, lang\)/);
-  assert.match(screen, /weekCommand\("join", \{ topic: topic\.id, language: lang \}\)/);
-  assert.match(screen, /const ready = isAdult && \(!needsName \|\| name\.trim\(\)\.length >= 2\);/);
+  assert.match(screen, /weekCommand\("join", \{ topic: topic\.id, language: lang, \.\.\.\(stage \? \{ stage \} : \{\}\) \}\)/);
+  assert.match(screen, /const ready = isAdult && !!displayName && !liveClosed;/);
   assert.match(screen, /if \(needsSupport\(text\)\) setSupport\(true\);/);
   assert.match(screen, /\{support && <HelpLine gentle \/>\}/);
   assert.match(screen, /weekSafety\("report", m\.id\)/);
@@ -144,5 +150,5 @@ test("the conversation is marked by day, and the last day points to the people",
   assert.match(screen, /\{people\("keepInTouchEnded"\)\}/);
   assert.match(screen, /void markWeekSeen\(latestAt\)/);
   assert.match(screen, /if \(readIds\) void markGroupMessagesRead/);
-  assert.match(screen, /\{!needsName && <Text style=\{s\.muted\}>\{say\("appearAs"/);
+  assert.match(screen, /if \(!state\.name && displayName\) await setWeekName\(displayName\)/);
 });
