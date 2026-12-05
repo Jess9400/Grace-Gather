@@ -1,3 +1,4 @@
+import { ActivityRow } from "../components/ActivityRow";
 import StudyReading from "../components/StudyReading";
 import ChapterStudyPanel from "../components/ChapterStudyPanel";
 import ChapterOriginalStudy from "../components/ChapterOriginalStudy";
@@ -842,45 +843,15 @@ export default function StudyWorkspace() {
             (progress.started ?? (active !== null ? [active] : []))
               .filter((index) => !planDone(index))
               .map((active) => (
-                <Pressable
-                  accessibilityRole="button"
+                <ActivityRow
                   key={active}
-                  accessibilityLabel={`${c.continue}: ${c.planTitles[active]}, ${dayOf(active)}`}
+                  icon={studyGlyph(active)}
+                  title={c.planTitles[active]}
+                  eyebrow={planDone(active) ? c.completePlan : c.continue}
+                  detail={dayOf(active)}
+                  progress={Math.round(((progress.days[active] ?? 0) / readingPlanLength(active)) * 100)}
                   onPress={() => openPlanReading(active)}
-                  style={s.continue}
-                >
-                  <View style={s.cover}>
-                    <Ionicons
-                      name={studyGlyph(active)}
-                      size={24}
-                      color={colors.goldInk}
-                    />
-                  </View>
-                  <View style={s.grow}>
-                    <Text style={s.gold}>
-                      {planDone(active) ? c.completePlan : c.continue}
-                    </Text>
-                    <Text style={s.title}>{c.planTitles[active]}</Text>
-                    <Text style={s.small}>{dayOf(active)}</Text>
-                    <View style={s.bar}>
-                      <View
-                        style={[
-                          s.barFill,
-                          {
-                            width: `${Math.round(((progress.days[active] ?? 0) / readingPlanLength(active)) * 100)}%`,
-                          },
-                        ]}
-                      />
-                    </View>
-                  </View>
-                  <View style={s.go}>
-                    <Ionicons
-                      name="arrow-forward"
-                      size={18}
-                      color={colors.paper}
-                    />
-                  </View>
-                </Pressable>
+                />
               ))}
           {progressReady && !progress.started?.length && active === null && (
             <Card>
@@ -1844,14 +1815,6 @@ const s = StyleSheet.create({
   },
   stepText: { color: colors.ink, fontSize: 14 },
   stepTextDone: { color: colors.paper, fontWeight: "600" },
-  continue: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    padding: 16,
-    borderRadius: 20,
-    backgroundColor: colors.white,
-  },
   cover: {
     width: 54,
     height: 68,
@@ -1864,22 +1827,6 @@ const s = StyleSheet.create({
   },
   coverSmall: { width: 42, height: 52 },
   small: { color: colors.muted, fontSize: 13, lineHeight: 18 },
-  bar: {
-    height: 4,
-    marginTop: 6,
-    borderRadius: 4,
-    overflow: "hidden",
-    backgroundColor: "#F4EBDA1F",
-  },
-  barFill: { height: 4, backgroundColor: colors.gold },
-  go: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.green,
-  },
   suggestion: { flexDirection: "row", alignItems: "center", gap: 12 },
   list: {
     borderRadius: 20,

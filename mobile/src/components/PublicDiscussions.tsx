@@ -39,7 +39,7 @@ export default function PublicDiscussions({
   const term = query.trim();
   const topics = visibleTopics(state).map((topic) => {
     const replies = topic.replies.filter((reply) => canReadPost(state, reply));
-    return { topic, replyCount: replies.length, previews: replies.slice(-2) };
+    return { topic, replyCount: replies.length, previews: replies.slice(-3) };
   });
   const translatedItems = topics.flatMap(({ topic, previews }) => [
     { id: `title:${topic.id}`, reference: topic.id, text: topic.title, source: "community_title" as const },
@@ -145,7 +145,7 @@ export default function PublicDiscussions({
             <View style={styles.footer}>
               <TextAction
                 icon="chatbubble-outline"
-                title={tr("Comments")}
+                title={count > previews.length ? c("View all comments") : tr("Comments")}
                 onPress={() =>
                   router.push({
                     pathname: "/discussion",
@@ -153,7 +153,7 @@ export default function PublicDiscussions({
                   })
                 }
               />
-              {count > 0 && (
+              {count > 0 && count < 100 && (
                 <Text style={styles.byline}>{replyCount(profile.language, count)}</Text>
               )}
             </View>

@@ -632,3 +632,33 @@ test('pay forward submissions are private until staff review and cannot self-app
  await as(alice,'delete from public.pay_forward_submissions where id=$1',[id]);
  assert.equal((await as(bob,'select * from public.pay_forward_list()')).rows.length,0);
 });
+
+test("older discussion comments page by cursor and keep unreadable posts hidden", async () => {
+  const root = await submit();
+  await review(root);
+  const { rows } = await db.query(
+    `insert into public.community_posts (parent,author,alias,body,status,created_at)
+     select $1,$2,'Reader','Comment '||n,case when n=10 then 'pending' else 'approved' end,
+       now()+make_interval(secs=>n/2)
+     from generate_series(1,146) n returning id,body`,
+    [root,bob],
+  );
+  const held = rows.find((comment) => comment.body === "Comment 10").id;
+  const reported = rows.find((comment) => comment.body === "Comment 20").id;
+  await as(alice, "select public.community_report($1,'Please review')", [reported]);
+  const recent = (await snapshot(alice, root)).topics.find((topic) => topic.id === root).replies;
+  const older = async (topic, cursor) => (await as(alice,
+    "select public.community_older_comments($1,$2) result", [topic,cursor]
+  )).rows[0].result;
+  const page = await older(root, recent[0].id);
+  assert.equal(recent.length, 100);
+  assert.equal(page.comments.length, 40);
+  const next = await older(root, page.nextCursor);
+  assert.equal(next.nextCursor, null);
+  const ids = [...next.comments, ...page.comments, ...recent].map((comment) => comment.id);
+  assert.equal(ids.length, 144);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(!ids.includes(held) && !ids.includes(reported));
+  assert.deepEqual(await older(root, root), { comments: [], nextCursor: null });
+  await assert.rejects(as("", "select public.community_older_comments($1,$2)", [root,recent[0].id], "anon"), /permission denied/);
+});

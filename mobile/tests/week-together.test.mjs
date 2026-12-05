@@ -74,7 +74,10 @@ test("Discover lists every group topic and Gather keeps its session filters", ()
   assert.match(cards, /const topics = weekTopicIds[\s\S]*?topics\.map\(/);
   assert.match(cards, /params: \{ topic: item\.id \}/);
   assert.match(gatherings, /<ChatsStrip\s+title=\{c\("chatGroups"\)\}[\s\S]*?pathname: "\/explore", params: \{ category: "groups" \}[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
-  assert.match(gatherings, /gathering\("reserve", \{ id: g\.id \}\)/);
+  assert.match(gatherings, /<ActivityRow[\s\S]*?onPress=\{\(\) => openGathering\(g\.id\)\}/);
+  const detail = read("src/app/gathering/[id].tsx");
+  assert.match(detail, /onPress=\{\(\) => void act\("reserve"\)\}/);
+  assert.match(detail, /onPress=\{\(\) => void act\("leave"\)\}/);
   assert.doesNotMatch(gatherings, /LiveSessionCarousel|WeekCard/);
 });
 

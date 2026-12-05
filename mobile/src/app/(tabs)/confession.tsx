@@ -42,10 +42,10 @@ import {
   s as sharedStyles,
 } from "../../components/community-ui";
 import {
-  ActionCard,
   Disclosure,
   TextAction,
 } from "../../components/CommunityControls";
+import { ActivityRow } from "../../components/ActivityRow";
 import { designCopy } from "../../lib/design-copy";
 import { jc } from "../../lib/journal-copy";
 import { journalReturnId } from "../../lib/journal-navigation";
@@ -708,23 +708,14 @@ export default function ConfessionRoom() {
       secondary={quiet}
     />
   );
-  const status = (x: Confession) => (
-    <Text style={s.status}>
-      {t(
-        x.status === "pending"
-          ? x.kind === "reply"
-            ? "cReplyPending"
-            : "cPending"
-          : x.status === "reported"
-            ? "cReported"
-            : x.status === "rejected"
-              ? "cRejected"
-              : x.closed
-                ? "cClosed"
-                : "cApproved",
-      )}
-    </Text>
+  const statusLabel = (x: Confession) => t(
+    x.status === "pending"
+      ? x.kind === "reply" ? "cReplyPending" : "cPending"
+      : x.status === "reported" ? "cReported"
+      : x.status === "rejected" ? "cRejected"
+      : x.closed ? "cClosed" : "cApproved",
   );
+  const status = (x: Confession) => <Text style={s.status}>{statusLabel(x)}</Text>;
   const meta = (x: Pick<Confession, "theme" | "responseType">) => (
     <View style={s.tags}>
       <Text style={s.tag}>{t("c_" + x.theme)}</Text>
@@ -836,28 +827,25 @@ export default function ConfessionRoom() {
                   </Text>
                   <Body>{d("confessionIntro")}</Body>
                 </View>
-                <View style={{ gap: 0 }}>
-                  <ActionCard
+                <View style={s.activityList}>
+                  <ActivityRow
                     title={t(body.trim() || audio ? "cReturnDraft" : "cShare")}
-                    description={d("shareHint")}
+                    detail={d("shareHint")}
                     icon="create-outline"
-                    variant="row"
-                    emphasis
                     disabled={busy || view === "review" || recording}
                     onPress={startSharing}
                   />
-                  <ActionCard
+                  <ActivityRow
                     title={t("cOffer")}
-                    description={d("comfortHint")}
-                    variant="row"
+                    detail={d("comfortHint")}
                     icon="ear-outline"
                     disabled={busy || view === "review" || recording}
                     onPress={offerComfort}
                   />
-                  <TextAction
+                  <ActivityRow
                     title={t("cMine")}
                     icon="mail-open-outline"
-                    disabled={busy}
+                    disabled={busy || view === "review" || recording}
                     onPress={() => void run(() => load("mine"))}
                   />
                 </View>
@@ -1132,40 +1120,29 @@ export default function ConfessionRoom() {
               <>
                 <Text style={s.title}>{t("cChoose")}</Text>
                 <Text style={s.intro}>{t("cChooseSub")}</Text>
-                {reserved.map((x) => (
-                  <Card key={x.id}>
-                    {meta(x)}
-                    <Body small>
-                      {t("cReserved")}{" "}
-                      {new Date(x.reservedUntil!).toLocaleString(language)}
-                    </Body>
-                    {btn("cResume", () => void run(() => open(x.id)))}
-                  </Card>
-                ))}
-                {items.length ? (
-                  items.map((x) => (
-                    <Pressable
-                      key={x.id}
-                      accessibilityRole="button"
-                      onPress={() => void run(() => open(x.id, true))}
-                    >
-                      <Card>
-                        {meta(x)}
-                        <Text style={s.status}>
-                          {t(x.hasAudio ? "cAudio" : "cBody")} ↗
-                        </Text>
-                      </Card>
-                    </Pressable>
-                  ))
-                ) : busy ? null : (
-                  <Text style={s.note}>{t("cEmpty")}</Text>
-                )}
-                {btn("cRefresh", () => void run(() => load("list")), true)}
+                {(reserved.length > 0 || items.length > 0) ? (
+                  <View style={s.activityList}>
+                    {reserved.map((x) => (
+                      <ActivityRow key={x.id} icon={x.hasAudio ? "mic-outline" : "document-text-outline"}
+                        eyebrow={t("cResume")}
+                        title={t("c_" + x.theme)}
+                        detail={[t("c_" + x.responseType), `${t("cReserved")} ${new Date(x.reservedUntil!).toLocaleString(language)}`].join(" · ")}
+                        disabled={busy} onPress={() => void run(() => open(x.id))} />
+                    ))}
+                    {items.map((x) => (
+                      <ActivityRow key={x.id} icon={x.hasAudio ? "mic-outline" : "document-text-outline"}
+                        title={t("c_" + x.theme)}
+                        detail={[t("c_" + x.responseType), t(x.hasAudio ? "cAudio" : "cBody")].join(" · ")}
+                        disabled={busy} onPress={() => void run(() => open(x.id, true))} />
+                    ))}
+                  </View>
+                ) : !busy && <Text style={s.note}>{t("cEmpty")}</Text>}
+                <TextAction title={t("cRefresh")} icon="refresh-outline" disabled={busy} onPress={() => void run(() => load("list"))} />
               </>
             )}
             {page === "mine" && (
               <>
-                <Text style={s.title}>{t("cMine")}</Text>
+                <Text accessibilityRole="header" style={s.title}>{t("cMine")}</Text>
                 {items.length ? (
                   (["confession", "reply"] as const).map((kind) => {
                     const section = items.filter((x) => x.kind === kind);
@@ -1185,25 +1162,22 @@ export default function ConfessionRoom() {
                             ru: "Мои слова поддержки",
                           }[language];
                     return (
-                      <View key={kind} style={{ gap: 12 }}>
-                        <Text style={s.subheading}>{title}</Text>
+                      <View key={kind} style={s.activityList}>
+                        <Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>
                         {section.map((x) => (
-                          <Pressable
+                          <ActivityRow
                             key={x.id}
-                            accessibilityRole="button"
+                            icon={x.hasAudio ? "mic-outline" : x.kind === "reply" ? "heart-outline" : "document-text-outline"}
+                            title={t("c_" + x.theme)}
+                            eyebrow={x.status === "pending" ? t("cInReview") : statusLabel(x)}
+                            detail={[
+                              t("c_" + x.responseType),
+                              new Date(x.created).toLocaleDateString(language, { month: "short", day: "numeric", year: "numeric" }),
+                              x.thanked ? t("cReceivedThanks") : "",
+                            ].filter(Boolean).join(" · ")}
+                            disabled={busy}
                             onPress={() => void run(() => open(x.id))}
-                          >
-                            <Card>
-                              {meta(x)}
-                              <Text style={s.subheading}>
-                                {t(x.kind === "reply" ? "cOffer" : "cShare")}
-                              </Text>
-                              {status(x)}
-                              {x.thanked && (
-                                <Body small>{t("cReceivedThanks")}</Body>
-                              )}
-                            </Card>
-                          </Pressable>
+                          />
                         ))}
                       </View>
                     );
@@ -1211,7 +1185,7 @@ export default function ConfessionRoom() {
                 ) : (
                   <Text style={s.note}>{t("cNoMine")}</Text>
                 )}
-                {btn("cRefresh", () => void run(() => load("mine")), true)}
+                <TextAction title={t("cRefresh")} icon="refresh-outline" disabled={busy} onPress={() => void run(() => load("mine"))} />
               </>
             )}
             {page === "detail" && detail && (
@@ -1599,6 +1573,8 @@ export default function ConfessionRoom() {
 }
 const s = StyleSheet.create({
   title: { ...sharedStyles.heading },
+  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: "600" },
+  activityList: { gap: 8 },
   intro: { ...sharedStyles.body },
   subheading: { ...sharedStyles.subheading, color: colors.cardInk },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 7 },

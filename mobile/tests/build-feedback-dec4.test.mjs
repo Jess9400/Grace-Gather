@@ -5,13 +5,14 @@ import { readFileSync } from "node:fs";
 const read = (path) =>
   readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
 
-test("Discover shows the opening post, verse and two readable reply previews", () => {
+test("Discover shows the opening post, verse and up to three readable comment previews", () => {
   const discover = read("components/PublicDiscussions.tsx");
   assert.match(discover, /original=\{topic\.body\}/);
   assert.match(discover, /<DiscussionVerse[\s\S]*?id=\{topic\.verseId\}/);
   assert.match(discover, /topic\.replies\.filter\(\(reply\) => canReadPost\(state, reply\)\)/);
-  assert.match(discover, /previews: replies\.slice\(-2\)/);
+  assert.match(discover, /previews: replies\.slice\(-3\)/);
   assert.match(discover, /previews\.map\(\(reply\) =>[\s\S]*?original=\{reply\.body\}/);
+  assert.match(discover, /count > previews\.length \? c\("View all comments"\)/);
   assert.doesNotMatch(discover, /DiscussionCard/);
   assert.match(
     read("components/Discussions.tsx"),
