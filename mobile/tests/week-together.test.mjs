@@ -64,16 +64,16 @@ test("the card says how close a group is to opening", () => {
   );
 });
 
-test("Discover lists every group topic and Gather keeps its session filters", () => {
+test("Groups live in Your people; Discover is stories and discussions; Gather keeps its session filters", () => {
   const discover = read("src/app/(tabs)/explore.tsx");
   const gatherings = read("src/app/(tabs)/gatherings.tsx");
   const cards = read("src/components/WeekCard.tsx");
-  assert.match(discover, /value: "groups", label: c\("chatGroups"\)[\s\S]*?value: "discussions"[\s\S]*?value: "all", label: tr\("Testimonies & stories"\)/);
+  assert.match(discover, /value: "all", label: tr\("Testimonies & stories"\) \},\s*\{ value: "discussions", label: tr\("Discussions"\) \},\s*\]/);
+  assert.doesNotMatch(discover, /WeekCard|"groups"/);
   assert.match(read("src/app/entry/[id].tsx"), /selectedAction === "A19" \? \{ category: "all" \}/);
-  assert.match(discover, /<WeekCard\b[^>]*\bbrowse\b[^>]*\/>/);
   assert.match(cards, /const topics = weekTopicIds[\s\S]*?topics\.map\(/);
   assert.match(cards, /params: \{ topic: item\.id \}/);
-  assert.match(gatherings, /<ChatsStrip\s+title=\{c\("chatGroups"\)\}[\s\S]*?pathname: "\/explore", params: \{ category: "groups" \}[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
+  assert.match(gatherings, /<ChatsStrip\s+title=\{c\("chatGroups"\)\}[\s\S]*?pathname: "\/friends", params: \{ view: "groups" \}[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
   assert.match(gatherings, /<ActivityRow[\s\S]*?onPress=\{\(\) => openGathering\(g\.id\)\}/);
   const detail = read("src/app/gathering/[id].tsx");
   assert.match(detail, /onPress=\{\(\) => void act\("reserve"\)\}/);
@@ -120,17 +120,19 @@ test("answers are counted by person and by day", () => {
   assert.equal(week.weekAnsweredOn(list, "2026-12-07", 3), 0);
 });
 
-test("Your people has Chats, Friends and Discussions and remains accessible from Profile", () => {
+test("Your people has Groups, Discussions and Friends, each once, and remains accessible from Profile", () => {
   const friends = read("src/app/friends.tsx");
-  assert.match(friends, /\["chats", [^\n]+friendUnread \+ groupUnread\][\s\S]*?\["discussions", c\("Discussions"\), counts\?\.people\.comments \?\? 0\][\s\S]*?\["friends", c\("Friends"\), requestCount\]/);
-  assert.match(friends, /\["groups", c\("Group chats"\), groupUnread\]/);
-  assert.match(friends, /\["friends", c\("Friend chats"\), friendUnread\]/);
+  assert.match(friends, /\["groups", communityCopy\(profile\.language, "chatGroups"\), groupUnread\],\s*\["discussions", c\("Discussions"\), counts\?\.people\.comments \?\? 0\],\s*\["friends", c\("Friends"\), friendUnread \+ requestCount\]/);
+  // Friend chats are the Friends tab, not a second list; older links to them still land there.
+  assert.doesNotMatch(friends, /"Group chats"|"Friend chats"|chatTab/);
+  assert.match(friends, /params\.view === "friendChats"\) \{\s*setView\("friends"\);/);
+  assert.match(read("src/lib/community-copy.ts"), /chatGroups: \["Groups", "Grupos", "Grupos", "Группы"\]/);
   const discussions = read("src/components/Discussions.tsx");
   assert.match(discussions, /own\(topic\) \|\| topic\.replies\.some\(own\)/);
   assert.doesNotMatch(discussions, /setFilter|initialFilter/);
   // Older links can still open friend management, a direct chat, or a discussion.
   assert.match(friends, /params\.view === "friends" \|\| params\.view === "find" \|\| !!params\.add\s*\? "friends"/);
-  assert.match(friends, /\? "discussions"\s*:\s*"chats"/);
+  assert.match(friends, /\? "friends"\s*:\s*"groups",/);
   assert.match(read("src/components/AccountMenuContent.tsx"), /pathname: "\/friends", params: \{ view: "friends" \}/);
   assert.match(read("src/app/week-people.tsx"), /params: \{ view: "friends", requests: "1" \}/);
 });
