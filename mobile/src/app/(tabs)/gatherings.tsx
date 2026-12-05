@@ -2,24 +2,20 @@ import { useClock } from "../../lib/use-clock";
 import SafetyFooter from "../../components/SafetyFooter";
 import { useCallback, useState, useEffect } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Text, View } from "react-native";
-import { colors } from "../../components/quiet-ui";
+import { View } from "react-native";
+import { ActivityRow } from "../../components/ActivityRow";
 import {
   Screen,
   Heading,
   Body,
   Notice,
-  Subheading,
   Busy,
   Field,
   Card,
-  Button,
 } from "../../components/community-ui";
 import { FilterStrip, TextAction } from "../../components/CommunityControls";
 import GatheringCalendar from "../../components/GatheringCalendar";
 import { ChatsStrip } from "../../components/GatherHighlights";
-import { GatheringCover } from "../../components/GatherPhotoCard";
-import { gatheringTheme } from "../../lib/gathering-theme";
 import { useApp } from "../../lib/state";
 import { communityCopy } from "../../lib/community-copy";
 import { backend } from "../../lib/backend";
@@ -44,8 +40,6 @@ export default function Gatherings() {
     [loading, setLoading] = useState(true),
     [selected, setSelected] = useState(""),
     [configured, setConfigured] = useState<boolean | null>(null),
-    [reserving, setReserving] = useState<string | null>(null),
-    [reservationNotice, setReservationNotice] = useState(""),
     // Only the team hosts gatherings for now (see the hosts_only migration).
     [canHost, setCanHost] = useState(false);
   useEffect(() => {
@@ -111,6 +105,10 @@ export default function Gatherings() {
   const sorted = nextSessionPerSeries(visible);
   const pages = Math.max(1, Math.ceil(sorted.length / 6));
   const activePage = Math.min(page, pages - 1);
+  const scheduleFormat = new Intl.DateTimeFormat(profile.language, {
+    weekday: "short", month: "short", day: "numeric",
+    hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  });
   const openGathering = (id: string) =>
     router.push({ pathname: "/gathering/[id]", params: { id } });
   return (
@@ -129,7 +127,6 @@ export default function Gatherings() {
           }
         </Body>
       )}
-      {!!reservationNotice && <Notice text={reservationNotice} />}
       <ChatsStrip
         title={c("chatGroups")}
         hint={c("chatGroupsHint")}
@@ -215,127 +212,30 @@ export default function Gatherings() {
           )}
         </Body>
       )}
-      {sorted.slice(activePage * 6, (activePage + 1) * 6).map((g) => {
-        const started = Date.parse(g.starts_at) <= now;
-        const going = !!g.reserved && !started;
-        return (
-          <Card key={g.id}>
-            <GatheringCover title={storyText(g.title, "en")} />
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-                gap: 8,
-              }}
-            >
-              {!!g.topic && (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 6,
-                    paddingHorizontal: 10,
-                    minHeight: 26,
-                    borderRadius: 13,
-                    backgroundColor: colors.pale,
-                  }}
-                >
-                  <View
-                    accessible={false}
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: 4,
-                      backgroundColor: gatheringTheme(g).accent,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontWeight: "700",
-                      color: colors.ink,
-                    }}
-                  >
-                    {g.topic}
-                  </Text>
-                </View>
-              )}
-              {going && (
-                <Text
-                  style={{
-                    fontSize: 13,
-                    fontWeight: "700",
-                    color: colors.goldInk,
-                  }}
-                >
-                  ✓ {c("reservedPlace")}
-                </Text>
-              )}
-            </View>
-            <Body small>
-              {new Date(g.starts_at).toLocaleString(profile.language, {
-                timeZoneName: "short",
-              })}
-              {" – "}
-              {new Date(g.ends_at).toLocaleTimeString(profile.language, {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </Body>
-            {started && (
-              <Body small>
-                {Date.parse(g.ends_at) <= now || g.status === "ended"
-                  ? c("ended")
-                  : counts[g.id] > 0
-                    ? c("live") + " · " + counts[g.id] + " " + c("listening")
-                    : c("readyToJoin")}
-              </Body>
-            )}
-            <Subheading>{storyText(g.title, profile.language)}</Subheading>
-            <Body>{storyText(g.description, profile.language)}</Body>
-            <Body small>
-              {c("hostedBy")} {g.host_name} · {g.language.toUpperCase()}
-              {g.visibility === "invite" ? " · " + c("inviteOnly") : ""}
-            </Body>
-            <Button
-              title={c(
-                started ? "openRoom" : g.reserved ? "viewGathering" : "reserve",
-              )}
-              secondary={going}
-              disabled={reserving !== null}
-              loading={reserving === g.id}
-              onPress={() => {
-                if (!started && !g.reserved) {
-                  setReserving(g.id);
-                  setReservationNotice("");
-                  void gathering("reserve", { id: g.id })
-                    .then(async () => {
-                      await load();
-                      setReservationNotice({ en: "Your place is reserved. Find it in My sessions.", pt: "Sua vaga está reservada. Encontre o encontro em Meus encontros.", es: "Tu plaza está reservada. Encuéntrala en Mis encuentros.", ru: "Вы записаны. Встречу можно найти в разделе «Мои встречи»." }[profile.language]);
-                    })
-                    .catch((e) =>
-                      setError(
-                        e.message === "full" ? "full" : "signInGatherings",
-                      ),
-                    ).finally(() => setReserving(null));
-                } else openGathering(g.id);
-              }}
+      <View style={{ gap: 8 }}>
+        {sorted.slice(activePage * 6, (activePage + 1) * 6).map((g) => {
+          const started = Date.parse(g.starts_at) <= now;
+          const status = started
+            ? counts[g.id] > 0
+              ? `${c("live")} · ${counts[g.id]} ${c("listening")}`
+              : c("readyToJoin")
+            : g.hosting ? c("youAreHosting")
+              : g.reserved ? c("reservedPlace") : c("upcoming");
+          const schedule = scheduleFormat.formatRange(new Date(g.starts_at), new Date(g.ends_at));
+          return (
+            <ActivityRow
+              key={g.id}
+              icon={started ? "headset-outline" : "calendar-outline"}
+              eyebrow={status}
+              title={storyText(g.title, profile.language)}
+              detail={[schedule, `${c("hostedBy")} ${g.host_name}`, g.topic,
+                g.language.toUpperCase(), g.visibility === "invite" ? c("inviteOnly") : ""]
+                .filter(Boolean).join(" · ")}
+              onPress={() => openGathering(g.id)}
             />
-            {going && (
-              <TextAction
-                title={c("cancelReservation")}
-                onPress={() =>
-                  void gathering("leave", { id: g.id })
-                    .then(load)
-                    .catch(() => setError("actionError"))
-                }
-              />
-            )}
-          </Card>
-        );
-      })}
+          );
+        })}
+      </View>
       {pages > 1 && (
         <View
           style={{

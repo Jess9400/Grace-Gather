@@ -1,3 +1,4 @@
+import { backend } from "../lib/backend";
 import {
   getStudyDiscussionBody,
   clearStudyDiscussionTopic,
@@ -201,7 +202,46 @@ export function DiscussionComments({
   }, [reload, topicId, userId]);
   const topic = state.topics.find((item) => item.id === topicId);
   const own = (post: Post) => post.author === userId;
-  const comments = topic?.replies.filter((post) => own(post) || canReadPost(state, post)) ?? [];
+  const recent = topic?.replies.filter((post) => own(post) || canReadPost(state, post)) ?? [];
+  const recentPublic = recent.filter((post) => post.status === "approved");
+  const recentCursor = recentPublic.length >= 100 ? recentPublic.at(-100)?.id : undefined;
+  const [before, setBefore] = useState<string | null>(null);
+  const [archive, setArchive] = useState<{
+    before: string;
+    owner: string;
+    topicId: string;
+    comments: Post[];
+    nextCursor: string | null;
+  } | null>(null);
+  const [archiveError, setArchiveError] = useState(false);
+  useFocusEffect(useCallback(() => {
+    if (!backend || !before || !userId) return;
+    const client = backend;
+    const cursor = before;
+    const owner = userId;
+    let active = true;
+    let requested = 0;
+    async function refresh() {
+      const current = ++requested;
+      const { data, error: failure } = await client.rpc("community_older_comments", {
+        p_topic: topicId,
+        p_before: cursor,
+      });
+      if (!active || current !== requested) return;
+      setArchiveError(!!failure);
+      if (!failure) setArchive({ before: cursor, owner, topicId, comments: data.comments, nextCursor: data.nextCursor });
+    }
+    void refresh();
+    const timer = setInterval(() => void refresh(), 8000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [before, topicId, userId]));
+  const older = before && archive?.before === before && archive.topicId === topicId && archive.owner === userId
+    ? archive : null;
+  const comments = before ? older?.comments.filter((post) => canReadPost(state, post)) ?? [] : recent;
+  const nextBefore = before ? older?.nextCursor : recentCursor;
   const commentIds = comments.filter((post) => !own(post) && post.status === "approved")
     .map((post) => post.id).join(",");
   useFocusEffect(
@@ -223,6 +263,8 @@ export function DiscussionComments({
     setNotice("");
     if (await perform({ type: "reply", topicId, body: text, perspective: OPEN }, myName)) {
       setDraft("");
+      setBefore(null);
+      setArchiveError(false);
       setSupport(needsSupport(text));
     }
   }
@@ -276,7 +318,21 @@ export function DiscussionComments({
           </View>
           <Heading>{tr("Comments")}</Heading>
           {unavailable && <Body small>{translationCopy(lang, "unavailable")}</Body>}
-          {!comments.length && <Body small>{c("No comments yet.")}</Body>}
+          {(nextBefore || before) && (
+            <View style={s.commentActions}>
+              {nextBefore && <TextAction icon="arrow-up-outline" title={c("Older comments")} onPress={() => {
+                setArchiveError(false);
+                setBefore(nextBefore);
+              }} />}
+              {before && <TextAction icon="arrow-down-outline" title={c("Recent comments")} onPress={() => {
+                setArchiveError(false);
+                setBefore(null);
+              }} />}
+            </View>
+          )}
+          {before && archiveError && <Notice text={c("Could not load older comments.")} />}
+          {before && !archiveError && !older && <Body small>{c("Loading discussions…")}</Body>}
+          {(!before || older) && !comments.length && <Body small>{c("No comments yet.")}</Body>}
           {comments.map((post) => (
             <View key={post.id} style={s.comment}>
               <Text style={s.commentAuthor}>{post.name}</Text>

@@ -1,5 +1,12 @@
 # Pending server steps
 
+## Older discussion comments
+
+- [ ] Apply `20261205151037_older_discussion_comments.sql` so the full discussion
+  can move back beyond the latest 100 comments in the existing snapshot.
+  Discover previews at most three approved comments. The older page uses the
+  same discussion visibility rules and needs no Edge Function deployment.
+
 ## Your people unread badges and group message review
 
 - [x] On 5 December 2026, Codex deployed `community-moderate` v14 and applied

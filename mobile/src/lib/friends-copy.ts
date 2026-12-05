@@ -1,6 +1,10 @@
 import type { Language } from "./content";
 // Each entry is [pt, es, ru], keyed by the English the screens pass in.
 const words: Record<string, string[]> = {
+  "View all comments": ["Ver todos os comentários", "Ver todos los comentarios", "Все комментарии"],
+  "Could not load older comments.": ["Não foi possível carregar os comentários anteriores.", "No se pudieron cargar los comentarios anteriores.", "Не удалось загрузить предыдущие комментарии."],
+  "Older comments": ["Comentários anteriores", "Comentarios anteriores", "Предыдущие комментарии"],
+  "Recent comments": ["Comentários recentes", "Comentarios recientes", "Недавние комментарии"],
   "No comments yet.": ["Nenhum comentário ainda.", "Aún no hay comentarios.", "Комментариев пока нет."],
   "Write a comment": ["Escreva um comentário", "Escribe un comentario", "Написать комментарий"],
   "Post comment": ["Publicar comentário", "Publicar comentario", "Опубликовать комментарий"],
