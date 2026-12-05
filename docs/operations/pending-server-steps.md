@@ -1,5 +1,14 @@
 # Pending server steps
 
+## Friend chat alerts and incoming requests
+
+- [ ] Apply `20261205170422_friend_chat_and_request_notifications.sql` so the
+  current app can receive its pending-request count and phone alerts can open
+  the owning chat or incoming requests. No Edge Function deployment is needed.
+- [ ] With a signed-in device opted into phone alerts, verify receipt and
+  opening of a private message. Verify general Notifications retains friend
+  acceptances and Your people shows incoming requests.
+
 ## Discussion likes and saves
 
 - [x] Applied `20261205152831_discussion_likes_and_saves.sql` to production on

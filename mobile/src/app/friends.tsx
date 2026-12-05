@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Platform, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { AppState, Platform, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Screen,
@@ -42,7 +42,8 @@ import UnreadBadge, { unreadLabel } from "../components/UnreadBadge";
 import { weekLanguage } from "../lib/week-together";
 import { weekCopy } from "../lib/week-copy";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
-import { useUnreadCounts } from "../lib/notification-counts";
+import { refreshPrayerBadges, useUnreadCounts } from "../lib/notification-counts";
+import FriendOptions from "../components/FriendOptions";
 
 // Your people brings together chat groups, friends, and discussions. Direct
 // links can open a conversation or start on one of those tabs.
@@ -74,6 +75,7 @@ function FriendsScreen({
     c = (key: string) => friendCopy(profile.language, key);
   const tr = useInterfaceCopy();
   const counts = useUnreadCounts();
+  const unreadFriendChats = counts?.messages ?? 0;
   // Read inside the focus effect without restarting it on every rename.
   const profileName = useRef(profile.name);
   useEffect(() => {
@@ -149,16 +151,35 @@ function FriendsScreen({
     [starting, setStarting] = useState(params.compose === "1"),
     [finding, setFinding] = useState(params.view === "find");
   const [chatTab, setChatTab] = useState<"groups" | "friends">(
-    params.view === "friendChats" || !!params.chat ? "friends" : "groups",
+    params.view === "friendChats" || !!params.chat || (!params.view && unreadFriendChats > 0)
+      ? "friends" : "groups",
   );
+  const preferredChatTab = useRef(!!params.view || !!params.chat);
+  useFocusEffect(useCallback(() => {
+    if (!signedIn) return;
+    refreshPrayerBadges();
+    const timer = setInterval(() => {
+      if (AppState.currentState !== "background" && AppState.currentState !== "inactive")
+        refreshPrayerBadges();
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [signedIn]));
+  useEffect(() => {
+    if (preferredChatTab.current || params.view || params.chat || unreadFriendChats <= 0) return;
+    preferredChatTab.current = true;
+    setChatTab("friends");
+  }, [params.view, params.chat, unreadFriendChats]);
   useFocusEffect(useCallback(() => {
     if (params.view === "groups" || params.view === "friendChats") {
       setView("chats");
       setChatTab(params.view === "friendChats" ? "friends" : "groups");
     } else if (params.view === "discussions") {
       setView("discussions");
+    } else if (params.view === "friends") {
+      setView("friends");
+      if (params.requests === "1") setFriendTab("requests");
     }
-  }, [params.view]));
+  }, [params.view, params.requests]));
   useEffect(() => {
     let live = true;
     void Promise.resolve().then(() => {
@@ -199,10 +220,10 @@ function FriendsScreen({
               link.id === params.chat && link.status === "accepted",
           );
           if (friend && openedFromNotice.current !== friend.id) {
-            openedFromNotice.current = friend.id;
             void friends("messages", { id: friend.id })
               .then((messages: Message[]) => {
                 if (!alive) return;
+                openedFromNotice.current = friend.id;
                 setMessages(messages);
                 setOlder(messages.length === 50);
                 setView("chats");
@@ -372,8 +393,6 @@ function FriendsScreen({
     const data = await friends("messages", { id: friend.id });
     setMessages(data);
     setOlder(data.length === 50);
-    setView("chats");
-    setChatTab("friends");
     setActive(friend);
     void markFriendMessagesRead(friend.id, data).catch(() => {});
   }
@@ -516,7 +535,8 @@ function FriendsScreen({
     accepted = links.filter((l) => l.status === "accepted");
   const unreadByFriend = new Map(counts?.friendThreads.map((thread) => [thread.link_id, Number(thread.unread)]));
   const groupUnread = counts?.people.group ?? 0;
-  const friendUnread = counts?.messages ?? 0;
+  const friendUnread = unreadFriendChats;
+  const requestCount = directoryKnown ? pending.filter((link) => !link.outgoing).length : counts?.friendRequests ?? 0;
   const tabLabel = (title: string, count: number) =>
     count > 0 ? `${title}. ${unreadLabel(profile.language, count)}` : title;
   const friendRows = accepted.length ? (
@@ -557,15 +577,16 @@ function FriendsScreen({
           [
             ["chats", churchCopy(profile.language, "chats"), friendUnread + groupUnread],
             ["discussions", c("Discussions"), counts?.people.comments ?? 0],
-            ["friends", c("Friends"), 0],
+            ["friends", c("Friends"), requestCount],
           ] as const
         ).map(([id, title, count]) => (
           <Pressable
             key={id}
             accessibilityRole="tab"
-            accessibilityLabel={tabLabel(title, count)}
+            accessibilityLabel={id === "friends" && count > 0 ? `${title}. ${c("Friend Requests")} · ${count.toLocaleString(profile.language)}` : tabLabel(title, count)}
             accessibilityState={{ selected: view === id }}
             onPress={() => {
+              preferredChatTab.current = true;
               setNotice("");
               setView(id);
             }}
@@ -587,7 +608,11 @@ function FriendsScreen({
             ] as const).map(([id, title, count]) => (
               <Pressable key={id} accessibilityRole="tab" accessibilityLabel={tabLabel(title, count)}
                 accessibilityState={{ selected: chatTab === id }}
-                style={[s.friendTab, chatTab === id && s.friendTabOn]} onPress={() => { setNotice(""); setChatTab(id); }}>
+                style={[s.friendTab, chatTab === id && s.friendTabOn]} onPress={() => {
+                  preferredChatTab.current = true;
+                  setNotice("");
+                  setChatTab(id);
+                }}>
                 <View style={s.tabLabel}>
                   <Text style={[s.tabText, chatTab === id && { color: colors.ink }]}>{title}</Text>
                   <UnreadBadge compact language={profile.language} count={count} />
@@ -832,8 +857,12 @@ function FriendsScreen({
               <Text style={[s.tabText, friendTab === "friends" && { color: colors.ink }]}>{c("My Friends")}</Text>
             </Pressable>
             <Pressable accessibilityRole="tab" accessibilityState={{ selected: friendTab === "requests" }}
+              accessibilityLabel={c("Friend Requests") + (requestCount > 0 ? ` · ${requestCount.toLocaleString(profile.language)}` : "")}
               onPress={() => setFriendTab("requests")} style={[s.friendTab, friendTab === "requests" && s.friendTabOn]}>
-              <Text style={[s.tabText, friendTab === "requests" && { color: colors.ink }]}>{c("Friend Requests")}{pending.length ? ` (${pending.length})` : ""}</Text>
+              <View style={s.tabLabel}>
+                <Text style={[s.tabText, friendTab === "requests" && { color: colors.ink }]}>{c("Friend Requests")}</Text>
+                <UnreadBadge compact language={profile.language} count={requestCount} />
+              </View>
             </Pressable>
           </View>
           {friendTab === "requests" && !pending.length && <Body>{c("No friend requests.")}</Body>}
@@ -874,16 +903,25 @@ function FriendsScreen({
               </View>
             </View>
           ))}
-          {friendTab === "friends" && (accepted.length ? accepted.map((friend) => (
-            <Disclosure key={friend.id} title={friend.username ? `${friend.name} · @${friend.username}` : friend.name}>
-              <View style={s.requestActions}>
-                <TextAction title={c("Remove friend")} disabled={busy}
-                  onPress={() => void run(() => act("remove", { id: friend.id }))} />
-                <TextAction title={c("Block")} disabled={busy}
-                  onPress={() => void run(() => act("block", { peer: friend.peer }))} />
+          {friendTab === "friends" && (accepted.length ? accepted.map((friend) => {
+            const count = unreadByFriend.get(friend.id) ?? 0;
+            const title = friend.username ? `${friend.name} · @${friend.username}` : friend.name;
+            return (
+              <View key={friend.id} style={s.friendManagementRow}>
+                <Pressable accessibilityRole="button"
+                  accessibilityLabel={tabLabel(`${c("Chat")}: ${title}`, count)}
+                  disabled={busy} onPress={() => void run(() => open(friend))}
+                  style={s.friendManagementChat}>
+                  <Text style={s.rowName}>{title}</Text>
+                  <UnreadBadge language={profile.language} count={count} />
+                </Pressable>
+                <FriendOptions label={`${c("More")} · ${friend.name}`} disabled={busy}
+                  removeLabel={c("Remove friend")} blockLabel={c("Block")}
+                  onRemove={() => void run(() => act("remove", { id: friend.id }))}
+                  onBlock={() => void run(() => act("block", { peer: friend.peer }))} />
               </View>
-            </Disclosure>
-          )) : <Body>{c("No friends yet.")}</Body>)}
+            );
+          }) : <Body>{c("No friends yet.")}</Body>)}
           {!!blocked.length && (
             <Disclosure title={c("Blocked members")}>
               {blocked.map((p) => (
@@ -1008,6 +1046,14 @@ const s = StyleSheet.create({
   searchInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 16, paddingVertical: 12, backgroundColor: "transparent" },
   shareLink: { flexDirection: "row", gap: 8, alignItems: "center", minHeight: 48, maxWidth: "42%" },
   topActionText: { flexShrink: 1, fontSize: 14, lineHeight: 20, fontWeight: "500", color: colors.goldInk },
+  friendManagementRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+  },
+  friendManagementChat: { flex: 1, minHeight: 52, paddingVertical: 8, gap: 5, alignItems: "flex-start", justifyContent: "center" },
   friendTabs: { flexDirection: "row", borderBottomWidth: 1, borderColor: colors.line },
   friendTab: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", paddingHorizontal: 8, paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: "transparent" },
   friendTabOn: { borderBottomColor: colors.gold },
