@@ -117,7 +117,7 @@ export function groupUnreadActivity(items: ActivityItem[]) {
 }
 
 export function activityDestination(
-  item: Pick<ActivityItem, "kind" | "target">,
+  item: Pick<ActivityItem, "kind" | "target"> & Partial<Pick<ActivityItem, "id">>,
 ) {
   if (isFriendNotice(item.kind))
     return {
@@ -139,7 +139,11 @@ export function activityDestination(
   }
   return {
     pathname: "/confession" as const,
-    params: { view: "detail", item: item.target },
+    params: {
+      view: "detail",
+      item: item.target,
+      ...(item.kind === "confession_thanks" && item.id ? { privateThanks: item.id } : {}),
+    },
   };
 }
 

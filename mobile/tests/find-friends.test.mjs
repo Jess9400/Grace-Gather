@@ -6,13 +6,15 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const page = readFileSync(root + "src/app/friends.tsx", "utf8");
 
-test("being findable is a visible switch, not a hidden setting", () => {
-  assert.doesNotMatch(page, /Disclosure title=\{c\("Friend search settings"\)\}/);
-  assert.match(page, /c\("How friends find you"\)/);
-  assert.match(page, /<Switch[\s\S]{0,200}value=\{discoverable\}[\s\S]{0,60}onValueChange=\{setDiscoverable\}/);
-  // An empty search says why, and a first visit starts from the profile name.
-  assert.match(page, /They may not have turned on “Let members find me” yet\./);
-  assert.match(page, /setName\(data\.me\?\.name \?\? profileName\.current \?\? ""\)/);
+test("friend settings only edit the username and explain that Profile supplies the display name", () => {
+  const profile = readFileSync(root + "src/components/FriendSearchCard.tsx", "utf8");
+  for (const screen of [page, profile]) {
+    assert.match(screen, /c\("How friends find you"\)/);
+    assert.match(screen, /Friends see your profile name and can always find you by username/);
+    assert.match(screen, /<UsernameField/);
+    assert.doesNotMatch(screen, /Your public name|<Switch|setDiscoverable|setName\(/);
+  }
+  assert.match(page, /Try their exact @username/);
 });
 
 test("chat reports live in the Admin dashboard, not on Your people", () => {
@@ -27,7 +29,7 @@ test("a friend link adds someone you know, after showing whose link it is", () =
   assert.match(readFileSync(root + "src/lib/friends.ts", "utf8"), /friends\?view=friends&add=" \+\s*encodeURIComponent\(token\)/);
   // Opening it previews the name first; adding needs a tap and a public name.
   assert.match(page, /friendInvite\("preview", \{ token: params\.add \}\)/);
-  assert.match(page, /if \(!hasName\) await friends\("directory", \{ name, discoverable \}\);\s*await friendInvite\("accept", \{ token: params\.add \}\);/);
+  assert.match(page, /if \(!hasName\) await friends\("directory", \{ name: profileName \}\);\s*await friendInvite\("accept", \{ token: params\.add \}\);/);
   // Making a new link turns the old one off.
   assert.match(page, /await friendInvite\("reset"\)/);
 });

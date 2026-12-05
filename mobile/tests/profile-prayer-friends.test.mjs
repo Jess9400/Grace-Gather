@@ -21,10 +21,10 @@ test("Pray for others never shows your own requests, and nobody reads 0 prayed",
     for (const language of ["pt", "es", "ru"]) assert.ok(copy[key]?.[language], `${language}: ${key}`);
 });
 
-test("someone without a public name is told first that nobody can see them yet", () => {
+test("a member who has not set up their directory can choose a username", () => {
   const page = read("src/app/friends.tsx");
-  assert.match(page, /directoryKnown && !hasName && !invitation && \(/);
-  assert.match(page, /c\("You're not visible to others yet\."\)/);
+  assert.match(page, /directoryKnown && !hasName && !invitation && !finding && \(/);
+  assert.match(page, /title=\{c\("Choose your username"\)\}/);
 });
 
 test("praying for a request clears its notifications without Mark read", () => {

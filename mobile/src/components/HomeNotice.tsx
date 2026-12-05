@@ -16,6 +16,7 @@ import {
   friendNoticeText,
   groupUnreadActivity,
   isFriendNotice,
+  showsInNotifications,
 } from "../lib/activity-notices";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { freshNotice, type NoticeKind } from "../lib/home-notice";
@@ -92,7 +93,7 @@ async function newestItem(
     const { data, error } = await activitySnapshot(db);
     const group = error
       ? undefined
-      : groupUnreadActivity((data?.items ?? []).filter((item) => item.kind !== "discussion_reply"))[0];
+      : groupUnreadActivity((data?.items ?? []).filter((item) => showsInNotifications(item.kind)))[0];
     if (!group) return null;
     return {
       text: isFriendNotice(group.item.kind)
@@ -105,7 +106,7 @@ async function newestItem(
             .inviteNotice
         : tr(
             group.item.kind === "confession_thanks"
-              ? "Someone thanked you for offering comfort"
+              ? "Someone sent you a private thank-you for the comfort you offered."
               : "Someone responded to your confession",
           ),
       href: activityDestination(group.item),

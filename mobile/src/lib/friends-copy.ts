@@ -1,6 +1,23 @@
 import type { Language } from "./content";
 // Each entry is [pt, es, ru], keyed by the English the screens pass in.
 const words: Record<string, string[]> = {
+  "Friends see your profile name and can always find you by username.": [
+    "Seus amigos veem seu nome de perfil e sempre podem encontrar você pelo nome de usuário.",
+    "Tus amigos ven tu nombre de perfil y siempre pueden encontrarte por tu nombre de usuario.",
+    "Друзья видят ваше имя в профиле и всегда могут найти вас по имени пользователя.",
+  ],
+  "Change username": ["Alterar nome de usuário", "Cambiar nombre de usuario", "Изменить имя пользователя"],
+  "Edit profile": ["Editar perfil", "Editar perfil", "Редактировать профиль"],
+  "Add a name in your profile to accept this friend link.": [
+    "Adicione um nome ao seu perfil para aceitar este link de amizade.",
+    "Añade un nombre a tu perfil para aceptar este enlace de amistad.",
+    "Добавьте имя в свой профиль, чтобы принять приглашение в друзья.",
+  ],
+  "No one found. Try their exact @username.": [
+    "Ninguém encontrado. Tente o @nome de usuário exato.",
+    "No encontramos a nadie. Prueba con su @nombre de usuario exacto.",
+    "Никого не нашли. Попробуйте ввести точное @имя пользователя.",
+  ],
   "Discussion link copied.": ["Link da discussão copiado.", "Enlace de la conversación copiado.", "Ссылка на обсуждение скопирована."],
   "Copy this discussion link.": ["Copie o link desta discussão.", "Copia el enlace de esta conversación.", "Скопируйте ссылку на обсуждение."],
   "Could not load discussion actions.": ["Não foi possível carregar as ações da discussão.", "No se pudieron cargar las acciones de la conversación.", "Не удалось загрузить действия для обсуждения."],

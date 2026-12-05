@@ -24,12 +24,20 @@ test('a private thank-you is visible only to the comforter, with safe compatibil
     insert into public.confessions(id,parent,author,kind,status) values('reply','parent','${helper}','reply','approved');
   `);
   await db.exec(await readFile(new URL('../supabase/migrations/20261116121620_confession_thanks_notifications.sql', import.meta.url), 'utf8'));
+  const routingMigration = await readFile(new URL('../supabase/migrations/20261205173736_canonical_friend_profile_names.sql', import.meta.url), 'utf8');
+  await db.exec(routingMigration.slice(routingMigration.indexOf('create or replace function private.member_push_destination')));
   await db.exec(`update public.confessions set thanked=1 where id='reply'; update public.confessions set thanked=1 where id='reply'; select set_config('request.jwt.claim.sub','${helper}',false);`);
   let result = await db.query(`select public.activity_snapshot_v2() as snapshot`);
   assert.equal(result.rows[0].snapshot.unread, 1);
   assert.equal(result.rows[0].snapshot.items[0].kind, 'confession_thanks');
   assert.equal(Object.hasOwn(result.rows[0].snapshot.items[0], 'actor'), false);
   const id = result.rows[0].snapshot.items[0].id;
+  const destination = async (recipient) => (await db.query(
+    "select private.member_push_destination($1,'activity',$2) as destination",
+    [recipient, id],
+  )).rows[0].destination;
+  assert.deepEqual(await destination(helper), { screen: 'notifications', thankYouItem: 'reply', privateThanks: id });
+  assert.deepEqual(await destination(other), { screen: 'notifications' });
   assert.equal((await db.query(`select private.member_push_still_relevant('${helper}','activity','${id}') as relevant`)).rows[0].relevant, true);
   assert.equal((await db.query(`select private.activity_snapshot() as snapshot`)).rows[0].snapshot.unread, 0);
   await db.exec(`select set_config('request.jwt.claim.sub','${other}',false);`);

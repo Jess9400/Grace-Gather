@@ -1,5 +1,7 @@
 import { useInterfaceCopy } from "../../lib/use-interface-copy";
 import { StatusBar } from "expo-status-bar";
+import PrivateThankYouHeart from "../../components/PrivateThankYouHeart";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { useCallback, useEffect, useState } from "react";
 import {
   useFocusEffect,
@@ -272,11 +274,15 @@ export default function ConfessionRoom() {
     protestant = isProtestant(profile),
     t = (key: string) => roomCopy(language, key, protestant);
   const navigation = useNavigation();
-  const { view, item, returnEntry } = useLocalSearchParams<{
+  const { view, item, returnEntry, privateThanks } = useLocalSearchParams<{
     view?: string;
     item?: string;
     returnEntry?: string;
+    privateThanks?: string;
   }>();
+  const reducedMotion = useReducedMotion();
+  const [thankYouHeart, setThankYouHeart] = useState<string>();
+  const dismissThankYouHeart = useCallback(() => setThankYouHeart(undefined), []);
   const journalReturn = journalReturnId(returnEntry, entries);
   const d = (key: Parameters<typeof designCopy>[1]) =>
     designCopy(language, key);
@@ -566,12 +572,12 @@ export default function ConfessionRoom() {
   }, [view]);
   useEffect(() => {
     if (view !== "detail" || !item) return;
-    router.setParams({ view: "", item: "" });
-    void Promise.resolve().then(() => run(() => open(item)));
+    router.setParams({ view: "", item: "", privateThanks: "" });
+    void Promise.resolve().then(() => run(() => open(item, false, privateThanks)));
     // The backend verifies that this account is allowed to read the item.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, item]);
-  async function open(id: string, claim = false) {
+  }, [view, item, privateThanks]);
+  async function open(id: string, claim = false, thanksNotice?: string) {
     const r = await confessionAPI(claim ? "open" : "read", { id });
     if (detail?.id !== id) {
       if (replyAudio) await removeAudio(replyAudio).catch(() => {});
@@ -583,6 +589,14 @@ export default function ConfessionRoom() {
     }
     setDetail(r.item);
     setReply(r.reply);
+    const thankYou = r.item?.mine && r.item.kind === "reply" && r.item.thanked && typeof thanksNotice === "string"
+      ? thanksNotice : undefined;
+    setThankYouHeart(thankYou);
+    if (thankYou && backend) {
+      void Promise.resolve(backend.rpc("activity_mark_read", { p_id: thankYou }))
+        .then(({ error }) => { if (!error) refreshPrayerBadges(); })
+        .catch(() => {});
+    }
     setPage("detail");
     setReport(null);
     setBlockTarget(null);
@@ -1216,7 +1230,7 @@ export default function ConfessionRoom() {
                 )}
                 {card(detail)}
                 {detail.mine && detail.kind === "reply" && detail.thanked && (
-                  <Body>{t("cReceivedThanks")}</Body>
+                  <Body>{tr("Someone sent you a private thank-you for the comfort you offered.")}</Body>
                 )}
                 {detail.mine && detail.kind === "confession" ? (
                   <>
@@ -1545,6 +1559,9 @@ export default function ConfessionRoom() {
             {page === "room" && <SafetyFooter />}
           </Screen>
         </SurfaceTheme>
+        {page === "detail" && thankYouHeart && (
+          <PrivateThankYouHeart key={thankYouHeart} reducedMotion={reducedMotion} onDone={dismissThankYouHeart} />
+        )}
       </View>
       <PreviewDialog
         visible={communityPrompt !== null}

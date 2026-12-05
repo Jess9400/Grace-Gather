@@ -1,10 +1,19 @@
 # Pending server steps
 
+## Profile names and username lookup
+
+- [ ] Apply `20261205173736_canonical_friend_profile_names.sql` before
+  distributing the updated Profile and Friends screens. It synchronizes
+  existing directory names, enables username search and routes private
+  thank-you phone alerts. No Edge Function deployment is needed.
+
 ## Friend chat alerts and incoming requests
 
-- [ ] Apply `20261205170422_friend_chat_and_request_notifications.sql` so the
-  current app can receive its pending-request count and phone alerts can open
-  the owning chat or incoming requests. No Edge Function deployment is needed.
+- [x] Applied `20261205170422_friend_chat_and_request_notifications.sql` to
+  production on 5 December 2026. Supabase recorded it as `20261205172102`.
+  A rolled-back test verified incoming-request counts, acceptance notices,
+  private-chat alert routing and unread clearing. No Edge Function deployment
+  was needed.
 - [ ] With a signed-in device opted into phone alerts, verify receipt and
   opening of a private message. Verify general Notifications retains friend
   acceptances and Your people shows incoming requests.

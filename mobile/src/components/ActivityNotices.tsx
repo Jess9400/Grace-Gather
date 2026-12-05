@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { backend } from "../lib/backend";
 import { useApp } from "../lib/state";
+import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { refreshPrayerBadges } from "../lib/prayers";
 import { Body, Card, Notice } from "./quiet-ui";
 import { isProtestant } from "../lib/church-calendar";
@@ -74,6 +75,7 @@ export default function ActivityNotices({
   filter?: "all" | "friends" | "activity";
 }) {
   const { profile } = useApp();
+  const tr = useInterfaceCopy();
   const t = words[profile.language];
   const groupReview = useUnreadCounts()?.people.groupReview ?? 0;
   const burdenReply = {
@@ -81,12 +83,6 @@ export default function ActivityNotices({
     pt: "Alguém respondeu ao seu desabafo",
     es: "Alguien respondió a tu desahogo",
     ru: "Кто-то ответил на ваше сообщение",
-  }[profile.language];
-  const thanks = {
-    en: "Someone thanked you for offering comfort",
-    pt: "Alguém agradeceu pelo conforto que você ofereceu",
-    es: "Alguien te agradeció el consuelo que ofreciste",
-    ru: "Вас поблагодарили за поддержку",
   }[profile.language];
   const [items, setItems] = useState<ActivityItem[]>([]);
   const [opening, setOpening] = useState(false);
@@ -262,7 +258,7 @@ export default function ActivityNotices({
                       : undefined,
                   )
                 : item.kind === "confession_thanks"
-                  ? thanks
+                  ? tr("Someone sent you a private thank-you for the comfort you offered.")
                   : item.kind === "confession_reply"
                     ? isProtestant(profile)
                       ? burdenReply

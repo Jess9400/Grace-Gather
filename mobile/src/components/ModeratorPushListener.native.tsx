@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { router } from "expo-router";
 import * as Notifications from "expo-notifications";
+import { activityDestination } from "../lib/activity-notices";
 
 Notifications.setNotificationHandler({
   handleNotification: async (notice) => {
@@ -15,8 +16,11 @@ export default function ModeratorPushListener() {
     const open = (response: Notifications.NotificationResponse) => {
       if (response.notification.request.content.data?.screen === "admin") router.push("/admin");
       else if (response.notification.request.content.data?.screen === "notifications") {
-        const discussion = response.notification.request.content.data?.discussion;
-        if (typeof discussion === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(discussion)) {
+        const { discussion, thankYouItem, privateThanks } = response.notification.request.content.data;
+        if (typeof thankYouItem === "string" && thankYouItem.length > 0 && thankYouItem.length <= 128
+          && typeof privateThanks === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(privateThanks)) {
+          router.push(activityDestination({ kind: "confession_thanks", target: thankYouItem, id: privateThanks }));
+        } else if (typeof discussion === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(discussion)) {
           router.push({ pathname: "/discussion", params: { topic: discussion } });
         } else router.push("/notifications");
       }
