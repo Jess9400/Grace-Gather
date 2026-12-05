@@ -132,7 +132,7 @@ export default function Gatherings() {
         title={c("chatGroups")}
         hint={c("chatGroupsHint")}
         onPress={() =>
-          router.navigate({ pathname: "/explore", params: { category: "groups" } })
+          router.navigate({ pathname: "/friends", params: { view: "groups" } })
         }
       />
       <Card>

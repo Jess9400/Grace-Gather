@@ -15,8 +15,6 @@ import {
 } from "../../components/community-ui";
 import DiscoverPost from "../../components/DiscoverPost";
 import PublicDiscussions from "../../components/PublicDiscussions";
-import WeekCard from "../../components/WeekCard";
-import { weekLanguage } from "../../lib/week-together";
 import { useApp } from "../../lib/state";
 import { useDiscover, useInteractions } from "../../lib/discover";
 import { useInterfaceCopy } from "../../lib/use-interface-copy";
@@ -29,16 +27,11 @@ export default function Explore() {
       category?: string;
       returnEntry?: string;
     }>();
-  const groupLanguage = weekLanguage(profile.language);
-  const category =
-    requested === "groups" || requested === "discussions" || requested === "all"
-      ? requested
-      : groupLanguage
-        ? "groups"
-        : "all";
+  // Discover is for reading: testimonies and stories, and public discussions.
+  // Groups live in Your people (and behind the Gather tab's Groups button).
+  const category = requested === "discussions" ? "discussions" : "all";
   const [search, setSearch] = useState(""),
-    [query, setQuery] = useState(""),
-    [groupSearch, setGroupSearch] = useState("");
+    [query, setQuery] = useState("");
   const feed = useDiscover("all", query, profile.language),
     reactions = useInteractions(feed.items.map((x) => x.id));
   const visibleStories = feed.items.filter(
@@ -76,9 +69,8 @@ export default function Explore() {
       }}
     >
       {[
-        { value: "groups", label: c("chatGroups") },
-        { value: "discussions", label: tr("Discussions") },
         { value: "all", label: tr("Testimonies & stories") },
+        { value: "discussions", label: tr("Discussions") },
       ].map((option) => {
         const selected = category === option.value;
         return (
@@ -113,7 +105,7 @@ export default function Explore() {
       })}
     </View>
   );
-  const searchLabel = c(category === "groups" ? "searchChatGroups" : "searchDiscover");
+  const searchLabel = c("searchDiscover");
   const discoverHeader = (
     <>
       <Heading>{c("discover")}</Heading>
@@ -121,8 +113,8 @@ export default function Explore() {
         label={searchLabel}
         hideLabel
         placeholder={searchLabel}
-        value={category === "groups" ? groupSearch : search}
-        onChangeText={category === "groups" ? setGroupSearch : setSearch}
+        value={search}
+        onChangeText={setSearch}
       />
       {sections}
     </>
@@ -143,17 +135,7 @@ export default function Explore() {
       }
     >
       {discoverHeader}
-      {category === "groups" ? (
-        <>
-          <Body small>{c("chatGroupsHint")}</Body>
-          {groupLanguage ? (
-            <WeekCard key={profile.language} browse query={groupSearch} />
-          ) : (
-            <Body>{c("noChatGroups")}</Body>
-          )}
-        </>
-      ) : (
-        <>
+      <>
           <Button compact
             icon="create-outline"
             title={c("shareTestimony")}
@@ -187,8 +169,7 @@ export default function Explore() {
                   : c("noStories")}
               </Body>
             )}
-        </>
-      )}
+      </>
       <SafetyFooter />
     </Screen>
   );

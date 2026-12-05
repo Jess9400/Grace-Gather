@@ -24,7 +24,6 @@ test("Discover keeps creation actions and Profile owns the personal shortcuts", 
   const explore = read("app/(tabs)/explore.tsx");
   const discussions = read("components/PublicDiscussions.tsx");
   assert.match(explore, /<Button compact[\s\S]*?router\.push\("\/testimonies\/edit"\)/);
-  assert.match(explore, /<Body small>\{c\("chatGroupsHint"\)\}<\/Body>/);
   assert.match(discussions, /<Button compact[\s\S]*?compose: "1"/);
   assert.doesNotMatch(explore, /"myTestimonies"|view: "groups"/);
   assert.doesNotMatch(discussions, /view: "mine"/);

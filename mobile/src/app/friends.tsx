@@ -22,7 +22,6 @@ import { useApp } from "../lib/state";
 import { useCommunity } from "../lib/discussion-state";
 import { friends, markFriendMessagesRead, friendInvite, friendLinkUrl, type Friend, type Message, friendUsername } from "../lib/friends";
 import { friendCopy } from "../lib/friends-copy";
-import { churchCopy } from "../lib/church-copy";
 import { communityCopy } from "../lib/community-copy";
 import { usernameSeed } from "../lib/username";
 import { UsernameField, useUsernameCheck } from "../components/UsernameField";
@@ -133,21 +132,24 @@ function FriendsScreen({
   );
   // Groups exist only in the languages their questions are written in.
   const groupLang = weekLanguage(profile.language);
-  const [view, setView] = useState<"discussions" | "chats" | "friends">(
+  // Three tabs, one job each: Groups (the one-week groups), Discussions, and
+  // Friends (requests and one-to-one chats). A link to a friend chat
+  // ("friendChats", or a chat id) opens Friends, where those chats live.
+  const [view, setView] = useState<"discussions" | "groups" | "friends">(
       params.view === "friends" || params.view === "find" || !!params.add
         ? "friends"
         : params.view === "discussions" || !!params.topic || !!params.compose || !!params.verse
           ? "discussions"
-          : "chats",
+          : params.view === "friendChats" || !!params.chat || (!params.view && unreadFriendChats > 0)
+            ? "friends"
+            : "groups",
     ),
     [topic, setTopic] = useState<string | null>(params.topic ?? null),
     [starting, setStarting] = useState(params.compose === "1"),
     [finding, setFinding] = useState(params.view === "find");
-  const [chatTab, setChatTab] = useState<"groups" | "friends">(
-    params.view === "friendChats" || !!params.chat || (!params.view && unreadFriendChats > 0)
-      ? "friends" : "groups",
-  );
-  const preferredChatTab = useRef(!!params.view || !!params.chat);
+  // Once the person has chosen a tab (or a link chose it), unread messages
+  // no longer move them.
+  const preferredTab = useRef(!!params.view || !!params.chat || !!params.topic || !!params.compose || !!params.verse || !!params.add);
   useFocusEffect(useCallback(() => {
     if (!signedIn) return;
     refreshPrayerBadges();
@@ -158,14 +160,17 @@ function FriendsScreen({
     return () => clearInterval(timer);
   }, [signedIn]));
   useEffect(() => {
-    if (preferredChatTab.current || params.view || params.chat || unreadFriendChats <= 0) return;
-    preferredChatTab.current = true;
-    setChatTab("friends");
+    if (preferredTab.current || params.view || params.chat || unreadFriendChats <= 0) return;
+    preferredTab.current = true;
+    setFriendTab("friends");
+    setView("friends");
   }, [params.view, params.chat, unreadFriendChats]);
   useFocusEffect(useCallback(() => {
-    if (params.view === "groups" || params.view === "friendChats") {
-      setView("chats");
-      setChatTab(params.view === "friendChats" ? "friends" : "groups");
+    if (params.view === "groups") {
+      setView("groups");
+    } else if (params.view === "friendChats") {
+      setView("friends");
+      setFriendTab("friends");
     } else if (params.view === "discussions") {
       setView("discussions");
     } else if (params.view === "friends") {
@@ -216,8 +221,8 @@ function FriendsScreen({
                 openedFromNotice.current = friend.id;
                 setMessages(messages);
                 setOlder(messages.length === 50);
-                setView("chats");
-                setChatTab("friends");
+                setView("friends");
+                setFriendTab("friends");
                 setActive(friend);
                 void markFriendMessagesRead(friend.id, messages).catch(
                   () => {},
@@ -532,31 +537,6 @@ function FriendsScreen({
   const requestCount = directoryKnown ? pending.filter((link) => !link.outgoing).length : counts?.friendRequests ?? 0;
   const tabLabel = (title: string, count: number) =>
     count > 0 ? `${title}. ${unreadLabel(profile.language, count)}` : title;
-  const friendRows = accepted.length ? (
-    <View style={s.list}>
-      {accepted.map((l, i) => {
-        const count = unreadByFriend.get(l.id) ?? 0;
-        return (
-          <Pressable key={l.id} accessibilityRole="button"
-            accessibilityLabel={tabLabel(`${c("Chat")}: ${l.name}`, count)}
-            disabled={busy} onPress={() => void run(() => open(l))}
-            style={({ pressed }) => [
-              s.row,
-              count > 0 ? s.unreadRow : i < accepted.length - 1 && s.rowLine,
-              pressed && { opacity: 0.6 },
-            ]}>
-            <CelestialAvatar variant={avatarVariant(l.peer)} size={40} />
-            <View style={[s.rowWho, count > 0 && s.unreadWho]}>
-              <Text numberOfLines={1} style={s.rowName}>{l.name}</Text>
-              {!!l.username && <Text numberOfLines={1} style={s.rowHandle}>@{l.username}</Text>}
-            </View>
-            <UnreadBadge language={profile.language} count={count} />
-            <Ionicons name="chevron-forward" size={18} color={colors.muted} accessible={false} />
-          </Pressable>
-        );
-      })}
-    </View>
-  ) : <Body>{c("No friends yet.")}</Body>;
   return (
     <Screen back home>
       <View style={{ gap: 6 }}>
@@ -568,18 +548,18 @@ function FriendsScreen({
       <View accessibilityRole="tablist" style={s.tabs}>
         {(
           [
-            ["chats", churchCopy(profile.language, "chats"), friendUnread + groupUnread],
+            ["groups", communityCopy(profile.language, "chatGroups"), groupUnread],
             ["discussions", c("Discussions"), counts?.people.comments ?? 0],
-            ["friends", c("Friends"), requestCount],
+            ["friends", c("Friends"), friendUnread + requestCount],
           ] as const
         ).map(([id, title, count]) => (
           <Pressable
             key={id}
             accessibilityRole="tab"
-            accessibilityLabel={id === "friends" && count > 0 ? `${title}. ${c("Friend Requests")} · ${count.toLocaleString(profile.language)}` : tabLabel(title, count)}
+            accessibilityLabel={tabLabel(title, count)}
             accessibilityState={{ selected: view === id }}
             onPress={() => {
-              preferredChatTab.current = true;
+              preferredTab.current = true;
               setNotice("");
               setView(id);
             }}
@@ -592,36 +572,13 @@ function FriendsScreen({
           </Pressable>
         ))}
       </View>
-      {view === "chats" ? (
+      {view === "groups" ? (
         <>
-          <View accessibilityRole="tablist" style={s.friendTabs}>
-            {([
-              ["groups", c("Group chats"), groupUnread],
-              ["friends", c("Friend chats"), friendUnread],
-            ] as const).map(([id, title, count]) => (
-              <Pressable key={id} accessibilityRole="tab" accessibilityLabel={tabLabel(title, count)}
-                accessibilityState={{ selected: chatTab === id }}
-                style={[s.friendTab, chatTab === id && s.friendTabOn]} onPress={() => {
-                  preferredChatTab.current = true;
-                  setNotice("");
-                  setChatTab(id);
-                }}>
-                <View style={s.tabLabel}>
-                  <Text style={[s.tabText, chatTab === id && { color: colors.ink }]}>{title}</Text>
-                  <UnreadBadge compact language={profile.language} count={count} />
-                </View>
-              </Pressable>
-            ))}
-          </View>
           <Notice text={notice ? c(notice) : ""} />
-          {chatTab === "friends" ? friendRows : (
-            <>
-              {!!groupLang && <Text style={s.intro}>{weekCopy(groupLang, "groupsIntro")}</Text>}
-              <WeekCard fallback={groupLang
-                ? <Notice text={weekCopy(groupLang, "groupsOffline")} />
-                : <Body>{communityCopy(profile.language, "noChatGroups")}</Body>} />
-            </>
-          )}
+          {!!groupLang && <Text style={s.intro}>{weekCopy(groupLang, "groupsIntro")}</Text>}
+          <WeekCard fallback={groupLang
+            ? <Notice text={weekCopy(groupLang, "groupsOffline")} />
+            : <Body>{communityCopy(profile.language, "noChatGroups")}</Body>} />
         </>
       ) : view === "discussions" ? (
         <Discussions
