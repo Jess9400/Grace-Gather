@@ -49,3 +49,29 @@ test("Your people paginates joined groups, discussions, friends, and requests", 
   const groupList = read("components/PersonalGroups.tsx");
   assert.match(groupList, /usePagination\(rows\)[\s\S]*?paging\.items\.map/);
 });
+
+test("shared burdens and comfort offered are paginated independently at six per page", () => {
+  const confession = read("app/(tabs)/confession.tsx");
+  assert.match(confession, /const MINE_PAGE_SIZE = 6/);
+  assert.match(confession, /sharedPagination = usePagination\(mineRows.filter\(\(entry\) => entry.kind === "confession"\), MINE_PAGE_SIZE\)/);
+  assert.match(confession, /offeredPagination = usePagination\(mineRows.filter\(\(entry\) => entry.kind === "reply"\), MINE_PAGE_SIZE\)/);
+  assert.match(confession, /pagination: sharedPagination[\s\S]*?pagination: offeredPagination[\s\S]*?<Pagination \{\.\.\.pagination\}/);
+});
+
+test("confession and comfort detail use compact context and retain the full message and audio", () => {
+  const confession = read("app/(tabs)/confession.tsx");
+  const start = confession.indexOf("const detailCard");
+  const detail = confession.slice(start, confession.indexOf("  function remove", start));
+  assert.match(detail, /<ActivityRow/);
+  assert.match(detail, /<Text selectable style=\{s.detailText\}>\{x.body\}/);
+  assert.match(detail, /x.hasAudio && <ConfessionAudio/);
+  assert.match(confession, /\{detailCard\(detail\)\}/);
+  assert.match(confession, /\{detailCard\(reply\)\}/);
+});
+
+test("the profile menu opens Library and Pay it forward includes city-matched charities", () => {
+  assert.match(read("components/AccountMenuContent.tsx"), /title=\{q\(profile.language, "library"\)\}[\s\S]*?route="\/library"/);
+  assert.match(read("app/giving.tsx"), /!review && \([\s\S]*?<Disclosure title=\{copy\(profile.language, "pNearYou"\)\}>\s*<NearYouOrganizations/);
+  assert.match(read("components/NearYouOrganizations.tsx"), /localOrganizations\(profile\)/);
+  assert.match(read("app/organizations.tsx"), /<NearYouOrganizations/);
+});
