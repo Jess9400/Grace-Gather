@@ -272,8 +272,18 @@ export function Chip({
   onPress,
   onLayout,
   compact,
-}: Pick<ActionButtonProps, "title" | "selected" | "onPress" | "onLayout" | "compact">) {
-  return <Button compact={compact} title={title} selected={selected} onPress={onPress} onLayout={onLayout} />;
+  accessibilityRole,
+}: Pick<ActionButtonProps, "title" | "selected" | "onPress" | "onLayout" | "compact" | "accessibilityRole">) {
+  return (
+    <Button
+      compact={compact}
+      title={title}
+      selected={selected}
+      onPress={onPress}
+      onLayout={onLayout}
+      accessibilityRole={accessibilityRole}
+    />
+  );
 }
 export function Row({ children }: { children: React.ReactNode }) {
   return <View style={s.row}>{children}</View>;

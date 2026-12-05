@@ -540,6 +540,7 @@ function PrayerRoom({
           )}
           {mode === "requests" && (
             <FilterStrip
+              compact
               value={tab}
               onChange={(value) => {
                 requestPagination.onPageChange(0);

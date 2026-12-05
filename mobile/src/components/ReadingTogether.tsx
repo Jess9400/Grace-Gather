@@ -11,6 +11,7 @@ import {
 import { randomUUID } from "expo-crypto";
 import { Ionicons } from "@expo/vector-icons";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
+import { FilterStrip } from "./CommunityControls";
 import { StudyAction as Button, StudyHeader } from "./StudyControls";
 import { Body, colors } from "./quiet-ui";
 import { NoteBox } from "./NoteBox";
@@ -415,29 +416,16 @@ function Together({
                     </View>
                   )}
                   {!selected && (
-                    <View style={s.tabs} accessibilityRole="tablist">
-                      {(
-                        [
-                          ["readings", c.sharedReading],
-                          ["notes", c.sharedNotes],
-                        ] as const
-                      ).map(([id, title]) => (
-                        <Pressable
-                          key={id}
-                          accessibilityRole="tab"
-                          accessibilityState={{ selected: tab === id }}
-                          onPress={() => setTab(id)}
-                          style={[s.tab, tab === id && s.tabOn]}
-                        >
-                          <Text
-                            numberOfLines={1}
-                            style={[s.tabText, tab === id && s.tabTextOn]}
-                          >
-                            {title}
-                          </Text>
-                        </Pressable>
-                      ))}
-                    </View>
+                    <FilterStrip
+                      compact
+                      tabs
+                      value={tab}
+                      onChange={setTab}
+                      options={[
+                        { value: "readings", label: c.sharedReading },
+                        { value: "notes", label: c.sharedNotes },
+                      ]}
+                    />
                   )}
                   {!selected && tab === "notes" ? (
                     <SharedReadingNotes
@@ -724,25 +712,6 @@ const s = StyleSheet.create({
     padding: 20,
   },
   content: { paddingVertical: 12, gap: 16 },
-  // The same pill tabs as the Bible Study page.
-  tabs: {
-    flexDirection: "row",
-    gap: 4,
-    padding: 4,
-    borderRadius: 999,
-    backgroundColor: colors.white,
-  },
-  tab: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 8,
-  },
-  tabOn: { backgroundColor: colors.green },
-  tabText: { fontSize: 15, fontWeight: "500", color: colors.muted },
-  tabTextOn: { color: colors.paper, fontWeight: "600" },
   list: { gap: 8 },
   row: {
     flexDirection: "row",

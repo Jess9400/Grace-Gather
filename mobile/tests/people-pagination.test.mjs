@@ -38,6 +38,9 @@ test("personal lists show ten items and clamp the page when items expire or are 
   const gather = usePagination(rows, 5);
   assert.equal(gather.pages, 5);
   assert.deepEqual(Array.from(gather.items), rows.slice(5, 10));
+  const charities = usePagination(rows, 6);
+  assert.equal(charities.pages, 4);
+  assert.deepEqual(Array.from(charities.items), rows.slice(6, 12));
 });
 
 test("Your people paginates joined groups, discussions, friends, and requests", () => {
@@ -48,4 +51,57 @@ test("Your people paginates joined groups, discussions, friends, and requests", 
   assert.match(discussionList, /usePagination\(rows\)[\s\S]*?paging\.items\.map/);
   const groupList = read("components/PersonalGroups.tsx");
   assert.match(groupList, /usePagination\(rows\)[\s\S]*?paging\.items\.map/);
+});
+
+test("shared burdens and comfort offered are paginated independently at six per page", () => {
+  const confession = read("app/(tabs)/confession.tsx");
+  assert.match(confession, /const MINE_PAGE_SIZE = 6/);
+  assert.match(confession, /sharedPagination = usePagination\(mineRows.filter\(\(entry\) => entry.kind === "confession"\), MINE_PAGE_SIZE\)/);
+  assert.match(confession, /offeredPagination = usePagination\(mineRows.filter\(\(entry\) => entry.kind === "reply"\), MINE_PAGE_SIZE\)/);
+  assert.match(confession, /pagination: sharedPagination[\s\S]*?pagination: offeredPagination[\s\S]*?<Pagination \{\.\.\.pagination\}/);
+});
+
+test("confession and comfort detail use compact context and retain the full message and audio", () => {
+  const confession = read("app/(tabs)/confession.tsx");
+  const start = confession.indexOf("const detailCard");
+  const detail = confession.slice(start, confession.indexOf("  function remove", start));
+  assert.match(detail, /<ActivityRow/);
+  assert.match(detail, /<Text selectable style=\{s.detailText\}>\{x.body\}/);
+  assert.match(detail, /x.hasAudio && <ConfessionAudio/);
+  assert.match(confession, /\{detailCard\(detail\)\}/);
+  assert.match(confession, /\{detailCard\(reply\)\}/);
+});
+
+test("Pay it forward includes local charities and country directories, six per page", () => {
+  assert.doesNotMatch(read("components/AccountMenuContent.tsx"), /route="\/library"/);
+  assert.match(read("app/giving.tsx"), /!review && \([\s\S]*?<Disclosure title=\{copy\(profile.language, "pNearYou"\)\}>\s*<NearYouOrganizations/);
+  const organizations = read("components/NearYouOrganizations.tsx");
+  assert.match(organizations, /localOrganizations\(profile\)/);
+  assert.match(organizations, /countryDirectories\[country\]/);
+  assert.match(organizations, /usePagination\(rows, 6\)[\s\S]*?paging\.items\.map/);
+  assert.match(organizations, /c\("charitySearchQuery"\), locationParts\.join\(", "\)/);
+  assert.match(organizations, /https:\/\/www\.google\.com\/search\?q=" \+ encodeURIComponent\(query\)/);
+  assert.match(read("app/organizations.tsx"), /<NearYouOrganizations/);
+});
+
+test("local charity matches respect city, country and a supplied region", () => {
+  const catalog = JSON.parse(read("generated/catalog.json"));
+  const module = { exports: {} };
+  runInNewContext(ts.transpileModule(read("lib/content.ts"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  }).outputText, {
+    module,
+    exports: module.exports,
+    require: (name) => name === "../generated/catalog.json" ? catalog : {},
+  });
+  const { localOrganizations } = module.exports;
+  const saoPaulo = { city: " Sao  Paulo ", region: "sp", country: "br" };
+  assert.deepEqual(Array.from(localOrganizations(saoPaulo), ({ id }) => id), [
+    "ondina", "velho-amigo", "sefras",
+  ]);
+  assert.deepEqual(Array.from(localOrganizations({
+    city: "Rio de Janeiro", region: "", country: "BR",
+  }), ({ id }) => id), ["sefras"]);
+  assert.equal(localOrganizations({ ...saoPaulo, region: "RJ" }).length, 0);
+  assert.equal(localOrganizations({ ...saoPaulo, country: "PT" }).length, 0);
 });

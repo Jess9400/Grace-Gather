@@ -225,21 +225,27 @@ export function dailyVerse(p: Preferences) {
   };
 }
 export { needsSupport } from "./safety";
-const normalizeCity = (s: string) =>
+const normalizeLocation = (s: string) =>
   s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .replace(/\s+/g, " ")
     .toLowerCase();
-export function localOrganizations(p: Profile) {
-  return data.ORGANIZATIONS.filter(
-    (o) =>
-      p.country === "BR" &&
-      o.locations.some(
-        (x) =>
-          normalizeCity(x.city) === normalizeCity(p.city) &&
-          x.region === p.region.toUpperCase(),
-      ),
-  );
+export function localOrganizations(p: Pick<Profile, "city" | "region" | "country">) {
+  const city = normalizeLocation(p.city);
+  const region = normalizeLocation(p.region);
+  const country = p.country.trim().toUpperCase();
+  if (!city || !country) return [];
+
+  return data.ORGANIZATIONS.filter((organization) => {
+    const locations: readonly { city: string; region: string; country?: string }[] =
+      organization.locations;
+    return locations.some((location) =>
+      // Older catalog entries are all in Brazil.
+      (location.country ?? "BR") === country &&
+      normalizeLocation(location.city) === city &&
+      (!region || normalizeLocation(location.region) === region)
+    );
+  });
 }

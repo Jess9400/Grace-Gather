@@ -72,7 +72,6 @@ type Page =
   "room" | "share" | "list" | "mine" | "detail" | "success" | "review";
 const MINE_PAGE_SIZE = 6;
 const THANK_NOTE_LIMIT = 240;
-const itemKinds = ["confession", "reply"] as const;
 const themes = [
     "loneliness",
     "regret",
@@ -346,8 +345,21 @@ export default function ConfessionRoom() {
     [success, setSuccess] = useState("share"),
     [successItem, setSuccessItem] = useState<Confession | null>(null),
     [support, setSupport] = useState(false);
-  const mineRows = page === "mine" ? itemKinds.flatMap((kind) => items.filter((entry) => entry.kind === kind)) : [];
-  const minePagination = usePagination(mineRows, MINE_PAGE_SIZE);
+  const mineRows = page === "mine" ? items : [];
+  const sharedPagination = usePagination(mineRows.filter((entry) => entry.kind === "confession"), MINE_PAGE_SIZE);
+  const offeredPagination = usePagination(mineRows.filter((entry) => entry.kind === "reply"), MINE_PAGE_SIZE);
+  const whatIShared = {
+    en: "What I shared",
+    pt: "O que compartilhei",
+    es: "Lo que compartí",
+    ru: "Мои сообщения",
+  }[language];
+  const comfortIOffered = {
+    en: "Comfort I offered",
+    pt: "Conforto que ofereci",
+    es: "Consuelo que ofrecí",
+    ru: "Мои слова поддержки",
+  }[language];
   const successId = successItem?.id;
   const { ids: priorityIds, failed: priorityFailed } = useSafetyReviewIds(
     "confessions",
@@ -769,6 +781,22 @@ export default function ConfessionRoom() {
         </Body>
       )}
     </Card>
+  );
+  const detailCard = (x: Confession) => (
+    <View style={s.detailCard}>
+      <ActivityRow
+        icon={x.hasAudio ? "mic-outline" : x.kind === "reply" ? "heart-outline" : "document-text-outline"}
+        title={t("c_" + x.theme)}
+        eyebrow={x.status === "pending" ? t("cInReview") : statusLabel(x)}
+        detail={t("c_" + x.responseType)}
+      />
+      {(!!x.body || x.hasAudio) && (
+        <View style={s.detailBody}>
+          {!!x.body && <Text selectable style={s.detailText}>{x.body}</Text>}
+          {x.hasAudio && <ConfessionAudio id={x.id} language={language} />}
+        </View>
+      )}
+    </View>
   );
   function remove() {
     const action = () =>
@@ -1268,29 +1296,17 @@ export default function ConfessionRoom() {
             {page === "mine" && (
               <>
                 <Text accessibilityRole="header" style={s.title}>{t("cMine")}</Text>
-                <Pagination {...minePagination} />
                 {mineRows.length ? (
-                  itemKinds.map((kind) => {
-                    const section = minePagination.items.filter((x) => x.kind === kind);
-                    if (!section.length) return null;
-                    const title =
-                      kind === "confession"
-                        ? {
-                            en: "What I shared",
-                            pt: "O que compartilhei",
-                            es: "Lo que compartí",
-                            ru: "Мои сообщения",
-                          }[language]
-                        : {
-                            en: "Comfort I offered",
-                            pt: "Conforto que ofereci",
-                            es: "Consuelo que ofrecí",
-                            ru: "Мои слова поддержки",
-                          }[language];
+                  [
+                    { kind: "confession", title: whatIShared, pagination: sharedPagination },
+                    { kind: "reply", title: comfortIOffered, pagination: offeredPagination },
+                  ].map(({ kind, title, pagination }) => {
+                    if (!pagination.items.length) return null;
                     return (
                       <View key={kind} style={s.activityList}>
                         <Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>
-                        {section.map((x) => (
+                        <Pagination {...pagination} />
+                        {pagination.items.map((x) => (
                           <ActivityRow
                             key={x.id}
                             icon={x.hasAudio ? "mic-outline" : x.kind === "reply" ? "heart-outline" : "document-text-outline"}
@@ -1319,13 +1335,8 @@ export default function ConfessionRoom() {
                 {ownBurden && (
                   <>
                     <View style={s.detailHeader}>
-                      <Text accessibilityRole="header" style={[s.subheading, s.detailHeading]}>
-                        {{
-                          en: "What I shared",
-                          pt: "O que compartilhei",
-                          es: "Lo que compartí",
-                          ru: "Моё сообщение",
-                        }[language]}
+                      <Text accessibilityRole="header" style={[s.sectionTitle, s.detailHeading]}>
+                        {whatIShared}
                       </Text>
                       <ActionOptions
                         label={communityCopy(language, "moreActions")}
@@ -1338,34 +1349,24 @@ export default function ConfessionRoom() {
                   </>
                 )}
                 {detail.mine && detail.kind === "reply" && (
-                  <Text style={s.subheading}>
-                    {
-                      {
-                        en: "Comfort I offered",
-                        pt: "Conforto que ofereci",
-                        es: "Consuelo que ofrecí",
-                        ru: "Мои слова поддержки",
-                      }[language]
-                    }
-                  </Text>
+                  <Text accessibilityRole="header" style={s.sectionTitle}>{comfortIOffered}</Text>
                 )}
-                {card(detail)}
+                {detailCard(detail)}
                 {detail.mine && detail.kind === "reply" && detail.thanked && (
                   detail.thankNote ? (
-                    <Card>
-                      <View style={s.thanksHeading}>
-                        <Ionicons name="heart" size={20} color={colors.goldInk} accessible={false} />
-                        <Text style={[s.subheading, s.detailHeading]}>{t("cReceivedThanks")}</Text>
+                    <View style={s.detailCard}>
+                      <ActivityRow icon="heart-outline" title={t("cReceivedThanks")} />
+                      <View style={s.detailBody}>
+                        <Text selectable style={s.detailText}>{detail.thankNote}</Text>
                       </View>
-                      <Body>{detail.thankNote}</Body>
-                    </Card>
+                    </View>
                   ) : <Body>{tr("Someone sent you a private thank-you for the comfort you offered.")}</Body>
                 )}
                 {detail.mine && detail.kind === "confession" ? (
                   <>
                     {reply && (
                       <>
-                        <Text style={s.subheading}>
+                        <Text accessibilityRole="header" style={s.sectionTitle}>
                           {
                             {
                               en: "Comfort received",
@@ -1375,7 +1376,7 @@ export default function ConfessionRoom() {
                             }[language]
                           }
                         </Text>
-                        {card(reply)}
+                        {detailCard(reply)}
                         {reply.status === "approved" && (
                           <>
                             {reply.thanked ? (
@@ -1718,7 +1719,9 @@ const s = StyleSheet.create({
   subheading: { ...sharedStyles.subheading, color: colors.cardInk },
   detailHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
   detailHeading: { flex: 1 },
-  thanksHeading: { flexDirection: "row", alignItems: "center", gap: 8 },
+  detailCard: { backgroundColor: colors.white, borderRadius: 20, overflow: "hidden" },
+  detailBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
+  detailText: { color: colors.cardInk, fontSize: 16, lineHeight: 25 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   tag: {
     color: colors.cardInk,

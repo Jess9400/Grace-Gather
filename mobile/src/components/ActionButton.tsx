@@ -16,6 +16,7 @@ export type ActionButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   accessibilityLabel?: string;
+  accessibilityRole?: "button" | "tab";
   compact?: boolean;
   icon?: ComponentProps<typeof Ionicons>["name"];
   selected?: boolean;
@@ -39,6 +40,7 @@ export function ActionButton({
   disabled = false,
   loading = false,
   accessibilityLabel,
+  accessibilityRole = "button",
   compact = false,
   icon,
   selected,
@@ -51,13 +53,15 @@ export function ActionButton({
     ? selected ? palette.compactAccent : palette.secondaryInk
     : outlined ? palette.secondaryInk : palette.primaryInk;
   const unavailable = disabled || loading;
-  const webSelection = Platform.OS === "web" && choice ? { "aria-pressed": selected } : undefined;
+  const webSelection = Platform.OS === "web" && choice && accessibilityRole === "button"
+    ? { "aria-pressed": selected }
+    : undefined;
 
   return (
     <Pressable
       {...webSelection}
       aria-busy={loading || undefined}
-      accessibilityRole="button"
+      accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: unavailable, busy: loading, selected }}
       disabled={unavailable}

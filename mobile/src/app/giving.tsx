@@ -10,7 +10,9 @@ import {
   Button,
   Notice,
 } from "../components/quiet-ui";
-import { TextAction } from "../components/CommunityControls";
+import { Disclosure, TextAction } from "../components/CommunityControls";
+import NearYouOrganizations from "../components/NearYouOrganizations";
+import { copy } from "../lib/content";
 import PreviewDialog from "../components/PreviewDialog";
 import { requireUser } from "../lib/backend";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
@@ -192,6 +194,9 @@ export default function Giving({ review = false }: { review?: boolean }) {
           <Body>
             {tr("Find a small way to help. Giving money is never required.")}
           </Body>
+          <Disclosure title={copy(profile.language, "pNearYou")}>
+            <NearYouOrganizations />
+          </Disclosure>
           {organizations.map(([name, url]) => (
             <Card key={name}>
               <Body small>{tr("Official resource")}</Body>
