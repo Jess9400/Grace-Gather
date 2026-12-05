@@ -35,11 +35,9 @@ import {
 import { CelestialAvatar } from "../components/MemberAvatar";
 import { avatarVariant } from "../lib/avatar";
 import { track } from "../lib/analytics";
-import WeekCard from "../components/WeekCard";
-import PersonalGatheringSessions from "../components/PersonalGatheringSessions";
+import PersonalGroups from "../components/PersonalGroups";
+import { Pagination, usePagination } from "../components/Pagination";
 import UnreadBadge, { unreadLabel } from "../components/UnreadBadge";
-import { weekLanguage } from "../lib/week-together";
-import { weekCopy } from "../lib/week-copy";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { refreshPrayerBadges, useUnreadCounts } from "../lib/notification-counts";
 import FriendOptions from "../components/FriendOptions";
@@ -101,6 +99,10 @@ function FriendsScreen({
     return () => clearTimeout(timer);
   }, [savedFlash]);
   const [friendTab, setFriendTab] = useState<"friends" | "requests">("friends");
+  const pending = links.filter((l) => l.status === "pending"),
+    accepted = links.filter((l) => l.status === "accepted");
+  const friendsPage = usePagination(accepted);
+  const requestsPage = usePagination(pending);
   const [query, setQuery] = useState(""),
     [results, setResults] = useState<
       { peer: string; name: string; username?: string | null }[] | null
@@ -131,8 +133,6 @@ function FriendsScreen({
       ? { id: linkedVerse, reference: reading.reference }
       : null,
   );
-  // Groups exist only in the languages their questions are written in.
-  const groupLang = weekLanguage(profile.language);
   // Three tabs: Groups (chat groups and live sessions), Discussions, and
   // Friends (requests and one-to-one chats). A link to a friend chat
   // ("friendChats", or a chat id) opens Friends, where those chats live.
@@ -530,8 +530,6 @@ function FriendsScreen({
         }
       />
     );
-  const pending = links.filter((l) => l.status === "pending"),
-    accepted = links.filter((l) => l.status === "accepted");
   const unreadByFriend = new Map(counts?.friendThreads.map((thread) => [thread.link_id, Number(thread.unread)]));
   const groupUnread = counts?.people.group ?? 0;
   const friendUnread = unreadFriendChats;
@@ -576,11 +574,7 @@ function FriendsScreen({
       {view === "groups" ? (
         <>
           <Notice text={notice ? c(notice) : ""} />
-          {!!groupLang && <Text style={s.intro}>{weekCopy(groupLang, "groupsIntro")}</Text>}
-          <WeekCard fallback={groupLang
-            ? <Notice text={weekCopy(groupLang, "groupsOffline")} />
-            : <Body>{communityCopy(profile.language, "noChatGroups")}</Body>} />
-          {signedIn && <PersonalGatheringSessions language={profile.language} />}
+          <PersonalGroups signedIn={signedIn} language={profile.language} />
         </>
       ) : view === "discussions" ? (
         <Discussions
@@ -754,7 +748,8 @@ function FriendsScreen({
             </Pressable>
           </View>
           {friendTab === "requests" && !pending.length && <Body>{c("No friend requests.")}</Body>}
-          {friendTab === "requests" && pending.map((l) => (
+          <Pagination {...(friendTab === "requests" ? requestsPage : friendsPage)} />
+          {friendTab === "requests" && requestsPage.items.map((l) => (
             <View key={l.id} style={s.requestCard}>
               <View style={s.requestHeader}>
                 <CelestialAvatar variant={avatarVariant(l.peer)} size={44} />
@@ -791,7 +786,7 @@ function FriendsScreen({
               </View>
             </View>
           ))}
-          {friendTab === "friends" && (accepted.length ? accepted.map((friend) => {
+          {friendTab === "friends" && (accepted.length ? friendsPage.items.map((friend) => {
             const count = unreadByFriend.get(friend.id) ?? 0;
             const title = friend.username ? `${friend.name} · @${friend.username}` : friend.name;
             return (

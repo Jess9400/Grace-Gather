@@ -1,64 +1,26 @@
-import { useCallback, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router } from "expo-router";
 import { useApp } from "../lib/state";
-import { Body, colors, serif } from "./quiet-ui";
+import { colors, serif } from "./quiet-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
 import EventTypeTag from "./EventTypeTag";
 import WeekCandles from "./WeekCandles";
-import { TextAction } from "./CommunityControls";
 import UnreadBadge, { unreadLabel } from "./UnreadBadge";
 import { useUnreadCounts } from "../lib/notification-counts";
 import {
-  weekCommand,
   weekHasNew,
-  weekSeenAt,
   weekDayNumber,
   weekLanguage,
   weekTopic,
-  type WeekState,
+  type WeekMine,
 } from "../lib/week-together";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
 
-export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) {
+export default function WeekCard({ mine, seen }: { mine: WeekMine; seen: string }) {
   const { profile } = useApp();
   const unread = useUnreadCounts()?.people.group;
-  const preferredLanguage = weekLanguage(profile.language);
-  const queryLanguage = preferredLanguage ?? "en";
-  const [state, setState] = useState<WeekState | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [seen, setSeen] = useState<string | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void weekCommand<WeekState>("state", { language: queryLanguage })
-        .then(async (next) => {
-          const at = await weekSeenAt().catch(() => "");
-          if (!active) return;
-          setState(next);
-          setSeen(at);
-          setFailed(false);
-        })
-        .catch(() => {
-          if (active) setFailed(true);
-        });
-      return () => {
-        active = false;
-      };
-    }, [queryLanguage]),
-  );
-  if (!state) return failed ? <>{fallback}</> : null;
-  const mine = state.mine;
-  const lang = preferredLanguage ?? weekLanguage(mine?.language ?? "");
-  if (!lang) return <>{fallback}</>;
-  if (!mine) {
-    return (
-      <View style={s.empty}>
-        <Body>{weekCopy(lang, "noJoinedGroups")}</Body>
-        <TextAction title={weekCopy(lang, "exploreGroups")} icon="calendar-outline" onPress={() => router.push("/gatherings")} />
-      </View>
-    );
-  }
+  const lang = weekLanguage(profile.language) ?? weekLanguage(mine.language);
+  if (!lang) return null;
   const topic = weekTopic(mine.topic, lang);
   if (!topic) return null;
   const open = () => router.push("/week");
@@ -66,12 +28,8 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
 
   const openGroup = mine.status === "open";
   const day = openGroup ? weekDayNumber(mine.startsOn) : 1;
-  const status = mine.ended ? weekCopy(lang, "groupEnded") : weekCopy(lang, "day", { n: day });
-  const question = mine.ended
-    ? weekCopy(lang, "ended")
-    : mine.week > 1
-      ? weekCopy(lang, "openWeek")
-      : topic.days[day - 1].question;
+  const status = weekCopy(lang, "day", { n: day });
+  const question = mine.week > 1 ? weekCopy(lang, "openWeek") : topic.days[day - 1].question;
   const groupUnread = unread ?? 0;
   const currentGroup = openGroup ? (
     <Pressable
@@ -85,7 +43,7 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
       onPress={open}
       style={({ pressed }) => [s.card, s.mine, groupUnread > 0 && s.unread, pressed && { opacity: 0.85 }]}
     >
-      <WeekCandles lit={mine.ended ? 7 : day} small />
+      <WeekCandles lit={day} small />
       <View style={s.cardHeader}>
         <View style={s.metadata}>
           <EventTypeTag label={typeLabel} />
@@ -97,7 +55,7 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
       <View style={s.row}>
         <Text style={s.note}>
           {topic.title}
-          {unread === undefined && seen !== null && weekHasNew(mine, seen) && (
+          {unread === undefined && weekHasNew(mine, seen) && (
             <Text
               style={s.fresh}
             >{`  ·  ${weekCopy(lang, "newAnswers")}`}</Text>
@@ -125,7 +83,6 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
   );
 }
 const s = StyleSheet.create({
-  empty: { alignItems: "flex-start", gap: 8 },
   card: {
     borderRadius: 26,
     overflow: "hidden",

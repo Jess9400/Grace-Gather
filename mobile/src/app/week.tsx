@@ -190,6 +190,7 @@ export default function Week() {
         </Text>
         <Text style={s.big}>{topic.title}</Text>
         <Text style={s.lead}>{topic.lead}</Text>
+        <Text style={s.muted}>{say("groupsIntro")}</Text>
         <Text style={s.muted}>
           {viewingAnother
             ? say("alreadyInGroup")

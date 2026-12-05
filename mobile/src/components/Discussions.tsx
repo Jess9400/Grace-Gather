@@ -19,6 +19,7 @@ import {
   serif,
 } from "./quiet-ui";
 import { TextAction } from "./CommunityControls";
+import { Pagination, usePagination } from "./Pagination";
 import DiscussionVerse from "./DiscussionVerse";
 import HelpLine from "./HelpLine";
 import { helplineText } from "../lib/help-lines";
@@ -89,11 +90,20 @@ export default function Discussions({
   );
   const topics = [...savedOnly, ...participated];
   const unreadByTopic = new Map(unread.map((item) => [item.id, item.count]));
-  const otherUnread = unread.filter((item) => item.count > 0 && !topics.some((topic) => topic.id === item.id));
   // Your own discussions still waiting for the check, visible only to you.
   const waiting = state.topics.filter(
     (topic) => own(topic) && topic.status === "pending",
   );
+  const displayedIds = new Set([...topics, ...waiting].map((topic) => topic.id));
+  const otherUnread = unread.filter((item) => item.count > 0 && !displayedIds.has(item.id));
+  const rows = [
+    ...otherUnread.map((item) => ({ kind: "unread" as const, item })),
+    ...waiting.map((topic) => ({ kind: "waiting" as const, topic })),
+    ...topics.map((topic) => ({ kind: "published" as const, topic })),
+  ];
+  const paging = usePagination(rows);
+  const { onPageChange } = paging;
+  useEffect(() => onPageChange(0), [onPageChange, verse?.id]);
   return (
     <>
       <Text style={s.intro}>
@@ -104,34 +114,30 @@ export default function Discussions({
         <Chip title={`${verse.reference} ×`} selected onPress={onClearVerse} />
       )}
       <Notice text={error ? tr(error) : c(saved.error)} />
-      {otherUnread.map((item) => {
-        const label = unreadLabel(lang, item.count);
-        return (
-          <Pressable
-            key={item.id}
-            accessibilityRole="button"
-            accessibilityLabel={`${item.title}. ${label}`}
-            onPress={() => onOpen(item.id)}
-            style={({ pressed }) => [s.unreadRow, pressed && s.pressed]}
-          >
-            <Text style={s.unreadRowTitle}>{item.title}</Text>
-            <UnreadBadge language={lang} count={item.count} />
-          </Pressable>
-        );
-      })}
-      {waiting.map((topic) => (
-        <DiscussionCard
-          key={topic.id}
-          topic={topic}
-          tag={c("Being checked")}
-          onPress={() => onOpen(topic.id)}
-        />
-      ))}
-      {topics.map((topic) => {
+      <Pagination {...paging} />
+      {paging.items.map((row) => {
+        if (row.kind === "unread") {
+          const { item } = row;
+          const label = unreadLabel(lang, item.count);
+          return (
+            <Pressable
+              key={item.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.title}. ${label}`}
+              onPress={() => onOpen(item.id)}
+              style={({ pressed }) => [s.unreadRow, pressed && s.pressed]}
+            >
+              <Text style={s.unreadRowTitle}>{item.title}</Text>
+              <UnreadBadge language={lang} count={item.count} />
+            </Pressable>
+          );
+        }
+        const { topic } = row;
+        if (row.kind === "waiting") {
+          return <DiscussionCard key={topic.id} topic={topic} tag={c("Being checked")} onPress={() => onOpen(topic.id)} />;
+        }
         const count = unreadByTopic.get(topic.id) ?? 0;
-        const replies = topic.replies.filter((r) =>
-          canReadPost(state, r),
-        ).length;
+        const replies = topic.replies.filter((r) => canReadPost(state, r)).length;
         return (
           <DiscussionCard
             key={topic.id}
@@ -144,11 +150,11 @@ export default function Discussions({
           />
         );
       })}
-      {saved.hasMore && (
+      {saved.hasMore && paging.page + 1 === paging.pages && (
         <TextAction title={c("More saved discussions")} disabled={saved.loadingMore}
           onPress={() => void saved.loadMore()} />
       )}
-      {!topics.length && !waiting.length && !otherUnread.length && !error && !saved.error && (
+      {!rows.length && !error && !saved.error && (
         <Body>{c("Discussions you start, reply to, or save will appear here.")}</Body>
       )}
     </>

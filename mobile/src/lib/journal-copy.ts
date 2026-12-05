@@ -119,10 +119,10 @@ const text = {
     "Сохранено в дневнике.",
   ],
   weekly: [
-    "A moment to reflect",
-    "Um momento para refletir",
-    "Un momento para reflexionar",
-    "Минута для размышления",
+    "A moment to reflect on your week",
+    "Um momento para refletir sobre sua semana",
+    "Un momento para reflexionar sobre tu semana",
+    "Минута, чтобы подумать о прошедшей неделе",
   ],
   weeklyIntro: [
     "Would you like to reflect on the step you chose?",
