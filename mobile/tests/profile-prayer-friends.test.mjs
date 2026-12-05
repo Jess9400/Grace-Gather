@@ -13,7 +13,9 @@ test("the account menu lists Friends & chats before Pay it forward", () => {
 
 test("Pray for others never shows your own requests, and nobody reads 0 prayed", () => {
   const page = read("src/components/PrayerPage.tsx");
-  assert.equal(page.match(/data\??\.requests\.filter\(\(p\) => !p\.own\)/g)?.length, 2);
+  assert.match(page, /requestRows = \(tab === "mine" \? data\?\.mine : data\?\.requests\.filter\(\(p\) => !p\.own\)\)/);
+  assert.match(page, /usePagination\(mode === "requests" \? requestRows : \[\], 6\)/);
+  assert.match(page, /requestPagination\.items\.map/);
   assert.match(page, /p\.count === 0\s*\?\s*tr\("Shared with the community\. We'll let you know when someone prays for you\."\)/);
   assert.match(page, /p\.count === 0\s*\?\s*tr\("Be the first to pray for this\."\)/);
   const copy = JSON.parse(read("src/lib/interface-translations.json"));

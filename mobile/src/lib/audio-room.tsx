@@ -182,6 +182,17 @@ export function AudioRoomProvider({ children }: { children: ReactNode }) {
       }
       setConnection(room.state);
       update();
+      // Keep attendance separate from the reservation. History failures must
+      // never interrupt the audio room.
+      const recordAttendance = async (retries: number) => {
+        if (current.current !== s || s.room.state !== ConnectionState.Connected) return;
+        try {
+          await audioCommand("attendance", { gatheringId: id });
+        } catch {
+          if (retries > 0) setTimeout(() => void recordAttendance(retries - 1), 1000);
+        }
+      };
+      void recordAttendance(2);
       // The host starts their own gathering speaking. If the microphone is
       // refused they stay in the room and can switch it on later.
       if (options.mic && access.canSpeak) {

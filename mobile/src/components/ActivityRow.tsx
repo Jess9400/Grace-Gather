@@ -12,23 +12,12 @@ export function ActivityRow({
   detail?: string;
   progress?: number;
   disabled?: boolean;
-  onPress: () => void;
+  onPress?: () => void;
 }) {
   const readingPlan = progress !== undefined;
 
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[eyebrow, title, detail].filter(Boolean).join(". ")}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.row,
-        readingPlan && styles.readingPlan,
-        (disabled || pressed) && { opacity: disabled ? 0.45 : 0.75 },
-      ]}
-    >
+  const content = (
+    <>
       <View style={[styles.icon, readingPlan && styles.planIcon]}>
         <Ionicons name={icon} size={readingPlan ? 24 : 21} color={colors.goldInk} accessible={false} />
       </View>
@@ -42,10 +31,31 @@ export function ActivityRow({
           </View>
         )}
       </View>
-      <View style={[styles.arrow, readingPlan && styles.planArrow]}>
-        <Ionicons name="arrow-forward" size={18} color={colors.paper} accessible={false} />
-      </View>
+      {onPress && (
+        <View style={[styles.arrow, readingPlan && styles.planArrow]}>
+          <Ionicons name="arrow-forward" size={18} color={colors.paper} accessible={false} />
+        </View>
+      )}
+    </>
+  );
+  const label = [eyebrow, title, detail].filter(Boolean).join(". ");
+  return onPress ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.row,
+        readingPlan && styles.readingPlan,
+        (disabled || pressed) && { opacity: disabled ? 0.45 : 0.75 },
+      ]}
+    >
+      {content}
     </Pressable>
+  ) : (
+    <View accessible accessibilityLabel={label} style={styles.row}>{content}</View>
   );
 }
 
