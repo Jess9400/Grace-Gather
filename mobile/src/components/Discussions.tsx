@@ -98,7 +98,7 @@ export default function Discussions({
       <Text style={s.intro}>
         {c("Talk together about a verse or anything on your heart.")}
       </Text>
-      <Button title={c("Start a discussion")} onPress={onStart} />
+      <Button compact icon="create-outline" title={c("Start a discussion")} onPress={onStart} />
       {verse && (
         <Chip title={`${verse.reference} ×`} selected onPress={onClearVerse} />
       )}

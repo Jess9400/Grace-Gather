@@ -13,7 +13,6 @@ import {
   Button,
   colors,
 } from "../../components/community-ui";
-import DiscoverAction from "../../components/DiscoverAction";
 import DiscoverPost from "../../components/DiscoverPost";
 import PublicDiscussions from "../../components/PublicDiscussions";
 import WeekCard from "../../components/WeekCard";
@@ -155,7 +154,7 @@ export default function Explore() {
         </>
       ) : (
         <>
-          <DiscoverAction
+          <Button compact
             icon="create-outline"
             title={c("shareTestimony")}
             onPress={() => router.push("/testimonies/edit")}

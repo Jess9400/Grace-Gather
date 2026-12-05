@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRevealSelected } from "../lib/use-reveal-selected";
-import { colors, useSurfaceColors } from "./community-ui";
+import { Chip, colors, useSurfaceColors } from "./community-ui";
 
 type Icon = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -227,27 +227,13 @@ export function FilterStrip({
       contentContainerStyle={{ gap: 8 }}
     >
       {options.map((option) => (
-        <Pressable
+        <Chip
           key={option.value}
-          accessibilityRole="button"
-          accessibilityState={{ selected: option.value === value }}
+          title={option.label}
+          selected={option.value === value}
           onPress={() => onChange(option.value)}
           onLayout={chipLayout(option.value)}
-          style={[
-            styles.filter,
-            option.value === value && { backgroundColor: colors.green },
-          ]}
-        >
-          <Text
-            style={{
-              fontSize: 13,
-              fontWeight: "500",
-              color: option.value === value ? colors.white : colors.ink,
-            }}
-          >
-            {option.label}
-          </Text>
-        </Pressable>
+        />
       ))}
     </ScrollView>
   );
@@ -291,11 +277,4 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   cardTitle: { fontSize: 17, lineHeight: 24, fontWeight: "600" },
-  filter: {
-    minHeight: 44,
-    paddingHorizontal: 15,
-    justifyContent: "center",
-    borderRadius: 22,
-    backgroundColor: colors.white,
-  },
 });

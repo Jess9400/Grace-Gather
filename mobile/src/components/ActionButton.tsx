@@ -1,4 +1,13 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  type LayoutChangeEvent,
+} from "react-native";
 
 export type ActionButtonProps = {
   title: string;
@@ -7,11 +16,15 @@ export type ActionButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   accessibilityLabel?: string;
+  compact?: boolean;
+  icon?: ComponentProps<typeof Ionicons>["name"];
+  selected?: boolean;
+  onLayout?: (event: LayoutChangeEvent) => void;
 };
 
 type Palette = { fill: string; primaryInk: string; secondaryInk: string; line: string };
 
-/** Page and form actions share their shape and interaction states across surfaces. */
+/** Form buttons, compact actions, and choices share their shape and press states. */
 export function ActionButton({
   title,
   onPress,
@@ -19,28 +32,44 @@ export function ActionButton({
   disabled = false,
   loading = false,
   accessibilityLabel,
+  compact = false,
+  icon,
+  selected,
+  onLayout,
   palette,
 }: ActionButtonProps & { palette: Palette }) {
-  const ink = secondary ? palette.secondaryInk : palette.primaryInk;
+  const choice = selected !== undefined;
+  const outlined = choice ? !selected : secondary;
+  const ink = outlined ? palette.secondaryInk : palette.primaryInk;
   const unavailable = disabled || loading;
+  const webSelection = Platform.OS === "web" && choice ? { "aria-pressed": selected } : undefined;
 
   return (
     <Pressable
+      {...webSelection}
+      aria-busy={loading || undefined}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled: unavailable, busy: loading }}
+      accessibilityState={{ disabled: unavailable, busy: loading, selected }}
       disabled={unavailable}
       onPress={onPress}
+      onLayout={onLayout}
       style={({ pressed }) => [
         styles.button,
-        secondary
-          ? { borderWidth: 1, borderColor: palette.line }
-          : { backgroundColor: palette.fill },
+        compact && styles.compact,
+        choice && styles.choice,
+        outlined
+          ? { borderColor: palette.line }
+          : { backgroundColor: palette.fill, borderColor: palette.fill },
         { opacity: loading ? 0.8 : disabled ? 0.45 : pressed ? 0.75 : 1 },
       ]}
     >
-      {loading && <ActivityIndicator accessible={false} size="small" color={ink} />}
-      <Text style={[styles.title, { color: ink }]}>{title}</Text>
+      {loading ? (
+        <ActivityIndicator accessible={false} size="small" color={ink} />
+      ) : icon && (
+        <Ionicons accessible={false} name={icon} size={18} color={ink} />
+      )}
+      <Text style={[styles.title, choice && styles.choiceTitle, { color: ink }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -48,13 +77,17 @@ export function ActionButton({
 const styles = StyleSheet.create({
   button: {
     minHeight: 49,
-    borderRadius: 25,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingVertical: 13,
+    paddingHorizontal: 17,
     flexDirection: "row",
     gap: 8,
     alignItems: "center",
     justifyContent: "center",
   },
+  compact: { minHeight: 44, paddingVertical: 9, alignSelf: "flex-start", maxWidth: "100%" },
+  choice: { minHeight: 44, paddingVertical: 10, paddingHorizontal: 14 },
   title: { fontSize: 15, fontWeight: "600", textAlign: "center", flexShrink: 1 },
+  choiceTitle: { fontSize: 13, fontWeight: "500" },
 });

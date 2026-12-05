@@ -8,6 +8,7 @@ import {
   Screen,
   Heading,
   Body,
+  Button,
   Notice,
   Busy,
   Field,
@@ -166,21 +167,14 @@ export default function Gatherings() {
           label: c(value),
         }))}
       />
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-        }}
-      >
-        {canHost && (
-          <TextAction
-            icon="add"
-            title={c("createGathering")}
-            onPress={() => router.push("/gathering/create")}
-          />
-        )}
-      </View>
+      {canHost && (
+        <Button
+          compact
+          icon="add"
+          title={c("createGathering")}
+          onPress={() => router.push("/gathering/create")}
+        />
+      )}
       <Notice text={error ? c(error) : ""} />
       {error === "gatheringsLoadError" && (
         <TextAction
