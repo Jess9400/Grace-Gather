@@ -196,7 +196,8 @@ export default function Study({
             </Card>
           ))}
           <Button
-            secondary
+            compact
+            icon="create-outline"
             title={tr("Start a discussion")}
             onPress={() => {
               setStudyDiscussionTopic(query);

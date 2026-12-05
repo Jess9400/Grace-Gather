@@ -98,8 +98,7 @@ function useSurfaceColors() {
     ink: card ? colors.cardInk : colors.ink,
     muted: card ? colors.cardMuted : colors.muted,
     line: card ? colors.cardLine : colors.line,
-    // Small decorative outlines use the antique gold on the page.
-    outline: card ? colors.cardLine : "#C9A45C8C",
+    outline: card ? colors.cardLine : colors.line,
   };
 }
 // `place` makes the screen one of the church's rooms: its part of the church
@@ -374,33 +373,9 @@ export function Chip({
   title,
   selected = false,
   onPress,
-}: {
-  title: string;
-  selected?: boolean;
-  onPress: () => void;
-}) {
-  const surface = useSurfaceColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={[
-        s.chip,
-        { borderColor: surface.line },
-        selected && {
-          backgroundColor: colors.green,
-          borderColor: colors.green,
-        },
-      ]}
-    >
-      <Text
-        style={[s.chipText, { color: selected ? colors.white : surface.ink }]}
-      >
-        {title}
-      </Text>
-    </Pressable>
-  );
+  onLayout,
+}: Pick<ActionButtonProps, "title" | "selected" | "onPress" | "onLayout">) {
+  return <Button title={title} selected={selected} onPress={onPress} onLayout={onLayout} />;
 }
 export function Row({ children }: { children: React.ReactNode }) {
   return <View style={s.row}>{children}</View>;
@@ -492,16 +467,6 @@ export const s = StyleSheet.create({
     gap: 14,
   },
   accentCard: { borderColor: colors.gold },
-  chip: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 30,
-    minHeight: 43,
-    paddingHorizontal: 15,
-    paddingVertical: 11,
-    justifyContent: "center",
-  },
-  chipText: { fontSize: 13, color: colors.ink },
   row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   notice: { padding: 14, borderRadius: 14, backgroundColor: colors.pale },
 });

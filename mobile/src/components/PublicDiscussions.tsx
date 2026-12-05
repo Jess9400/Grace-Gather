@@ -10,7 +10,6 @@ import { canReadPost, visibleTopics } from "../lib/discussion-model";
 import { friendCopy } from "../lib/friends-copy";
 import { Body, Busy, Button, Notice, Screen, colors } from "./community-ui";
 import { TextAction } from "./CommunityControls";
-import DiscoverAction from "./DiscoverAction";
 import DiscussionVerse from "./DiscussionVerse";
 import { CelestialAvatar } from "./MemberAvatar";
 import SafetyFooter from "./SafetyFooter";
@@ -94,7 +93,7 @@ export default function PublicDiscussions({
       onNearEnd={!loading && hasMore && !loadingMore && !error ? append : undefined}
     >
       {header}
-      <DiscoverAction
+      <Button compact
         icon="create-outline"
         title={c("Start a discussion")}
         onPress={() => router.push({ pathname: "/friends", params: { compose: "1", from: "discover" } })}
