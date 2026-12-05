@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Screen,
@@ -45,6 +45,7 @@ import OnboardingNotifications from "../components/OnboardingNotifications";
 import CountryPicker from "../components/CountryPicker";
 import { Disclosure } from "../components/QuietControls";
 import { track } from "../lib/analytics";
+import { isDiscussionId } from "../lib/discussion-link";
 
 const TRADITIONS: Tradition[] = ["catholic", "protestant", "orthodox"];
 const chosen = (p: Profile) =>
@@ -56,6 +57,7 @@ const chosen = (p: Profile) =>
 // including the Bible edition, starts from sensible defaults in Preferences.
 export default function Onboarding() {
   const { profile, saveProfile } = useApp();
+  const { discussion } = useLocalSearchParams<{ discussion?: string }>();
   // A new person starts in their phone's language; they can change it here.
   const firstLanguage = useFirstLanguage(profile);
   const [p, setP] = useState(() =>
@@ -101,7 +103,9 @@ export default function Onboarding() {
         termsVersion: TERMS_VERSION,
       });
       track("onboarding_completed", { tradition: p.tradition, language: p.language });
-      router.replace("/(tabs)");
+      router.replace(isDiscussionId(discussion)
+        ? { pathname: "/discussion", params: { topic: discussion } }
+        : "/(tabs)");
     } catch {
       setError(t("pSaveError"));
     } finally {
