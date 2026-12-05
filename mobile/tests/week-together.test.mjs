@@ -117,12 +117,12 @@ test("answers are counted by person and by day", () => {
   assert.equal(week.weekAnsweredOn(list, "2026-12-07", 3), 0);
 });
 
-test("Your people has Chats, Friends and Discussions, with direct links from Discover", () => {
+test("Your people has Chats, Friends and Discussions and remains accessible from Profile", () => {
   const friends = read("src/app/friends.tsx");
   assert.match(friends, /\["groups", churchCopy\(profile.language, "chats"\)\],\s*\["friends", c\("Friends"\)\],\s*\["discussions", c\("Discussions"\)\]/);
-  assert.match(friends, /initialFilter=\{params.view === "mine" \? "mine" : "all"\}/);
-  assert.match(read("src/app/(tabs)/explore.tsx"), /pathname: "\/friends", params: \{ view: "groups" \}/);
-  assert.match(read("src/components/PublicDiscussions.tsx"), /pathname: "\/friends", params: \{ view: "mine" \}/);
+  const discussions = read("src/components/Discussions.tsx");
+  assert.match(discussions, /own\(topic\) \|\| topic\.replies\.some\(own\)/);
+  assert.doesNotMatch(discussions, /setFilter|initialFilter/);
   // Every older link still lands where it did: Discussions unless it asks for friends.
   assert.match(friends, /params\.view === "friends" \|\| params\.view === "find" \|\| !!params\.add\s*\? "friends"/);
   assert.match(friends, /: "discussions",\s*\),/);

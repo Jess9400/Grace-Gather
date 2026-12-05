@@ -40,6 +40,7 @@ import { track } from "../lib/analytics";
 import WeekCard from "../components/WeekCard";
 import { weekLanguage } from "../lib/week-together";
 import { weekCopy } from "../lib/week-copy";
+import { useInterfaceCopy } from "../lib/use-interface-copy";
 
 // Your people brings together chat groups, friends, and discussions. Direct
 // links can open a conversation or start on one of those tabs.
@@ -69,6 +70,7 @@ function FriendsScreen({
 }) {
   const { profile } = useApp(),
     c = (key: string) => friendCopy(profile.language, key);
+  const tr = useInterfaceCopy();
   // Read inside the focus effect without restarting it on every rename.
   const profileName = useRef(profile.name);
   useEffect(() => {
@@ -365,18 +367,12 @@ function FriendsScreen({
         <Button title={c("Sign in")} onPress={() => router.push("/sign-in")} />
       </Screen>
     );
-  // Discussions use the same public name as friend search; choosing one here
-  // never makes anyone findable.
-  const saveName = (next: string) =>
-    run(async () => {
-      await act("directory", { name: next, discoverable });
-      setName(next);
-    });
+  const displayName = profile.name.trim().slice(0, 40);
+  const discussionName = displayName.length >= 2 ? displayName : tr("Friend");
   if (starting)
     return (
       <StartDiscussion
-        myName={hasName ? name : ""}
-        onSaveName={saveName}
+        myName={discussionName}
         initialTitle={getStudyDiscussionTopic()}
         verse={verse}
         onBack={() => setStarting(false)}
@@ -391,8 +387,7 @@ function FriendsScreen({
     return (
       <DiscussionRoom
         topicId={topic}
-        myName={hasName ? name : ""}
-        onSaveName={saveName}
+        myName={discussionName}
         onBack={() =>
           params.from === "discover" && router.canGoBack()
             ? router.back()
@@ -544,7 +539,6 @@ function FriendsScreen({
         )
       ) : view === "discussions" ? (
         <Discussions
-          initialFilter={params.view === "mine" ? "mine" : "all"}
           verse={verse}
           onClearVerse={() => setVerse(null)}
           onOpen={setTopic}

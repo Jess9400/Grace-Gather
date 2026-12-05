@@ -90,6 +90,7 @@ function Together({
   const [friendsUnavailable, setFriendsUnavailable] = useState(false);
   const [options, setOptions] = useState(false),
     [leaving, setLeaving] = useState(false);
+  const [menuTop, setMenuTop] = useState(0);
   const sequence = useRef(0);
   const inviteRequest = useRef<string | null>(null);
   const load = useCallback(async () => {
@@ -210,8 +211,21 @@ function Together({
     setOptions(false);
     setLeaving(false);
   };
+  const joinedNames = selected?.members
+    ?.filter((member) => member.status === "accepted")
+    .map((member) => member.name)
+    .join(", ");
+  const pendingNames = selected?.members
+    ?.filter((member) => member.status === "pending")
+    .map((member) => member.name)
+    .join(", ");
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible
+      transparent
+      animationType="fade"
+      onRequestClose={options ? () => setOptions(false) : onClose}
+    >
       <KeyboardLift>
         <View style={s.shade}>
           <View style={s.sheet}>
@@ -226,7 +240,44 @@ function Together({
               closeLabel={p.close}
               onClose={onClose}
             />
-            <SheetScroll contentContainerStyle={s.content}>
+            {!inviting && selected && (
+              <View
+                style={[s.toolbar, s.planToolbar]}
+                onLayout={({ nativeEvent: { layout } }) =>
+                  setMenuTop(layout.y + layout.height)
+                }
+              >
+                <Button
+                  secondary
+                  icon="chevron-back"
+                  title={c.allSharedPlans}
+                  onPress={() => {
+                    setSelected(null);
+                    setLeaving(false);
+                  }}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={c.planOptions}
+                  accessibilityState={{ expanded: options }}
+                  onPress={() => {
+                    setLeaving(false);
+                    setOptions(true);
+                  }}
+                  style={s.icon}
+                >
+                  <Ionicons
+                    name="ellipsis-horizontal"
+                    size={22}
+                    color={colors.muted}
+                  />
+                </Pressable>
+              </View>
+            )}
+            <SheetScroll
+              key={inviting ? "invite" : (selected?.id ?? tab)}
+              contentContainerStyle={s.content}
+            >
               {inviting ? (
                 <>
                   <Button
@@ -343,46 +394,24 @@ function Together({
               ) : (
                 <>
                   {selected && (
-                    <>
-                      <View style={s.toolbar}>
-                        <Button
-                          secondary
-                          icon="chevron-back"
-                          title={c.allSharedPlans}
-                          onPress={() => {
-                            setSelected(null);
-                            setOptions(false);
-                            setLeaving(false);
-                          }}
-                        />
-                        {selected && (
-                          <Pressable
-                            accessibilityRole="button"
-                            accessibilityLabel={c.planOptions}
-                            accessibilityState={{ expanded: options }}
-                            onPress={() => setOptions(!options)}
-                            style={s.icon}
-                          >
-                            <Ionicons
-                              name="ellipsis-horizontal"
-                              size={22}
-                              color={colors.muted}
-                            />
-                          </Pressable>
+                    <View style={s.cardRow}>
+                      <Rings names={peopleOf(selected)} />
+                      <View style={s.cardText}>
+                        <Text style={s.planTitle}>
+                          {p.planTitles[selected.plan]}
+                        </Text>
+                        <Text style={s.caption}>
+                          {selected.group
+                            ? joinedNames || c.readingGroup
+                            : selected.name}
+                        </Text>
+                        {!!pendingNames && (
+                          <Text style={s.caption}>
+                            {c.pending} · {pendingNames}
+                          </Text>
                         )}
                       </View>
-                      <View style={s.cardRow}>
-                        <Rings names={peopleOf(selected)} />
-                        <View style={s.cardText}>
-                          <Text style={s.planTitle}>
-                            {p.planTitles[selected.plan]}
-                          </Text>
-                          <Text style={s.caption}>
-                            {selected.group ? c.readingGroup : selected.name}
-                          </Text>
-                        </View>
-                      </View>
-                    </>
+                    </View>
                   )}
                   {!selected && (
                     <View style={s.tabs} accessibilityRole="tablist">
@@ -415,83 +444,47 @@ function Together({
                       language={language}
                       room={null}
                       rooms={invites}
+                      onOpenPlan={open}
                       onPublic={onClose}
                     />
                   ) : selected ? (
                     <>
+                      {leaving && (
+                        <NoteBox>
+                          <Body small>
+                            {selected.group
+                              ? c.leaveGroupConfirm
+                              : c.leaveConfirm}
+                          </Body>
+                          <View style={s.answer}>
+                            <Button
+                              secondary
+                              title={c.keepReading}
+                              onPress={() => setLeaving(false)}
+                            />
+                            <Button
+                              title={c.leave}
+                              disabled={busy}
+                              onPress={() =>
+                                void run(async () => {
+                                  await studyNotebook("leave", {
+                                    invitation: selected.id,
+                                  });
+                                  setSelected(null);
+                                  setLeaving(false);
+                                  await load();
+                                })
+                              }
+                            />
+                          </View>
+                        </NoteBox>
+                      )}
                       <Button
                         wide
                         icon="book-outline"
                         title={p.continue}
                         onPress={() => onReadPlan(selected.plan)}
                       />
-                      {options && selected.group && (
-                        <NoteBox style={s.members}>
-                          {selected.members?.map((member) => (
-                            <View style={s.memberRow} key={member.peer}>
-                              <Rings names={[member.name]} />
-                              <Text style={s.rowTitle}>{member.name}</Text>
-                              <Text style={s.caption}>
-                                {member.status === "pending"
-                                  ? c.pending
-                                  : c.joined}
-                              </Text>
-                            </View>
-                          ))}
-                        </NoteBox>
-                      )}
-                      {options && (!selected.group || selected.owner) && (
-                        <Button
-                          secondary
-                          icon="person-add-outline"
-                          title={
-                            selected.group
-                              ? c.inviteAnother
-                              : c.startReadingGroup
-                          }
-                          onPress={beginInvite}
-                        />
-                      )}
-                      {options && (
-                        <>
-                          <Button
-                            secondary
-                            title={c.leave}
-                            onPress={() => setLeaving(true)}
-                          />
-                          {leaving && (
-                            <>
-                              <Body small>
-                                {selected.group
-                                  ? c.leaveGroupConfirm
-                                  : c.leaveConfirm}
-                              </Body>
-                              <View style={s.toolbar}>
-                                <Button
-                                  secondary
-                                  title={c.keepReading}
-                                  onPress={() => setLeaving(false)}
-                                />
-                                <Button
-                                  title={c.leave}
-                                  disabled={busy}
-                                  onPress={() =>
-                                    void run(async () => {
-                                      await studyNotebook("leave", {
-                                        invitation: selected.id,
-                                      });
-                                      setSelected(null);
-                                      setLeaving(false);
-                                      setOptions(false);
-                                      await load();
-                                    })
-                                  }
-                                />
-                              </View>
-                            </>
-                          )}
-                        </>
-                      )}
                       <Text style={s.cardTitle}>{c.sharedNotes}</Text>
                       <SharedReadingNotes
                         key={selected.id}
@@ -670,6 +663,43 @@ function Together({
                 />
               </View>
             )}
+            {options && !inviting && selected && (
+              <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+                <Pressable
+                  accessible={false}
+                  importantForAccessibility="no"
+                  style={StyleSheet.absoluteFill}
+                  onPress={() => setOptions(false)}
+                />
+                <View
+                  accessibilityViewIsModal
+                  style={[s.menu, { top: menuTop }]}
+                >
+                  {(!selected.group || selected.owner) && (
+                    <Button
+                      secondary
+                      icon="person-add-outline"
+                      title={
+                        selected.group ? c.inviteAnother : c.startReadingGroup
+                      }
+                      onPress={() => {
+                        setOptions(false);
+                        beginInvite();
+                      }}
+                    />
+                  )}
+                  <Button
+                    secondary
+                    icon="exit-outline"
+                    title={c.leave}
+                    onPress={() => {
+                      setOptions(false);
+                      setLeaving(true);
+                    }}
+                  />
+                </View>
+              </View>
+            )}
           </View>
         </View>
       </KeyboardLift>
@@ -762,7 +792,6 @@ const s = StyleSheet.create({
     gap: 18,
     flexWrap: "wrap",
   },
-  members: { gap: 4, paddingVertical: 8 },
   footer: { paddingTop: 14 },
   pressed: { opacity: 0.7 },
   planTitle: {
@@ -779,16 +808,24 @@ const s = StyleSheet.create({
     gap: 8,
     flexWrap: "wrap",
   },
+  planToolbar: { marginTop: 12, marginBottom: 4 },
   icon: {
     width: 44,
     height: 44,
     justifyContent: "center",
     alignItems: "center",
   },
-  memberRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 6,
+  menu: {
+    position: "absolute",
+    right: 20,
+    width: 240,
+    maxWidth: "88%",
+    padding: 8,
+    backgroundColor: colors.white,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.line,
+    elevation: 6,
+    boxShadow: "0 8px 24px #0005",
   },
 });

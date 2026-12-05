@@ -12,7 +12,6 @@ import {
   Field,
   Heading,
   Notice,
-  Row,
   Screen,
   colors,
   serif,
@@ -48,42 +47,34 @@ import {
 
 const OPEN = "Open discussion" as const;
 
-// Every discussion as a card in its own colour.
+// Discussions the signed-in member started or replied to.
 export default function Discussions({
   verse,
   onClearVerse,
   onOpen,
   onStart,
-  initialFilter = "all",
 }: {
   // Show only discussions about this verse (arriving from the Bible).
   verse?: { id: string; reference: string } | null;
   onClearVerse: () => void;
   onOpen: (topicId: string) => void;
   onStart: () => void;
-  initialFilter?: "all" | "mine";
 }) {
   const { profile } = useApp(),
     lang = profile.language,
     c = (key: string) => friendCopy(lang, key),
     tr = useInterfaceCopy();
-  const { state, userId, error, reload, loadMore, hasMore, loadingMore } =
-    useCommunity();
-  const [filter, setFilter] = useState<"all" | "mine">(initialFilter);
-  // Opens with the newest discussions and keeps itself fresh; nothing to press.
+  const { state, userId, error, reload } = useCommunity();
   useFocusEffect(
     useCallback(() => {
-      void reload(undefined, filter === "all");
-      const timer = setInterval(
-        () => void reload(undefined, filter === "all"),
-        30000,
-      );
+      void reload(undefined, false);
+      const timer = setInterval(() => void reload(undefined, false), 30000);
       return () => clearInterval(timer);
-    }, [reload, filter]),
+    }, [reload]),
   );
   const own = (post: Post) => post.author === userId;
   const topics = visibleTopics(state, verse?.id).filter(
-    (topic) => filter === "all" || own(topic) || topic.replies.some(own),
+    (topic) => own(topic) || topic.replies.some(own),
   );
   // Your own discussions still waiting for the check, visible only to you.
   const waiting = state.topics.filter(
@@ -95,25 +86,9 @@ export default function Discussions({
         {c("Talk together about a verse or anything on your heart.")}
       </Text>
       <Button title={c("Start a discussion")} onPress={onStart} />
-      <Row>
-        <Chip
-          title={c("All")}
-          selected={filter === "all"}
-          onPress={() => setFilter("all")}
-        />
-        <Chip
-          title={c("Mine")}
-          selected={filter === "mine"}
-          onPress={() => setFilter("mine")}
-        />
-        {verse && (
-          <Chip
-            title={`${verse.reference} ×`}
-            selected
-            onPress={onClearVerse}
-          />
-        )}
-      </Row>
+      {verse && (
+        <Chip title={`${verse.reference} ×`} selected onPress={onClearVerse} />
+      )}
       <Notice text={error ? tr(error) : ""} />
       {waiting.map((topic) => (
         <DiscussionCard
@@ -138,22 +113,7 @@ export default function Discussions({
         );
       })}
       {!topics.length && !waiting.length && !error && (
-        <Body>
-          {c(
-            filter === "mine"
-              ? "You have not joined a discussion yet."
-              : "No discussions yet. Start the first one.",
-          )}
-        </Body>
-      )}
-      {filter === "all" && hasMore && (
-        <View style={{ alignSelf: "center" }}>
-          <TextAction
-            title={c("More discussions")}
-            disabled={loadingMore}
-            onPress={() => void loadMore()}
-          />
-        </View>
+        <Body>{c("You have not joined a discussion yet.")}</Body>
       )}
     </>
   );
@@ -203,49 +163,14 @@ function DiscussionCard({
   );
 }
 
-// Asked once: the public name shown beside what you write.
-function NamePrompt({
-  busy,
-  onSave,
-}: {
-  busy: boolean;
-  onSave: (name: string) => void;
-}) {
-  const { profile } = useApp(),
-    c = (key: string) => friendCopy(profile.language, key);
-  const [name, setName] = useState("");
-  return (
-    <View style={{ gap: 8 }}>
-      <Body small>
-        {c(
-          "Choose a public name to write here. Only this name is shown with your messages.",
-        )}
-      </Body>
-      <Field
-        label={c("Your public name")}
-        value={name}
-        onChangeText={setName}
-        maxLength={40}
-      />
-      <Button
-        title={c("Save")}
-        disabled={busy || name.trim().length < 2}
-        onPress={() => onSave(name.trim())}
-      />
-    </View>
-  );
-}
-
 // One discussion, full screen: the opening words first, then the replies.
 export function DiscussionRoom({
   topicId,
   myName,
-  onSaveName,
   onBack,
 }: {
   topicId: string;
   myName: string;
-  onSaveName: (name: string) => Promise<boolean>;
   onBack: () => void;
 }) {
   const { profile } = useApp(),
@@ -351,7 +276,7 @@ export function DiscussionRoom({
               ? c("Not published.")
               : undefined,
       }))}
-      myName={myName || undefined}
+      myName={myName}
       locale={lang}
       empty={
         loaded && !topic ? c("This discussion is no longer available.") : ""
@@ -434,13 +359,7 @@ export function DiscussionRoom({
         if (ok) setSupport(needsSupport(text));
         return ok;
       }}
-      composer={
-        !topic ? (
-          <View />
-        ) : myName ? undefined : (
-          <NamePrompt busy={busy} onSave={(name) => void onSaveName(name)} />
-        )
-      }
+      composer={topic ? undefined : <View />}
     />
   );
 }
@@ -500,14 +419,12 @@ function OthersActions({
 // Starting a discussion: a title and your first words.
 export function StartDiscussion({
   myName,
-  onSaveName,
   initialTitle,
   verse,
   onDone,
   onBack,
 }: {
   myName: string;
-  onSaveName: (name: string) => Promise<boolean>;
   initialTitle: string;
   verse?: { id: string; reference: string } | null;
   // Called with true once the discussion was sent.
@@ -536,45 +453,39 @@ export function StartDiscussion({
         </Text>
       )}
       <Notice text={error ? tr(error) : ""} />
-      {myName ? (
-        <>
-          <Field
-            label={c("Title")}
-            value={title}
-            onChangeText={setTitle}
-            maxLength={100}
-          />
-          <Field
-            label={c("What would you like to talk about?")}
-            multiline
-            value={body}
-            onChangeText={setBody}
-            maxLength={2000}
-          />
-          <Button
-            title={c("Start a discussion")}
-            disabled={busy || !title.trim() || !body.trim()}
-            onPress={() =>
-              void perform(
-                {
-                  type: "topic",
-                  title,
-                  body,
-                  perspective: OPEN,
-                  verseId: verse?.id,
-                  reference: verse?.reference,
-                },
-                myName,
-              ).then((ok) => {
-                if (ok) onDone();
-              })
-            }
-          />
-          <HelpLine />
-        </>
-      ) : (
-        <NamePrompt busy={busy} onSave={(name) => void onSaveName(name)} />
-      )}
+      <Field
+        label={c("Title")}
+        value={title}
+        onChangeText={setTitle}
+        maxLength={100}
+      />
+      <Field
+        label={c("What would you like to talk about?")}
+        multiline
+        value={body}
+        onChangeText={setBody}
+        maxLength={2000}
+      />
+      <Button
+        title={c("Start a discussion")}
+        disabled={busy || !title.trim() || !body.trim()}
+        onPress={() =>
+          void perform(
+            {
+              type: "topic",
+              title,
+              body,
+              perspective: OPEN,
+              verseId: verse?.id,
+              reference: verse?.reference,
+            },
+            myName,
+          ).then((ok) => {
+            if (ok) onDone();
+          })
+        }
+      />
+      <HelpLine />
     </Screen>
   );
 }
