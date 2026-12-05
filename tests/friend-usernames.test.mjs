@@ -36,7 +36,9 @@ const friends = (user, action, data = {}) =>
   as(user, "select public.friends_command($1,$2) r", [action, JSON.stringify(data)]).then((r) => r.r);
 
 test("two people can share a name but never a username", async () => {
-  await friends(owner, "directory", { name: "Jessica", discoverable: true });
+  await as(owner, "insert into public.profiles(id,name) values($1,'Jessica')", [owner]);
+  await as(guest, "insert into public.profiles(id,name) values($1,'Jessica')", [guest]);
+  await friends(owner, "directory", { name: "Old nickname", discoverable: true });
   await friends(guest, "directory", { name: "Jessica", discoverable: true });
   assert.deepEqual(await username(owner, "set", { username: "@Jessica" }), { username: "jessica" });
   const taken = await username(guest, "check", { username: "jessica" });
@@ -57,13 +59,14 @@ test("usernames follow simple rules", async () => {
   assert.equal((await username(stranger, "check", { username: "admin" })).reason, "username_reserved");
   assert.equal((await username(stranger, "check", { username: "GraceAndGather" })).reason, "username_reserved");
   await assert.rejects(username(stranger, "set", { username: "support" }), /username_reserved/);
-  // Without a public name yet, the name comes in the same step.
-  await assert.rejects(username(stranger, "set", { username: "sam_k" }), /name_required/);
-  await username(stranger, "set", { username: "sam_k", name: "Sam" });
-  const me = (await friends(stranger, "list")).me;
-  assert.equal(me.name, "Sam");
+  // A member can choose a username even before setting a display name.
+  await username(stranger, "set", { username: "sam_k" });
+  let me = (await friends(stranger, "list")).me;
+  assert.equal(me.name, "@sam_k");
   assert.equal(me.username, "sam_k");
-  assert.equal(me.discoverable, false, "choosing a username never makes anyone findable");
+  await as(stranger, "insert into public.profiles(id,name) values($1,'Samuel')", [stranger]);
+  me = (await friends(stranger, "list")).me;
+  assert.equal(me.name, "Samuel");
 });
 
 test("search shows usernames and finds an exact @username first", async () => {
@@ -75,8 +78,9 @@ test("search shows usernames and finds an exact @username first", async () => {
   // "@" looks only at usernames, from the start.
   assert.deepEqual(await friends(fourth, "search", { query: "@lisbon" }), []);
   assert.deepEqual((await friends(fourth, "search", { query: "jessica_m" })).map((p) => p.username), ["jessica_m"]);
-  // People who are not findable stay hidden, even by exact username.
-  assert.deepEqual(await friends(fourth, "search", { query: "@sam_k" }), []);
+  // A username can always be found, even if the older name-search preference is off.
+  assert.deepEqual((await friends(fourth, "search", { query: "@sam_k" })).map((p) => p.name), ["Samuel"]);
+  assert.deepEqual(await friends(fourth, "search", { query: "Samuel" }), []);
   // Friends and requests carry the username, and the app learns the server knows usernames.
   await friends(fourth, "directory", { name: "Dee", discoverable: false });
   await friends(fourth, "request", { peer: guest });
@@ -84,6 +88,22 @@ test("search shows usernames and finds an exact @username first", async () => {
   assert.equal(list.usernames, true);
   assert.equal(list.links[0].username, "jess.lisbon");
   assert.equal((await friends(guest, "list")).links[0].username, null);
+  await friends(fourth, "request", { peer: stranger });
+  assert.ok((await friends(stranger, "list")).links.some((link) => link.peer === fourth));
+});
+
+test("only the profile edits the public name, including one-letter names and a cleared name", async () => {
+  await as(guest, "update public.profiles set name='J' where id=$1", [guest]);
+  await friends(guest, "directory", { name: "Legacy override", discoverable: false });
+  assert.equal((await friends(guest, "list")).me.name, "J");
+  assert.equal((await friends(fourth, "search", { query: "@jess.lisbon" }))[0].name, "J");
+  assert.equal((await friends(fourth, "list")).links.find((link) => link.peer === guest).name, "J");
+  const link = (await as(guest, "select public.friend_invite_command('link') result")).result;
+  const preview = (await as(fourth, "select public.friend_invite_command('preview',$1) result",
+    [JSON.stringify({ token: link.token })])).result;
+  assert.equal(preview.name, "J");
+  await as(guest, "update public.profiles set name='' where id=$1", [guest]);
+  assert.equal((await friends(fourth, "search", { query: "@jess.lisbon" }))[0].name, "@jess.lisbon");
 });
 
 test("signed-out visitors cannot check or take usernames", async () => {

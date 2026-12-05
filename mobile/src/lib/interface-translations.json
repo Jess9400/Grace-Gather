@@ -1389,6 +1389,21 @@
     "es": "Alguien te agradeció el consuelo que ofreciste",
     "ru": "Вас поблагодарили за поддержку"
   },
+  "Display name": {
+    "pt": "Nome de exibição",
+    "es": "Nombre visible",
+    "ru": "Отображаемое имя"
+  },
+  "Someone sent you a private thank-you for the comfort you offered.": {
+    "pt": "Alguém agradeceu em particular pelo conforto que você ofereceu.",
+    "es": "Alguien te dio las gracias en privado por el consuelo que ofreciste.",
+    "ru": "Вам лично прислали благодарность за вашу поддержку."
+  },
+  "Friends see this name on your profile and in chats.": {
+    "pt": "Seus amigos veem este nome no seu perfil e nas conversas.",
+    "es": "Tus amigos ven este nombre en tu perfil y en los chats.",
+    "ru": "Друзья видят это имя в вашем профиле и в чатах."
+  },
   "Gathering reminder: {title}": {
     "pt": "Lembrete de encontro: {title}",
     "es": "Recordatorio de encuentro: {title}",

@@ -100,12 +100,13 @@ export default function Preferences() {
 
       <Card>
         <Field
-          label={t("pName")}
+          label={tr("Display name")}
           value={p.name}
           maxLength={60}
           autoComplete="given-name"
           onChangeText={(name) => update({ name })}
         />
+        <Body small>{tr("Friends see this name on your profile and in chats.")}</Body>
       </Card>
 
       <Card>

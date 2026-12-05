@@ -90,3 +90,12 @@ test("pending friend requests contribute only to Your people and duplicate notic
   assert.equal(incomingFriendRequestCount(items), 2);
   assert.deepEqual(items.filter((item) => showsInNotifications(item.kind)).map((item) => item.id), ["accepted"]);
 });
+
+test("only a thank-you notification carries the marker that plays the private heart", () => {
+  assert.deepEqual(activityDestination({ id: "thank-notice", kind: "confession_thanks", target: "comfort" }), {
+    pathname: "/confession", params: { view: "detail", item: "comfort", privateThanks: "thank-notice" },
+  });
+  assert.deepEqual(activityDestination({ id: "reply-notice", kind: "confession_reply", target: "burden" }), {
+    pathname: "/confession", params: { view: "detail", item: "burden" },
+  });
+});

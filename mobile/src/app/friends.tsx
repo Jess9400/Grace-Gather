@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { AppState, Platform, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { AppState, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Screen,
@@ -11,7 +11,6 @@ import {
   Card,
   Notice,
   colors,
-  switchColors,
 } from "../components/quiet-ui";
 import { TextAction, Disclosure } from "../components/CommunityControls";
 import ChatThread from "../components/ChatThread";
@@ -76,11 +75,7 @@ function FriendsScreen({
   const tr = useInterfaceCopy();
   const counts = useUnreadCounts();
   const unreadFriendChats = counts?.messages ?? 0;
-  // Read inside the focus effect without restarting it on every rename.
-  const profileName = useRef(profile.name);
-  useEffect(() => {
-    profileName.current = profile.name;
-  }, [profile.name]);
+  const profileName = profile.name.trim();
   const [links, setLinks] = useState<Friend[]>([]),
     [blocked, setBlocked] = useState<
       { peer: string; name: string; username?: string | null }[]
@@ -94,9 +89,7 @@ function FriendsScreen({
     // A username someone else took while this person was choosing it.
     [lostUsername, setLostUsername] = useState("");
   const needsUsername = usernamesOn && !myUsername;
-  const [name, setName] = useState(""),
-    [discoverable, setDiscoverable] = useState(false),
-    [hasName, setHasName] = useState(false),
+  const [hasName, setHasName] = useState(false),
     // Once saved, the settings fold into one line with a short "Saved".
     [editingFindable, setEditingFindable] = useState(false),
     // Known once the server has answered, so the reminder below never flashes.
@@ -212,9 +205,6 @@ function FriendsScreen({
           setMyUsername(data.me?.username ?? null);
           setUsernamesOn(data.usernames === true);
           setDirectoryKnown(true);
-          // A first-time visitor starts from their profile name.
-          setName(data.me?.name ?? profileName.current ?? "");
-          setDiscoverable(data.me?.discoverable ?? false);
           const friend = data.links.find(
             (link: Friend) =>
               link.id === params.chat && link.status === "accepted",
@@ -341,12 +331,15 @@ function FriendsScreen({
     router.setParams({ add: undefined });
   };
   async function shareFriendLink(reset = false) {
-    if (!hasName) {
-      setFinding(true);
-      setNotice("Save a public name first, then share your link.");
+    if (!hasName && !profileName) {
+      router.push("/preferences");
       return;
     }
     await run(async () => {
+      if (!hasName) {
+        await friends("directory", { name: profileName });
+        await load();
+      }
       const { token } = reset
         ? await friendInvite("reset")
         : await friendInvite("link");
@@ -355,10 +348,10 @@ function FriendsScreen({
       if (result.action === Share.sharedAction) track("friend_link_shared", { newLink: reset });
     });
   }
-  // Takes the username; a name typed here creates the public profile too.
+  // Older servers accept the profile name when creating the directory entry.
   async function saveUsername(next: string) {
     try {
-      const saved = await friendUsername("set", { username: next, name });
+      const saved = await friendUsername("set", { username: next, name: profileName || `@${next}` });
       setMyUsername(saved.username ?? next);
       setHasName(true);
     } catch (error) {
@@ -371,7 +364,7 @@ function FriendsScreen({
     if (busy || query.trim().length < 2) return;
     // The first search asks for a username, then searches straight after.
     if (needsUsername && !chosen) {
-      setUsernameDraft((old) => old || usernameSeed(name || profileName.current || ""));
+      setUsernameDraft((old) => old || usernameSeed(profileName));
       setAskUsername(true);
       return;
     }
@@ -468,7 +461,7 @@ function FriendsScreen({
         ]}
         messages={messages}
         peerName={active.name}
-        myName={name || undefined}
+        myName={profileName || (myUsername ? `@${myUsername}` : undefined)}
         locale={profile.language}
         empty={c("No messages yet. Be the first to say hello.")}
         olderLabel={c("Older messages")}
@@ -641,19 +634,16 @@ function FriendsScreen({
       ) : (
         <>
           <Notice text={notice ? c(notice) : ""} />
-          {/* First things first: without a public name nobody can find you. */}
-          {directoryKnown && !hasName && !invitation && (
+          {directoryKnown && !hasName && !invitation && !finding && (
             <View style={s.findable}>
-              <Text style={s.findableTitle}>{c("You're not visible to others yet.")}</Text>
-              <Body small>
-                {c("Choose a public name so friends can find you and you can add them.")}
-              </Body>
+              <Text style={s.findableTitle}>{c("How friends find you")}</Text>
+              <Body small>{c("Friends see your profile name and can always find you by username.")}</Body>
               <Button
-                title={c("Set up my profile for friends")}
+                title={c("Choose your username")}
                 onPress={() => {
                   setFinding(true);
                   setEditingFindable(true);
-                  setUsernameDraft(myUsername ?? usernameSeed(name || profileName.current || ""));
+                  setUsernameDraft(myUsername ?? usernameSeed(profileName));
                 }}
               />
             </View>
@@ -671,29 +661,25 @@ function FriendsScreen({
                   <Text style={s.findableTitle}>
                     {c("{name} invited you to be friends.").replace("{name}", invitation.name)}
                   </Text>
-                  {!hasName && (
-                    <>
-                      <Body small>{c("Choose a public name first. {name} will see it.").replace("{name}", invitation.name)}</Body>
-                      <Field
-                        label={c("Your public name")}
-                        value={name}
-                        onChangeText={setName}
-                        maxLength={40}
-                      />
-                    </>
+                  {!hasName && !profileName && (
+                    <Body small>{c("Add a name in your profile to accept this friend link.")}</Body>
                   )}
                   <Button
-                    title={c("Add {name} as a friend").replace("{name}", invitation.name)}
-                    disabled={busy || (!hasName && name.trim().length < 2)}
-                    onPress={() =>
+                    title={!hasName && !profileName ? c("Edit profile") : c("Add {name} as a friend").replace("{name}", invitation.name)}
+                    disabled={busy}
+                    onPress={() => {
+                      if (!hasName && !profileName) {
+                        router.push("/preferences");
+                        return;
+                      }
                       void run(async () => {
-                        if (!hasName) await friends("directory", { name, discoverable });
+                        if (!hasName) await friends("directory", { name: profileName });
                         await friendInvite("accept", { token: params.add });
                         track("friend_added", { via: "link" });
                         await load();
                         setInvitation({ ...invitation, friends: true });
-                      }).then((ok) => ok && setNotice("You are now friends."))
-                    }
+                      }).then((ok) => ok && setNotice("You are now friends."));
+                    }}
                   />
                 </>
               )}
@@ -725,14 +711,6 @@ function FriendsScreen({
               <Body small>
                 {c("A few people can share a name. Your username is only yours, so friends can be sure they've found you.")}
               </Body>
-              {!hasName && (
-                <Field
-                  label={c("Your public name")}
-                  value={name}
-                  onChangeText={setName}
-                  maxLength={40}
-                />
-              )}
               <UsernameField
                 c={c}
                 value={usernameDraft}
@@ -742,7 +720,7 @@ function FriendsScreen({
               />
               <Button
                 title={c("Save username")}
-                disabled={busy || !usernameOk || (!hasName && name.trim().length < 2)}
+                disabled={busy || !usernameOk}
                 onPress={() =>
                   void run(async () => {
                     await saveUsername(usernameDraft);
@@ -756,89 +734,40 @@ function FriendsScreen({
           <TextAction title={c("Friend search settings")} onPress={() => setFinding(!finding)} />
           {finding && (
             <>
-              {hasName && !editingFindable ? (
+              {myUsername && !editingFindable ? (
                 <View style={[s.findable, s.findableRow]}>
                   <Text style={s.findableLabel}>
-                    {(discoverable
-                      ? c("Friends can find you as {name}.")
-                      : c("Search can't find you. Friends can still add you with your link.")
-                    ).replace("{name}", myUsername ? `${name} (@${myUsername})` : name)}
+                    {c("Friends can find you as {name}.").replace("{name}", `@${myUsername}`)}
                   </Text>
-                  {savedFlash ? (
-                    <Text style={s.saved}>{c("Saved")} ✓</Text>
-                  ) : (
-                    <TextAction
-                      title={c("Change")}
-                      onPress={() => {
-                        setEditingFindable(true);
-                        setUsernameDraft(myUsername ?? usernameSeed(name));
-                      }}
-                    />
+                  {savedFlash ? <Text style={s.saved}>{c("Saved")} ✓</Text> : (
+                    <TextAction title={c("Change username")} onPress={() => {
+                      setEditingFindable(true);
+                      setUsernameDraft(myUsername);
+                    }} />
                   )}
                 </View>
               ) : (
-                // How others find you, in plain view: a name and one switch.
                 <View style={s.findable}>
                   <Text style={s.findableTitle}>{c("How friends find you")}</Text>
-                  <Field
-                    label={c("Your public name")}
-                    value={name}
-                    onChangeText={setName}
-                    maxLength={40}
-                  />
-                  {usernamesOn && (
-                    <UsernameField
-                      c={c}
-                      value={usernameDraft}
-                      status={usernameDraft === lostUsername ? "taken" : usernameCheck.status}
-                      suggestions={usernameCheck.suggestions}
-                      onChange={setUsernameDraft}
-                    />
-                  )}
-                  <View style={s.findableRow}>
-                    <Text style={s.findableLabel}>
-                      {c("Let members find me by this name")}
-                    </Text>
-                    <Switch
-                      {...switchColors}
-                      accessibilityLabel={c("Let members find me by this name")}
-                      value={discoverable}
-                      onValueChange={setDiscoverable}
-                    />
-                  </View>
-                  <Body small>
-                    {c(
-                      "Only your chosen name appears in search. Your email stays private.",
-                    )}
-                  </Body>
-                  <Button
-                    title={c("Save")}
-                    disabled={busy || name.trim().length < 2 || (usernamesOn && !usernameOk)}
-                    onPress={() =>
-                      void run(async () => {
-                        if (usernamesOn && usernameDraft !== myUsername)
-                          await saveUsername(usernameDraft);
-                        await act("directory", { name, discoverable });
-                      }).then((ok) => {
-                        if (!ok) return;
-                        setEditingFindable(false);
-                        setSavedFlash(true);
-                      })
-                    }
-                  />
-                  {hasName && (
-                    <TextAction
-                      icon="refresh"
-                      title={c("Make a new friend link (the old one stops working)")}
-                      disabled={busy}
-                      onPress={() => void shareFriendLink(true)}
-                    />
-                  )}
+                  <Body small>{c("Friends see your profile name and can always find you by username.")}</Body>
+                  <UsernameField c={c} value={usernameDraft}
+                    status={usernameDraft === lostUsername ? "taken" : usernameCheck.status}
+                    suggestions={usernameCheck.suggestions} onChange={setUsernameDraft} />
+                  <Button title={c("Save username")} disabled={busy || !usernameOk}
+                    onPress={() => void run(() => saveUsername(usernameDraft)).then((ok) => {
+                      if (!ok) return;
+                      setEditingFindable(false);
+                      setSavedFlash(true);
+                    })} />
                 </View>
+              )}
+              {hasName && (
+                <TextAction icon="refresh" title={c("Make a new friend link (the old one stops working)")}
+                  disabled={busy} onPress={() => void shareFriendLink(true)} />
               )}
             </>
           )}
-          {results?.length === 0 && <Body>{c("No one found with that name. They may not have turned on “Let members find me” yet.")}</Body>}
+          {results?.length === 0 && <Body>{c("No one found. Try their exact @username.")}</Body>}
           {results?.filter((person) => !links.some((link) => link.peer === person.peer)).map((person) => (
             <Card key={person.peer}>
               <Body>{person.name}</Body>
