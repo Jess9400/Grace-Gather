@@ -2,9 +2,11 @@
 
 ## Personal gathering history
 
-- [ ] Apply `20261205222629_personal_gathering_history.sql`, then deploy
-  the updated `gathering-token` Edge Function. Attendance is recorded after
-  LiveKit confirms that a participant has joined the room.
+- [x] Applied `20261205222629_personal_gathering_history.sql` and deployed
+  `gathering-token` v16 to production on 5 December 2026. Supabase recorded
+  the migration as `20261205224925`. Verified RLS on both history tables,
+  service-only attendance writes, authenticated history access, and HTTP 401
+  for signed-out attendance requests.
 - [ ] Join and finish a test live session and verify it appears in My activity
   for the attendee. Verify a member who only reserved is excluded. End a test
   chat group and check that its history entry survives the scheduled message

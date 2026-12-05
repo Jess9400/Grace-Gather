@@ -1,13 +1,14 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { router } from "expo-router";
-import { Body, Card, Button, Subheading, Notice } from "./quiet-ui";
+import { Body, Button, Subheading, Notice } from "./quiet-ui";
+import { ActivityRow } from "./ActivityRow";
+import ActionOptions from "./ActionOptions";
 import { backend } from "../lib/backend";
 import { useApp } from "../lib/state";
 import { communityCopy } from "../lib/community-copy";
 import { storyText } from "../lib/discover";
 import { refreshPrayerBadges } from "../lib/prayers";
 import type { Localized } from "../lib/content";
-import { Ionicons } from "@expo/vector-icons";
 type Reminder = {
   id: string;
   gathering_id: string;
@@ -101,42 +102,31 @@ export default function GatheringReminders({
           <Button secondary title={c("retry")} onPress={() => void load()} />
         </>
       )}
-      {items.filter((item) => !compact || !item.is_read).map((item) => (
-        <Card key={item.id}>
-          <Body small>
-            <Ionicons name="calendar-outline" size={15} accessible={false} />
-            {"  "}
-            {c("sessionSoon")}
-          </Body>
-          <Body>{storyText(item.title, profile.language)}</Body>
-          <Body small>
-            {new Date(item.starts_at).toLocaleString(profile.language, {
-              timeZoneName: "short",
-            })}{" "}
-            · {item.host_name}
-          </Body>
-          <Button
-            secondary
+      {items.filter((item) => !compact || !item.is_read).map((item) => {
+        const title = storyText(item.title, profile.language);
+        const when = new Date(item.starts_at).toLocaleString(profile.language, { timeZoneName: "short" });
+        return (
+          <ActivityRow
+            key={item.id}
+            icon="calendar-outline"
+            eyebrow={c("sessionSoon")}
+            title={title}
+            detail={`${when} · ${item.host_name}`}
             disabled={busy}
-            title={c("viewGathering")}
             onPress={() => void (async () => {
               if (!item.is_read && !(await read(item.id))) return;
-              router.push({
-                pathname: "/gathering/[id]",
-                params: { id: item.gathering_id },
-              });
+              router.push({ pathname: "/gathering/[id]", params: { id: item.gathering_id } });
             })()}
+            accessory={!item.is_read && (
+              <ActionOptions
+                label={`${c("moreActions")} · ${title}`}
+                disabled={busy}
+                actions={[{ icon: "checkmark-outline", title: c("markRead"), onPress: () => void read(item.id) }]}
+              />
+            )}
           />
-          {!item.is_read && (
-            <Button
-              secondary
-              disabled={busy}
-              title={c("markRead")}
-              onPress={() => void read(item.id)}
-            />
-          )}
-        </Card>
-      ))}
+        );
+      })}
       {!compact && !error && !items.length && (
         <Body small>{c("noGatheringReminders")}</Body>
       )}

@@ -1,6 +1,6 @@
 import { notificationTime } from "../lib/notification-time";
 import studyCopy from "../lib/pro-study-preview.json";
-import { TextAction } from "./CommunityControls";
+import { ActivityRow } from "./ActivityRow";
 import { collaborationCopy } from "../lib/study-collaboration-copy";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
@@ -8,9 +8,8 @@ import { backend } from "../lib/backend";
 import { useApp } from "../lib/state";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { refreshPrayerBadges } from "../lib/prayers";
-import { Body, Card, Notice } from "./quiet-ui";
+import { Body, Notice } from "./quiet-ui";
 import { isProtestant } from "../lib/church-calendar";
-import { Ionicons } from "@expo/vector-icons";
 import { AppState } from "react-native";
 import { onNotificationRefresh, useUnreadCounts } from "../lib/notification-counts";
 import {
@@ -27,39 +26,43 @@ import {
 
 const words = {
   en: {
+    burdenLabel: "Unburden",
+    discussionLabel: "Discussion",
     confession: "Someone responded to your confession",
     discussion: "A discussion you joined has a new reply",
     moderation: "Items need moderation",
-    open: "Open",
     admin: "Open moderation",
     unread: "Unread",
     error: "Some notifications could not load. Please try again later.",
   },
   pt: {
+    burdenLabel: "Desabafos",
+    discussionLabel: "Discussão",
     confession: "Alguém respondeu à sua confissão",
     discussion: "Uma conversa da qual você participa tem uma nova resposta",
     moderation: "Itens precisam de moderação",
-    open: "Abrir",
     admin: "Abrir moderação",
     unread: "Não lida",
     error:
       "Não foi possível carregar algumas notificações. Tente novamente mais tarde.",
   },
   es: {
+    burdenLabel: "Desahogos",
+    discussionLabel: "Debate",
     confession: "Alguien respondió a tu confesión",
     discussion:
       "Hay una nueva respuesta en una conversación en la que participas",
     moderation: "Hay elementos pendientes de moderación",
-    open: "Abrir",
     admin: "Abrir moderación",
     unread: "Sin leer",
     error: "No se pudieron cargar algunas notificaciones. Inténtalo más tarde.",
   },
   ru: {
+    burdenLabel: "Поддержка",
+    discussionLabel: "Обсуждение",
     confession: "Кто-то ответил на вашу исповедь",
     discussion: "Новый ответ в обсуждении, в котором вы участвуете",
     moderation: "Материалы ожидают проверки",
-    open: "Открыть",
     admin: "Открыть модерацию",
     unread: "Не прочитано",
     error: "Не удалось загрузить некоторые уведомления. Попробуйте позже.",
@@ -168,30 +171,12 @@ export default function ActivityNotices({
     <>
       {!onLoadError && <Notice text={error ? t.error : ""} />}
       {filter !== "friends" && (staff || pending + groupReview > 0) && (
-        <Card>
-          <Body small>
-            <Ionicons
-              name="shield-checkmark-outline"
-              size={15}
-              accessible={false}
-            />
-            {"  "}
-            {
-              {
-                en: "Moderation",
-                pt: "Moderação",
-                es: "Moderación",
-                ru: "Модерация",
-              }[profile.language]
-            }
-          </Body>
-          {pending + groupReview > 0 && (
-            <Body>
-              {t.moderation} · {pending + groupReview}
-            </Body>
-          )}
-          <TextAction title={t.admin} onPress={() => router.push("/admin")} />
-        </Card>
+        <ActivityRow
+          icon="shield-checkmark-outline"
+          title={t.admin}
+          detail={pending + groupReview > 0 ? `${t.moderation} · ${pending + groupReview}` : undefined}
+          onPress={() => router.push("/admin")}
+        />
       )}
       {filter === "friends" && !groups.length && (
         <Body small>
@@ -203,93 +188,45 @@ export default function ActivityNotices({
           }[profile.language]}
         </Body>
       )}
-      {groups.map(({ item, ids }) => (
-        <Card key={item.id}>
-          <Body small>
-            <Ionicons
-              name={
-                isFriendNotice(item.kind)
-                  ? "people-outline"
-                  : item.kind.startsWith("study_")
-                    ? "book-outline"
-                    : item.kind !== "discussion_reply"
-                      ? "heart-outline"
-                      : "chatbubbles-outline"
-              }
-              size={15}
-              accessible={false}
-            />
-            {"  "}
-            {isFriendNotice(item.kind)
-              ? friendNoticeLabel(profile.language)
-              : item.kind.startsWith("study_")
-                ? collaborationCopy(profile.language).invitation
-                : item.kind !== "discussion_reply"
-                  ? isProtestant(profile)
-                    ? {
-                        en: "Unburden",
-                        pt: "Desabafos",
-                        es: "Desahogos",
-                        ru: "Поддержка",
-                      }[profile.language]
-                    : {
-                        en: "Confession",
-                        pt: "Confissão",
-                        es: "Confesión",
-                        ru: "Исповедь",
-                      }[profile.language]
-                  : {
-                      en: "Discussion",
-                      pt: "Discussão",
-                      es: "Debate",
-                      ru: "Обсуждение",
-                    }[profile.language]}
-          </Body>
-          <Body>
-            {isFriendNotice(item.kind)
-              ? friendNoticeText(profile.language, item)
-              : item.kind === "study_invitation" ||
-                  item.kind === "study_comment"
-                ? studyNoticeText(
-                    profile.language,
-                    item,
-                    item.plan !== undefined
-                      ? studyCopy[profile.language].planTitles[item.plan]
-                      : undefined,
-                  )
-                : item.kind === "confession_thanks"
-                  ? tr("Someone sent you a private thank-you for the comfort you offered.")
-                  : item.kind === "confession_reply"
-                    ? isProtestant(profile)
-                      ? burdenReply
-                      : t.confession
-                    : t.discussion}
-          </Body>
-          {ids.length > 1 && (
-            <Body small>
-              {
-                {
-                  en: `${ids.length} new updates`,
-                  pt: `${ids.length} novas atualizações`,
-                  es: `${ids.length} novedades`,
-                  ru: `Новых уведомлений: ${ids.length}`,
-                }[profile.language]
-              }
-            </Body>
-          )}
-          <Body small>
-            {[t.unread, notificationTime(item.created_at, profile.language)]
-              .filter(Boolean)
-              .join(" · ")}
-          </Body>
-          <TextAction
-            icon="arrow-forward"
-            title={t.open}
+      {groups.map(({ item, ids }) => {
+        const friend = isFriendNotice(item.kind);
+        const study = item.kind === "study_invitation" || item.kind === "study_comment";
+        const discussion = item.kind === "discussion_reply";
+        const unburden = isProtestant(profile);
+        const eyebrow = friend
+          ? friendNoticeLabel(profile.language)
+          : study
+            ? collaborationCopy(profile.language).invitation
+            : discussion ? t.discussionLabel : unburden ? t.burdenLabel : tr("Confession");
+        const title = friend
+          ? friendNoticeText(profile.language, item)
+          : study
+            ? studyNoticeText(
+                profile.language,
+                item,
+                item.plan !== undefined ? studyCopy[profile.language].planTitles[item.plan] : undefined,
+              )
+            : item.kind === "confession_thanks"
+              ? tr("Someone sent you a private thank-you for the comfort you offered.")
+              : discussion ? t.discussion : unburden ? burdenReply : t.confession;
+        const updates = {
+          en: `${ids.length} new updates`,
+          pt: `${ids.length} novas atualizações`,
+          es: `${ids.length} novedades`,
+          ru: `Новых уведомлений: ${ids.length}`,
+        }[profile.language];
+        return (
+          <ActivityRow
+            key={item.id}
+            icon={friend ? "people-outline" : study ? "book-outline" : discussion ? "chatbubbles-outline" : "heart-outline"}
+            eyebrow={eyebrow}
+            title={title}
+            detail={[ids.length > 1 ? updates : t.unread, notificationTime(item.created_at, profile.language)].filter(Boolean).join(" · ")}
             disabled={opening}
             onPress={() => void openActivity(item, ids)}
           />
-        </Card>
-      ))}
+        );
+      })}
     </>
   );
 }
