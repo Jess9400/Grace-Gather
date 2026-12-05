@@ -51,6 +51,7 @@ const words = {
   ],
   keepYes: ["Yes, I’ll stay", "Sim, eu fico"],
   keepNo: ["This was enough", "Para mim foi o bastante"],
+  groupEnded: ["Ended", "Encerrado"],
   ended: [
     "This week has ended. Its messages are deleted three days after the end.",
     "Esta semana terminou. As mensagens são apagadas três dias depois do fim.",

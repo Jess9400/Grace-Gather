@@ -47,7 +47,7 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
     }, [queryLanguage]),
   );
   if (!state) return failed ? <>{fallback}</> : null;
-  const mine = state.mine && !state.mine.ended ? state.mine : null;
+  const mine = state.mine;
   const lang = preferredLanguage ?? weekLanguage(mine?.language ?? "");
   if (!lang) return <>{fallback}</>;
   if (!mine) {
@@ -64,8 +64,10 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
 
   const openGroup = mine.status === "open";
   const day = openGroup ? weekDayNumber(mine.startsOn) : 1;
-  const question =
-    mine.week > 1
+  const status = mine.ended ? weekCopy(lang, "groupEnded") : weekCopy(lang, "day", { n: day });
+  const question = mine.ended
+    ? weekCopy(lang, "ended")
+    : mine.week > 1
       ? weekCopy(lang, "openWeek")
       : topic.days[day - 1].question;
   const groupUnread = unread ?? 0;
@@ -74,17 +76,17 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
       accessibilityRole="button"
       accessibilityLabel={[
         weekCopy(lang, "yourGroup"),
-        weekCopy(lang, "day", { n: day }),
+        status,
         groupUnread > 0 && unreadLabel(profile.language, groupUnread),
         question,
       ].filter(Boolean).join(". ")}
       onPress={open}
       style={({ pressed }) => [s.card, s.mine, groupUnread > 0 && s.unread, pressed && { opacity: 0.85 }]}
     >
-      <WeekCandles lit={day} small />
+      <WeekCandles lit={mine.ended ? 7 : day} small />
       <View style={s.cardHeader}>
         <Text style={s.eyebrow}>
-          {`${weekCopy(lang, "yourGroup")} · ${weekCopy(lang, "day", { n: day })}`.toUpperCase()}
+          {`${weekCopy(lang, "yourGroup")} · ${status}`.toUpperCase()}
         </Text>
         <UnreadBadge language={profile.language} count={groupUnread} />
       </View>
