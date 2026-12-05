@@ -189,6 +189,12 @@ const words: Record<string, string[]> = {
     "Anfitriones e inscritos reciben un recordatorio en la app 24 horas antes de cada sesión.",
     "Ведущий и участники получают напоминание в приложении за 24 часа до каждой встречи.",
   ],
+  sessionStartsIn: [
+    "Starts in {time}",
+    "Começa em {time}",
+    "Empieza en {time}",
+    "Начнётся через {time}",
+  ],
   gatheringReminders: [
     "Gathering reminders",
     "Lembretes de encontros",

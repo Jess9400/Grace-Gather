@@ -2,6 +2,7 @@ import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } fr
 import { colors, serif } from "./quiet-ui";
 import WeekArt from "./WeekArt";
 import EventTypeTag from "./EventTypeTag";
+import { StatusBadge } from "./UnreadBadge";
 
 const christiansAbroadArt = require("../../assets/gatherings/christians-abroad.jpg");
 
@@ -29,6 +30,7 @@ export default function GatherPhotoCard({
   banner,
   eyebrow,
   typeLabel,
+  countdown,
   title,
   detail,
   action,
@@ -38,6 +40,7 @@ export default function GatherPhotoCard({
   banner?: ImageSourcePropType;
   eyebrow: string;
   typeLabel?: string;
+  countdown?: string;
   title: string;
   detail: string;
   action?: string;
@@ -50,6 +53,11 @@ export default function GatherPhotoCard({
         <View style={s.metadata}>
           {typeLabel && <EventTypeTag label={typeLabel} />}
           <Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text>
+          {countdown && (
+            <View style={s.countdown}>
+              <StatusBadge label={countdown} icon="time-outline" />
+            </View>
+          )}
         </View>
         <Text style={s.title}>{title}</Text>
         <View style={s.row}>
@@ -83,7 +91,7 @@ export default function GatherPhotoCard({
   return onPress ? (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[typeLabel, eyebrow, title, detail, action].filter(Boolean).join(". ")}
+      accessibilityLabel={[typeLabel, eyebrow, countdown, title, detail, action].filter(Boolean).join(". ")}
       onPress={onPress}
       style={({ pressed }) => [s.card, pressed && s.pressed]}
     >
@@ -108,6 +116,7 @@ const s = StyleSheet.create({
   space: { flex: 1, minHeight: 80 },
   veil: { padding: 18, gap: 8, backgroundColor: "#1B1612D4" },
   metadata: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  countdown: { marginLeft: "auto", flexShrink: 1 },
   eyebrow: {
     flexShrink: 1,
     color: colors.goldInk,

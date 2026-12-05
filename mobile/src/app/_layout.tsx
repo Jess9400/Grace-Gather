@@ -12,7 +12,8 @@ import { Screen, Body, Button, External, colors } from "../components/ui";
 import { hasCompletedOnboarding } from "../lib/onboarding";
 import { CommunityProvider } from "../lib/discussion-state";
 import { NotificationCountsProvider } from "../lib/notification-counts";
-import { useSignedIn } from "../lib/account";
+import { useAccountSession } from "../lib/account";
+import { label } from "../lib/labels";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import ModeratorPushListener from "../components/ModeratorPushListener";
 import AppRatingListener from "../components/AppRatingListener";
@@ -34,7 +35,7 @@ function Routes() {
     profileUnavailable,
     retryProfile,
   } = useApp();
-  const signedIn = useSignedIn();
+  const { signedIn, unavailable: sessionUnavailable, retry: retrySession } = useAccountSession();
   const widgetProfileReady = signedIn && ready && profileReady && !profileUnavailable && hasCompletedOnboarding(profile);
   useVerseWidget(signedIn === false ? null : widgetProfileReady ? profile.edition : undefined);
   // The evening reminder plans two weeks ahead; plan again on each start.
@@ -65,6 +66,13 @@ function Routes() {
           title={tr("Contact Grace & Gather")}
           url="mailto:hello@graceandgather.online"
         />
+      </Screen>
+    );
+  if (sessionUnavailable)
+    return (
+      <Screen>
+        <Body>{label(profile.language, "authNetworkError")}</Body>
+        <Button title={tr("Retry")} onPress={retrySession} />
       </Screen>
     );
   if (!ready || signedIn === null || (signedIn && !profileReady))

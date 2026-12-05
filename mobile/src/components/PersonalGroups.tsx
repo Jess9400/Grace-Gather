@@ -15,7 +15,7 @@ import GatheringSessionCard from "./GatheringSessionCard";
 import WeekCard from "./WeekCard";
 
 export default function PersonalGroups({ language, signedIn }: { language: Language; signedIn: boolean }) {
-  const now = useClock();
+  const now = useClock(1000);
   const groupLanguage = weekLanguage(language);
   const [week, setWeek] = useState<WeekState | null>(null);
   const [seen, setSeen] = useState("");
@@ -82,6 +82,7 @@ export default function PersonalGroups({ language, signedIn }: { language: Langu
           key={item.session.id}
           session={item.session}
           now={now}
+          showCountdown
           onPress={() => router.push({ pathname: "/gathering/[id]", params: { id: item.session.id } })}
         />
       ))}
