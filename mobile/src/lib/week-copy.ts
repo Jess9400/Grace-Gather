@@ -95,7 +95,12 @@ const words = {
   reported: ["Thank you. Our team will look at it.", "Obrigado. Nossa equipe vai olhar."],
   youreInShort: ["You’re in", "Você entrou"],
   group: ["Group", "Grupo"],
-  chatGroup: ["Chat group", "Grupo de conversa"],
+  chatGroup: ["Group", "Grupo"],
+  notInGroup: [
+    "You’re not in a group yet. Groups you join will appear here.",
+    "Você ainda não está em nenhum grupo. Os grupos em que você entrar vão aparecer aqui.",
+  ],
+  findGroup: ["Find a group", "Encontrar um grupo"],
   viewGroup: ["View group", "Ver grupo"],
   noMatchingGroups: ["No groups match your search.", "Nenhum grupo corresponde à sua busca."],
   joinAvailability: [

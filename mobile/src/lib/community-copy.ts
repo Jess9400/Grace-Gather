@@ -570,10 +570,10 @@ const words: Record<string, string[]> = {
   // One name everywhere for the one-week groups: Groups.
   chatGroups: ["Groups", "Grupos", "Grupos", "Группы"],
   searchChatGroups: [
-    "Search chat groups",
-    "Buscar grupos de conversa",
-    "Buscar grupos de conversación",
-    "Поиск групп общения",
+    "Search groups",
+    "Buscar grupos",
+    "Buscar grupos",
+    "Поиск групп",
   ],
   noChatGroups: [
     "No groups to show right now.",

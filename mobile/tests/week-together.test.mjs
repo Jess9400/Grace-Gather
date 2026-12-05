@@ -64,16 +64,20 @@ test("the card says how close a group is to opening", () => {
   );
 });
 
-test("Groups live in Your people; Discover is stories and discussions; Gather keeps its session filters", () => {
+test("Discover lists every group; Your people shows only your own; Gather keeps its session filters", () => {
   const discover = read("src/app/(tabs)/explore.tsx");
   const gatherings = read("src/app/(tabs)/gatherings.tsx");
   const cards = read("src/components/WeekCard.tsx");
-  assert.match(discover, /value: "all", label: tr\("Testimonies & stories"\) \},\s*\{ value: "discussions", label: tr\("Discussions"\) \},\s*\]/);
-  assert.doesNotMatch(discover, /WeekCard|"groups"/);
+  assert.match(discover, /value: "groups", label: c\("chatGroups"\)[\s\S]*?value: "discussions"[\s\S]*?value: "all", label: tr\("Testimonies & stories"\)/);
+  assert.match(discover, /<WeekCard\b[^>]*\bbrowse\b[^>]*\/>/);
+  const friends = read("src/app/friends.tsx");
+  assert.match(friends, /<WeekCard mineOnly\s+empty=/);
+  assert.match(friends, /weekCopy\(groupLang, "findGroup"\)[\s\S]*?pathname: "\/explore", params: \{ category: "groups" \}/);
+  assert.match(cards, /if \(mineOnly\) \{[\s\S]*?if \(!mine\) return <>\{empty\}<\/>;/);
   assert.match(read("src/app/entry/[id].tsx"), /selectedAction === "A19" \? \{ category: "all" \}/);
   assert.match(cards, /const topics = weekTopicIds[\s\S]*?topics\.map\(/);
   assert.match(cards, /params: \{ topic: item\.id \}/);
-  assert.match(gatherings, /<ChatsStrip\s+title=\{c\("chatGroups"\)\}[\s\S]*?pathname: "\/friends", params: \{ view: "groups" \}[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
+  assert.match(gatherings, /<ChatsStrip\s+title=\{c\("chatGroups"\)\}[\s\S]*?pathname: "\/explore", params: \{ category: "groups" \}[\s\S]*?<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
   assert.match(gatherings, /<ActivityRow[\s\S]*?onPress=\{\(\) => openGathering\(g\.id\)\}/);
   const detail = read("src/app/gathering/[id].tsx");
   assert.match(detail, /onPress=\{\(\) => void act\("reserve"\)\}/);

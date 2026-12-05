@@ -19,16 +19,20 @@ import {
 } from "../lib/week-together";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
 
-// Discover shows every available topic. Your people shows one way back into
-// the member's group, or the invitation if they have yet to join.
+// Discover shows every available topic. Your people shows only the group the
+// member is in (waiting, open, or just ended), and `empty` when there is none.
 export default function WeekCard({
   fallback = null,
   browse = false,
   query = "",
+  mineOnly = false,
+  empty = null,
 }: {
   fallback?: ReactNode;
   browse?: boolean;
   query?: string;
+  mineOnly?: boolean;
+  empty?: ReactNode;
 }) {
   const { profile } = useApp();
   const unread = useUnreadCounts()?.people.group;
@@ -162,6 +166,23 @@ export default function WeekCard({
     );
   }
   if (currentGroup) return currentGroup;
+  if (mineOnly) {
+    // A week that has just ended stays here, read-only, while friends can still be added.
+    const last = state.mine?.ended ? state.mine : null;
+    const lastTopic = last ? weekTopic(last.topic, lang) : null;
+    if (last && lastTopic)
+      return (
+        <GatherPhotoCard
+          tradition={profile.tradition}
+          eyebrow={weekCopy(lang, "yourGroup")}
+          title={lastTopic.title}
+          detail={weekCopy(lang, "ended")}
+          action={weekCopy(lang, "open")}
+          onPress={open}
+        />
+      );
+    if (!mine) return <>{empty}</>;
+  }
 
   const count = mine ? mine.count : (state.forming[topic.id]?.count ?? 0);
   return (

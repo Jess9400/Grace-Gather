@@ -576,9 +576,18 @@ function FriendsScreen({
         <>
           <Notice text={notice ? c(notice) : ""} />
           {!!groupLang && <Text style={s.intro}>{weekCopy(groupLang, "groupsIntro")}</Text>}
-          <WeekCard fallback={groupLang
-            ? <Notice text={weekCopy(groupLang, "groupsOffline")} />
-            : <Body>{communityCopy(profile.language, "noChatGroups")}</Body>} />
+          {/* Only the groups this person is in; finding a group is in Discover. */}
+          <WeekCard mineOnly
+            empty={groupLang && (
+              <>
+                <Body>{weekCopy(groupLang, "notInGroup")}</Body>
+                <Button title={weekCopy(groupLang, "findGroup")}
+                  onPress={() => router.navigate({ pathname: "/explore", params: { category: "groups" } })} />
+              </>
+            )}
+            fallback={groupLang
+              ? <Notice text={weekCopy(groupLang, "groupsOffline")} />
+              : <Body>{communityCopy(profile.language, "noChatGroups")}</Body>} />
         </>
       ) : view === "discussions" ? (
         <Discussions
