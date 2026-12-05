@@ -71,8 +71,8 @@ const words = {
   ],
   seePeople: ["See the people in this group", "Ver as pessoas deste grupo"],
   groupsIntro: [
-    "A small group for seven days, one question a day.",
-    "Um pequeno grupo por sete dias, uma pergunta por dia.",
+    "Chat groups meet for seven days, with one question a day.",
+    "Os grupos de conversa se reúnem por sete dias, com uma pergunta por dia.",
   ],
   groupsOffline: [
     "Groups could not be loaded just now. Please try again in a moment.",
@@ -96,7 +96,7 @@ const words = {
   group: ["Group", "Grupo"],
   chatGroup: ["Chat group", "Grupo de conversa"],
   viewGroup: ["View group", "Ver grupo"],
-  noJoinedGroups: ["You haven’t joined a group yet.", "Você ainda não entrou em um grupo."],
+  noJoinedGroups: ["You haven’t joined a chat group yet.", "Você ainda não entrou em um grupo de conversa."],
   groupNextOpening: ["Next opening {date}", "Próxima abertura {date}"],
   noLiveGroups: ["No chat groups are live right now.", "Nenhum grupo de conversa está aberto agora."],
   noUpcomingGroups: ["No upcoming chat groups right now.", "Não há próximos grupos de conversa agora."],

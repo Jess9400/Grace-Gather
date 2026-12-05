@@ -5,21 +5,18 @@ import {
   Heading,
   Body,
   Button,
-  Card,
-  Subheading,
   Busy,
   Notice,
 } from "../components/quiet-ui";
 import GatheringCalendar from "../components/GatheringCalendar";
+import GatheringSessionCard from "../components/GatheringSessionCard";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
-import { useApp } from "../lib/state";
 import { backend } from "../lib/backend";
 import { gathering, Gathering } from "../lib/gatherings";
-import { storyText } from "../lib/discover";
 import { useClock } from "../lib/use-clock";
+import { isPersonalSession, nextSessionPerSeries } from "../lib/gathering-list";
 export default function MyCalendar() {
   const tr = useInterfaceCopy(),
-    { profile } = useApp(),
     now = useClock();
   const [items, setItems] = useState<Gathering[]>([]);
   const [loading, setLoading] = useState(true),
@@ -43,8 +40,7 @@ export default function MyCalendar() {
           setSignedIn(!!user);
           if (!user) return;
           const rows: Gathering[] = await gathering("list");
-          if (active && request === generation)
-            setItems(rows.filter((g) => g.reserved || g.hosting));
+          if (active && request === generation) setItems(rows);
         } catch {
           if (active && request === generation) setError(true);
         } finally {
@@ -66,12 +62,12 @@ export default function MyCalendar() {
     }, [retry]),
   );
   const upcoming = items
-    .filter((g) => g.status === "published" && Date.parse(g.ends_at) > now)
+    .filter((g) => isPersonalSession(g, now))
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   const key = (date: Date) =>
     `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-  const visible = upcoming.filter(
-    (g) => !selected || key(new Date(g.starts_at)) === selected,
+  const visible = nextSessionPerSeries(
+    upcoming.filter((g) => !selected || key(new Date(g.starts_at)) === selected),
   );
   return (
     <Screen back home>
@@ -121,18 +117,12 @@ export default function MyCalendar() {
             </Body>
           )}
           {visible.map((g) => (
-            <Card key={g.id}>
-              <Subheading>{storyText(g.title, profile.language)}</Subheading>
-              <Body>
-                {new Date(g.starts_at).toLocaleString(profile.language)}
-              </Body>
-              <Body small>{g.host_name}</Body>
-              <Button
-                secondary
-                title={tr("View gathering")}
-                onPress={() => router.push(`/gathering/${g.id}`)}
-              />
-            </Card>
+            <GatheringSessionCard
+              key={g.id}
+              session={g}
+              now={now}
+              onPress={() => router.push({ pathname: "/gathering/[id]", params: { id: g.id } })}
+            />
           ))}
           <Button
             secondary

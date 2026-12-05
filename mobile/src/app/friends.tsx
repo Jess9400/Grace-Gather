@@ -36,6 +36,7 @@ import { CelestialAvatar } from "../components/MemberAvatar";
 import { avatarVariant } from "../lib/avatar";
 import { track } from "../lib/analytics";
 import WeekCard from "../components/WeekCard";
+import PersonalGatheringSessions from "../components/PersonalGatheringSessions";
 import UnreadBadge, { unreadLabel } from "../components/UnreadBadge";
 import { weekLanguage } from "../lib/week-together";
 import { weekCopy } from "../lib/week-copy";
@@ -132,7 +133,7 @@ function FriendsScreen({
   );
   // Groups exist only in the languages their questions are written in.
   const groupLang = weekLanguage(profile.language);
-  // Three tabs, one job each: Groups (the one-week groups), Discussions, and
+  // Three tabs: Groups (chat groups and live sessions), Discussions, and
   // Friends (requests and one-to-one chats). A link to a friend chat
   // ("friendChats", or a chat id) opens Friends, where those chats live.
   const [view, setView] = useState<"discussions" | "groups" | "friends">(
@@ -579,6 +580,7 @@ function FriendsScreen({
           <WeekCard fallback={groupLang
             ? <Notice text={weekCopy(groupLang, "groupsOffline")} />
             : <Body>{communityCopy(profile.language, "noChatGroups")}</Body>} />
+          {signedIn && <PersonalGatheringSessions language={profile.language} />}
         </>
       ) : view === "discussions" ? (
         <Discussions

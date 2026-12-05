@@ -4,6 +4,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useApp } from "../lib/state";
 import { Body, colors, serif } from "./quiet-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
+import EventTypeTag from "./EventTypeTag";
 import WeekCandles from "./WeekCandles";
 import { TextAction } from "./CommunityControls";
 import UnreadBadge, { unreadLabel } from "./UnreadBadge";
@@ -61,6 +62,7 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
   const topic = weekTopic(mine.topic, lang);
   if (!topic) return null;
   const open = () => router.push("/week");
+  const typeLabel = weekCopy(lang, "chatGroup");
 
   const openGroup = mine.status === "open";
   const day = openGroup ? weekDayNumber(mine.startsOn) : 1;
@@ -75,7 +77,7 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[
-        weekCopy(lang, "yourGroup"),
+        typeLabel,
         status,
         groupUnread > 0 && unreadLabel(profile.language, groupUnread),
         question,
@@ -85,9 +87,10 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
     >
       <WeekCandles lit={mine.ended ? 7 : day} small />
       <View style={s.cardHeader}>
-        <Text style={s.eyebrow}>
-          {`${weekCopy(lang, "yourGroup")} · ${status}`.toUpperCase()}
-        </Text>
+        <View style={s.metadata}>
+          <EventTypeTag label={typeLabel} />
+          <Text style={s.eyebrow}>{status.toUpperCase()}</Text>
+        </View>
         <UnreadBadge language={profile.language} count={groupUnread} />
       </View>
       <Text style={s.question}>{question}</Text>
@@ -112,6 +115,7 @@ export default function WeekCard({ fallback = null }: { fallback?: ReactNode }) 
   return (
     <GatherPhotoCard
       tradition={profile.tradition}
+      typeLabel={typeLabel}
       eyebrow={`${weekCopy(lang, "eyebrow")} · ${weekCopy(lang, "opensMonday")}`}
       title={topic.title}
       detail={`${weekCopy(lang, "youreIn")} ${weekFormingLine(lang, mine.count)}`}
@@ -132,6 +136,7 @@ const s = StyleSheet.create({
   mine: { padding: 18, gap: 8, backgroundColor: "#3A2817" },
   unread: { borderColor: colors.goldInk },
   cardHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  metadata: { flexShrink: 1, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
   eyebrow: {
     color: colors.goldInk,
     fontSize: 11.5,

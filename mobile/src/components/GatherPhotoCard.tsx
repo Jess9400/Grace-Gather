@@ -1,21 +1,22 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 import { colors, serif } from "./quiet-ui";
 import WeekArt from "./WeekArt";
 import EventTypeTag from "./EventTypeTag";
 
 const christiansAbroadArt = require("../../assets/gatherings/christians-abroad.jpg");
 
-function isChristiansAbroad(title: string) {
+export function gatheringCoverSource(title: string): ImageSourcePropType | undefined {
   return /^christians (?:(?:that|who) (?:live|leave|are living)|living) abroad\b/i.test(
     title.trim(),
-  );
+  ) ? christiansAbroadArt : undefined;
 }
 
 export function GatheringCover({ title }: { title: string }) {
-  if (!isChristiansAbroad(title)) return null;
+  const source = gatheringCoverSource(title);
+  if (!source) return null;
   return (
     <Image
-      source={christiansAbroadArt}
+      source={source}
       accessible={false}
       resizeMode="cover"
       style={s.cover}
@@ -25,6 +26,7 @@ export function GatheringCover({ title }: { title: string }) {
 
 export default function GatherPhotoCard({
   tradition,
+  banner,
   eyebrow,
   typeLabel,
   title,
@@ -33,6 +35,7 @@ export default function GatherPhotoCard({
   onPress,
 }: {
   tradition: string;
+  banner?: ImageSourcePropType;
   eyebrow: string;
   typeLabel?: string;
   title: string;
@@ -60,7 +63,19 @@ export default function GatherPhotoCard({
       </View>
     </>
   );
-  const illustrated = (
+  const illustrated = banner ? (
+    <View style={s.art}>
+      <Image
+        source={banner}
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+        resizeMode="cover"
+        style={s.banner}
+      />
+      {content}
+    </View>
+  ) : (
     <WeekArt tradition={tradition} crossAt={70} style={s.art}>
       {content}
     </WeekArt>
@@ -89,6 +104,7 @@ const s = StyleSheet.create({
   pressed: { opacity: 0.85 },
   cover: { width: "100%", height: 160, borderRadius: 16 },
   art: { flexGrow: 1, minHeight: 270, justifyContent: "flex-end" },
+  banner: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
   space: { flex: 1, minHeight: 80 },
   veil: { padding: 18, gap: 8, backgroundColor: "#1B1612D4" },
   metadata: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },

@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const ts = require("typescript"), mod = { exports: {} };
 const source = readFileSync(new URL("../src/lib/gathering-list.ts", import.meta.url), "utf8");
 runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { module: mod, exports: mod.exports });
-const { nextSessionPerSeries } = mod.exports;
+const { isPersonalSession, nextSessionPerSeries } = mod.exports;
 test("recurring gatherings show the next occurrence once without merging unrelated gatherings", () => {
   const sessions = [
     { id: "b", series_id: "weekly", starts_at: "2026-12-18T10:00:00Z" },
@@ -16,4 +16,47 @@ test("recurring gatherings show the next occurrence once without merging unrelat
   ];
   assert.deepEqual(Array.from(nextSessionPerSeries(sessions), item => item.id), ["a", "other"]);
   assert.deepEqual(Array.from(nextSessionPerSeries([sessions[0]]), item => item.id), ["b"]);
+});
+
+test("personal sessions include reservations and hosting, retaining each series date in the calendar", () => {
+  const now = Date.parse("2026-12-11T10:30:00Z");
+  const session = (id, day, extra) => ({
+    id, starts_at: "2026-12-" + day + "T10:00:00Z",
+    ends_at: "2026-12-" + day + "T11:00:00Z", status: "published", ...extra,
+  });
+  const rows = [
+    session("unreserved", 12, { series_id: "reserved" }),
+    session("reserved-next", 19, { series_id: "reserved", reserved: true }),
+    session("reserved-later", 26, { series_id: "reserved", reserved: true }),
+    session("hosting-live", 11, { series_id: "hosting", hosting: true }),
+    session("hosting-later", 18, { series_id: "hosting", hosting: true }),
+    session("expired", 10, { reserved: true }),
+    session("cancelled", 20, { reserved: true, status: "cancelled" }),
+    session("invite", 13, { reserved: true, visibility: "invite" }),
+  ];
+  const upcoming = rows.filter((row) => isPersonalSession(row, now));
+  const ids = (items) => Array.from(items, ({ id }) => id);
+  assert.deepEqual(ids(upcoming), ["reserved-next", "reserved-later", "hosting-live", "hosting-later", "invite"]);
+  assert.deepEqual(ids(nextSessionPerSeries(upcoming)), ["hosting-live", "invite", "reserved-next"]);
+  const later = upcoming.filter((row) => row.starts_at.startsWith("2026-12-26"));
+  assert.deepEqual(ids(nextSessionPerSeries(later)), ["reserved-later"]);
+  const followingWeek = upcoming.filter((row) => isPersonalSession(row, Date.parse("2026-12-18T09:00:00Z")));
+  assert.deepEqual(ids(nextSessionPerSeries(followingWeek)), ["hosting-later", "reserved-next"]);
+});
+
+test("the personal calendar keeps individual dates and Your people opens the existing session route", () => {
+  const read = (path) => readFileSync(new URL("../src/" + path, import.meta.url), "utf8");
+  const calendar = read("app/my-calendar.tsx");
+  assert.match(calendar, /const visible = nextSessionPerSeries\(\s*upcoming\.filter/);
+  assert.match(calendar, /gatherings=\{upcoming\}/);
+  assert.match(calendar, /visible\.map[\s\S]*?<GatheringSessionCard/);
+  assert.match(read("app/friends.tsx"), /view === "groups" \?[\s\S]*?<PersonalGatheringSessions/);
+  const sessions = read("components/PersonalGatheringSessions.tsx");
+  assert.match(sessions, /nextSessionPerSeries\(sessions\.filter/);
+  assert.match(sessions, /<GatheringSessionCard/);
+  assert.match(sessions, /pathname: "\/gathering\/\[id\]", params: \{ id: session\.id \}/);
+  const chat = read("components/WeekCard.tsx");
+  assert.match(chat, /const typeLabel = weekCopy\(lang, "chatGroup"\)/);
+  assert.match(chat, /<EventTypeTag label=\{typeLabel\}/);
+  assert.match(chat, /<GatherPhotoCard[\s\S]*?typeLabel=\{typeLabel\}/);
 });
