@@ -1,5 +1,20 @@
 # Pending server steps
 
+## Your people unread badges and group message review
+
+- [ ] Verify the existing group migrations below, then deploy
+  `community-moderate` with `--no-verify-jwt` and apply
+  `20261205140610_people_activity_and_group_moderation.sql` before releasing the
+  app update. The function still authenticates the caller itself. Existing group
+  messages remain visible. New messages wait for an explicit safe decision from
+  the same AI screening used for public discussions, with the author's existing
+  Community AI consent, or for staff review under Admin → Chat reports.
+- [ ] Verify with two member accounts and two moderators. Check that the
+  author sees their held message while other members cannot read it or receive
+  an unread badge. Approve it once, verify the other moderator's queue updates,
+  then open the group to clear just that unread count. Also test a friend
+  message and an approved public comment. Their badges belong to Your people.
+
 ## Explicit Christian study-reference fallback (4 December 2026)
 
 No migration or Edge Function deployment is needed. When a Catholic or
@@ -545,12 +560,10 @@ shows that Chat groups could not load.
   `week_together` command, and schedules an hourly check so groups open on
   time. The tables, command, and active hourly job were verified in production
   on 4 December 2026.
-- [ ] **1b. Then apply** `supabase/migrations/20261205120000_week_polish.sql`
-  (after step 1; safe to run again). It replaces the two group functions: a
-  group keeps meeting when at least three people say yes, a message you report
-  disappears from your own screen at once, the whole week of messages loads,
-  and the app can show "New answers". Without it the app still works; those
-  four things simply behave as before.
+- [x] **1b. Verify the group updates** from
+  `supabase/migrations/20261205120000_week_polish.sql`. Confirmed in production
+  on 5 December 2026 that group state includes the latest visible activity and
+  the group lifecycle keeps the group open when at least three members opt in.
 - [ ] **2. Check with two or more accounts:** in Discover → Chat groups, join "Feeling
   lonely" (confirm 18+, choose a name). With four accounts in, run
   `update private.week_groups set starts_on = current_date where status='forming';`

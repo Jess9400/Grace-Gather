@@ -39,6 +39,9 @@ async function as(db,user,sql,args=[],role='authenticated') {
 const call=async(db,user,action,data={})=>(await as(db,user,'select public.week_together($1,$2::jsonb) as r',[action,JSON.stringify(data)])).rows[0].r;
 const state=(db,user)=>call(db,user,'state',{language:'en'});
 const join=(db,user)=>call(db,user,'join',{topic:'lonely',language:'en'});
+async function approve(db,id) {
+  await as(db,U[11],"select public.group_chat_command('review_message',$1::jsonb)",[JSON.stringify({id,approve:true})]);
+}
 // Pretend the forming group's Monday has come.
 const monday=db=>db.exec("update private.week_groups set starts_on=(now() at time zone 'UTC')::date where status='forming'");
 
@@ -86,7 +89,9 @@ test('only members read and write; words only; the room is hidden from the open 
  const db=await setup(); try {
   for (const n of [0,1,2,3]) await join(db,U[n]);
   await monday(db); await state(db,U[0]);
-  await call(db,U[0],'send',{body:'Hello from Lisbon.'});
+  const {id}=await call(db,U[0],'send_for_review',{body:'Hello from Lisbon.'});
+  assert.deepEqual(await call(db,U[1],'messages'),[]);
+  await approve(db,id);
   await assert.rejects(call(db,U[0],'send',{body:'see https://example.com'}),/no_links/);
   await assert.rejects(call(db,U[0],'send',{body:'write me at mysite.com'}),/no_links/);
   await assert.rejects(call(db,U[5],'messages'),/not_in_group/);
@@ -172,12 +177,14 @@ test('a reported message leaves the reporter\'s screen at once, and the state sa
   for (const n of [0,1,2,3]) await join(db,U[n]);
   await monday(db);
   assert.equal((await state(db,U[0])).mine.latestAt,null);
-  await call(db,U[0],'send',{body:'Hello from me.'});
+  const {id}=await call(db,U[0],'send_for_review',{body:'Hello from me.'});
+  await approve(db,id);
+  const {rows:[{published_at}]}=await db.query('select published_at from private.group_messages where id=$1',[id]);
   assert.equal((await state(db,U[0])).mine.latestAt,null,'your own message is not news to you');
   const at=(await state(db,U[1])).mine.latestAt;
   assert.ok(at,'the others see that someone wrote');
   const seen=await call(db,U[1],'messages');
-  assert.equal(new Date(seen[0].created_at).getTime(),new Date(at).getTime());
+  assert.equal(new Date(published_at).getTime(),new Date(at).getTime());
   await as(db,U[1],"select public.group_chat_command('report',$1::jsonb)",[JSON.stringify({message:seen[0].id,reason:'unkind'})]);
   assert.equal((await call(db,U[1],'messages')).length,0,'hidden from the person who reported it');
   assert.equal((await state(db,U[1])).mine.latestAt,null);

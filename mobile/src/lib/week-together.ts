@@ -1,5 +1,4 @@
 import data from "./week-together.json";
-import type { Language } from "./content";
 import { requireBackend } from "./backend";
 import { getItem, setItem } from "./storage";
 
@@ -18,7 +17,7 @@ export type WeekDay = {
 export const WEEK_MINIMUM = 4;
 
 /** Groups exist only in languages whose questions are written. */
-export function weekLanguage(language: Language): WeekLanguage | null {
+export function weekLanguage(language: string): WeekLanguage | null {
   return (data.languages as string[]).includes(language) ? (language as WeekLanguage) : null;
 }
 
@@ -77,6 +76,7 @@ export type WeekMessage = {
   name: string;
   mine: boolean;
   created_at: string;
+  pending?: boolean;
   key: string;
 };
 export type WeekMember = {
@@ -98,6 +98,15 @@ export async function weekCommand<T>(action: string, payload: Record<string, unk
   });
   if (error) throw Error(error.message);
   return result as T;
+}
+
+export async function sendWeekMessage(body: string) {
+  const result = await weekCommand<{ id?: string }>("send_for_review", { body });
+  if (!result.id) return;
+  // The saved message stays pending if consent is absent or screening fails.
+  await requireBackend().functions.invoke("community-moderate", {
+    body: { postId: result.id, kind: "group" },
+  }).catch(() => undefined);
 }
 
 // Home shows one line about the group; it can live with an answer up to a

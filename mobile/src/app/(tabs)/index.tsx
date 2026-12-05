@@ -588,8 +588,8 @@ export default function Home() {
         >
           <View style={s.brandRow}>
             <BrandMark size={42} />
-            <Text style={s.brand}>GRACE &amp; GATHER</Text>
-            <NotificationBell elevated onPress={() => { dismissInvitation(); router.push("/notifications"); }} />
+            <Text style={s.brand} numberOfLines={1}>GRACE &amp; GATHER</Text>
+            <NotificationBell elevated onPeoplePress={(open) => { dismissInvitation(); open(); }} onPress={() => { dismissInvitation(); router.push("/notifications"); }} />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={tr("Account and settings")}
@@ -745,8 +745,6 @@ export default function Home() {
                 ) : (
                   <>
                     <View accessibilityElementsHidden importantForAccessibility="no" style={s.grabHandle} />
-                    {/* Above the prompt: today's season line and the person's
-                        one-week group (see HomeToday). */}
                     <HomeToday onOpen={() => setInvitation(false)} />
                     <Text accessibilityRole="header" style={s.promptTitle}>
                       {tr("What would you like to tell God today?")}

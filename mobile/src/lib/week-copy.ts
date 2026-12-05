@@ -18,8 +18,8 @@ const words = {
   beforeTitle: ["Before you join", "Antes de entrar"],
   adult: ["I am 18 or older", "Tenho 18 anos ou mais"],
   rules: [
-    "Be kind. No dating, no selling. Words only: no links.",
-    "Trate todos com carinho. Nada de paquera, nada de vendas. Só palavras: sem links.",
+    "Be kind. No dating, selling or links. Messages are checked before the group sees them.",
+    "Trate todos com carinho. Nada de paquera, vendas ou links. As mensagens passam por uma verificação antes de aparecer no grupo.",
   ],
   nameLabel: ["The name others will see", "O nome que as pessoas vão ver"],
   nameHint: ["A first name is enough.", "Só o primeiro nome já basta."],
@@ -43,6 +43,7 @@ const words = {
     "Esta semana é de vocês. Sem perguntas, só uns com os outros.",
   ],
   write: ["Write to the group…", "Escreva para o grupo…"],
+  pendingReview: ["Waiting for a safety check. Only you can see this for now.", "Aguardando a verificação de segurança. Só você pode ver esta mensagem por enquanto."],
   send: ["Send", "Enviar"],
   empty: ["Be the first to answer.", "Seja a primeira pessoa a responder."],
   keepTitle: ["Keep meeting next week?", "Continuar na próxima semana?"],

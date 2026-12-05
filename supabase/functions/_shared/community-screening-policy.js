@@ -87,5 +87,5 @@ export async function readCommunityScreenRequest(request) {
     )
   )
     throw Error("invalid_request");
-  return { postId: input.postId };
+  return input.kind === "group" ? { postId: input.postId, kind: input.kind } : { postId: input.postId };
 }

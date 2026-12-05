@@ -35,8 +35,10 @@ test("discussion forms open directly using the profile name without a directory 
   const discussions = read("components/Discussions.tsx");
   assert.match(friends, /const displayName = profile\.name\.trim\(\)\.slice\(0, 40\)/);
   assert.match(friends, /<StartDiscussion\s*myName=\{discussionName\}/);
-  assert.match(friends, /<DiscussionRoom\s*topicId=\{topic\}\s*myName=\{discussionName\}/);
-  assert.doesNotMatch(discussions, /NamePrompt|onSaveName/);
+  assert.match(friends, /<DiscussionComments\s*topicId=\{topic\}\s*myName=\{discussionName\}/);
+  assert.doesNotMatch(discussions, /NamePrompt|onSaveName|ChatThread/);
+  assert.match(discussions, /<Button title=\{c\("Post comment"\)\}/);
+  assert.match(read("components/PublicDiscussions.tsx"), /pathname: "\/discussion"/);
 });
 
 test("a reading plan says a verse can be tapped before the reading, not after it", () => {

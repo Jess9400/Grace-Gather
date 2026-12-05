@@ -37,7 +37,7 @@ export type PrayerSnapshot = {
 export function usePrayerUnread() {
   const counts = useUnreadCounts();
   return counts
-    ? counts.prayers + counts.gatherings + counts.messages + counts.activity + counts.moderation
+    ? counts.prayers + counts.gatherings + counts.activity + counts.moderation + counts.people.groupReview
     : 0;
 }
 export function usePrayers() {

@@ -4,6 +4,7 @@ import {
 } from "../lib/study-discussion-draft";
 import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   Body,
@@ -17,13 +18,13 @@ import {
   serif,
 } from "./quiet-ui";
 import { TextAction } from "./CommunityControls";
-import ChatThread from "./ChatThread";
 import DiscussionVerse from "./DiscussionVerse";
 import HelpLine from "./HelpLine";
 import { helplineText } from "../lib/help-lines";
 import { useHelpPlace } from "../lib/use-help-place";
 import { useApp } from "../lib/state";
-import { TranslationToggle } from "./TranslatedText";
+import { TranslatedText } from "./TranslatedText";
+import { markDiscussionCommentsRead } from "../lib/people-activity";
 import { copy, needsSupport } from "../lib/content";
 import { useCommunity } from "../lib/discussion-state";
 import {
@@ -34,16 +35,14 @@ import {
 } from "../lib/discussion-model";
 import { friendCopy } from "../lib/friends-copy";
 import { replyCount } from "../lib/plural";
-import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { roomTheme } from "../lib/people-theme";
+import { useInterfaceCopy } from "../lib/use-interface-copy";
 import {
   translationCopy,
   useConversationTranslations,
 } from "../lib/conversation-translations";
 
-// Discussions are the app's group conversations: anyone can start one, about a
-// Bible verse or anything else, and every message passes a safety check before
-// other people see it.
+// Public discussion posts and their moderated comments.
 
 const OPEN = "Open discussion" as const;
 
@@ -53,12 +52,14 @@ export default function Discussions({
   onClearVerse,
   onOpen,
   onStart,
+  unread = [],
 }: {
   // Show only discussions about this verse (arriving from the Bible).
   verse?: { id: string; reference: string } | null;
   onClearVerse: () => void;
   onOpen: (topicId: string) => void;
   onStart: () => void;
+  unread?: { id: string; title: string; count: number }[];
 }) {
   const { profile } = useApp(),
     lang = profile.language,
@@ -76,6 +77,8 @@ export default function Discussions({
   const topics = visibleTopics(state, verse?.id).filter(
     (topic) => own(topic) || topic.replies.some(own),
   );
+  const unreadByTopic = new Map(unread.map((item) => [item.id, item.count]));
+  const otherUnread = unread.filter((item) => !topics.some((topic) => topic.id === item.id));
   // Your own discussions still waiting for the check, visible only to you.
   const waiting = state.topics.filter(
     (topic) => own(topic) && topic.status === "pending",
@@ -90,6 +93,8 @@ export default function Discussions({
         <Chip title={`${verse.reference} ×`} selected onPress={onClearVerse} />
       )}
       <Notice text={error ? tr(error) : ""} />
+      {otherUnread.map((item) => <TextAction key={item.id} icon="chatbubble-outline"
+        title={`${item.title} (${item.count})`} onPress={() => onOpen(item.id)} />)}
       {waiting.map((topic) => (
         <DiscussionCard
           key={topic.id}
@@ -107,12 +112,12 @@ export default function Discussions({
             key={topic.id}
             topic={topic}
             tag={topic.reference || c("Discussion")}
-            detail={replyCount(lang, replies)}
+            detail={unreadByTopic.has(topic.id) ? `${tr("Unread")} · ${unreadByTopic.get(topic.id)}` : replyCount(lang, replies)}
             onPress={() => onOpen(topic.id)}
           />
         );
       })}
-      {!topics.length && !waiting.length && !error && (
+      {!topics.length && !waiting.length && !otherUnread.length && !error && (
         <Body>{c("You have not joined a discussion yet.")}</Body>
       )}
     </>
@@ -164,7 +169,7 @@ function DiscussionCard({
 }
 
 // One discussion, full screen: the opening words first, then the replies.
-export function DiscussionRoom({
+export function DiscussionComments({
   topicId,
   myName,
   onBack,
@@ -181,6 +186,8 @@ export function DiscussionRoom({
   const { state, userId, busy, error, reload, perform, moderate } =
     useCommunity();
   const [notice, setNotice] = useState(""),
+    [draft, setDraft] = useState(""),
+    [selected, setSelected] = useState<string | null>(null),
     [support, setSupport] = useState(false),
     [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -192,176 +199,114 @@ export function DiscussionRoom({
       alive = false;
     };
   }, [reload, topicId, userId]);
-  // New replies, and the result of the safety check, arrive on their own.
+  const topic = state.topics.find((item) => item.id === topicId);
+  const own = (post: Post) => post.author === userId;
+  const comments = topic?.replies.filter((post) => own(post) || canReadPost(state, post)) ?? [];
+  const commentIds = comments.filter((post) => !own(post) && post.status === "approved")
+    .map((post) => post.id).join(",");
   useFocusEffect(
     useCallback(() => {
       const timer = setInterval(() => void reload(topicId, false), 8000);
       return () => clearInterval(timer);
     }, [reload, topicId]),
   );
-  const topic = state.topics.find((t) => t.id === topicId);
-  const own = (post: Post) => post.author === userId;
-  const posts = topic
-    ? [topic as Post, ...topic.replies].filter(
-        (post) => own(post) || canReadPost(state, post),
-      )
-    : [];
-  const byId = new Map(posts.map((post) => [post.id, post]));
-  const theme = roomTheme(topicId);
-  const [showOriginalTitle, setShowOriginalTitle] = useState(false);
-  const titleTranslations = useConversationTranslations(
-    topic
-      ? [{ id: topic.id, text: topic.title, source: "community_title" }]
-      : [],
-    lang,
-  );
-  const translatedTitle = topic
-    ? titleTranslations.translations[topic.id]
-    : undefined;
-  const titleDiffers =
-    !!topic &&
-    !!translatedTitle &&
-    translatedTitle.trim() !== topic.title.trim();
+  const translationItems = topic ? [
+    { id: "title", reference: topic.id, text: topic.title, source: "community_title" as const },
+    ...[topic, ...comments].map((post) => ({
+      id: post.id, text: post.body, source: "community_body" as const,
+    })),
+  ] : [];
+  const { translations, unavailable } = useConversationTranslations(translationItems, lang);
+  async function submitComment() {
+    const text = draft.trim();
+    if (!text || busy) return;
+    setNotice("");
+    if (await perform({ type: "reply", topicId, body: text, perspective: OPEN }, myName)) {
+      setDraft("");
+      setSupport(needsSupport(text));
+    }
+  }
+  function actions(post: Post, opening = false) {
+    const isOwn = own(post);
+    if (isOwn && opening && post.status !== "pending") return null;
+    const close = () => setSelected(null);
+    return <>
+      <Pressable accessibilityRole="button" accessibilityLabel={c("More")}
+        accessibilityState={{ expanded: selected === post.id }}
+        style={s.commentMenu} onPress={() => setSelected(selected === post.id ? null : post.id)}>
+        <Ionicons name="ellipsis-horizontal" color={colors.muted} size={20} />
+      </Pressable>
+      {selected === post.id && (isOwn ? (
+        <View style={s.commentActions}>
+          {post.status === "pending" && <TextAction title={c("Check again")} disabled={busy}
+            onPress={() => { close(); void moderate(post.id); }} />}
+          {!opening && <TextAction title={c("Delete comment")} disabled={busy}
+            onPress={() => { close(); void perform({ type: "delete", postId: post.id }); }} />}
+        </View>
+      ) : (
+        <OthersActions busy={busy} c={c} onCancel={close}
+          onReport={(reason) => void perform({ type: "report", postId: post.id, reason }).then((ok) => {
+            if (ok) { close(); setNotice("Report sent"); }
+          })}
+          onBlock={() => void perform({ type: "block", author: post.author }).then((ok) => {
+            if (ok) { close(); setNotice("Member blocked"); }
+          })} />
+      ))}
+    </>;
+  }
+  function moderationNote(post: Post) {
+    if (post.status === "pending") return c("Being checked. Only you can see this for now.");
+    if (post.status === "removed") return c("Not published.");
+    return "";
+  }
   return (
-    <ChatThread
-      title={
-        titleDiffers && !showOriginalTitle
-          ? translatedTitle!
-          : (topic?.title ?? c("Discussion"))
-      }
-      context={
-        topic ? (
-          <View>
-            <DiscussionVerse
-              id={topic.verseId}
-              reference={topic.reference}
-              fallbackTitle={topic.title}
-            />
-            {titleDiffers && (
-              <TranslationToggle
-                title={
-                  showOriginalTitle
-                    ? translationCopy(lang, "translated")
-                    : translationCopy(lang, "original")
-                }
-                onPress={() => setShowOriginalTitle(!showOriginalTitle)}
-              />
-            )}
+    <Screen back home keyboard onBack={onBack}>
+      <DiscussionReadReceipt topicId={topicId} commentIds={commentIds} />
+      {topic ? (
+        <>
+          <View style={s.openingPost}>
+            <Text style={s.commentAuthor}>{topic.name}</Text>
+            <TranslatedText heading language={lang} original={topic.title}
+              translation={translations.title} style={s.forumTitle} />
+            <TranslatedText language={lang} original={topic.body}
+              translation={translations[topic.id]} style={s.commentBody} />
+            <DiscussionVerse id={topic.verseId} reference={topic.reference} fallbackTitle={topic.title} />
+            {!!moderationNote(topic) && <Body small>{moderationNote(topic)}</Body>}
+            {actions(topic, true)}
           </View>
-        ) : undefined
-      }
-      subtitle={
-        topic
-          ? topic.reference && topic.reference.trim() !== topic.title.trim()
-            ? topic.reference
-            : `${c("Started by")} ${topic.name}`
-          : ""
-      }
-      tint={theme.tint}
-      rule={c(
-        "Be kind. Everyone in the community can read this, so keep private details out. Each message is checked before it appears, and moderators look at anything uncertain.",
-      )}
-      backLabel={c("Back")}
-      onBack={onBack}
-      menuLabel={c("More")}
-      messages={posts.map((post) => ({
-        id: post.id,
-        body: post.body,
-        name: post.name,
-        mine: own(post),
-        note:
-          post.status === "pending"
-            ? c("Being checked. Only you can see this for now.")
-            : post.status === "removed"
-              ? c("Not published.")
-              : undefined,
-      }))}
-      myName={myName}
-      locale={lang}
-      empty={
-        loaded && !topic ? c("This discussion is no longer available.") : ""
-      }
-      olderLabel=""
-      actionsHint={c("Report or block")}
-      renderActions={(message, close) => (
-        <OthersActions
-          busy={busy}
-          c={c}
-          onCancel={close}
-          onReport={(reason) =>
-            void perform({ type: "report", postId: message.id, reason }).then(
-              (ok) => {
-                if (!ok) return;
-                close();
-                setNotice("Report sent");
-              },
-            )
-          }
-          onBlock={() => {
-            const author = byId.get(message.id)?.author;
-            if (!author) return;
-            void perform({ type: "block", author }).then((ok) => {
-              if (!ok) return;
-              close();
-              setNotice("Member blocked");
-            });
-          }}
-        />
-      )}
-      renderOwnActions={(message, close) => {
-        const post = byId.get(message.id);
-        // Deleting the opening words would delete the whole discussion; that
-        // stays a deliberate step for moderators.
-        const isOpening = message.id === topicId;
-        return (
-          <View style={{ flexDirection: "row", gap: 16, flexWrap: "wrap" }}>
-            {post?.status === "pending" && (
-              <TextAction
-                title={c("Check again")}
-                disabled={busy}
-                onPress={() => {
-                  close();
-                  void moderate(message.id);
-                }}
-              />
-            )}
-            {!isOpening && (
-              <TextAction
-                title={c("Delete my message")}
-                disabled={busy}
-                onPress={() => {
-                  close();
-                  void perform({ type: "delete", postId: message.id });
-                }}
-              />
-            )}
-            <TextAction title={c("Cancel")} onPress={close} />
-          </View>
-        );
-      }}
-      notice={error ? tr(error) : notice ? c(notice) : ""}
-      // Someone writing about harming themselves sees where to find help.
-      extraNotice={
-        support
-          ? `${copy(lang, "supportDesc")} ${helplineText(helpPlace)}`
-          : undefined
-      }
-      placeholder={c("Write something kind…")}
-      sendLabel={c("Send")}
-      maxLength={2000}
-      busy={busy}
-      onSend={async (text) => {
-        setNotice("");
-        const ok = await perform(
-          { type: "reply", topicId, body: text, perspective: OPEN },
-          myName,
-        );
-        if (ok) setSupport(needsSupport(text));
-        return ok;
-      }}
-      composer={topic ? undefined : <View />}
-    />
+          <Heading>{tr("Comments")}</Heading>
+          {unavailable && <Body small>{translationCopy(lang, "unavailable")}</Body>}
+          {!comments.length && <Body small>{c("No comments yet.")}</Body>}
+          {comments.map((post) => (
+            <View key={post.id} style={s.comment}>
+              <Text style={s.commentAuthor}>{post.name}</Text>
+              <TranslatedText language={lang} original={post.body}
+                translation={translations[post.id]} style={s.commentBody} />
+              {!!moderationNote(post) && <Body small>{moderationNote(post)}</Body>}
+              {actions(post)}
+            </View>
+          ))}
+          {topic.status === "approved" && (
+            <>
+              <Field label={c("Write a comment")} value={draft} onChangeText={setDraft}
+                multiline maxLength={2000} />
+              <Button title={c("Post comment")} disabled={busy || !draft.trim()}
+                onPress={() => void submitComment()} />
+            </>
+          )}
+        </>
+      ) : <Body>{loaded ? c("This discussion is no longer available.") : c("Loading discussions…")}</Body>}
+      <Notice text={error ? tr(error) : notice ? c(notice) : ""} />
+      {support && <Body small>{copy(lang, "supportDesc")} {helplineText(helpPlace)}</Body>}
+    </Screen>
   );
+}
+
+function DiscussionReadReceipt({ topicId, commentIds }: { topicId: string; commentIds: string }) {
+  useFocusEffect(useCallback(() => {
+    if (commentIds) void markDiscussionCommentsRead(topicId, commentIds.split(",")).catch(() => {});
+  }, [commentIds, topicId]));
+  return null;
 }
 
 // What you can do about someone else's message.
@@ -491,6 +436,14 @@ export function StartDiscussion({
 }
 
 const s = StyleSheet.create({
+  openingPost: { gap: 10, borderBottomWidth: 1, borderBottomColor: colors.line, paddingBottom: 14 },
+  forumTitle: { color: colors.ink, fontFamily: serif, fontSize: 27, lineHeight: 35 },
+  comment: { gap: 6, borderLeftWidth: 1, borderLeftColor: colors.line, paddingLeft: 14, marginLeft: 5 },
+  commentAuthor: { color: colors.gold, fontSize: 14, fontWeight: "600" },
+  commentBody: { color: colors.ink, fontSize: 16, lineHeight: 24 },
+  commentMenu: { alignSelf: "flex-start", minWidth: 44, minHeight: 34, justifyContent: "center" },
+  commentActions: { flexDirection: "row", gap: 12, flexWrap: "wrap" },
+
   intro: { fontSize: 14, lineHeight: 20, color: colors.muted },
   verse: { fontSize: 14, fontWeight: "700", color: colors.goldInk },
   card: {

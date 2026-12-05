@@ -1,3 +1,5 @@
+import { markGroupMessagesRead } from "../lib/people-activity";
+import { communityCopy } from "../lib/community-copy";
 import { useCallback, useRef, useState } from "react";
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,6 +25,7 @@ import {
   setWeekName,
   forgetWeekState,
   markWeekSeen,
+  sendWeekMessage,
   weekAnsweredOn,
   weekCommand,
   weekDayNumber,
@@ -41,7 +44,7 @@ import { weekCopy, weekFormingLine } from "../lib/week-copy";
 export default function Week() {
   const { profile } = useApp();
   const { topic: topicParam } = useLocalSearchParams<{ topic?: string }>();
-  const lang = weekLanguage(profile.language);
+  const preferredLanguage = weekLanguage(profile.language);
   const [state, setState] = useState<WeekState | null>(null);
   const [messages, setMessages] = useState<WeekMessage[]>([]);
   const [failed, setFailed] = useState(false);
@@ -59,9 +62,8 @@ export default function Week() {
   const [mornings, setMornings] = useState<boolean | null>(null);
 
   const load = useCallback(async () => {
-    if (!lang) return;
     try {
-      const next = await weekCommand<WeekState>("state", { language: lang });
+      const next = await weekCommand<WeekState>("state", { language: preferredLanguage ?? "en" });
       if (!alive.current) return;
       setState(next);
       setFailed(false);
@@ -71,13 +73,11 @@ export default function Week() {
       if (next.mine?.status === "open") {
         const list = await weekCommand<WeekMessage[]>("messages");
         if (alive.current) setMessages(list);
-        // Opening the group is what marks its answers as seen.
-        void markWeekSeen(next.mine.latestAt).catch(() => {});
       }
     } catch {
       if (alive.current) setFailed(true);
     }
-  }, [lang, profile.language]);
+  }, [preferredLanguage, profile.language]);
 
   useFocusEffect(
     useCallback(() => {
@@ -91,7 +91,21 @@ export default function Week() {
       };
     }, [load]),
   );
-  if (!lang) return null;
+  const mine = state?.mine;
+  const lookingAtGroup = !!mine && mine.status === "open" &&
+    (mine.ended ? !again && !topicParam : !topicParam || topicParam === mine.topic);
+  const readIds = lookingAtGroup ? messages.filter((message) => !message.mine).map((message) => message.id).join(",") : "";
+  const latestAt = lookingAtGroup && readIds ? mine.latestAt : null;
+  useFocusEffect(useCallback(() => {
+    if (readIds) void markGroupMessagesRead(readIds.split(",")).catch(() => {});
+    if (latestAt) void markWeekSeen(latestAt).catch(() => {});
+  }, [readIds, latestAt]));
+  const lang = preferredLanguage ?? weekLanguage(mine?.language ?? "");
+  if (!lang) return (
+    <Screen back>
+      {!state && !failed ? <Busy /> : <Body>{communityCopy(profile.language, "noChatGroups")}</Body>}
+    </Screen>
+  );
   const say = (key: Parameters<typeof weekCopy>[1], values?: Record<string, number | string>) =>
     weekCopy(lang, key, values);
   const run = async (work: () => Promise<void>) => {
@@ -117,7 +131,7 @@ export default function Week() {
       </Screen>
     );
 
-  const mine = state.mine;
+
   const requestedTopic = topicParam ? weekTopic(topicParam, lang) : null;
   const viewingAnother = !!requestedTopic && !!mine && !mine.ended && requestedTopic.id !== mine.topic;
   const showingInvitation = !mine || (mine.ended && (again || !!requestedTopic)) || viewingAnother;
@@ -283,7 +297,7 @@ export default function Week() {
     void run(async () => {
       const text = draft.trim();
       if (!text) return;
-      await weekCommand("send", { body: text });
+      await sendWeekMessage(text);
       setDraft("");
       // Someone who writes something worrying sees where help is, privately.
       if (needsSupport(text)) setSupport(true);
@@ -359,6 +373,7 @@ export default function Week() {
         m.mine ? (
           <View key={m.id} style={s.mine}>
             <Text style={s.mineText}>{m.body}</Text>
+            {m.pending && <Text style={s.muted}>{say("pendingReview")}</Text>}
           </View>
         ) : (
           <View key={m.id} style={s.message}>

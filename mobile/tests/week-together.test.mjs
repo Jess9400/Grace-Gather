@@ -119,13 +119,15 @@ test("answers are counted by person and by day", () => {
 
 test("Your people has Chats, Friends and Discussions and remains accessible from Profile", () => {
   const friends = read("src/app/friends.tsx");
-  assert.match(friends, /\["groups", churchCopy\(profile.language, "chats"\)\],\s*\["friends", c\("Friends"\)\],\s*\["discussions", c\("Discussions"\)\]/);
+  assert.match(friends, /\["chats", unreadLabel[\s\S]*?\["discussions", unreadLabel[\s\S]*?\["friends", c\("Friends"\)\]/);
+  assert.match(friends, /\["groups", unreadLabel\(c\("Group chats"\)/);
+  assert.match(friends, /\["friends", unreadLabel\(c\("Friend chats"\)/);
   const discussions = read("src/components/Discussions.tsx");
   assert.match(discussions, /own\(topic\) \|\| topic\.replies\.some\(own\)/);
   assert.doesNotMatch(discussions, /setFilter|initialFilter/);
-  // Every older link still lands where it did: Discussions unless it asks for friends.
+  // Older links can still open friend management, a direct chat, or a discussion.
   assert.match(friends, /params\.view === "friends" \|\| params\.view === "find" \|\| !!params\.add\s*\? "friends"/);
-  assert.match(friends, /: "discussions",\s*\),/);
+  assert.match(friends, /\? "discussions"\s*:\s*"chats"/);
   assert.match(read("src/components/AccountMenuContent.tsx"), /pathname: "\/friends", params: \{ view: "friends" \}/);
   assert.match(read("src/app/week-people.tsx"), /params: \{ view: "friends", requests: "1" \}/);
 });
@@ -135,6 +137,7 @@ test("the conversation is marked by day, and the last day points to the people",
   assert.match(screen, /dayOf\(messages\[i - 1\]\) !== dayOf\(m\)\) \? dayMark\(dayOf\(m\)\)/);
   assert.match(screen, /\{day === 7 && !mine\.ended && people\("keepInTouch"\)\}/);
   assert.match(screen, /\{people\("keepInTouchEnded"\)\}/);
-  assert.match(screen, /void markWeekSeen\(next\.mine\.latestAt\)/);
+  assert.match(screen, /void markWeekSeen\(latestAt\)/);
+  assert.match(screen, /if \(readIds\) void markGroupMessagesRead/);
   assert.match(screen, /\{!needsName && <Text style=\{s\.muted\}>\{say\("appearAs"/);
 });

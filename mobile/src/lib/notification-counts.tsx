@@ -4,6 +4,7 @@ import { backend } from "./backend";
 import { useCommunity } from "./discussion-state";
 import { createNotificationPoll } from "./notification-poll";
 import { activitySnapshot } from "./activity-notices";
+import type { FriendUnread, PeopleActivity } from "./people-activity";
 
 export type UnreadCounts = {
   prayers: number;
@@ -11,7 +12,10 @@ export type UnreadCounts = {
   messages: number;
   activity: number;
   moderation: number;
+  people: PeopleActivity;
+  friendThreads: FriendUnread[];
 };
+const emptyPeople: PeopleActivity = { group: 0, comments: 0, groupReview: 0, discussions: [] };
 const Counts = createContext<UnreadCounts | null>(null);
 const listeners = new Set<() => void>();
 export function onNotificationRefresh(fn: () => void) {
@@ -31,25 +35,31 @@ export function NotificationCountsProvider({ children }: { children: ReactNode }
     if (!db || !userId) return;
     let active = true;
     const poll = createNotificationPoll(async (signal) => {
-      const [prayers, gatherings, messages, activity] = await Promise.all([
+      const [prayers, gatherings, messages, activity, people, friendThreads] = await Promise.all([
         db.rpc("prayer_unread").abortSignal(signal),
         db.rpc("gathering_notifications").abortSignal(signal),
         db.rpc("friend_unread").abortSignal(signal),
         activitySnapshot({ rpc: (name) => db.rpc(name).abortSignal(signal) }),
+        db.rpc("people_activity").abortSignal(signal),
+        db.rpc("friend_unread_list").abortSignal(signal),
       ]);
       if (!active || signal.aborted) return false;
       setSnapshot((previous) => {
         const old = previous?.owner === userId ? previous.counts
-          : { prayers: 0, gatherings: 0, messages: 0, activity: 0, moderation: 0 };
+          : { prayers: 0, gatherings: 0, messages: 0, activity: 0, moderation: 0, people: emptyPeople, friendThreads: [] };
         return { owner: userId, counts: {
           prayers: prayers.error ? old.prayers : Number(prayers.data) || 0,
           gatherings: gatherings.error ? old.gatherings : Number(gatherings.data?.unread) || 0,
           messages: messages.error ? old.messages : Number(messages.data) || 0,
-          activity: activity.error ? old.activity : Number(activity.data?.unread) || 0,
+          activity: activity.error ? old.activity : (activity.data?.items ?? [])
+            .filter((item) => !item.is_read && item.kind !== "discussion_reply").length,
+          people: people.error ? old.people : people.data ?? emptyPeople,
+          friendThreads: friendThreads.error ? old.friendThreads : friendThreads.data ?? [],
           moderation: activity.error ? old.moderation : Number(activity.data?.pendingModeration) || 0,
         } };
       });
-      return ![prayers, gatherings, messages, activity].some((result) => result.error);
+      return ![prayers, gatherings, messages, activity, friendThreads].some((result) => result.error)
+        && (!people.error || people.error.code === "PGRST202");
     });
     poll.setActive(AppState.currentState === "active");
     listeners.add(poll.refresh);

@@ -22,9 +22,11 @@ import { canUseRemotePush } from "../../lib/push-availability";
 import ChatSafetyReports from "../../components/ChatSafetyReports";
 import SafetyReviewGuide from "../../components/SafetyReviewGuide";
 import GatheringSafetyReports from "../../components/GatheringSafetyReports";
+import { useUnreadCounts } from "../../lib/notification-counts";
 import ModerationHistory from "../../components/ModerationHistory";
 export default function AdminDashboard() {
   const tr = useInterfaceCopy();
+  const pendingGroupMessages = useUnreadCounts()?.people.groupReview ?? 0;
   const insets = useSafeAreaInsets();
   const { profile } = useApp();
   const [allowed, setAllowed] = useState(false);
@@ -32,7 +34,8 @@ export default function AdminDashboard() {
   const [checking, setChecking] = useState(true);
   const [queue, setQueue] = useState("");
   const surface = useSurfaceColors();
-  const [counts, setCounts] = useState<Record<string, number> | null>(null);
+  const [serverCounts, setCounts] = useState<Record<string, number> | null>(null);
+  const counts: Record<string, number> | null = serverCounts || pendingGroupMessages ? { ...serverCounts, chats: (serverCounts?.chats ?? 0) + pendingGroupMessages } : null;
   const [countsFailed, setCountsFailed] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);

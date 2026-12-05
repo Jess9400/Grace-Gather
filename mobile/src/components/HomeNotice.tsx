@@ -30,7 +30,7 @@ const NOTICE: Record<
   messages: {
     text: "You have a new message",
     icon: "chatbubble-ellipses-outline",
-    href: { pathname: "/friends", params: { view: "friends" } },
+    href: { pathname: "/friends", params: { view: "friendChats" } },
   },
   prayers: {
     text: "New prayer notification",
@@ -84,7 +84,7 @@ async function newestItem(
           text: tr("New message from {name}").replace("{name}", chat.name),
           href: {
             pathname: "/friends",
-            params: { view: "friends", chat: chat.link_id },
+            params: { view: "friendChats", chat: chat.link_id },
           },
         }
       : null;

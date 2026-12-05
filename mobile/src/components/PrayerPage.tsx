@@ -6,7 +6,6 @@ import SafetyReviewBadge, {
   useSafetyReviewIds,
 } from "./SafetyReviewBadge";
 import GatheringReminders from "../components/GatheringReminders";
-import FriendUnreadNotice from "./FriendUnreadNotice";
 import ActivityNotices from "./ActivityNotices";
 import MemberPhoneAlerts from "./MemberPhoneAlerts";
 import PrayerSchedule from "../components/PrayerSchedule";
@@ -121,20 +120,12 @@ function PrayerRoom({
   const [retry, setRetry] = useState(0);
   const [notificationErrors, setNotificationErrors] = useState({
     activity: false,
-    messages: false,
     gatherings: false,
   });
   const activityError = useCallback(
     (failed: boolean) =>
       setNotificationErrors((old) =>
         old.activity === failed ? old : { ...old, activity: failed },
-      ),
-    [],
-  );
-  const messagesError = useCallback(
-    (failed: boolean) =>
-      setNotificationErrors((old) =>
-        old.messages === failed ? old : { ...old, messages: failed },
       ),
     [],
   );
@@ -151,8 +142,7 @@ function PrayerRoom({
     ((noticeFilter === "all" ||
       noticeFilter === "activity" ||
       noticeFilter === "friends") &&
-      (notificationErrors.activity ||
-        (noticeFilter !== "friends" && notificationErrors.messages))) ||
+      notificationErrors.activity) ||
     ((noticeFilter === "all" || noticeFilter === "gatherings") &&
       notificationErrors.gatherings);
   const notificationsError = {
@@ -505,14 +495,6 @@ function PrayerRoom({
           )}
           {tab === "notifications" && (
             <>
-              {(noticeFilter === "all" || noticeFilter === "activity") && (
-                <>
-                  <FriendUnreadNotice
-                    onLoadError={messagesError}
-                    retry={retry}
-                  />
-                </>
-              )}
               {(noticeFilter === "all" || noticeFilter === "activity" || noticeFilter === "friends") && (
                 <ActivityNotices filter={noticeFilter === "friends" ? "friends" : noticeFilter === "activity" ? "activity" : "all"}
                   onLoadError={activityError} retry={retry} />
