@@ -25,6 +25,24 @@ const words: Record<string, string[]> = {
     "Encontrar organizaciones locales",
     "Найти местные организации",
   ],
+  charitySearchLabel: [
+    "Search for more charities",
+    "Buscar mais organizações",
+    "Buscar más organizaciones",
+    "Найти другие организации",
+  ],
+  charitySearchQuery: [
+    "Charities and volunteering",
+    "ONGs e voluntariado",
+    "Organizaciones benéficas y voluntariado",
+    "Благотворительные организации и волонтёрство",
+  ],
+  charitySearchGoogle: [
+    "Search Google",
+    "Buscar no Google",
+    "Buscar en Google",
+    "Искать в Google",
+  ],
   responseNotGuaranteed: [
     "A response is not guaranteed.",
     "Uma resposta não é garantida.",

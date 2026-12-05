@@ -79,6 +79,8 @@ test("Pay it forward includes local charities and country directories, six per p
   assert.match(organizations, /localOrganizations\(profile\)/);
   assert.match(organizations, /countryDirectories\[country\]/);
   assert.match(organizations, /usePagination\(rows, 6\)[\s\S]*?paging\.items\.map/);
+  assert.match(organizations, /c\("charitySearchQuery"\), locationParts\.join\(", "\)/);
+  assert.match(organizations, /https:\/\/www\.google\.com\/search\?q=" \+ encodeURIComponent\(query\)/);
   assert.match(read("app/organizations.tsx"), /<NearYouOrganizations/);
 });
 

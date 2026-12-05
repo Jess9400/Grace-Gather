@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { router } from "expo-router";
-import { Body, Card, Subheading, Button, External } from "./quiet-ui";
+import { Linking } from "react-native";
+import { Body, Card, Subheading, Button, External, Field } from "./quiet-ui";
+import { Button as CompactButton } from "./community-ui";
 import { Pagination, usePagination } from "./Pagination";
 import { useApp } from "../lib/state";
 import { copy, localOrganizations, type Profile } from "../lib/content";
@@ -29,7 +32,8 @@ function OrganizationList({ profile }: { profile: Profile }) {
   const { language, city, region } = profile;
   const country = profile.country.trim().toUpperCase();
   const countryName = countries.find((item) => item.code === country)?.[language];
-  const location = [city.trim(), region.trim(), countryName].filter(Boolean).join(" · ");
+  const locationParts = [city.trim(), region.trim(), countryName].filter(Boolean);
+  const location = locationParts.join(" · ");
   const orgs = localOrganizations(profile);
   const directory = countryDirectories[country];
   const rows = [
@@ -39,6 +43,14 @@ function OrganizationList({ profile }: { profile: Profile }) {
   const paging = usePagination(rows, 6);
   const t = (key: string) => copy(language, key);
   const c = (key: string) => communityCopy(language, key);
+  const [search, setSearch] = useState(() =>
+    [c("charitySearchQuery"), locationParts.join(", ")].filter(Boolean).join(" "),
+  );
+
+  function searchGoogle() {
+    const query = search.trim();
+    if (query) void Linking.openURL("https://www.google.com/search?q=" + encodeURIComponent(query));
+  }
 
   return (
     <>
@@ -47,6 +59,21 @@ function OrganizationList({ profile }: { profile: Profile }) {
         secondary
         title={t("pChangeCity")}
         onPress={() => router.push("/preferences")}
+      />
+      <Field
+        label={c("charitySearchLabel")}
+        value={search}
+        onChangeText={setSearch}
+        maxLength={260}
+        returnKeyType="search"
+        onSubmitEditing={searchGoogle}
+      />
+      <CompactButton
+        compact
+        icon="search-outline"
+        title={c("charitySearchGoogle")}
+        disabled={!search.trim()}
+        onPress={searchGoogle}
       />
       {!rows.length && !!location && (
         <Body>{c(country && city.trim() ? "charityLocationEmpty" : "charityLocationNeeded")}</Body>
