@@ -2,9 +2,11 @@
 
 ## My activity
 
-- [ ] Apply `20261205204534_my_community_activity.sql` before releasing My activity.
-  The read-only endpoint lists a member's own liked and saved stories,
-  testimonies and visible discussions. No Edge Function deployment is needed.
+- [x] Applied `20261205204534_my_community_activity.sql` to production on
+  5 December 2026. Supabase recorded it as `20261205210434`.
+  A rolled-back test verified account isolation for Likes and Saved, hid
+  unpublished and blocked content, and confirmed authenticated access.
+  No Edge Function deployment was needed.
 
 ## Chat group discovery in Gatherings
 

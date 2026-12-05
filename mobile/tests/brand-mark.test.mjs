@@ -102,7 +102,7 @@ test("Home is in the tab bar and stays available on stacked screens", () => {
   const tabs = read("src/app/(tabs)/_layout.tsx");
   const navigation = read("src/components/ScreenNav.tsx");
   assert.doesNotMatch(home, /name="home-outline"/);
-  assert.match(home, /onPress=\{eastern \? journal : \(\) => setInvitation\(true\)\}/);
+  assert.match(home, /onPress=\{\(\) => setInvitation\(true\)\}/);
   assert.match(tabs, /\["index", churchCopy\(profile\.language, "home"\), "home-outline"\]/);
   assert.match(navigation, /const showHome = !inTabs && \(home \|\| onAccount\);/);
   assert.match(navigation, /\{showHome && <Pressable[\s\S]*?name="home-outline"/);

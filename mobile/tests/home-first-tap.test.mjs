@@ -49,27 +49,26 @@ test("tour caption keeps its full width for every stop", () => {
   assert.doesNotMatch(home, /tourCaptionNarrow/);
 });
 
-test("candles and the Orthodox prayer screen keep a button on Home", () => {
+test("one welcome card shares its secondary row across traditions", () => {
   const home = read("src/app/(tabs)/index.tsx");
-  assert.match(
-    home,
-    /eastern \? \[placeButton\("pray", "image-frame", onCard\)\] : \[\]/,
-  );
-  assert.match(
-    home,
-    /candlesAllowed \? \[placeButton\("candles", "candle", onCard\)\] : \[\]/,
-  );
-  // On the welcome card, and beside "Talk to God" in the Orthodox church.
-  assert.match(home, /\{placeButtons\(true\)\}/);
-  assert.match(
-    home,
-    /eastern && !invitation && !entrance && !touring[\s\S]{0,120}placeButtons\(false\)/,
-  );
+  assert.match(home, /if \(entrance \|\| !focused \|\| dismissed \|\| tour\) return;/);
+  assert.match(home, /invitation && !entrance && focused && \([\s\S]*?style=\{\[s\.glass/);
+  const row = home.slice(home.indexOf("style={s.secondaryActions}"), home.indexOf("{!hasExplored && !sceneFailed"));
+  assert.match(row, /tr\("Request a prayer"\)/);
+  assert.match(row, /candlesAllowed && placeButton\("candles", "candle"\)/);
+  assert.match(row, /eastern && placeButton\("pray", "image-frame"\)/);
+  assert.match(home, /accessibilityLabel=\{t\(place\)\}/);
+  assert.match(home, /glass: \{[\s\S]*?maxWidth: 360/);
 });
 
-test("the Home card grows upward from its clearance above the tab bar", () => {
+test("the Home notices share the space above the welcome card and tab bar", () => {
   const home = read("src/app/(tabs)/index.tsx");
-  assert.match(home, /style=\{\[s\.promptArea, \{ bottom: tabHeight \+ 18 \}\]\}/);
+  const layout = home.indexOf("style={[s.homeLayout, { opacity: chrome, paddingBottom: tabHeight + 18 }]}");
+  const presence = home.indexOf("presenceVisible && focused", layout);
+  const notification = home.indexOf("<HomeNotice", layout);
+  const prompt = home.indexOf("style={s.promptArea}", layout);
+  assert.ok(layout > 0 && layout < presence && presence < notification && notification < prompt);
+  assert.match(home, /if \(finished\) setPresenceVisible\(false\)/);
   const promptStyle = home.slice(home.indexOf("  promptArea: {"), home.indexOf("  glass: {"));
-  assert.doesNotMatch(promptStyle, /maxHeight/);
+  assert.doesNotMatch(promptStyle, /position: "absolute"|maxHeight/);
 });

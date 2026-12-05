@@ -70,6 +70,7 @@ const words = {
     "Encender una vela",
     "Зажечь свечу",
   ),
+  candleShort: L("Candle", "Vela", "Vela", "Свеча"),
   candlesSub: L(
     "For yourself, someone you love, or what you carry",
     "Por você, por alguém que você ama ou pelo que carrega",
