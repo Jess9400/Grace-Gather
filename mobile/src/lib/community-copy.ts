@@ -588,6 +588,22 @@ const words: Record<string, string[]> = {
     "Conoce a otras personas y conversen sobre lo que tienen en común",
     "Знакомьтесь и общайтесь на темы, которые вас объединяют",
   ],
+  gatheringSchedule: ["Schedule", "Horário", "Horario", "Расписание"],
+  gatheringHostControls: ["Host controls", "Opções do anfitrião", "Opciones del anfitrión", "Настройки ведущего"],
+  gatheringBeforeHosting: ["Before you start", "Antes de começar", "Antes de empezar", "Перед началом"],
+  gatheringBeforeJoining: ["Before you join", "Antes de entrar", "Antes de unirte", "Перед входом"],
+  gatheringHostMicOn: [
+    "Your microphone turns on when you start.",
+    "Seu microfone liga quando você começa.",
+    "Tu micrófono se activa al empezar.",
+    "Микрофон включится, когда вы начнёте.",
+  ],
+  gatheringGuestMicOff: [
+    "You join with your microphone muted.",
+    "Você entra com o microfone desligado.",
+    "Entras con el micrófono silenciado.",
+    "При входе микрофон будет выключен.",
+  ],
   reservedPlace: ["You're going", "Você vai", "Vas a ir", "Вы записаны"],
   hosts_only: [
     "Gatherings are hosted by the Grace & Gather team for now. You can join any of them.",

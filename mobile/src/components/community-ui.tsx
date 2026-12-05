@@ -10,7 +10,6 @@ import {
   Platform,
   Linking,
   ActivityIndicator,
-  TextInputProps,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
@@ -24,7 +23,8 @@ import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { colors } from "./quiet-ui";
 import ChurchStrip, { useRoomStrip } from "./ChurchStrip";
 import type { RoomPlace } from "../lib/church-room";
-import { FormField } from "./FormField";
+import { FormField, type FormFieldProps } from "./FormField";
+import { ActionButton, type ActionButtonProps } from "./ActionButton";
 import BrandMark from "./BrandMark";
 import ScreenNav from "./ScreenNav";
 export { colors };
@@ -254,49 +254,15 @@ export function Card({
     </CardSurface.Provider>
   );
 }
-export function Button({
-  title,
-  onPress,
-  secondary = false,
-  disabled = false,
-  loading = false,
-  accessibilityLabel,
-}: {
-  title: string;
-  onPress: () => void;
-  secondary?: boolean;
-  disabled?: boolean;
-  loading?: boolean;
-  accessibilityLabel?: string;
-}) {
+export function Button(props: ActionButtonProps) {
   const surface = useSurfaceColors();
   const theme = useContext(SurfaceContext);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled: disabled || loading, busy: loading }}
-      disabled={disabled || loading}
-      onPress={onPress}
-      style={({ pressed }) => [
-        s.button,
-        theme && { backgroundColor: theme.accent },
-        secondary && [s.secondary, { borderColor: surface.line }],
-        { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
-      ]}
-    >
-      {loading && <ActivityIndicator size="small" color={secondary ? surface.ink : theme?.accentInk ?? colors.white} style={{ marginBottom: 6 }} />}
-      <Text
-        style={[
-          s.buttonText,
-          theme && { color: theme.accentInk },
-          secondary && { color: surface.ink },
-        ]}
-      >
-        {title}
-      </Text>
-    </Pressable>
-  );
+  return <ActionButton {...props} palette={{
+    fill: theme?.accent ?? colors.green,
+    primaryInk: theme?.accentInk ?? colors.paper,
+    secondaryInk: surface.ink,
+    line: surface.line,
+  }} />;
 }
 export function Chip({
   title,
@@ -343,7 +309,7 @@ export function Field({
   label,
   hideLabel = false,
   ...props
-}: TextInputProps & { label: string; hideLabel?: boolean }) {
+}: FormFieldProps) {
   const surface = useSurfaceColors();
   const theme = useContext(SurfaceContext);
   return <FormField label={label} hideLabel={hideLabel} {...props} palette={{ ink: surface.ink, muted: theme?.muted ?? colors.cardMuted, field: theme?.field ?? colors.white, line: theme?.line ?? colors.cardLine, focus: theme?.accent ?? colors.gold }} />;
@@ -431,26 +397,6 @@ export const s = StyleSheet.create({
     gap: 14,
   },
   accentCard: { borderColor: colors.gold },
-  button: {
-    minHeight: 49,
-    borderRadius: 25,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.green,
-  },
-  secondary: {
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  buttonText: {
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: "600",
-    textAlign: "center",
-  },
   chip: {
     borderWidth: 1,
     borderColor: colors.line,
@@ -462,16 +408,5 @@ export const s = StyleSheet.create({
   },
   chipText: { fontSize: 13, color: colors.ink },
   row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  field: {
-    borderWidth: 1,
-    borderColor: colors.cardLine,
-    borderRadius: 14,
-    padding: 15,
-    fontSize: 16,
-    color: colors.cardInk,
-    backgroundColor: colors.white,
-    minHeight: 50,
-  },
-  fieldLabel: { fontSize: 13, fontWeight: "600", color: colors.ink },
   notice: { padding: 14, borderRadius: 14, backgroundColor: colors.pale },
 });

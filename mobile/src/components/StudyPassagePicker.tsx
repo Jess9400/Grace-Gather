@@ -6,10 +6,9 @@ import {
   View,
   Pressable,
   Text,
-  TextInput,
   StyleSheet,
 } from "react-native";
-import { Body, colors } from "./quiet-ui";
+import { Body, colors, Field } from "./quiet-ui";
 import {
   collections,
   chapterRows,
@@ -65,13 +64,12 @@ export default function StudyPassagePicker({
               />
             )}
             {book === null && index && (
-              <TextInput
-                accessibilityLabel={c.searchBooks}
+              <Field
+                label={c.searchBooks}
+                hideLabel
                 placeholder={c.searchBooks}
-                placeholderTextColor={colors.muted}
                 value={search}
                 onChangeText={setSearch}
-                style={s.field}
               />
             )}
             <SheetScroll
@@ -170,13 +168,7 @@ const s = StyleSheet.create({
   },
   header: { gap: 8 },
   content: { gap: 12, paddingBottom: 20 },
-  field: {
-    color: colors.ink,
-    backgroundColor: colors.white,
-    borderRadius: 14,
-    padding: 14,
-    fontSize: 16,
-  },
+
   row: {
     flexDirection: "row",
     justifyContent: "space-between",

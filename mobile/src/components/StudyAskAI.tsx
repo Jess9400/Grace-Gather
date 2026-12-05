@@ -13,13 +13,11 @@ import { useRef, useState } from "react";
 import {
   Modal,
   View,
-  TextInput,
-  ActivityIndicator,
   type ScrollViewInstance,
 } from "react-native";
-import { Body, colors } from "./quiet-ui";
+import { Body, Button, colors, Field, Notice } from "./quiet-ui";
 import { Disclosure } from "./CommunityControls";
-import { StudyAction, StudyHeader } from "./StudyControls";
+import { StudyHeader } from "./StudyControls";
 import JournalAIPermissionDialog from "./JournalAIPermissionDialog";
 import { useApp } from "../lib/state";
 import { requireUser } from "../lib/backend";
@@ -198,7 +196,9 @@ export default function StudyAskAI({
               ))}
               {word && <Body small>{c.source}</Body>}
             </SheetScroll>
-            <TextInput
+            <Field
+              label={c.question}
+              hideLabel
               multiline
               value={question}
               onChangeText={(value) => {
@@ -207,25 +207,15 @@ export default function StudyAskAI({
               }}
               maxLength={1800}
               placeholder={c.question}
-              accessibilityLabel={c.question}
-              placeholderTextColor={colors.muted}
               editable={!busy && !tooLong}
-              style={{
-                color: colors.ink,
-                fontSize: 17,
-                minHeight: 70,
-                maxHeight: 150,
-                padding: 14,
-                backgroundColor: colors.white,
-                borderRadius: 14,
-              }}
+              style={{ minHeight: 70, maxHeight: 150 }}
             />
             {tooLong && <Body small>{notebookCopy[language].longChapter}</Body>}
-            {busy && <ActivityIndicator color={colors.goldInk} />}
-            {error && <Body small>{c.error}</Body>}
-            <StudyAction
+            {error && <Notice text={c.error} />}
+            <Button
               title={c.send}
-              disabled={busy || !question.trim() || tooLong}
+              loading={busy}
+              disabled={!question.trim() || tooLong}
               onPress={() => void send()}
             />
             <Disclosure title={c.aboutAI}>

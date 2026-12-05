@@ -15,7 +15,6 @@ import {
   Linking,
   ActivityIndicator,
   KeyboardAvoidingView,
-  TextInputProps,
 } from "react-native";
 import { useKeyboardReveal } from "../lib/keyboard-reveal";
 import { BlurView } from "expo-blur";
@@ -25,7 +24,8 @@ import {
 } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { FormField } from "./FormField";
+import { FormField, type FormFieldProps } from "./FormField";
+import { ActionButton, type ActionButtonProps } from "./ActionButton";
 import BrandMark from "./BrandMark";
 import ScreenNav from "./ScreenNav";
 // Candlelight: dark espresso rooms, ivory words and antique gold details.
@@ -360,41 +360,15 @@ export function Card({
     </CardSurface.Provider>
   );
 }
-export function Button({
-  title,
-  onPress,
-  secondary = false,
-  disabled = false,
-  loading = false,
-  accessibilityLabel,
-}: {
-  title: string;
-  onPress: () => void;
-  secondary?: boolean;
-  disabled?: boolean;
-  loading?: boolean;
-  accessibilityLabel?: string;
-}) {
+export function Button(props: ActionButtonProps) {
   const surface = useSurfaceColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled: disabled || loading, busy: loading }}
-      disabled={disabled || loading}
-      onPress={onPress}
-      style={({ pressed }) => [
-        s.button,
-        secondary && [s.secondary, { borderColor: surface.outline }],
-        { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
-      ]}
-    >
-      {loading && <ActivityIndicator size="small" color={secondary ? surface.ink : colors.white} style={{ marginBottom: 6 }} />}
-      <Text style={[s.buttonText, secondary && { color: surface.ink }]}>
-        {title}
-      </Text>
-    </Pressable>
-  );
+  const onLetter = useContext(CardSurface) === "letter";
+  return <ActionButton {...props} palette={{
+    fill: onLetter ? letter.ink : colors.green,
+    primaryInk: onLetter ? letter.paper : colors.paper,
+    secondaryInk: surface.ink,
+    line: surface.outline,
+  }} />;
 }
 export function Chip({
   title,
@@ -431,7 +405,7 @@ export function Chip({
 export function Row({ children }: { children: React.ReactNode }) {
   return <View style={s.row}>{children}</View>;
 }
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({ label, ...props }: FormFieldProps) {
   const surface = useSurfaceColors();
   const isLetter = useContext(CardSurface) === "letter";
   return <FormField label={label} {...props} palette={{ ink: surface.ink, muted: surface.muted, field: isLetter ? letter.paper : colors.white, line: surface.line, focus: isLetter ? letter.gold : colors.gold }} />;
@@ -518,26 +492,6 @@ export const s = StyleSheet.create({
     gap: 14,
   },
   accentCard: { borderColor: colors.gold },
-  button: {
-    minHeight: 49,
-    borderRadius: 25,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.green,
-  },
-  secondary: {
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  buttonText: {
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: "600",
-    textAlign: "center",
-  },
   chip: {
     borderWidth: 1,
     borderColor: colors.line,
@@ -549,17 +503,6 @@ export const s = StyleSheet.create({
   },
   chipText: { fontSize: 13, color: colors.ink },
   row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  field: {
-    borderWidth: 1,
-    borderColor: colors.cardLine,
-    borderRadius: 14,
-    padding: 15,
-    fontSize: 16,
-    color: colors.cardInk,
-    backgroundColor: colors.white,
-    minHeight: 50,
-  },
-  fieldLabel: { fontSize: 13, fontWeight: "600", color: colors.ink },
   notice: { padding: 14, borderRadius: 14, backgroundColor: colors.pale },
 });
 

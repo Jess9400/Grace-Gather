@@ -23,6 +23,7 @@ import {
   Button,
   Notice,
   External,
+  Field,
   Busy,
   colors,
 } from "../../components/community-ui";
@@ -550,19 +551,11 @@ export default function Story() {
             </View>
             <View style={{ flex: 1, gap: 5 }}>
               {(editAlias || !alias.trim()) && (
-                <TextInput
-                  accessibilityLabel={t("displayName")}
-                  placeholder={t("displayName")}
-                  placeholderTextColor={colors.muted}
+                <Field
+                  label={t("displayName")}
                   value={alias}
                   onChangeText={setAlias}
                   maxLength={40}
-                  style={{
-                    color: colors.ink,
-                    fontSize: 14,
-                    fontWeight: "600",
-                    paddingVertical: 4,
-                  }}
                 />
               )}
               <View
