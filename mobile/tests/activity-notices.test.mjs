@@ -18,7 +18,7 @@ test('read notices are hidden and unread replies for one destination form a sing
 
 test('activity opens the actual discussion or the relevant private confession item', () => {
   assert.deepEqual(activityDestination({ kind: 'discussion_reply', target: 'topic-1' }),
-    { pathname: '/friends', params: { topic: 'topic-1', from: 'discover' } });
+    { pathname: '/discussion', params: { topic: 'topic-1' } });
   for (const kind of ['confession_reply', 'confession_thanks']) {
     assert.deepEqual(activityDestination({ kind, target: 'item-1' }),
       { pathname: '/confession', params: { view: 'detail', item: 'item-1' } });

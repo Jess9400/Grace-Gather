@@ -11,7 +11,7 @@ import { Body, Card, Notice } from "./quiet-ui";
 import { isProtestant } from "../lib/church-calendar";
 import { Ionicons } from "@expo/vector-icons";
 import { AppState } from "react-native";
-import { onNotificationRefresh } from "../lib/notification-counts";
+import { onNotificationRefresh, useUnreadCounts } from "../lib/notification-counts";
 import {
   activityDestination,
   activitySnapshot,
@@ -74,6 +74,7 @@ export default function ActivityNotices({
 }) {
   const { profile } = useApp();
   const t = words[profile.language];
+  const groupReview = useUnreadCounts()?.people.groupReview ?? 0;
   const burdenReply = {
     en: "Someone responded to your burden",
     pt: "Alguém respondeu ao seu desabafo",
@@ -140,10 +141,10 @@ export default function ActivityNotices({
   );
   const groups = groupUnreadActivity(items).filter(
     ({ item }) =>
-      filter === "all" ||
+      item.kind !== "discussion_reply" && (filter === "all" ||
       (filter === "friends"
         ? isFriendNotice(item.kind)
-        : !isFriendNotice(item.kind)),
+        : !isFriendNotice(item.kind))),
   );
   async function openActivity(item: ActivityItem, ids: string[]) {
     if (!backend || opening) return;
@@ -169,7 +170,7 @@ export default function ActivityNotices({
   return (
     <>
       {!onLoadError && <Notice text={error ? t.error : ""} />}
-      {filter !== "friends" && (staff || pending > 0) && (
+      {filter !== "friends" && (staff || pending + groupReview > 0) && (
         <Card>
           <Body small>
             <Ionicons
@@ -187,9 +188,9 @@ export default function ActivityNotices({
               }[profile.language]
             }
           </Body>
-          {pending > 0 && (
+          {pending + groupReview > 0 && (
             <Body>
-              {t.moderation} · {pending}
+              {t.moderation} · {pending + groupReview}
             </Body>
           )}
           <TextAction title={t.admin} onPress={() => router.push("/admin")} />

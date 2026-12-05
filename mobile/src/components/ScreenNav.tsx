@@ -40,7 +40,7 @@ export default function ScreenNav({ home = false, dirty = false, onBack }: { hom
         style={({ pressed }) => [styles.control, pressed && styles.pressed]}>
         <Ionicons name="home-outline" size={22} color="#F4EBDA" />
       </Pressable>}
-      <NotificationBell onPress={() => leave(() => router.navigate("/notifications"))} />
+      <NotificationBell onPeoplePress={leave} onPress={() => leave(() => router.navigate("/notifications"))} />
       {!onAccount && <Pressable accessibilityRole="button" accessibilityLabel={tr("Account and settings")}
         onPress={() => leave(() => router.navigate("/account"))}
         style={({ pressed }) => [styles.control, pressed && styles.pressed]}><MemberAvatar /></Pressable>}
@@ -68,7 +68,7 @@ export default function ScreenNav({ home = false, dirty = false, onBack }: { hom
 }
 const styles = StyleSheet.create({
   bar: { width: "100%", maxWidth: 620, alignSelf: "center", flexDirection: "row", alignItems: "center", paddingHorizontal: 12, minHeight: 52 },
-  brand: { color: "#F4EBDA", fontWeight: "600", fontSize: 12, letterSpacing: 2.1, flex: 1, marginLeft: 10 },
+  brand: { color: "#F4EBDA", fontWeight: "600", fontSize: 12, letterSpacing: 1.6, flex: 1, minWidth: 0, marginLeft: 10 },
   control: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.7, backgroundColor: "#F4EBDA14" },
   scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.62)", alignItems: "center", justifyContent: "center", padding: 24 },

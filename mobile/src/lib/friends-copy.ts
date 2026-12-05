@@ -1,6 +1,12 @@
 import type { Language } from "./content";
 // Each entry is [pt, es, ru], keyed by the English the screens pass in.
 const words: Record<string, string[]> = {
+  "No comments yet.": ["Nenhum comentário ainda.", "Aún no hay comentarios.", "Комментариев пока нет."],
+  "Write a comment": ["Escreva um comentário", "Escribe un comentario", "Написать комментарий"],
+  "Post comment": ["Publicar comentário", "Publicar comentario", "Опубликовать комментарий"],
+  "Delete comment": ["Apagar comentário", "Eliminar comentario", "Удалить комментарий"],
+  "Group chats": ["Conversas em grupo", "Chats grupales", "Групповые чаты"],
+  "Friend chats": ["Conversas com amigos", "Chats con amigos", "Чаты с друзьями"],
   "My Friends": ["Meus amigos", "Mis amigos", "Мои друзья"],
   "Friend Requests": ["Solicitações de amizade", "Solicitudes de amistad", "Запросы в друзья"],
   "No friend requests.": ["Nenhuma solicitação de amizade.", "No hay solicitudes de amistad.", "Запросов в друзья пока нет."],

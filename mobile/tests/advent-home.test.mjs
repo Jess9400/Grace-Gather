@@ -33,7 +33,7 @@ test("the Advent line on Home carries the wreath with this week's candles; Ortho
   // Home itself is unchanged: the line sits above the prompt, nothing is added
   // near the people count or the notice.
   const home = read("src/app/(tabs)/index.tsx");
-  // The line sits above the prompt, inside HomeToday (which may add the group line).
+  // The line sits above the prompt, inside HomeToday.
   assert.match(home, /<HomeToday onOpen=\{\(\) => setInvitation\(false\)\} \/>/);
   assert.match(read("src/components/HomeToday.tsx"), /<AdventCard onOpen=\{onOpen\} \/>/);
   assert.doesNotMatch(home, /AdventBanner|SeasonLights/);

@@ -94,7 +94,7 @@ export default function PublicDiscussions({
       <DiscoverAction
         icon="create-outline"
         title={c("Start a discussion")}
-        onPress={() => router.push({ pathname: "/friends", params: { compose: "1" } })}
+        onPress={() => router.push({ pathname: "/friends", params: { compose: "1", from: "discover" } })}
       />
       <Notice text={error ? tr(error) : ""} />
       {unavailable && <Body small>{translationCopy(profile.language, "unavailable")}</Body>}
@@ -145,11 +145,11 @@ export default function PublicDiscussions({
             <View style={styles.footer}>
               <TextAction
                 icon="chatbubble-outline"
-                title={c("Join discussion")}
+                title={tr("Comments")}
                 onPress={() =>
                   router.push({
-                    pathname: "/friends",
-                    params: { topic: topic.id, from: "discover" },
+                    pathname: "/discussion",
+                    params: { topic: topic.id },
                   })
                 }
               />

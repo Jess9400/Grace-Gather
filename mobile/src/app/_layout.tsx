@@ -116,6 +116,7 @@ function Routes() {
                 "(tabs)",
                 "admin/index",
                 "friends",
+                "discussion",
                 "moderation",
                 "my-calendar",
                 "notifications",

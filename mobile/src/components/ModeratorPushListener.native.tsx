@@ -14,7 +14,12 @@ export default function ModeratorPushListener() {
   useEffect(() => {
     const open = (response: Notifications.NotificationResponse) => {
       if (response.notification.request.content.data?.screen === "admin") router.push("/admin");
-      else if (response.notification.request.content.data?.screen === "notifications") router.push("/notifications");
+      else if (response.notification.request.content.data?.screen === "notifications") {
+        const discussion = response.notification.request.content.data?.discussion;
+        if (typeof discussion === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(discussion)) {
+          router.push({ pathname: "/discussion", params: { topic: discussion } });
+        } else router.push("/notifications");
+      }
       else if (response.notification.request.content.data?.screen === "friends") router.push({ pathname: "/friends", params: { view: "friends" } });
       else if (response.notification.request.content.data?.screen === "evening") {
         // The evening reminder: that day's Advent reading, or the journal.

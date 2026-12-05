@@ -29,15 +29,16 @@ export default function WeekCard({
   query?: string;
 }) {
   const { profile } = useApp();
-  const lang = weekLanguage(profile.language);
+  const preferredLanguage = weekLanguage(profile.language);
+  const queryLanguage = preferredLanguage ?? (browse ? null : "en");
   const [state, setState] = useState<WeekState | null>(null);
   const [failed, setFailed] = useState(false);
   const [seen, setSeen] = useState<string | null>(null);
   useFocusEffect(
     useCallback(() => {
-      if (!lang) return;
+      if (!queryLanguage) return;
       let active = true;
-      void weekCommand<WeekState>("state", { language: lang })
+      void weekCommand<WeekState>("state", { language: queryLanguage })
         .then(async (next) => {
           const at = await weekSeenAt().catch(() => "");
           if (!active) return;
@@ -51,18 +52,20 @@ export default function WeekCard({
       return () => {
         active = false;
       };
-    }, [lang]),
+    }, [queryLanguage]),
   );
-  if (!lang) return <>{fallback}</>;
+  if (!queryLanguage) return <>{fallback}</>;
   if (!state) {
     if (!browse) return failed ? <>{fallback}</> : null;
     return failed ? (
-      <Notice text={weekCopy(lang, "groupsOffline")} />
+      <Notice text={weekCopy(queryLanguage, "groupsOffline")} />
     ) : (
       <Busy />
     );
   }
   const mine = state.mine && !state.mine.ended ? state.mine : null;
+  const lang = preferredLanguage ?? weekLanguage(mine?.language ?? "");
+  if (!lang) return <>{fallback}</>;
   const topic = weekTopic(mine?.topic ?? weekTopicIds[0], lang);
   if (!topic) return null;
   const open = () => router.push("/week");

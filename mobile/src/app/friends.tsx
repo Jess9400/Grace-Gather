@@ -16,7 +16,7 @@ import {
 import { TextAction, Disclosure } from "../components/CommunityControls";
 import ChatThread from "../components/ChatThread";
 import Discussions, {
-  DiscussionRoom,
+  DiscussionComments,
   StartDiscussion,
 } from "../components/Discussions";
 import { useApp } from "../lib/state";
@@ -41,6 +41,7 @@ import WeekCard from "../components/WeekCard";
 import { weekLanguage } from "../lib/week-together";
 import { weekCopy } from "../lib/week-copy";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
+import { useUnreadCounts } from "../lib/notification-counts";
 
 // Your people brings together chat groups, friends, and discussions. Direct
 // links can open a conversation or start on one of those tabs.
@@ -71,6 +72,7 @@ function FriendsScreen({
   const { profile } = useApp(),
     c = (key: string) => friendCopy(profile.language, key);
   const tr = useInterfaceCopy();
+  const counts = useUnreadCounts();
   // Read inside the focus effect without restarting it on every rename.
   const profileName = useRef(profile.name);
   useEffect(() => {
@@ -135,16 +137,27 @@ function FriendsScreen({
   );
   // Groups exist only in the languages their questions are written in.
   const groupLang = weekLanguage(profile.language);
-  const [view, setView] = useState<"discussions" | "groups" | "friends">(
+  const [view, setView] = useState<"discussions" | "chats" | "friends">(
       params.view === "friends" || params.view === "find" || !!params.add
         ? "friends"
-        : params.view === "groups"
-          ? "groups"
-          : "discussions",
+        : params.view === "discussions" || !!params.topic || !!params.compose || !!params.verse
+          ? "discussions"
+          : "chats",
     ),
     [topic, setTopic] = useState<string | null>(params.topic ?? null),
     [starting, setStarting] = useState(params.compose === "1"),
     [finding, setFinding] = useState(params.view === "find");
+  const [chatTab, setChatTab] = useState<"groups" | "friends">(
+    params.view === "friendChats" || !!params.chat ? "friends" : "groups",
+  );
+  useFocusEffect(useCallback(() => {
+    if (params.view === "groups" || params.view === "friendChats") {
+      setView("chats");
+      setChatTab(params.view === "friendChats" ? "friends" : "groups");
+    } else if (params.view === "discussions") {
+      setView("discussions");
+    }
+  }, [params.view]));
   useEffect(() => {
     let live = true;
     void Promise.resolve().then(() => {
@@ -191,6 +204,8 @@ function FriendsScreen({
                 if (!alive) return;
                 setMessages(messages);
                 setOlder(messages.length === 50);
+                setView("chats");
+                setChatTab("friends");
                 setActive(friend);
                 void markFriendMessagesRead(friend.id, messages).catch(
                   () => {},
@@ -356,6 +371,8 @@ function FriendsScreen({
     const data = await friends("messages", { id: friend.id });
     setMessages(data);
     setOlder(data.length === 50);
+    setView("chats");
+    setChatTab("friends");
     setActive(friend);
     void markFriendMessagesRead(friend.id, data).catch(() => {});
   }
@@ -375,17 +392,17 @@ function FriendsScreen({
         myName={discussionName}
         initialTitle={getStudyDiscussionTopic()}
         verse={verse}
-        onBack={() => setStarting(false)}
+        onBack={() => params.from === "discover" && router.canGoBack() ? router.back() : setStarting(false)}
         onDone={() => {
           clearStudyDiscussionTopic();
-          setStarting(false);
-          setView("discussions");
+          if (params.from === "discover" && router.canGoBack()) router.back();
+          else { setStarting(false); setView("discussions"); }
         }}
       />
     );
   if (topic)
     return (
-      <DiscussionRoom
+      <DiscussionComments
         topicId={topic}
         myName={discussionName}
         onBack={() =>
@@ -496,6 +513,26 @@ function FriendsScreen({
     );
   const pending = links.filter((l) => l.status === "pending"),
     accepted = links.filter((l) => l.status === "accepted");
+  const unreadByFriend = new Map(counts?.friendThreads.map((thread) => [thread.link_id, Number(thread.unread)]));
+  const unreadLabel = (label: string, count = 0) => count ? `${label} (${count})` : label;
+  const friendRows = accepted.length ? (
+    <View style={s.list}>
+      {accepted.map((l, i) => (
+        <Pressable key={l.id} accessibilityRole="button" accessibilityLabel={`${c("Chat")}: ${l.name}`}
+          accessibilityValue={unreadByFriend.has(l.id) ? { text: String(unreadByFriend.get(l.id)) } : undefined}
+          disabled={busy} onPress={() => void run(() => open(l))}
+          style={({ pressed }) => [s.row, i < accepted.length - 1 && s.rowLine, pressed && { opacity: 0.6 }]}>
+          <CelestialAvatar variant={avatarVariant(l.peer)} size={40} />
+          <View style={s.rowWho}>
+            <Text numberOfLines={1} style={s.rowName}>{l.name}</Text>
+            {!!l.username && <Text numberOfLines={1} style={s.rowHandle}>@{l.username}</Text>}
+          </View>
+          {!!unreadByFriend.get(l.id) && <Text style={s.rowName}>{unreadByFriend.get(l.id)}</Text>}
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </Pressable>
+      ))}
+    </View>
+  ) : <Body>{c("No friends yet.")}</Body>;
   return (
     <Screen back home>
       <View style={{ gap: 6 }}>
@@ -507,9 +544,9 @@ function FriendsScreen({
       <View accessibilityRole="tablist" style={s.tabs}>
         {(
           [
-            ["groups", churchCopy(profile.language, "chats")],
+            ["chats", unreadLabel(churchCopy(profile.language, "chats"), (counts?.messages ?? 0) + (counts?.people.group ?? 0))],
+            ["discussions", unreadLabel(c("Discussions"), counts?.people.comments)],
             ["friends", c("Friends")],
-            ["discussions", c("Discussions")],
           ] as const
         ).map(([id, title]) => (
           <Pressable
@@ -528,29 +565,39 @@ function FriendsScreen({
           </Pressable>
         ))}
       </View>
-      {view === "groups" ? (
-        groupLang ? (
-          <>
-            <Text style={s.intro}>{weekCopy(groupLang, "groupsIntro")}</Text>
-            <WeekCard fallback={<Notice text={weekCopy(groupLang, "groupsOffline")} />} />
-          </>
-        ) : (
-          <Body>{communityCopy(profile.language, "noChatGroups")}</Body>
-        )
+      {view === "chats" ? (
+        <>
+          <View accessibilityRole="tablist" style={s.friendTabs}>
+            {([
+              ["groups", unreadLabel(c("Group chats"), counts?.people.group)],
+              ["friends", unreadLabel(c("Friend chats"), counts?.messages)],
+            ] as const).map(([id, title]) => (
+              <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: chatTab === id }}
+                style={[s.friendTab, chatTab === id && s.friendTabOn]} onPress={() => { setNotice(""); setChatTab(id); }}>
+                <Text style={[s.tabText, chatTab === id && { color: colors.ink }]}>{title}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Notice text={notice ? c(notice) : ""} />
+          {chatTab === "friends" ? friendRows : (
+            <>
+              {!!groupLang && <Text style={s.intro}>{weekCopy(groupLang, "groupsIntro")}</Text>}
+              <WeekCard fallback={groupLang
+                ? <Notice text={weekCopy(groupLang, "groupsOffline")} />
+                : <Body>{communityCopy(profile.language, "noChatGroups")}</Body>} />
+            </>
+          )}
+        </>
       ) : view === "discussions" ? (
         <Discussions
           verse={verse}
           onClearVerse={() => setVerse(null)}
-          onOpen={setTopic}
+          unread={counts?.people.discussions}
+          onOpen={(id) => router.push({ pathname: "/discussion", params: { topic: id } })}
           onStart={() => setStarting(true)}
         />
       ) : (
         <>
-          <Text style={s.intro}>
-            {c(
-              "Private messages with people you've met, just between the two of you.",
-            )}
-          </Text>
           <Notice text={notice ? c(notice) : ""} />
           {/* First things first: without a public name nobody can find you. */}
           {directoryKnown && !hasName && !invitation && (
@@ -810,45 +857,16 @@ function FriendsScreen({
               </View>
             </View>
           ))}
-          {friendTab === "friends" && (accepted.length ? (
-            <View style={s.list}>
-              {accepted.map((l, i) => (
-                <Pressable
-                  key={l.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${c("Chat")}: ${l.name}`}
-                  disabled={busy}
-                  onPress={() => void run(() => open(l))}
-                  style={({ pressed }) => [
-                    s.row,
-                    i < accepted.length - 1 && s.rowLine,
-                    pressed && { opacity: 0.6 },
-                  ]}
-                >
-                  <CelestialAvatar variant={avatarVariant(l.peer)} size={40} />
-                  <View style={s.rowWho}>
-                    <Text numberOfLines={1} style={s.rowName}>
-                      {l.name}
-                    </Text>
-                    {!!l.username && (
-                      <Text numberOfLines={1} style={s.rowHandle}>
-                        @{l.username}
-                      </Text>
-                    )}
-                  </View>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={18}
-                    color={colors.muted}
-                  />
-                </Pressable>
-              ))}
-            </View>
-          ) : (
-            <Body>
-              {c("No friends yet.")}
-            </Body>
-          ))}
+          {friendTab === "friends" && (accepted.length ? accepted.map((friend) => (
+            <Disclosure key={friend.id} title={friend.username ? `${friend.name} · @${friend.username}` : friend.name}>
+              <View style={s.requestActions}>
+                <TextAction title={c("Remove friend")} disabled={busy}
+                  onPress={() => void run(() => act("remove", { id: friend.id }))} />
+                <TextAction title={c("Block")} disabled={busy}
+                  onPress={() => void run(() => act("block", { peer: friend.peer }))} />
+              </View>
+            </Disclosure>
+          )) : <Body>{c("No friends yet.")}</Body>)}
           {!!blocked.length && (
             <Disclosure title={c("Blocked members")}>
               {blocked.map((p) => (

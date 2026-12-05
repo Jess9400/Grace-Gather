@@ -124,8 +124,8 @@ export function activityDestination(
     return { pathname: "/pro" as const, params: { together: item.target } };
   if (item.kind === "discussion_reply") {
     return {
-      pathname: "/friends" as const,
-      params: { topic: item.target, from: "discover" },
+      pathname: "/discussion" as const,
+      params: { topic: item.target },
     };
   }
   return {

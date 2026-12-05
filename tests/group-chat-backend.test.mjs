@@ -77,6 +77,12 @@ async function command(user, action, data = {}, role = "authenticated") {
 const room = async () => (await command(alice, "list")).chats[0];
 const read = async (user, chat) => command(user, "messages", { chat });
 
+async function publish(user, chat, body) {
+  const { id } = await command(user, "send", { chat, body });
+  await command(staff, "review_message", { id, approve: true });
+  return id;
+}
+
 test("there is one open room for everyone, titled in every app language", async () => {
   const data = await command(alice, "list");
   assert.equal(data.chats.length, 1);
@@ -89,9 +95,13 @@ test("there is one open room for everyone, titled in every app language", async 
   assert.equal(data.chats[0].latest_at, null);
 });
 
-test("anyone signed in can write and everyone else can read it, under public names only", async () => {
+test("group messages are private while pending and publish under public names", async () => {
   const chat = (await room()).id;
-  await command(alice, "send", { chat, body: "  Peace to you all  " });
+  const { id } = await command(alice, "send", { chat, body: "  Peace to you all  " });
+  assert.equal((await read(alice, chat))[0].pending, true);
+  assert.deepEqual(await read(bob, chat), []);
+  await assert.rejects(command(alice, "review_message", { id, approve: true }), /forbidden/);
+  await command(staff, "review_message", { id, approve: true });
   const seenByBob = await read(bob, chat);
   assert.equal(seenByBob.length, 1);
   assert.deepEqual(
@@ -99,7 +109,7 @@ test("anyone signed in can write and everyone else can read it, under public nam
     { body: "Peace to you all", name: "Alice", mine: false },
   );
   // Nothing that identifies the account leaves the server.
-  assert.deepEqual(Object.keys(seenByBob[0]).sort(), ["body", "created_at", "id", "mine", "name"]);
+  assert.deepEqual(Object.keys(seenByBob[0]).sort(), ["body", "created_at", "id", "mine", "name", "pending"]);
   assert.equal((await read(alice, chat))[0].mine, true);
   assert.ok((await room()).latest_at);
 });
@@ -132,7 +142,7 @@ test("guests, unconfirmed and suspended members cannot read or write", async () 
 
 test("a suspended member's earlier messages disappear for everyone else", async () => {
   const chat = (await room()).id;
-  await command(bob, "send", { chat, body: "Before suspension" });
+  await publish(bob, chat, "Before suspension");
   assert.equal((await read(alice, chat)).length, 1);
   await db.query("insert into private.suspensions(user_id,reason) values($1,'test')", [bob]);
   assert.equal((await read(alice, chat)).length, 0);
@@ -141,8 +151,8 @@ test("a suspended member's earlier messages disappear for everyone else", async 
 test("blocking from a message hides both people from each other and ends a friendship", async () => {
   const chat = (await room()).id;
   await db.query("insert into private.friend_links(sender,recipient,status) values($1,$2,'accepted')", [alice, bob]);
-  await command(alice, "send", { chat, body: "From Alice" });
-  await command(bob, "send", { chat, body: "From Bob" });
+  await publish(alice, chat, "From Alice");
+  await publish(bob, chat, "From Bob");
   const aliceMessage = (await read(bob, chat)).find((m) => !m.mine).id;
   await command(bob, "block", { message: aliceMessage });
   assert.deepEqual((await read(bob, chat)).map((m) => m.body), ["From Bob"]);
@@ -157,7 +167,7 @@ test("blocking from a message hides both people from each other and ends a frien
 
 test("reports: not your own, three hide a message until staff decide, staff can keep or remove", async () => {
   const chat = (await room()).id;
-  await command(alice, "send", { chat, body: "Reported words" });
+  await publish(alice, chat, "Reported words");
   const id = (await read(bob, chat))[0].id;
   await assert.rejects(command(alice, "report", { message: id, reason: "my own" }), /forbidden/);
   await assert.rejects(command(bob, "report", { message: id, reason: "x" }));
@@ -202,7 +212,7 @@ test("writing is rate limited and bounded in length", async () => {
 test("older messages page back in order, 50 at a time", async () => {
   const chat = (await room()).id;
   await db.query(
-    "insert into private.group_messages(chat_id,sender,body,created_at) select $1,$2,'m'||g,now()-make_interval(mins=>200-g) from generate_series(1,60) g",
+    "insert into private.group_messages(chat_id,sender,body,created_at,pending) select $1,$2,'m'||g,now()-make_interval(mins=>200-g),false from generate_series(1,60) g",
     [chat, alice],
   );
   const latest = await read(bob, chat);

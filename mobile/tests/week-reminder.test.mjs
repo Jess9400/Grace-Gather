@@ -52,7 +52,7 @@ test("nothing is planned after the week, outside a group, or in a language witho
   assert.equal(plan(open({ week: 2, startsOn: "2026-12-14" }), "en", "2026-12-13T22:00:00").length, 1);
 });
 
-test("mornings are asked for, can be turned off, and a tap opens the group; Home has its line", () => {
+test("mornings are asked for, can be turned off, and a tap opens the group; Home has no group shortcut", () => {
   const native = read("src/lib/notifications.native.ts");
   assert.match(native, /export async function refreshWeekMornings\(plan: WeekReminder\[\]\) \{\s*if \(!\(await weekMorningsOn\(\)\)\) return;/);
   assert.match(native, /export async function disableWeekMornings\(\) \{\s*await setItem\(WEEK_KEY, "off"\);\s*await clearWeekMornings\(\);/);
@@ -60,12 +60,10 @@ test("mornings are asked for, can be turned off, and a tap opens the group; Home
   const screen = read("src/app/week.tsx");
   assert.match(screen, /Platform\.OS === "web" \|\| mornings === null \|\| !mine \|\| mine\.ended \? null/);
   assert.match(screen, /enableWeekMornings\(weekMorningPlan\(mine, profile\.language\)\)/);
-  // Home: the group line shares the season line's place. When both show,
-  // they are two slim rows in one box, so Home's fixed card never grows.
   const today = read("src/components/HomeToday.tsx");
-  assert.match(today, /weekStateFor\(lang, 60000\)/);
-  assert.match(today, /if \(season && group\)\s*return \(\s*<View style=\{s\.box\}>\s*<AdventCard slim onOpen=\{onOpen\} \/>\s*<View style=\{s\.divider\} \/>\s*<WeekHomeLine slim fresh=\{fresh\} state=\{group\} onOpen=\{onOpen\} \/>/);
-  assert.match(today, /<AdventCard onOpen=\{onOpen\} \/>\s*\{group && <WeekHomeLine fresh=\{fresh\} state=\{group\} onOpen=\{onOpen\} \/>\}/);
+  assert.match(today, /<AdventCard onOpen=\{onOpen\} \/>/);
+  assert.match(today, /refreshWeekMornings\(weekMorningPlan/);
+  assert.doesNotMatch(today, /WeekHomeLine|router\.(push|navigate)/);
 });
 
 test("east of UTC the opening note waits until the group has opened", () => {

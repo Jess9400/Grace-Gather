@@ -113,6 +113,7 @@ export function Screen({
   keyboard = false,
   compact = false,
   onCompactBack,
+  onBack,
   header = true,
   centered = false,
   home = false,
@@ -128,6 +129,7 @@ export function Screen({
   // the page the whole screen above the keyboard.
   compact?: boolean;
   onCompactBack?: () => void;
+  onBack?: () => void;
   header?: boolean;
   centered?: boolean;
   home?: boolean;
@@ -149,7 +151,7 @@ export function Screen({
       <KeyboardAvoidingView behavior="padding" style={s.safe}>
         <SafeAreaView style={s.safe} edges={["top", "left", "right", "bottom"]}>
           <Backdrop />
-          {back && <ScreenNav home={home} onBack={onCompactBack} />}
+          {back && <ScreenNav home={home} onBack={onCompactBack ?? onBack} />}
           <View style={[s.page, { flex: 1, minHeight: 0, paddingVertical: 4 }]}>
             {children}
           </View>
@@ -169,7 +171,7 @@ export function Screen({
             footer ? (Platform.OS === "ios" ? "padding" : "height") : undefined
           }
         >
-          {back && <View style={{ paddingTop: insets.top }}><ScreenNav home={home} /></View>}
+          {back && <View style={{ paddingTop: insets.top }}><ScreenNav home={home} onBack={onBack} /></View>}
           <ScrollView
             ref={scroll}
             keyboardShouldPersistTaps="handled"
@@ -227,7 +229,7 @@ export function Screen({
           avoid ? (Platform.OS === "ios" ? "padding" : "height") : undefined
         }
       >
-        {header && back && <ScreenNav home={home} />}
+        {header && back && <ScreenNav home={home} onBack={onBack} />}
         <ScrollView
           keyboardShouldPersistTaps="handled"
           // On iPhone, a focused field scrolls clear of the keyboard (the
@@ -272,7 +274,7 @@ export function Screen({
               ) : (
                 <BrandMark />
               )}
-              <Text style={s.brandText}>GRACE & GATHER</Text>
+              <Text style={s.brandText} numberOfLines={1}>GRACE & GATHER</Text>
               <View style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}>
                 <NotificationBell />
                 <Pressable
@@ -567,7 +569,7 @@ export function Brand() {
   return (
     <View style={s.brand}>
       <BrandMark />
-      <Text style={s.brandText}>GRACE & GATHER</Text>
+      <Text style={s.brandText} numberOfLines={1}>GRACE & GATHER</Text>
       <View style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}>
         <NotificationBell />
         <Pressable
