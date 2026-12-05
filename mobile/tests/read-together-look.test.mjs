@@ -64,3 +64,14 @@ test("an overview note opens its exact accepted plan and keeps its own comment c
   assert.match(source, /room=\{null\}[\s\S]*?onOpenPlan=\{open\}/);
   assert.match(thread, /onPress=\{onOpenPlan\}[\s\S]*?<\/Pressable>[\s\S]*?onPress=\{\(\) => setExpanded\(!expanded\)\}/);
 });
+
+test("only the author can open note actions, and starting a public discussion opens a draft", () => {
+  const thread = readFileSync(new URL("../src/components/SharedNoteThread.tsx", import.meta.url), "utf8");
+  const menu = readFileSync(new URL("../src/components/SharedNoteMenu.tsx", import.meta.url), "utf8");
+  assert.match(thread, /\{note.mine && \(\s*<Pressable[\s\S]*?onPress=\{openNoteOptions\}/);
+  assert.match(thread, /setStudyDiscussionBody\(note.body\)[\s\S]*?compose: "1"/);
+  assert.match(menu, /title=\{menu.publicLabel\}\s*onPress=\{\(\) => setConfirm\(true\)\}/);
+  assert.match(menu, /title=\{menu.draftLabel\}[\s\S]*?menu.onPublic\(\)/);
+  assert.match(menu, /title=\{menu.unshareLabel\}[\s\S]*?menu.onUnshare\?\.\(\)/);
+  assert.match(source, /<SharedNoteMenuHost[\s\S]*?<SheetScroll/);
+});

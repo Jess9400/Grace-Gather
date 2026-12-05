@@ -83,6 +83,7 @@ import StudyArtwork, { studyGlyph } from "../components/StudyArtwork";
 import StudyPassagePicker from "../components/StudyPassagePicker";
 import { StudyPage } from "../components/VerseStudy";
 import PlanNotes from "../components/PlanNotes";
+import { SharedNoteMenuHost } from "../components/SharedNoteMenu";
 import VerseNotes from "../components/VerseNotes";
 import StudyNotebook from "../components/StudyNotebook";
 import ReadingTogether from "../components/ReadingTogether";
@@ -1258,7 +1259,7 @@ export default function StudyWorkspace() {
         {/* The sheet rises with the keyboard, so a note and the button under
             the reading (Next, Mark read) stay in view while typing. */}
         <KeyboardLift>
-          <View style={s.shade}>
+          <SharedNoteMenuHost style={s.shade}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={c.close}
@@ -1654,7 +1655,7 @@ export default function StudyWorkspace() {
                 </View>
               )}
             </View>
-          </View>
+          </SharedNoteMenuHost>
         </KeyboardLift>
       </Modal>
       {picker && (

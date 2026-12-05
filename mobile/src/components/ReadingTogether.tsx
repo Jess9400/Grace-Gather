@@ -25,6 +25,7 @@ import {
 import { refreshPrayerBadges } from "../lib/prayers";
 import { studyNotebook, type PlanInvite } from "../lib/study-notebook";
 import SharedReadingNotes from "./SharedReadingNotes";
+import { SharedNoteMenuHost } from "./SharedNoteMenu";
 import copy from "../lib/study-workspace-copy.json";
 import proCopy from "../lib/pro-study-preview.json";
 
@@ -227,7 +228,7 @@ function Together({
       onRequestClose={options ? () => setOptions(false) : onClose}
     >
       <KeyboardLift>
-        <View style={s.shade}>
+        <SharedNoteMenuHost style={s.shade}>
           <View style={s.sheet}>
             <StudyHeader
               title={
@@ -701,7 +702,7 @@ function Together({
               </View>
             )}
           </View>
-        </View>
+        </SharedNoteMenuHost>
       </KeyboardLift>
     </Modal>
   );
