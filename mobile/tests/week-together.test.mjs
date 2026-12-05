@@ -73,9 +73,12 @@ test("Gatherings lists group availability under the calendar; Your people has jo
   assert.match(read("src/app/entry/[id].tsx"), /selectedAction === "A19" \? \{ category: "all" \}/);
   assert.match(cards, /weekTopicIds\.flatMap/);
   assert.match(cards, /params: \{ topic, stage \}/);
-  assert.match(cards, /eyebrow=\{[^\n]*say\("chatGroup"\)/);
+  assert.match(cards, /typeLabel=\{say\("chatGroup"\)\}/);
+  assert.doesNotMatch(cards, /<Subheading|yourGroups/);
+  assert.match(read("src/components/GatherPhotoCard.tsx"), /<EventTypeTag label=\{typeLabel\}/);
   assert.match(gatherings, /<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\][\s\S]*?<GatheringGroups stage=\{tab\} query=\{search\}/);
-  assert.match(gatherings, /eyebrow=\{[^\n]*c\("liveSessionType"\)/);
+  assert.match(gatherings, /typeLabel=\{c\("liveSessionType"\)\}/);
+  assert.match(read("src/components/ActivityRow.tsx"), /<EventTypeTag label=\{typeLabel\}/);
   assert.match(read("src/app/(tabs)/_layout.tsx"), /"gatherings",\s*churchCopy\(profile\.language, "gather"\),\s*"calendar-outline"/);
   const yourGroups = read("src/components/WeekCard.tsx");
   assert.match(yourGroups, /if \(!mine\)[\s\S]*?router\.push\("\/gatherings"\)/);

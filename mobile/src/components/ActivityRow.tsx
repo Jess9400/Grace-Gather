@@ -2,13 +2,15 @@ import type { ComponentProps } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "./quiet-ui";
+import EventTypeTag from "./EventTypeTag";
 
 export function ActivityRow({
-  icon, title, eyebrow, detail, progress, disabled = false, onPress,
+  icon, title, eyebrow, typeLabel, detail, progress, disabled = false, onPress,
 }: {
   icon: ComponentProps<typeof Ionicons>["name"];
   title: string;
   eyebrow?: string;
+  typeLabel?: string;
   detail?: string;
   progress?: number;
   disabled?: boolean;
@@ -19,7 +21,7 @@ export function ActivityRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[eyebrow, title, detail].filter(Boolean).join(". ")}
+      accessibilityLabel={[typeLabel, eyebrow, title, detail].filter(Boolean).join(". ")}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -33,7 +35,12 @@ export function ActivityRow({
         <Ionicons name={icon} size={readingPlan ? 24 : 21} color={colors.goldInk} accessible={false} />
       </View>
       <View style={styles.text}>
-        {!!eyebrow && <Text style={styles.eyebrow}>{eyebrow}</Text>}
+        {!!(typeLabel || eyebrow) && (
+          <View style={styles.metadata}>
+            {typeLabel && <EventTypeTag label={typeLabel} />}
+            {eyebrow && <Text style={styles.eyebrow}>{eyebrow}</Text>}
+          </View>
+        )}
         <Text style={styles.title}>{title}</Text>
         {!!detail && <Text style={styles.detail}>{detail}</Text>}
         {readingPlan && (
@@ -72,7 +79,8 @@ const styles = StyleSheet.create({
   },
   planIcon: { width: 54, height: 68 },
   text: { flex: 1 },
-  eyebrow: { color: colors.goldInk, fontSize: 13, letterSpacing: 0.5 },
+  metadata: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  eyebrow: { flexShrink: 1, color: colors.goldInk, fontSize: 13, letterSpacing: 0.5 },
   title: { color: colors.ink, fontSize: 17, fontWeight: "600" },
   detail: { color: colors.muted, fontSize: 13, lineHeight: 18 },
   arrow: {

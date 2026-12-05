@@ -2,9 +2,10 @@
 
 ## Chat group discovery in Gatherings
 
-- [ ] Apply `20261205191422_gatherings_group_directory.sql` before releasing
-  the app. The existing group command returns topic availability and accepts
-  an explicit upcoming or live join. No Edge Function deployment is needed.
+- [x] Applied `20261205191422_gatherings_group_directory.sql` to
+  production on 5 December 2026. Supabase recorded it as `20261205194015`.
+  A rolled-back test verified live availability, private room access, and
+  explicit upcoming and live joins. No Edge Function deployment was needed.
 - [ ] Verify both Gathering filters with signed-in accounts. Confirm that
   choosing an upcoming group joins the waiting list and that a live group
   with space opens after joining. Check that existing session reservations

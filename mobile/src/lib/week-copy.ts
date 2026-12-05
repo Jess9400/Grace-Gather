@@ -96,7 +96,6 @@ const words = {
   group: ["Group", "Grupo"],
   chatGroup: ["Chat group", "Grupo de conversa"],
   viewGroup: ["View group", "Ver grupo"],
-  yourGroups: ["Your groups", "Seus grupos"],
   noJoinedGroups: ["You haven’t joined a group yet.", "Você ainda não entrou em um grupo."],
   groupNextOpening: ["Next opening {date}", "Próxima abertura {date}"],
   noLiveGroups: ["No chat groups are live right now.", "Nenhum grupo de conversa está aberto agora."],
