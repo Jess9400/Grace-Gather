@@ -49,15 +49,20 @@ test("tour caption keeps its full width for every stop", () => {
   assert.doesNotMatch(home, /tourCaptionNarrow/);
 });
 
-test("one welcome card shares its secondary row across traditions", () => {
+test("the welcome card gives prayer and candle actions their own matching rows", () => {
   const home = read("src/app/(tabs)/index.tsx");
   assert.match(home, /if \(entrance \|\| !focused \|\| dismissed \|\| tour\) return;/);
   assert.match(home, /invitation && !entrance && focused && \([\s\S]*?style=\{\[s\.glass/);
-  const row = home.slice(home.indexOf("style={s.secondaryActions}"), home.indexOf("{!hasExplored && !sceneFailed"));
-  assert.match(row, /tr\("Request a prayer"\)/);
-  assert.match(row, /candlesAllowed && placeButton\("candles", "candle"\)/);
-  assert.match(row, /eastern && placeButton\("pray", "image-frame"\)/);
-  assert.match(home, /accessibilityLabel=\{t\(place\)\}/);
+  const prayer = home.indexOf('tr("Request a prayer")');
+  const candle = home.indexOf('candlesAllowed && placeButton("candles", "candle")');
+  const iconPrayer = home.indexOf('eastern && placeButton("pray", "image-frame")');
+  const explore = home.indexOf('{!hasExplored && !sceneFailed', prayer);
+  assert.ok(prayer > 0 && prayer < candle && candle < iconPrayer && iconPrayer < explore);
+  const placeButton = home.slice(home.indexOf("const placeButton"), home.indexOf("const toggleSound"));
+  assert.match(placeButton, /style=\{s\.prayerAction\}/);
+  assert.match(placeButton, /style=\{s\.invitationText\}>\{t\(place\)\}/);
+  assert.match(placeButton, /accessibilityLabel=\{t\(place\)\}/);
+  assert.doesNotMatch(home, /secondaryActions|candleShort/);
   assert.match(home, /glass: \{[\s\S]*?maxWidth: 360/);
 });
 

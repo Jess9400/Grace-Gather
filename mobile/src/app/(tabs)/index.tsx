@@ -477,10 +477,14 @@ export default function Home() {
         setInvitation(false);
         open(place);
       }}
-      style={s.placeAction}
+      style={s.prayerAction}
     >
-      <MaterialCommunityIcons name={icon} size={18} color="#FFF1DC" />
-      <Text style={s.placeActionText}>{t(place === "candles" ? "candleShort" : "pray")}</Text>
+      <View style={s.invitationAction}>
+        <View style={s.actionIcon}>
+          <MaterialCommunityIcons name={icon} size={18} color="#FFF1DC" />
+        </View>
+        <Text style={s.invitationText}>{t(place)}</Text>
+      </View>
     </Pressable>
   );
   const toggleSound = () => {
@@ -750,28 +754,26 @@ export default function Home() {
                       <Text style={s.ctaText}>{tr("Talk to God")}</Text>
                     </View>
                   </Pressable>
-                  <View style={s.secondaryActions}>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => {
-                        setInvitation(false);
-                        enter("altar", () =>
-                          router.push({
-                            pathname: "/prayers",
-                            params: { compose: "1" },
-                          }),
-                        );
-                      }}
-                      style={[s.prayerAction, s.prayerRequest]}
-                    >
-                      <View style={s.invitationAction}>
-                        <View style={s.actionIcon}><Ionicons name="document-text-outline" size={18} color="#FFF1DC" /></View>
-                        <Text style={s.invitationText}>{tr("Request a prayer")}</Text>
-                      </View>
-                    </Pressable>
-                    {candlesAllowed && placeButton("candles", "candle")}
-                    {eastern && placeButton("pray", "image-frame")}
-                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setInvitation(false);
+                      enter("altar", () =>
+                        router.push({
+                          pathname: "/prayers",
+                          params: { compose: "1" },
+                        }),
+                      );
+                    }}
+                    style={s.prayerAction}
+                  >
+                    <View style={s.invitationAction}>
+                      <View style={s.actionIcon}><Ionicons name="document-text-outline" size={18} color="#FFF1DC" /></View>
+                      <Text style={s.invitationText}>{tr("Request a prayer")}</Text>
+                    </View>
+                  </Pressable>
+                  {candlesAllowed && placeButton("candles", "candle")}
+                  {eastern && placeButton("pray", "image-frame")}
                   {!hasExplored && !sceneFailed && (
                     <Pressable
                       accessibilityRole="button"
@@ -1087,17 +1089,6 @@ const s = StyleSheet.create({
   ctaText: { flexShrink: 1, fontSize: 16, fontWeight: "600", color: "#543515" },
   invitationText: { flexShrink: 1, fontSize: 14, color: "#FFF8E9", textShadowColor: "#211B16", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
   prayerAction: { minHeight: 42, flexDirection: "row", gap: 8, justifyContent: "center", alignItems: "center" },
-  secondaryActions: { flexDirection: "row", alignItems: "center", gap: 8 },
-  prayerRequest: { flex: 1, minWidth: 0, minHeight: 44 },
-  placeAction: {
-    minWidth: 44,
-    minHeight: 44,
-    flexShrink: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 2,
-  },
-  placeActionText: { fontSize: 12, color: "#FFF8E9", textAlign: "center" },
   stay: { minHeight: 44, justifyContent: "center", alignItems: "center" },
   stayText: {
     fontSize: 14,
