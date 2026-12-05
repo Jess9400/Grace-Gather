@@ -511,6 +511,7 @@ function PrayerRoom({
           )}
           {mode === "notifications" && (
             <FilterStrip
+              compact
               value={noticeFilter}
               onChange={setNoticeFilter}
               options={[

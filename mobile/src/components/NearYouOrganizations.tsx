@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { Linking } from "react-native";
-import { Body, Card, Subheading, Button, External, Field } from "./quiet-ui";
+import { Ionicons } from "@expo/vector-icons";
+import { Linking, StyleSheet, Text, View } from "react-native";
+import { Body, Card, Subheading, External, Field, colors } from "./quiet-ui";
 import { Button as CompactButton } from "./community-ui";
+import { TextAction } from "./CommunityControls";
 import { Pagination, usePagination } from "./Pagination";
 import { useApp } from "../lib/state";
 import { copy, localOrganizations, type Profile } from "../lib/content";
@@ -43,38 +45,47 @@ function OrganizationList({ profile }: { profile: Profile }) {
   const paging = usePagination(rows, 6);
   const t = (key: string) => copy(language, key);
   const c = (key: string) => communityCopy(language, key);
-  const [search, setSearch] = useState(() =>
-    [c("charitySearchQuery"), locationParts.join(", ")].filter(Boolean).join(" "),
-  );
+  const [search, setSearch] = useState("");
 
   function searchGoogle() {
-    const query = search.trim();
-    if (query) void Linking.openURL("https://www.google.com/search?q=" + encodeURIComponent(query));
+    const query = search.trim() ||
+      [c("charitySearchQuery"), locationParts.join(", ")].filter(Boolean).join(" ");
+    void Linking.openURL("https://www.google.com/search?q=" + encodeURIComponent(query));
   }
 
   return (
     <>
-      <Body>{location || c("charityLocationNeeded")}</Body>
-      <Button
-        secondary
-        title={t("pChangeCity")}
-        onPress={() => router.push("/preferences")}
-      />
-      <Field
-        label={c("charitySearchLabel")}
-        value={search}
-        onChangeText={setSearch}
-        maxLength={260}
-        returnKeyType="search"
-        onSubmitEditing={searchGoogle}
-      />
-      <CompactButton
-        compact
-        icon="search-outline"
-        title={c("charitySearchGoogle")}
-        disabled={!search.trim()}
-        onPress={searchGoogle}
-      />
+      <View style={styles.locationRow}>
+        <Ionicons name="location-outline" size={18} color={colors.goldInk} accessible={false} />
+        <Text style={styles.location}>{location || c("charityLocationNeeded")}</Text>
+        <TextAction
+          title={t("pChangeCity")}
+          onPress={() => router.push("/preferences")}
+        />
+      </View>
+      <View style={styles.searchRow}>
+        <View style={styles.searchField}>
+          <Field
+            hideLabel
+            label={c("charitySearchLabel")}
+            placeholder={c("charitySearchLabel")}
+            value={search}
+            onChangeText={setSearch}
+            maxLength={260}
+            returnKeyType="search"
+            onSubmitEditing={searchGoogle}
+          />
+        </View>
+        <View>
+          <CompactButton
+            compact
+            icon="search-outline"
+            title="Google"
+            accessibilityLabel={c("charitySearchGoogle")}
+            onPress={searchGoogle}
+          />
+        </View>
+      </View>
       {!rows.length && !!location && (
         <Body>{c(country && city.trim() ? "charityLocationEmpty" : "charityLocationNeeded")}</Body>
       )}
@@ -114,3 +125,10 @@ function OrganizationList({ profile }: { profile: Profile }) {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  locationRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  location: { flex: 1, color: colors.muted, fontSize: 14, lineHeight: 21 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  searchField: { flex: 1, minWidth: 0 },
+});
