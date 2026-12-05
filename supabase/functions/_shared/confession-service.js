@@ -9,6 +9,9 @@ export function publicConfession(row,user,moderator=false){
 export async function confessionService({store,user,moderator=false},action,b={}) {
  if(!user)fail('sign_in_required',401);
  const expose=r=>publicConfession(r,user,moderator);
+ const read=r=>r.kind==='reply'
+  ? store.thankYou('info',{id:r.id}).then(info=>({...expose(r),supportsThankNote:true,...info}))
+  : Promise.resolve(expose(r));
  const get=async id=>{if(typeof id!=='string'||!/^[a-z0-9-]{1,64}$/.test(id))fail('not_found',404);const r=await store.get(id);if(!r)fail('not_found',404);return r;};
  async function access(r){
   if(moderator||r.author===user)return true;
@@ -21,7 +24,11 @@ export async function confessionService({store,user,moderator=false},action,b={}
  if(action==='status')return {moderator,reviewRequired:true};
  if(action==='list'){if(!['en','pt','es','ru'].includes(b.language))fail('invalid');const [rows,reserved]=await Promise.all([store.list(user,b.language),store.reserved(user)]);return {reserved:reserved.map(expose),items:rows.map(({id,theme,response_type,language,audio_type})=>({id,theme,responseType:response_type,language,hasAudio:!!audio_type}))};}
  if(action==='mine')return {items:(await store.mine(user)).map(expose)};
- if(action==='queue') {if(!moderator)fail('forbidden',403);await store.audit(user,'queue_view',null,'');return {items:(await store.queue()).map(expose),reports:await store.reports()};}
+ if(action==='queue') {if(!moderator)fail('forbidden',403);await store.audit(user,'queue_view',null,'');return {items:(await store.queue()).map(expose),reports:await store.reports(),thanksNotes:await store.thankYou('queue',{})};}
+ if(action==='moderate_thanks'){
+  if(!moderator)fail('forbidden',403);
+  return store.thankYou('review',{id:b.id,revision:b.revision,decision:b.decision});
+ }
  if(action==='open'){
   const r=await get(b.id);if(r.author===user||r.kind!=='confession'||await store.blocked(user,r.author))fail('not_available',409);
   if(!await store.claim(r.id,user,Date.now(),Date.now()+6*3600000))fail('not_available',409);
@@ -43,7 +50,7 @@ export async function confessionService({store,user,moderator=false},action,b={}
   if(moderator)await store.audit(user,action+'_view',row.id,'');
   if(action==='audio'){if(!row.audio_type||row.status==='reported'&&!moderator)fail('not_found',404);return {id:row.id,type:row.audio_type};}
   const reply=row.kind==='confession'?await store.replyFor(row.id):null;
-  return {item:expose(row),reply:reply&&await access(reply)?expose(reply):null};
+  return {item:await read(row),reply:reply&&await access(reply)?await read(reply):null};
  }
  if(action==='close'||action==='delete'){
   if(row.author!==user||row.kind!=='confession')fail('forbidden',403);
@@ -52,7 +59,8 @@ export async function confessionService({store,user,moderator=false},action,b={}
  }
  if(action==='thank'){
   if(row.kind!=='reply'||row.status!=='approved'||(await get(row.parent)).author!==user)fail('forbidden',403);
-  await store.thank(row.id);return {ok:true};
+  if(b.note!==undefined&&(typeof b.note!=='string'||[...b.note.trim()].length>240))fail('invalid');
+  return {ok:true,...await store.thankYou('send',{id:row.id,note:b.note})};
  }
  if(action==='report'){
   if(row.author===user||!REPORT_REASONS.includes(b.reason))fail('invalid');

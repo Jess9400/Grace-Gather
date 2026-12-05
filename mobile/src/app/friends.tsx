@@ -582,7 +582,6 @@ function FriendsScreen({
           onClearVerse={() => setVerse(null)}
           unread={counts?.people.discussions}
           onOpen={(id) => router.push({ pathname: "/discussion", params: { topic: id } })}
-          onStart={() => setStarting(true)}
         />
       ) : (
         <>

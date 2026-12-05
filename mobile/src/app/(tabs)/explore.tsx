@@ -109,6 +109,7 @@ export default function Explore() {
   const discoverHeader = (
     <>
       <Heading>{c("discover")}</Heading>
+      <Body>{c("discoverIntro")}</Body>
       <Field
         label={searchLabel}
         hideLabel

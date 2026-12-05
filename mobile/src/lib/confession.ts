@@ -12,12 +12,17 @@ export interface Confession {
   created: number;
   closed: boolean;
   thanked: boolean;
+  supportsThankNote?: boolean;
+  thankNote?: string;
+  thankNoteStatus?: "pending" | "rejected";
   hasAudio: boolean;
   mine: boolean;
   reservedUntil: number | null;
   priority?: number;
   signals?: string[];
 }
+export type ThankYouReview = { id: string; body: string; revision: string };
+
 export interface ConfessionResult {
   item: Confession;
   reply: Confession | null;
@@ -25,6 +30,7 @@ export interface ConfessionResult {
   reports?: { id: string; target: string; reason: string; created: number }[];
   reserved: Confession[];
   moderator: boolean;
+  thanksNotes?: ThankYouReview[];
   supportSuggested: boolean;
   url: string;
 }

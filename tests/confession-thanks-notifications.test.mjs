@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 
-test('a private thank-you is visible only to the comforter, with safe compatibility and push filtering', async () => {
+const alice = '11111111-1111-4111-8111-111111111111';
+const bob = '22222222-2222-4222-8222-222222222222';
+const staff = '33333333-3333-4333-8333-333333333333';
+
+async function fixture() {
   const db = new PGlite();
-  const author = '11111111-1111-4111-8111-111111111111';
-  const helper = '22222222-2222-4222-8222-222222222222';
-  const other = '33333333-3333-4333-8333-333333333333';
   await db.exec(`
-    create role anon; create role authenticated; create schema auth; create schema private;
+    create role anon; create role authenticated; create role service_role; create schema auth; create schema private;
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     create table public.confessions(id text primary key, parent text, author uuid, kind text, status text, thanked int default 0);
+    create table public.confession_audit(id text primary key, actor uuid, action text, target text, note text, created bigint);
     create table public.confession_blocks(actor uuid, target uuid);
     create table public.blocks(user_id uuid, blocked_user_id uuid);
     create table private.suspensions(user_id uuid);
@@ -20,10 +22,17 @@ test('a private thank-you is visible only to the comforter, with safe compatibil
       select jsonb_build_object('pendingModeration',0,'unread',count(*) filter(where not is_read),'items',coalesce(jsonb_agg(jsonb_build_object('id',id,'kind',kind,'target',target,'is_read',is_read,'created_at',created_at)),'[]'::jsonb)) from private.activity_notices where recipient=auth.uid()
     $$;
     create function private.member_push_still_relevant(uuid,text,uuid) returns boolean language sql stable as $$ select false $$;
-    insert into public.confessions(id,author,kind,status) values('parent','${author}','confession','approved');
-    insert into public.confessions(id,parent,author,kind,status) values('reply','parent','${helper}','reply','approved');
+    insert into public.confessions(id,author,kind,status) values('parent','${alice}','confession','approved');
+    insert into public.confessions(id,parent,author,kind,status) values('reply','parent','${bob}','reply','approved');
   `);
   await db.exec(await readFile(new URL('../supabase/migrations/20261116121620_confession_thanks_notifications.sql', import.meta.url), 'utf8'));
+  return db;
+}
+
+test('a private thank-you is visible only to the comforter, with safe compatibility and push filtering', async (t) => {
+  const db = await fixture();
+  t.after(() => db.close());
+  const [helper, other, author] = [bob, staff, alice];
   const routingMigration = await readFile(new URL('../supabase/migrations/20261205173736_canonical_friend_profile_names.sql', import.meta.url), 'utf8');
   await db.exec(routingMigration.slice(routingMigration.indexOf('create or replace function private.member_push_destination')));
   await db.exec(`update public.confessions set thanked=1 where id='reply'; update public.confessions set thanked=1 where id='reply'; select set_config('request.jwt.claim.sub','${helper}',false);`);
@@ -45,5 +54,77 @@ test('a private thank-you is visible only to the comforter, with safe compatibil
   await db.exec(`insert into public.confession_blocks values('${helper}','${author}'); select set_config('request.jwt.claim.sub','${helper}',false);`);
   assert.equal((await db.query(`select public.activity_snapshot_v2() as snapshot`)).rows[0].snapshot.unread, 0);
   assert.equal((await db.query(`select private.member_push_still_relevant('${helper}','activity','${id}') as relevant`)).rows[0].relevant, false);
-  await db.close();
+});
+
+test("private comfort notes notify only after approval and remain visible only to the recipient", async (t) => {
+  const db = await fixture();
+  t.after(() => db.close());
+  await db.exec(await readFile(new URL('../supabase/migrations/20261205213143_confession_thank_you_notes.sql', import.meta.url), 'utf8'));
+  await db.exec('grant usage on schema private to authenticated');
+  await db.exec('delete from public.confessions');
+  await db.exec(`
+    insert into public.confessions(id,kind,author,status)
+    values ('note-burden','confession','${alice}','approved'),
+           ('heart-burden','confession','${alice}','approved');
+    insert into public.confessions(id,kind,parent,author,status)
+    values ('note-reply','reply','note-burden','${bob}','approved'),
+           ('heart-reply','reply','heart-burden','${bob}','approved');
+  `);
+  async function command(action, actor, values = {}) {
+    await db.exec("set role service_role");
+    try {
+      const { rows } = await db.query(
+        "select public.confession_thank_you_command($1,$2,$3) as result",
+        [action, actor, JSON.stringify(values)],
+      );
+      return rows[0].result;
+    } finally {
+      await db.exec("reset role");
+    }
+  }
+  async function notices(id) {
+    const { rows } = await db.query(
+      "select recipient from private.activity_notices where kind='confession_thanks' and target=$1",
+      [id],
+    );
+    return rows.map((row) => row.recipient);
+  }
+  const id = "note-reply";
+  const body = "Thank you for taking the time to listen.";
+  await db.exec("set role authenticated");
+  try {
+    await assert.rejects(db.query("select * from private.confession_thank_you_notes"), /permission denied/);
+    await assert.rejects(
+      db.query("select public.confession_thank_you_command('queue',$1,'{}')", [alice]),
+      /permission denied/,
+    );
+  } finally {
+    await db.exec("reset role");
+  }
+  assert.deepEqual(await command("send", bob, { id, note: body }), { error: "forbidden" });
+  assert.deepEqual(await command("send", alice, { id, note: "x".repeat(241) }), { error: "invalid" });
+  assert.deepEqual(await command("send", alice, { id, note: body }), { status: "pending" });
+  assert.deepEqual(await command("info", alice, { id }), { thankNoteStatus: "pending" });
+  assert.deepEqual(await command("info", bob, { id }), {});
+  assert.deepEqual(await notices(id), []);
+  const [first] = await command("queue", staff);
+  assert.equal(first.body, body);
+  const review = { id, revision: first.revision, decision: "approved" };
+  assert.deepEqual(await command("review", bob, review), { error: "self_review" });
+  assert.deepEqual(await command("review", staff, { ...review, decision: "rejected" }), { status: "rejected" });
+  assert.deepEqual(await command("info", alice, { id }), { thankNoteStatus: "rejected" });
+  assert.deepEqual(await notices(id), []);
+  assert.deepEqual(await command("send", alice, { id, note: body }), { status: "pending" });
+  const [second] = await command("queue", staff);
+  assert.deepEqual(await command("review", staff, review), { error: "already_reviewed" });
+  assert.deepEqual(await command("review", staff, { ...review, revision: second.revision }), { status: "approved" });
+  assert.deepEqual(await command("info", bob, { id }), { thankNote: body });
+  assert.deepEqual(await command("info", staff, { id }), {});
+  assert.deepEqual(await command("send", alice, { id, note: "Another note" }), { status: "sent" });
+  assert.deepEqual(await notices(id), [bob]);
+  assert.deepEqual(await command("send", alice, { id: "heart-reply" }), { status: "sent" });
+  assert.deepEqual(await notices("heart-reply"), [bob]);
+  await db.exec(`insert into public.confession_blocks(actor,target) values ('${bob}','${alice}')`);
+  assert.deepEqual(await command("info", bob, { id }), {});
+  await db.exec(`delete from public.confession_blocks where actor='${bob}' and target='${alice}'`);
 });

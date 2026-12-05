@@ -25,7 +25,7 @@ import { roomCopy } from "../../lib/burden-copy";
 import { copy } from "../../lib/content";
 import { isProtestant } from "../../lib/church-calendar";
 import { backend } from "../../lib/backend";
-import { confessionAPI, Confession } from "../../lib/confession";
+import { confessionAPI, type Confession, type ThankYouReview } from "../../lib/confession";
 import { confessionReviewNote } from "../../lib/confession-review";
 import { refreshPrayerBadges } from "../../lib/notification-counts";
 import { confessionAudioMessage } from "../../lib/confession-audio-copy";
@@ -48,6 +48,8 @@ import {
   TextAction,
 } from "../../components/CommunityControls";
 import { ActivityRow } from "../../components/ActivityRow";
+import ActionOptions, { type ActionOption } from "../../components/ActionOptions";
+import { Pagination, usePagination } from "../../components/Pagination";
 import { designCopy } from "../../lib/design-copy";
 import { jc } from "../../lib/journal-copy";
 import { journalReturnId } from "../../lib/journal-navigation";
@@ -68,6 +70,9 @@ import {
 } from "../../components/SafetyReviewBadge";
 type Page =
   "room" | "share" | "list" | "mine" | "detail" | "success" | "review";
+const MINE_PAGE_SIZE = 6;
+const THANK_NOTE_LIMIT = 240;
+const itemKinds = ["confession", "reply"] as const;
 const themes = [
     "loneliness",
     "regret",
@@ -331,6 +336,9 @@ export default function ConfessionRoom() {
     [reserved, setReserved] = useState<Confession[]>([]),
     [detail, setDetail] = useState<Confession | null>(null),
     [reply, setReply] = useState<Confession | null>(null),
+    [thanksDraft, setThanksDraft] = useState(""),
+    [thanksOpen, setThanksOpen] = useState(false),
+    [thanksNotes, setThanksNotes] = useState<ThankYouReview[]>([]),
     [draft, setDraft] = useState(""),
     [report, setReport] = useState<string | null>(null),
     [blockTarget, setBlockTarget] = useState<string | null>(null),
@@ -338,6 +346,8 @@ export default function ConfessionRoom() {
     [success, setSuccess] = useState("share"),
     [successItem, setSuccessItem] = useState<Confession | null>(null),
     [support, setSupport] = useState(false);
+  const mineRows = page === "mine" ? itemKinds.flatMap((kind) => items.filter((entry) => entry.kind === kind)) : [];
+  const minePagination = usePagination(mineRows, MINE_PAGE_SIZE);
   const successId = successItem?.id;
   const { ids: priorityIds, failed: priorityFailed } = useSafetyReviewIds(
     "confessions",
@@ -512,6 +522,8 @@ export default function ConfessionRoom() {
     });
     setItems(r.items);
     setReviewReports(next === "review" ? r.reports || [] : []);
+    setThanksNotes(next === "review" ? r.thanksNotes ?? [] : []);
+    setThanksOpen(false);
     setReserved(r.reserved || []);
     setPage(next);
     setReport(null);
@@ -586,7 +598,9 @@ export default function ConfessionRoom() {
       setReplyPreview("");
       setDraft("");
       setReplyAIConsent(false);
+      setThanksDraft("");
     }
+    setThanksOpen(false);
     setDetail(r.item);
     setReply(r.reply);
     const thankYou = r.item?.mine && r.item.kind === "reply" && r.item.thanked && typeof thanksNotice === "string"
@@ -714,10 +728,11 @@ export default function ConfessionRoom() {
     setSupport(r.supportSuggested);
     setPage("success");
   }
+  const actionsDisabled = busy || (view === "review" && page !== "review") || recording;
   const btn = (key: string, onPress: () => void, quiet = false) => (
     <Button
       title={t(key)}
-      disabled={busy || (view === "review" && page !== "review") || recording}
+      disabled={actionsDisabled}
       onPress={onPress}
       secondary={quiet}
     />
@@ -769,6 +784,101 @@ export default function ConfessionRoom() {
         { text: t("cDelete"), style: "destructive", onPress: action },
       ]);
   }
+  const ownBurden = page === "detail" && detail?.mine && detail.kind === "confession";
+  const burdenActions: ActionOption[] = [];
+  if (ownBurden && detail) {
+    if (reply?.status === "approved") {
+      burdenActions.push(
+        {
+          title: t("cReport"),
+          icon: "flag-outline",
+          onPress: () => {
+            setBlockTarget(null);
+            setReport(reply.id);
+          },
+        },
+        {
+          title: t("cBlock"),
+          icon: "ban-outline",
+          onPress: () => {
+            setReport(null);
+            setBlockTarget(reply.id);
+          },
+        },
+      );
+    }
+    if (!detail.closed) {
+      burdenActions.push({
+        title: t("cClose"),
+        icon: "lock-closed-outline",
+        onPress: () => void run(async () => {
+          await confessionAPI("close", { id: detail.id });
+          await open(detail.id);
+        }),
+      });
+    }
+    burdenActions.push({ title: t("cDelete"), icon: "trash-outline", onPress: remove });
+  }
+  const blockPrompt = blockTarget ? (
+    <Card>
+      <Body>
+        {tr(
+          "Block this person? You will no longer be matched in this room.",
+        )}
+      </Body>
+      <Button
+        title={tr("Block")}
+        disabled={busy}
+        onPress={() =>
+          void run(async () => {
+            const target = blockTarget;
+            await confessionAPI("block", { id: target });
+            setBlockTarget(null);
+            if (!detail?.mine) {
+              setDraft("");
+              await load("list");
+            }
+            setError(t("cBlocked"));
+          })
+        }
+      />
+      <Button
+        secondary
+        title={tr("Cancel")}
+        disabled={busy}
+        onPress={() => setBlockTarget(null)}
+      />
+    </Card>
+  ) : null;
+  const reportPrompt = report ? (
+    <Card>
+      <Text style={s.subheading}>{t("cReportTitle")}</Text>
+      {["unkind", "pressure", "danger", "privacy", "other"].map(
+        (k) => (
+          <Button
+            key={k}
+            secondary
+            title={t("c_" + k)}
+            onPress={() =>
+              void run(async () => {
+                await confessionAPI("report", {
+                  id: report,
+                  reason: k,
+                });
+                await load("mine");
+                setError(t("cReported"));
+              })
+            }
+          />
+        ),
+      )}
+      <Button
+        secondary
+        title={t("cancel")}
+        onPress={() => setReport(null)}
+      />
+    </Card>
+  ) : null;
   return (
     <>
       <StatusBar style="light" />
@@ -787,6 +897,7 @@ export default function ConfessionRoom() {
                 onPress={() => {
                   setPage("room");
                   setReport(null);
+                  setBlockTarget(null);
                 }}
               />
             )}
@@ -1157,9 +1268,10 @@ export default function ConfessionRoom() {
             {page === "mine" && (
               <>
                 <Text accessibilityRole="header" style={s.title}>{t("cMine")}</Text>
-                {items.length ? (
-                  (["confession", "reply"] as const).map((kind) => {
-                    const section = items.filter((x) => x.kind === kind);
+                <Pagination {...minePagination} />
+                {mineRows.length ? (
+                  itemKinds.map((kind) => {
+                    const section = minePagination.items.filter((x) => x.kind === kind);
                     if (!section.length) return null;
                     const title =
                       kind === "confession"
@@ -1204,17 +1316,26 @@ export default function ConfessionRoom() {
             )}
             {page === "detail" && detail && (
               <>
-                {detail.mine && detail.kind === "confession" && (
-                  <Text style={s.subheading}>
-                    {
-                      {
-                        en: "What I shared",
-                        pt: "O que compartilhei",
-                        es: "Lo que compartí",
-                        ru: "Моё сообщение",
-                      }[language]
-                    }
-                  </Text>
+                {ownBurden && (
+                  <>
+                    <View style={s.detailHeader}>
+                      <Text accessibilityRole="header" style={[s.subheading, s.detailHeading]}>
+                        {{
+                          en: "What I shared",
+                          pt: "O que compartilhei",
+                          es: "Lo que compartí",
+                          ru: "Моё сообщение",
+                        }[language]}
+                      </Text>
+                      <ActionOptions
+                        label={communityCopy(language, "moreActions")}
+                        actions={burdenActions}
+                        disabled={actionsDisabled}
+                      />
+                    </View>
+                    {blockPrompt}
+                    {reportPrompt}
+                  </>
                 )}
                 {detail.mine && detail.kind === "reply" && (
                   <Text style={s.subheading}>
@@ -1230,7 +1351,15 @@ export default function ConfessionRoom() {
                 )}
                 {card(detail)}
                 {detail.mine && detail.kind === "reply" && detail.thanked && (
-                  <Body>{tr("Someone sent you a private thank-you for the comfort you offered.")}</Body>
+                  detail.thankNote ? (
+                    <Card>
+                      <View style={s.thanksHeading}>
+                        <Ionicons name="heart" size={20} color={colors.goldInk} accessible={false} />
+                        <Text style={[s.subheading, s.detailHeading]}>{t("cReceivedThanks")}</Text>
+                      </View>
+                      <Body>{detail.thankNote}</Body>
+                    </Card>
+                  ) : <Body>{tr("Someone sent you a private thank-you for the comfort you offered.")}</Body>
                 )}
                 {detail.mine && detail.kind === "confession" ? (
                   <>
@@ -1249,41 +1378,64 @@ export default function ConfessionRoom() {
                         {card(reply)}
                         {reply.status === "approved" && (
                           <>
-                            {!reply.thanked ? (
-                              btn(
-                                "cThank",
-                                () =>
-                                  void run(async () => {
-                                    await confessionAPI("thank", {
-                                      id: reply.id,
-                                    });
-                                    await open(detail.id);
-                                  }),
-                              )
-                            ) : (
+                            {reply.thanked ? (
                               <Text style={s.note}>{t("cThanked")}</Text>
-                            )}
-                            {btn("cReport", () => setReport(reply.id), true)}
-                            {btn(
-                              "cBlock",
-                              () => setBlockTarget(reply.id),
-                              true,
+                            ) : reply.thankNoteStatus === "pending" ? (
+                              <Text style={s.note}>{communityCopy(language, "thankNotePending")}</Text>
+                            ) : !reply.supportsThankNote ? (
+                              btn("cThank", () => void run(async () => {
+                                await confessionAPI("thank", { id: reply.id });
+                                await open(detail.id);
+                              }))
+                            ) : (
+                              <>
+                                {reply.thankNoteStatus === "rejected" && (
+                                  <Body small>{communityCopy(language, "thankNoteRejected")}</Body>
+                                )}
+                                {btn("cThank", () => {
+                                  setError("");
+                                  setThanksOpen(true);
+                                })}
+                                <PreviewDialog
+                                  visible={thanksOpen}
+                                  busy={busy}
+                                  onClose={() => setThanksOpen(false)}
+                                  closeLabel={tr("Close")}
+                                >
+                                  <Text accessibilityRole="header" style={s.subheading}>{t("cThank")}</Text>
+                                  <Notice text={error} />
+                                  <Body small>{communityCopy(language, "thankNoteReview")}</Body>
+                                  <Field
+                                    label={communityCopy(language, "thankNote")}
+                                    value={thanksDraft}
+                                    onChangeText={setThanksDraft}
+                                    maxLength={THANK_NOTE_LIMIT}
+                                    multiline
+                                  />
+                                  <Button
+                                    title={t("cThank")}
+                                    icon="heart-outline"
+                                    loading={busy}
+                                    disabled={busy}
+                                    onPress={() => void run(async () => {
+                                      await confessionAPI("thank", { id: reply.id, note: thanksDraft.trim() });
+                                      setThanksDraft("");
+                                      setThanksOpen(false);
+                                      await open(detail.id);
+                                    })}
+                                  />
+                                  <TextAction
+                                    title={tr("Cancel")}
+                                    disabled={busy}
+                                    onPress={() => setThanksOpen(false)}
+                                  />
+                                </PreviewDialog>
+                              </>
                             )}
                           </>
                         )}
                       </>
                     )}
-                    {!detail.closed &&
-                      btn(
-                        "cClose",
-                        () =>
-                          void run(async () => {
-                            await confessionAPI("close", { id: detail.id });
-                            await open(detail.id);
-                          }),
-                        true,
-                      )}
-                    {btn("cDelete", remove, true)}
                   </>
                 ) : !detail.mine && detail.kind === "confession" ? (
                   <>
@@ -1404,66 +1556,8 @@ export default function ConfessionRoom() {
                 ) : null}
               </>
             )}
-            {blockTarget && (
-              <Card>
-                <Body>
-                  {tr(
-                    "Block this person? You will no longer be matched in this room.",
-                  )}
-                </Body>
-                <Button
-                  title={tr("Block")}
-                  disabled={busy}
-                  onPress={() =>
-                    void run(async () => {
-                      const target = blockTarget;
-                      await confessionAPI("block", { id: target });
-                      setBlockTarget(null);
-                      if (!detail?.mine) {
-                        setDraft("");
-                        await load("list");
-                      }
-                      setError(t("cBlocked"));
-                    })
-                  }
-                />
-                <Button
-                  secondary
-                  title={tr("Cancel")}
-                  disabled={busy}
-                  onPress={() => setBlockTarget(null)}
-                />
-              </Card>
-            )}
-            {report && (
-              <Card>
-                <Text style={s.subheading}>{t("cReportTitle")}</Text>
-                {["unkind", "pressure", "danger", "privacy", "other"].map(
-                  (k) => (
-                    <Button
-                      key={k}
-                      secondary
-                      title={t("c_" + k)}
-                      onPress={() =>
-                        void run(async () => {
-                          await confessionAPI("report", {
-                            id: report,
-                            reason: k,
-                          });
-                          await load("mine");
-                          setError(t("cReported"));
-                        })
-                      }
-                    />
-                  ),
-                )}
-                <Button
-                  secondary
-                  title={t("cancel")}
-                  onPress={() => setReport(null)}
-                />
-              </Card>
-            )}
+            {!ownBurden && blockPrompt}
+            {!ownBurden && reportPrompt}
             {page === "review" && (
               <>
                 <Text style={s.title}>{t("cReview")}</Text>
@@ -1479,6 +1573,34 @@ export default function ConfessionRoom() {
                     onPress={() => router.push("/help")}
                   />
                 </Disclosure>
+                {thanksNotes.length > 0 && (
+                  <View style={s.activityList}>
+                    <Text accessibilityRole="header" style={s.sectionTitle}>{communityCopy(language, "thankNoteModeration")}</Text>
+                    {thanksNotes.map((note) => (
+                      <Card key={note.revision}>
+                        <Body>{note.body}</Body>
+                        <Row>
+                          {(["approved", "rejected"] as const).map((decision) => (
+                            <Button
+                              key={decision}
+                              title={t(decision === "approved" ? "cApprove" : "cReject")}
+                              secondary
+                              disabled={busy}
+                              onPress={() => void run(async () => {
+                                await confessionAPI("moderate_thanks", {
+                                  id: note.id,
+                                  revision: note.revision,
+                                  decision,
+                                });
+                                await load("review");
+                              })}
+                            />
+                          ))}
+                        </Row>
+                      </Card>
+                    ))}
+                  </View>
+                )}
                 {[...items]
                   .sort(
                     (a, b) =>
@@ -1594,6 +1716,9 @@ const s = StyleSheet.create({
   activityList: { gap: 8 },
   intro: { ...sharedStyles.body },
   subheading: { ...sharedStyles.subheading, color: colors.cardInk },
+  detailHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
+  detailHeading: { flex: 1 },
+  thanksHeading: { flexDirection: "row", alignItems: "center", gap: 8 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   tag: {
     color: colors.cardInk,
