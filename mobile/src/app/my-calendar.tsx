@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { router, useFocusEffect } from "expo-router";
 import {
   Screen,
@@ -36,6 +37,7 @@ export default function MyCalendar() {
         try {
           const result = await backend?.auth.getUser();
           if (!active || request !== generation) return;
+          if (result?.error && !isAuthSessionMissingError(result.error)) throw result.error;
           const user = result?.data.user;
           setSignedIn(!!user);
           if (!user) return;
@@ -77,6 +79,11 @@ export default function MyCalendar() {
       </Body>
       {loading ? (
         <Busy />
+      ) : error ? (
+        <>
+          <Notice text={tr("Could not load your calendar.")} />
+          <Button title={tr("Retry")} onPress={() => setRetry((x) => x + 1)} />
+        </>
       ) : !signedIn ? (
         <>
           <Body>{tr("Sign in to see your calendar.")}</Body>
@@ -84,11 +91,6 @@ export default function MyCalendar() {
             title={tr("Sign in")}
             onPress={() => router.push("/sign-in")}
           />
-        </>
-      ) : error ? (
-        <>
-          <Notice text={tr("Could not load your calendar.")} />
-          <Button title={tr("Retry")} onPress={() => setRetry((x) => x + 1)} />
         </>
       ) : (
         <>
