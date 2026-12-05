@@ -22,16 +22,18 @@ type Snapshot = {
     items?: ActivityItem[];
     unread?: number;
     pendingModeration?: number;
+    friendRequests?: number;
   } | null;
   error: { code?: string } | null;
 };
-// v4 adds reading activity context. An older server answers PGRST202
+// v5 separates incoming friend requests from Notifications. An older server answers PGRST202
 // for an unknown function; do not mask other failures as an empty inbox.
 export async function activitySnapshot(db: {
   rpc: (name: string) => PromiseLike<Snapshot>;
 }): Promise<Snapshot> {
   let result: Snapshot = { data: null, error: null };
   for (const name of [
+    "activity_snapshot_v5",
     "activity_snapshot_v4",
     "activity_snapshot_v3",
     "activity_snapshot_v2",
@@ -69,6 +71,13 @@ const FRIEND_COPY = {
     someone: "Кто-то",
   },
 };
+export function showsInNotifications(kind: ActivityItem["kind"]) {
+  return kind !== "discussion_reply" && kind !== "friend_request";
+}
+
+export function incomingFriendRequestCount(items: ActivityItem[]) {
+  return new Set(items.filter((item) => item.kind === "friend_request").map((item) => item.target)).size;
+}
 export function isFriendNotice(kind: ActivityItem["kind"]) {
   return kind === "friend_request" || kind === "friend_accepted";
 }

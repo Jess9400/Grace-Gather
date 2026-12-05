@@ -39,7 +39,7 @@ const friendItems = (snap) => snap.items.filter((i) => i.kind.startsWith("friend
 const queued = async (user, kind) =>
   (await db.query("select count(*)::int n from private.member_push_queue where user_id=$1 and kind=$2", [user, kind])).rows[0].n;
 
-test("a friend request and its acceptance reach Notifications with the friend's name", async () => {
+test("pending requests go to Your people and accepted requests still reach Notifications", async () => {
   await db.query("insert into private.member_push_devices(user_id,token,language) values($1,'ExponentPushToken[owner]','en'),($2,'ExponentPushToken[guest]','en')", [owner, guest]);
   await friends(owner, "directory", { name: "Tanya", discoverable: true });
   await friends(guest, "directory", { name: "Jess", discoverable: true });
@@ -55,12 +55,36 @@ test("a friend request and its acceptance reach Notifications with the friend's 
   assert.equal(await queued(owner, "activity"), 0);
 
   const link = (await friends(owner, "list")).links[0];
+  const pending = await snapshot(owner, "activity_snapshot_v5");
+  assert.equal(pending.friendRequests, 1);
+  assert.deepEqual(friendItems(pending), []);
+  assert.equal(pending.unread, 0);
+  assert.equal((await snapshot(guest, "activity_snapshot_v5")).friendRequests, 0);
+  const destination = (kind, user, source) =>
+    db.query("select private.member_push_destination($1,$2,$3) result", [user, kind, source])
+      .then(({ rows }) => rows[0].result);
+  assert.deepEqual(await destination("friendship", owner, link.id), { screen: "friends", requests: "1" });
   await friends(owner, "accept", { id: link.id });
   // The answered request leaves the inbox; the sender is told.
   assert.equal(friendItems(await snapshot(owner)).length, 0);
   assert.equal((await snapshot(owner)).unread, 0);
   assert.deepEqual(friendItems(await snapshot(guest)).map((i) => [i.kind, i.name]), [["friend_accepted", "Tanya"]]);
   assert.equal(await queued(guest, "friendship"), 1);
+  assert.equal((await snapshot(owner, "activity_snapshot_v5")).friendRequests, 0);
+  assert.deepEqual(friendItems(await snapshot(guest, "activity_snapshot_v5")).map((i) => i.kind), ["friend_accepted"]);
+  assert.deepEqual(await destination("friendship", guest, link.id), { screen: "notifications" });
+
+  await friends(guest, "send", { id: link.id, body: "Private test message" });
+  const incoming = await friends(owner, "messages", { id: link.id });
+  assert.equal(incoming.length, 1);
+  assert.equal(incoming[0].mine, false);
+  assert.equal((await as(owner, "select public.friend_unread() total")).total, 1);
+  assert.equal((await as(owner, "select unread::int from public.friend_unread_list() where link_id=$1", [link.id])).unread, 1);
+  assert.deepEqual(await destination("message", owner, incoming[0].id), { screen: "friends", chat: link.id });
+  assert.deepEqual(await destination("message", stranger, incoming[0].id), { screen: "notifications" });
+  await assert.rejects(friends(stranger, "messages", { id: link.id }), /forbidden/);
+  await as(owner, "select public.friend_mark_read($1,$2)", [link.id, incoming[0].id]);
+  assert.equal((await as(owner, "select public.friend_unread() total")).total, 0);
   const alert = (await db.query("select source_id from private.member_push_queue where user_id=$1 and kind='friendship'", [guest])).rows[0];
   assert.equal((await db.query("select private.member_push_still_relevant($1,'friendship',$2) r", [guest, alert.source_id])).rows[0].r, true);
 });

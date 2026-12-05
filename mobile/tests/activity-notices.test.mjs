@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activityDestination, groupUnreadActivity } from '../src/lib/activity-notices.ts';
+import { activityDestination, groupUnreadActivity, incomingFriendRequestCount, showsInNotifications } from '../src/lib/activity-notices.ts';
 
 test('read notices are hidden and unread replies for one destination form a single card', () => {
   const groups = groupUnreadActivity([
@@ -49,7 +49,7 @@ test('the newest activity snapshot is used, falling back on older servers', asyn
   const asked = [];
   const old = { rpc: async (name) => { asked.push(name); return name === 'activity_snapshot_v2' ? { data: { unread: 2 }, error: null } : { data: null, error: { code: 'PGRST202' } }; } };
   assert.deepEqual((await activitySnapshot(old)).data, { unread: 2 });
-  assert.deepEqual(asked, ['activity_snapshot_v4', 'activity_snapshot_v3', 'activity_snapshot_v2']);
+  assert.deepEqual(asked, ['activity_snapshot_v5', 'activity_snapshot_v4', 'activity_snapshot_v3', 'activity_snapshot_v2']);
 });
 
 test('reading notices distinguish invitations, acceptances and comments in all languages', async()=> {
@@ -76,4 +76,17 @@ test('shared-note notices have distinct copy and grouping in every language', as
  const groups=groupUnreadActivity([{...common,id:'one',event:'shared',created_at:'2026-12-01T10:00:00Z'},{...common,id:'two',event:'shared',created_at:'2026-12-01T11:00:00Z'},{...common,id:'comment',event:'comment'}]);
  assert.equal(groups.length,2); assert.equal(groups[0].item.id,'two'); assert.deepEqual(groups[0].ids,['one','two']);
  assert.deepEqual(activityDestination(groups[0].item),{pathname:'/pro',params:{sharedNotes:'group'}});
+});
+
+test("pending friend requests contribute only to Your people and duplicate notices count once", () => {
+  const base = { is_read: false };
+  const items = [
+    { ...base, kind: "friend_request", target: "request-a", id: "one" },
+    { ...base, kind: "friend_request", target: "request-a", id: "two" },
+    { ...base, kind: "friend_request", target: "request-b", id: "three" },
+    { ...base, kind: "friend_accepted", target: "friendship", id: "accepted" },
+    { ...base, kind: "discussion_reply", target: "topic", id: "reply" },
+  ];
+  assert.equal(incomingFriendRequestCount(items), 2);
+  assert.deepEqual(items.filter((item) => showsInNotifications(item.kind)).map((item) => item.id), ["accepted"]);
 });

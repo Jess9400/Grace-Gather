@@ -17,11 +17,14 @@ export default function NotificationBell({ onPress, onPeoplePress, elevated = fa
   const { profile } = useApp();
   const unread = usePrayerUnread();
   const counts = useUnreadCounts();
-  const peopleUnread = counts ? counts.messages + counts.people.group + counts.people.comments : 0;
+  const peopleUnread = counts ? counts.messages + counts.people.group + counts.people.comments + counts.friendRequests : 0;
   function openPeople() {
-    const view = counts?.people.group ? "groups" : counts?.messages ? "friendChats" :
-      counts?.people.comments ? "discussions" : "groups";
-    router.navigate({ pathname: "/friends", params: { view } });
+    const view = counts?.messages ? "friendChats" : counts?.people.group ? "groups"
+      : counts?.people.comments ? "discussions" : undefined;
+    router.navigate({
+      pathname: "/friends",
+      params: view ? { view } : counts?.friendRequests ? { view: "friends", requests: "1" } : {},
+    });
   }
   function badge(count: number) {
     return count > 0 && <View pointerEvents="none" style={styles.badge}>

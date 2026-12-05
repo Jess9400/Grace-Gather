@@ -20,6 +20,7 @@ import {
   studyNoticeText,
   groupUnreadActivity,
   isFriendNotice,
+  showsInNotifications,
   type ActivityItem,
 } from "../lib/activity-notices";
 
@@ -141,7 +142,7 @@ export default function ActivityNotices({
   );
   const groups = groupUnreadActivity(items).filter(
     ({ item }) =>
-      item.kind !== "discussion_reply" && (filter === "all" ||
+      showsInNotifications(item.kind) && (filter === "all" ||
       (filter === "friends"
         ? isFriendNotice(item.kind)
         : !isFriendNotice(item.kind))),
@@ -196,37 +197,15 @@ export default function ActivityNotices({
           <TextAction title={t.admin} onPress={() => router.push("/admin")} />
         </Card>
       )}
-      {filter === "friends" && (
-        <>
-          {!groups.length && (
-            <Body small>
-              {
-                {
-                  en: "No new friend requests.",
-                  pt: "Nenhum novo pedido de amizade.",
-                  es: "No hay nuevas solicitudes de amistad.",
-                  ru: "Новых запросов в друзья нет.",
-                }[profile.language]
-              }
-            </Body>
-          )}
-          <TextAction
-            title={
-              {
-                en: "Manage friend requests",
-                pt: "Ver pedidos de amizade",
-                es: "Ver solicitudes de amistad",
-                ru: "Запросы в друзья",
-              }[profile.language]
-            }
-            onPress={() =>
-              router.push({
-                pathname: "/friends",
-                params: { view: "friends", requests: "1" },
-              })
-            }
-          />
-        </>
+      {filter === "friends" && !groups.length && (
+        <Body small>
+          {{
+            en: "No new friend acceptances.",
+            pt: "Nenhum pedido de amizade foi aceito recentemente.",
+            es: "No se han aceptado solicitudes de amistad recientemente.",
+            ru: "Пока никто не принял ваш запрос в друзья.",
+          }[profile.language]}
+        </Body>
       )}
       {groups.map(({ item, ids }) => (
         <Card key={item.id}>

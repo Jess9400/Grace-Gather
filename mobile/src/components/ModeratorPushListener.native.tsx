@@ -20,7 +20,12 @@ export default function ModeratorPushListener() {
           router.push({ pathname: "/discussion", params: { topic: discussion } });
         } else router.push("/notifications");
       }
-      else if (response.notification.request.content.data?.screen === "friends") router.push({ pathname: "/friends", params: { view: "friends" } });
+      else if (response.notification.request.content.data?.screen === "friends") {
+        const { chat, requests } = response.notification.request.content.data;
+        if (typeof chat === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(chat))
+          router.push({ pathname: "/friends", params: { view: "friendChats", chat } });
+        else router.push({ pathname: "/friends", params: { view: "friends", ...(requests === "1" ? { requests } : {}) } });
+      }
       else if (response.notification.request.content.data?.screen === "evening") {
         // The evening reminder: that day's Advent reading, or the journal.
         const date = response.notification.request.content.data?.advent;
