@@ -16,7 +16,7 @@ import {
 } from "../../components/community-ui";
 import { FilterStrip, TextAction } from "../../components/CommunityControls";
 import GatheringCalendar from "../../components/GatheringCalendar";
-import { ChatsStrip } from "../../components/GatherHighlights";
+import GatheringGroups from "../../components/GatheringGroups";
 import { useApp } from "../../lib/state";
 import { communityCopy } from "../../lib/community-copy";
 import { backend } from "../../lib/backend";
@@ -24,6 +24,7 @@ import { gathering, audioCommand, Gathering } from "../../lib/gatherings";
 import { nextSessionPerSeries } from "../../lib/gathering-list";
 import { storyText } from "../../lib/discover";
 import { journalReturnId } from "../../lib/journal-navigation";
+import { weekLanguage } from "../../lib/week-together";
 export default function Gatherings() {
   const now = useClock();
   const { journalMatch, returnEntry } = useLocalSearchParams<{
@@ -110,6 +111,7 @@ export default function Gatherings() {
     weekday: "short", month: "short", day: "numeric",
     hour: "numeric", minute: "2-digit", timeZoneName: "short",
   });
+  const searchLabel = c(tab !== "mine" && weekLanguage(profile.language) ? "searchSessionsAndGroups" : "searchSessions");
   const openGathering = (id: string) =>
     router.push({ pathname: "/gathering/[id]", params: { id } });
   return (
@@ -128,13 +130,6 @@ export default function Gatherings() {
           }
         </Body>
       )}
-      <ChatsStrip
-        title={c("chatGroups")}
-        hint={c("chatGroupsHint")}
-        onPress={() =>
-          router.navigate({ pathname: "/friends", params: { view: "groups" } })
-        }
-      />
       <Card>
         <GatheringCalendar
           gatherings={items}
@@ -147,9 +142,9 @@ export default function Gatherings() {
         />
       </Card>
       <Field
-        label={c("searchSessions")}
+        label={searchLabel}
         hideLabel
-        placeholder={c("searchSessions")}
+        placeholder={searchLabel}
         value={search}
         onChangeText={(value) => {
           setSearch(value);
@@ -176,6 +171,7 @@ export default function Gatherings() {
           onPress={() => router.push("/gathering/create")}
         />
       )}
+      {(tab === "upcoming" || tab === "live") && <GatheringGroups stage={tab} query={search} />}
       <Notice text={error ? c(error) : ""} />
       {error === "gatheringsLoadError" && (
         <TextAction
@@ -221,7 +217,7 @@ export default function Gatherings() {
             <ActivityRow
               key={g.id}
               icon={started ? "headset-outline" : "calendar-outline"}
-              eyebrow={status}
+              eyebrow={`${c("liveSessionType")} · ${status}`}
               title={storyText(g.title, profile.language)}
               detail={[schedule, `${c("hostedBy")} ${g.host_name}`, g.topic,
                 g.language.toUpperCase(), g.visibility === "invite" ? c("inviteOnly") : ""]

@@ -128,7 +128,9 @@ test("a public name is needed before writing, and choosing one does not make you
   await command(bob, "name", { name: "Bobby" });
   const kept = await db.query("select name,discoverable from private.friend_directory where user_id=$1", [bob]);
   assert.deepEqual(kept.rows[0], { name: "Bobby", discoverable: true });
-  await assert.rejects(command(dan, "name", { name: "x" }));
+  await command(dan, "name", { name: "D" });
+  assert.equal((await command(dan, "list")).me.name, "D");
+  await assert.rejects(command(dan, "name", { name: " " }));
 });
 
 test("guests, unconfirmed and suspended members cannot read or write", async () => {

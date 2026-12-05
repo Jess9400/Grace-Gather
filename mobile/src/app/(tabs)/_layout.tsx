@@ -66,7 +66,7 @@ export default function TabsLayout() {
           [
             "gatherings",
             churchCopy(profile.language, "gather"),
-            "people-outline",
+            "calendar-outline",
           ],
         ] as const
       ).map(([name, title, icon]) => (

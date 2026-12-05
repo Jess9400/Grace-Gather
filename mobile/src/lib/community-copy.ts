@@ -233,6 +233,13 @@ const words: Record<string, string[]> = {
   ],
   cancelled: ["Cancelled", "Cancelado", "Cancelado", "Встреча отменена"],
 
+  liveSessionType: ["Live session", "Sessão ao vivo", "Sesión en directo", "Живая встреча"],
+  searchSessionsAndGroups: [
+    "Search sessions and groups",
+    "Buscar sessões e grupos",
+    "Buscar sesiones y grupos",
+    "Поиск встреч и групп",
+  ],
   searchSessions: [
     "Search sessions, themes and hosts",
     "Buscar sessões, temas e anfitriões",
@@ -583,12 +590,6 @@ const words: Record<string, string[]> = {
   ],
   joinNow: ["Join", "Entrar", "Entrar", "Присоединиться"],
   hostedBy: ["Hosted by", "Conduzido por", "Dirigido por", "Ведущий:"],
-  chatGroupsHint: [
-    "Meet people and talk about what you have in common",
-    "Conheça pessoas e conversem sobre o que vocês têm em comum",
-    "Conoce a otras personas y conversen sobre lo que tienen en común",
-    "Знакомьтесь и общайтесь на темы, которые вас объединяют",
-  ],
   gatheringSchedule: ["Schedule", "Horário", "Horario", "Расписание"],
   gatheringHostControls: ["Host controls", "Opções do anfitrião", "Opciones del anfitrión", "Настройки ведущего"],
   gatheringBeforeHosting: ["Before you start", "Antes de começar", "Antes de empezar", "Перед началом"],

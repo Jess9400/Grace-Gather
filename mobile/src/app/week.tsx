@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Body, Busy, Button, Field, Notice, Screen, colors, serif } from "../components/quiet-ui";
+import { Body, Busy, Button, Notice, Screen, colors, serif } from "../components/quiet-ui";
 import { CelestialAvatar } from "../components/MemberAvatar";
 import HelpLine from "../components/HelpLine";
 import WeekCandles from "../components/WeekCandles";
@@ -43,7 +43,8 @@ import { weekCopy, weekFormingLine } from "../lib/week-copy";
 // the group itself, depending on where the person is.
 export default function Week() {
   const { profile } = useApp();
-  const { topic: topicParam } = useLocalSearchParams<{ topic?: string }>();
+  const { topic: topicParam, stage: stageParam } = useLocalSearchParams<{ topic?: string; stage?: string }>();
+  const stage = stageParam === "upcoming" || stageParam === "live" ? stageParam : undefined;
   const preferredLanguage = weekLanguage(profile.language);
   const [state, setState] = useState<WeekState | null>(null);
   const [messages, setMessages] = useState<WeekMessage[]>([]);
@@ -52,7 +53,6 @@ export default function Week() {
   const [notice, setNotice] = useState("");
   const [draft, setDraft] = useState("");
   const [adult, setAdult] = useState(false);
-  const [name, setName] = useState("");
   const [support, setSupport] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   // After a finished week, "See the next group" shows the invitation again.
@@ -92,8 +92,9 @@ export default function Week() {
     }, [load]),
   );
   const mine = state?.mine;
+  const sameStage = !stage || mine?.status === (stage === "live" ? "open" : "forming");
   const lookingAtGroup = !!mine && mine.status === "open" &&
-    (mine.ended ? !again && !topicParam : !topicParam || topicParam === mine.topic);
+    (mine.ended ? !again && !topicParam : !topicParam || (topicParam === mine.topic && sameStage));
   const readIds = lookingAtGroup ? messages.filter((message) => !message.mine).map((message) => message.id).join(",") : "";
   const latestAt = lookingAtGroup && readIds ? mine.latestAt : null;
   useFocusEffect(useCallback(() => {
@@ -118,7 +119,13 @@ export default function Week() {
       await load();
     } catch (error) {
       const code = weekError(error);
-      setNotice(say(code.includes("no_links") ? "noLinks" : code.includes("rate_limited") ? "slow" : "failed"));
+      if (code.includes("group_closed")) {
+        setNotice(say("groupClosed"));
+        forgetWeekState();
+        await load();
+      } else {
+        setNotice(say(code.includes("no_links") ? "noLinks" : code.includes("rate_limited") ? "slow" : "failed"));
+      }
     } finally {
       if (alive.current) setBusy(false);
     }
@@ -133,7 +140,7 @@ export default function Week() {
 
 
   const requestedTopic = topicParam ? weekTopic(topicParam, lang) : null;
-  const viewingAnother = !!requestedTopic && !!mine && !mine.ended && requestedTopic.id !== mine.topic;
+  const viewingAnother = !!requestedTopic && !!mine && !mine.ended && (requestedTopic.id !== mine.topic || !sameStage);
   const showingInvitation = !mine || (mine.ended && (again || !!requestedTopic)) || viewingAnother;
   const topic = showingInvitation
     ? requestedTopic ?? weekTopic(weekTopicIds[0], lang)
@@ -170,29 +177,38 @@ export default function Week() {
   // 1. The invitation for the selected topic.
   if (showingInvitation) {
     const count = state.forming[topic.id]?.count ?? 0;
-    const needsName = !state.name;
+    const displayName = profile.name.trim() || state.name;
+    const liveClosed = stage === "live" && !state.live?.[topic.id]?.joinable;
     // Someone who confirmed their age before does not need to again.
     const isAdult = adult || state.adult;
-    const ready = isAdult && (!needsName || name.trim().length >= 2);
+    const ready = isAdult && !!displayName && !liveClosed;
     return (
       <Screen back keyboard>
         <WeekArt tradition={profile.tradition} crossAt={125} style={s.art} />
         <Text style={s.eyebrow}>
-          {(requestedTopic
-            ? say("eyebrow")
-            : `${say("eyebrow")} · ${say("opensMonday")}`).toUpperCase()}
+          {`${say("chatGroup")}${stage === "live" ? "" : ` · ${say("opensMonday")}`}`.toUpperCase()}
         </Text>
         <Text style={s.big}>{topic.title}</Text>
         <Text style={s.lead}>{topic.lead}</Text>
         <Text style={s.muted}>
           {viewingAnother
             ? say("alreadyInGroup")
-            : requestedTopic
-              ? say("joinAvailability")
-              : weekFormingLine(lang, count)}
+            : stage === "live"
+              ? say(liveClosed ? "groupClosed" : "groupJoinable")
+              : requestedTopic && !stage
+                ? say("joinAvailability")
+                : weekFormingLine(lang, count)}
         </Text>
         {viewingAnother ? (
           <Button title={say("openYourGroup")} onPress={() => router.replace("/week")} />
+        ) : liveClosed ? (
+          <Button
+            title={say("joinNextGroup")}
+            onPress={() => {
+              setNotice("");
+              router.setParams({ stage: "upcoming" });
+            }}
+          />
         ) : (
           <>
             <View style={s.rule} />
@@ -209,23 +225,25 @@ export default function Week() {
               <Text style={s.lead}>{say("adult")}</Text>
             </Pressable>
             <Text style={s.muted}>{say("rules")}</Text>
-            {!needsName && <Text style={s.muted}>{say("appearAs", { name: state.name ?? "" })}</Text>}
-            {needsName && (
+            {displayName ? (
+              <Text style={s.muted}>{say("appearAs", { name: displayName })}</Text>
+            ) : (
               <>
-                <Field label={say("nameLabel")} value={name} onChangeText={setName} maxLength={40} autoCapitalize="words" />
-                <Text style={s.muted}>{say("nameHint")}</Text>
+                <Text style={s.muted}>{say("addProfileName")}</Text>
+                <Button secondary title={say("editProfile")} onPress={() => router.push("/preferences")} />
               </>
             )}
             {!!notice && <Notice text={notice} />}
             <Button
-              title={say(count > 0 ? "join" : "joinFirst")}
+              title={say(stage === "live" ? "joinLiveGroup" : count > 0 ? "join" : "joinFirst")}
               disabled={!ready}
               loading={busy}
               onPress={() =>
                 void run(async () => {
                   if (!state.adult) await weekCommand("adult");
-                  if (needsName) await setWeekName(name.trim());
-                  await weekCommand("join", { topic: topic.id, language: lang });
+                  if (!state.name && displayName) await setWeekName(displayName);
+                  await weekCommand("join", { topic: topic.id, language: lang, ...(stage ? { stage } : {}) });
+                  if (requestedTopic) router.setParams({ topic: undefined, stage: undefined });
                   track("week_joined", { topic: topic.id });
                   setAgain(false);
                 })
