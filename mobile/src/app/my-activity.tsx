@@ -13,12 +13,13 @@ import { useApp } from "../lib/state";
 import { testimonyCopy } from "../lib/testimony-copy";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import type { Localized } from "../lib/content";
+import { weekLanguage, weekTopic } from "../lib/week-together";
 
-type ActivityKind = "like" | "save";
+type ActivityKind = "like" | "save" | "gathering";
 type Cursor = { acted_at: string; cursor_key: string };
 type ActivityItem = Cursor & {
   id: string;
-  item_type: "story" | "testimony" | "discussion";
+  item_type: "story" | "testimony" | "discussion" | "gathering" | "chat_group";
   title: Localized | string;
 };
 const PAGE_SIZE = 10;
@@ -42,11 +43,12 @@ function ActivityForAccount() {
           { value: "testimonies", label: testimonyCopy(language, "mine") },
           { value: "like", label: c("activityLikes") },
           { value: "save", label: c("saved") },
+          { value: "gathering", label: c("myGatherings") },
         ]}
         onChange={setView}
       />
       {view === "testimonies" ? <MyTestimoniesList /> : (
-        <ActivityFeed key={view} kind={view === "like" ? "like" : "save"} />
+        <ActivityFeed key={view} kind={view === "like" || view === "gathering" ? view : "save"} />
       )}
     </Screen>
   );
@@ -72,11 +74,13 @@ function ActivityFeed({ kind }: { kind: ActivityKind }) {
       setFailed(false);
       try {
         if (!backend) throw Error("activity_unavailable");
-        const { data, error } = await backend.rpc("my_community_activity", {
-          p_kind: kind,
+        const cursor = {
           p_before: before?.acted_at ?? null,
           p_before_key: before?.cursor_key ?? null,
-        });
+        };
+        const { data, error } = kind === "gathering"
+          ? await backend.rpc("my_gathering_history", cursor)
+          : await backend.rpc("my_community_activity", { ...cursor, p_kind: kind });
         if (error) throw error;
         if (active) setSnapshot({ cursor: before, retry, rows: (data ?? []) as ActivityItem[] });
       } catch {
@@ -120,20 +124,37 @@ function ActivityFeed({ kind }: { kind: ActivityKind }) {
           />
         </View>
       )}
-      {!items.length && <Body>{c(kind === "like" ? "activityNoLikes" : "activityNoSaves")}</Body>}
+      {!items.length && <Body>{c(kind === "gathering" ? "activityNoGatherings" : kind === "like" ? "activityNoLikes" : "activityNoSaves")}</Body>}
       <View style={s.list}>
-        {items.map((item) => (
-          <ActivityRow
-            key={item.cursor_key}
-            icon={item.item_type === "discussion" ? "chatbubbles-outline" : "book-outline"}
-            eyebrow={c(item.item_type === "discussion" ? "activityDiscussion"
-              : item.item_type === "testimony" ? "activityTestimony" : "editorial")}
-            title={typeof item.title === "string" ? item.title : storyText(item.title, language)}
-            onPress={() => item.item_type === "discussion"
-              ? router.push({ pathname: "/discussion", params: { topic: item.id } })
-              : router.push({ pathname: "/story/[id]", params: { id: item.id } })}
-          />
-        ))}
+        {items.map((item) => {
+          if (item.item_type === "gathering" || item.item_type === "chat_group") {
+            const group = item.item_type === "chat_group";
+            const title = typeof item.title === "string"
+              ? group ? weekTopic(item.title, weekLanguage(language) ?? "en")?.title ?? c("pastChatGroup") : item.title
+              : storyText(item.title, language);
+            return (
+              <ActivityRow
+                key={item.cursor_key}
+                icon={group ? "people-outline" : "calendar-outline"}
+                eyebrow={c(group ? "pastChatGroup" : "liveSessionType")}
+                title={title}
+                detail={new Date(item.acted_at).toLocaleDateString(language, { dateStyle: "medium" })}
+              />
+            );
+          }
+          return (
+            <ActivityRow
+              key={item.cursor_key}
+              icon={item.item_type === "discussion" ? "chatbubbles-outline" : "book-outline"}
+              eyebrow={c(item.item_type === "discussion" ? "activityDiscussion"
+                : item.item_type === "testimony" ? "activityTestimony" : "editorial")}
+              title={typeof item.title === "string" ? item.title : storyText(item.title, language)}
+              onPress={() => item.item_type === "discussion"
+                ? router.push({ pathname: "/discussion", params: { topic: item.id } })
+                : router.push({ pathname: "/story/[id]", params: { id: item.id } })}
+            />
+          );
+        })}
       </View>
     </>
   );

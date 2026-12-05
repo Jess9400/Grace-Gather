@@ -1,5 +1,16 @@
 # Pending server steps
 
+## Personal gathering history
+
+- [ ] Apply `20261205222629_personal_gathering_history.sql`, then deploy
+  the updated `gathering-token` Edge Function. Attendance is recorded after
+  LiveKit confirms that a participant has joined the room.
+- [ ] Join and finish a test live session and verify it appears in My activity
+  for the attendee. Verify a member who only reserved is excluded. End a test
+  chat group and check that its history entry survives the scheduled message
+  cleanup. Past sessions without attendance records and previously deleted
+  groups cannot be backfilled from reservations.
+
 ## Private thank-you notes for comfort
 
 - [x] Applied `20261205213143_confession_thank_you_notes.sql` and deployed

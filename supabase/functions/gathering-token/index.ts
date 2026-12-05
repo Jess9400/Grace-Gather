@@ -27,6 +27,16 @@ serve(async(req)=>{
   return json({closed:true});
  }
  if(g.status!=='published'||Date.now()>=Date.parse(g.ends_at))return json({error:'ended'},409);
+ if(body.action==='attendance'){
+  if(Date.now()<Date.parse(g.starts_at))return json({error:'not_started'},409);
+  try{
+   const participant=await server.getParticipant(g.room_name,user.id);
+   if(participant.identity!==user.id)return json({error:'not_connected'},409);
+  }catch(e){if((e as {code?:string}).code==='not_found')return json({error:'not_connected'},409);throw e;}
+  const saved=await service.rpc('record_gathering_attendance',{p_user:user.id,p_gathering:g.id});
+  if(saved.error)throw saved.error;
+  return json({recorded:true});
+ }
  if(body.action==='state'){
   const membership=await client.from('memberships').select('user_id,hand_raised,can_speak').eq('gathering_id',g.id);
   if(membership.error)throw membership.error;

@@ -27,6 +27,8 @@ import {
   colors,
 } from "../components/quiet-ui";
 import { FilterStrip } from "../components/CommunityControls";
+import { ActivityRow } from "./ActivityRow";
+import { Pagination, usePagination } from "./Pagination";
 import { usePrayers, type Prayer } from "../lib/prayers";
 import { prayerTime } from "../lib/prayer-time";
 import { useApp } from "../lib/state";
@@ -174,6 +176,15 @@ function PrayerRoom({
   const [report, setReport] = useState<string | null>(null),
     [reportText, setReportText] = useState(""),
     [decision, setDecision] = useState("");
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+  const requestRows = (tab === "mine" ? data?.mine : data?.requests.filter((p) => !p.own)) ?? [];
+  const requestPagination = usePagination(mode === "requests" ? requestRows : [], 6);
+  const selectedRequest = requestRows.find((row) => row.id === selectedRequestId);
+  function closeRequestDetail() {
+    setSelectedRequestId(null);
+    setReport(null);
+    setReportText("");
+  }
   const fingerprint = JSON.stringify([
     theme,
     reason,
@@ -221,6 +232,7 @@ function PrayerRoom({
       setTheme("");
       setReason("");
       setPreview("");
+      requestPagination.onPageChange(0);
       setTab("mine");
       setNotice("Your prayer request is saved. You’ll find it in My requests.");
     }
@@ -385,6 +397,14 @@ function PrayerRoom({
         />
       </Screen>
     );
+  if (mode === "requests" && selectedRequestId)
+    return (
+      <Screen back home place="altar" onBack={closeRequestDetail}>
+        <Notice text={tr(error)} />
+        {selectedRequest ? card(selectedRequest) : <Body>{tr("No prayer requests here yet.")}</Body>}
+        <SafetyFooter />
+      </Screen>
+    );
   return (
     <Screen back home place={mode === "requests" ? "altar" : undefined}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -486,7 +506,10 @@ function PrayerRoom({
           {mode === "requests" && (
             <FilterStrip
               value={tab}
-              onChange={setTab}
+              onChange={(value) => {
+                requestPagination.onPageChange(0);
+                setTab(value);
+              }}
               options={[
                 { value: "requests", label: tr("Pray for others") },
                 { value: "mine", label: tr("My requests") },
@@ -559,30 +582,37 @@ function PrayerRoom({
             </>
           )}
           {tab === "review" && priorityFailed && <SafetyReviewUnavailable />}
-          {tab !== "notifications" &&
-            (tab === "mine"
-              ? data?.mine
-              : tab === "review"
-                ? data?.review
-                : data?.requests.filter((p) => !p.own)
-            )
-              ?.slice()
-              .sort((a, b) =>
-                tab === "review"
-                  ? Number(priorityIds.includes(b.id)) -
-                    Number(priorityIds.includes(a.id))
-                  : 0,
-              )
-              .map((p) => card(p, tab === "review"))}
-          {data &&
-            tab !== "notifications" &&
-            !(
-              tab === "mine"
-                ? data.mine
-                : tab === "review"
-                  ? data.review
-                  : data.requests.filter((p) => !p.own)
-            ).length && <Body>{tr("No prayer requests here yet.")}</Body>}
+          {mode === "requests" && (
+            <>
+              <Pagination {...requestPagination} />
+              {requestPagination.items.map((p) => (
+                <ActivityRow
+                  key={p.id}
+                  icon="heart-outline"
+                  title={p.theme}
+                  eyebrow={p.own ? tr(p.status) : p.alias || tr("Anonymous member")}
+                  detail={[
+                    p.scheduled ? format(p.starts_at) : tr("Pray whenever you can"),
+                    p.own && p.count > 0
+                      ? p.count === 1
+                        ? tr("1 person prayed for you")
+                        : tr("{count} people prayed for you").replace("{count}", String(p.count))
+                      : "",
+                  ].filter(Boolean).join(" · ")}
+                  onPress={() => setSelectedRequestId(p.id)}
+                />
+              ))}
+              {data && !requestRows.length && <Body>{tr("No prayer requests here yet.")}</Body>}
+            </>
+          )}
+          {tab === "review" && (
+            <>
+              {data?.review.slice()
+                .sort((a, b) => Number(priorityIds.includes(b.id)) - Number(priorityIds.includes(a.id)))
+                .map((p) => card(p, true))}
+              {data && !data.review.length && <Body>{tr("No prayer requests here yet.")}</Body>}
+            </>
+          )}
         </>
       )}
       {writing && (

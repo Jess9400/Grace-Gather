@@ -285,6 +285,14 @@ const words: Record<string, string[]> = {
   ],
   moreActions: ["More actions", "Mais ações", "Más acciones", "Другие действия"],
   myActivity: ["My activity", "Minha atividade", "Mi actividad", "Моя активность"],
+  myGatherings: ["My gatherings", "Meus encontros", "Mis encuentros", "Мои встречи"],
+  pastChatGroup: ["Past chat group", "Grupo de conversa anterior", "Grupo de chat anterior", "Прошлая группа общения"],
+  activityNoGatherings: [
+    "Live sessions you attend and past chat groups will appear here.",
+    "As sessões ao vivo de que você participar e seus grupos de conversa anteriores aparecerão aqui.",
+    "Aquí verás las sesiones en directo a las que asistas y tus grupos de chat anteriores.",
+    "Здесь появятся встречи, которые вы посетили, и ваши прошлые группы общения.",
+  ],
   activityLikes: ["Likes", "Curtidas", "Me gusta", "Отметки «Нравится»"],
   activityNoLikes: [
     "Stories, testimonies and discussions you like will appear here.",
