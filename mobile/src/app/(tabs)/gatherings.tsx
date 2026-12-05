@@ -3,7 +3,7 @@ import SafetyFooter from "../../components/SafetyFooter";
 import { useCallback, useState, useEffect } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
-import { ActivityRow } from "../../components/ActivityRow";
+import GatheringSessionRow from "../../components/GatheringSessionRow";
 import {
   Screen,
   Heading,
@@ -21,7 +21,7 @@ import { useApp } from "../../lib/state";
 import { communityCopy } from "../../lib/community-copy";
 import { backend } from "../../lib/backend";
 import { gathering, audioCommand, Gathering } from "../../lib/gatherings";
-import { nextSessionPerSeries } from "../../lib/gathering-list";
+import { isPersonalSession, nextSessionPerSeries } from "../../lib/gathering-list";
 import { storyText } from "../../lib/discover";
 import { journalReturnId } from "../../lib/journal-navigation";
 import { weekLanguage } from "../../lib/week-together";
@@ -91,7 +91,7 @@ export default function Gatherings() {
   const visible = items.filter(
     (g) =>
       (tab === "mine"
-        ? (g.reserved || g.hosting) && g.status === "published" && Date.parse(g.ends_at) > now
+        ? isPersonalSession(g, now)
         : g.status === "published" &&
           Date.parse(g.ends_at) > now &&
           (tab === "live"
@@ -107,10 +107,6 @@ export default function Gatherings() {
   const sorted = nextSessionPerSeries(visible);
   const pages = Math.max(1, Math.ceil(sorted.length / 6));
   const activePage = Math.min(page, pages - 1);
-  const scheduleFormat = new Intl.DateTimeFormat(profile.language, {
-    weekday: "short", month: "short", day: "numeric",
-    hour: "numeric", minute: "2-digit", timeZoneName: "short",
-  });
   const searchLabel = c(tab !== "mine" && weekLanguage(profile.language) ? "searchSessionsAndGroups" : "searchSessions");
   const openGathering = (id: string) =>
     router.push({ pathname: "/gathering/[id]", params: { id } });
@@ -204,29 +200,16 @@ export default function Gatherings() {
         </Body>
       )}
       <View style={{ gap: 8 }}>
-        {sorted.slice(activePage * 6, (activePage + 1) * 6).map((g) => {
-          const started = Date.parse(g.starts_at) <= now;
-          const status = started
-            ? counts[g.id] > 0
-              ? `${c("live")} · ${counts[g.id]} ${c("listening")}`
-              : c("readyToJoin")
-            : g.hosting ? c("youAreHosting")
-              : g.reserved ? c("reservedPlace") : c("upcoming");
-          const schedule = scheduleFormat.formatRange(new Date(g.starts_at), new Date(g.ends_at));
-          return (
-            <ActivityRow
-              key={g.id}
-              icon={started ? "headset-outline" : "calendar-outline"}
-              typeLabel={c("liveSessionType")}
-              eyebrow={status}
-              title={storyText(g.title, profile.language)}
-              detail={[schedule, `${c("hostedBy")} ${g.host_name}`, g.topic,
-                g.language.toUpperCase(), g.visibility === "invite" ? c("inviteOnly") : ""]
-                .filter(Boolean).join(" · ")}
-              onPress={() => openGathering(g.id)}
-            />
-          );
-        })}
+        {sorted.slice(activePage * 6, (activePage + 1) * 6).map((g) => (
+          <GatheringSessionRow
+            key={g.id}
+            session={g}
+            language={profile.language}
+            now={now}
+            participants={counts[g.id]}
+            onPress={() => openGathering(g.id)}
+          />
+        ))}
       </View>
       {pages > 1 && (
         <View

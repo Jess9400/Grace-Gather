@@ -1,0 +1,40 @@
+import { ActivityRow } from "./ActivityRow";
+import { communityCopy } from "../lib/community-copy";
+import { storyText } from "../lib/discover";
+import type { Language } from "../lib/content";
+import type { Gathering } from "../lib/gatherings";
+
+export default function GatheringSessionRow({
+  session, language, now, participants = 0, onPress,
+}: {
+  session: Gathering;
+  language: Language;
+  now: number;
+  participants?: number;
+  onPress: () => void;
+}) {
+  const c = (key: string) => communityCopy(language, key);
+  const started = Date.parse(session.starts_at) <= now;
+  const status = started
+    ? participants > 0
+      ? `${c("live")} · ${participants} ${c("listening")}`
+      : c("readyToJoin")
+    : session.hosting ? c("youAreHosting") : session.reserved ? c("reservedPlace") : c("upcoming");
+  const schedule = new Intl.DateTimeFormat(language, {
+    weekday: "short", month: "short", day: "numeric",
+    hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  }).formatRange(new Date(session.starts_at), new Date(session.ends_at));
+
+  return (
+    <ActivityRow
+      icon={started ? "headset-outline" : "calendar-outline"}
+      typeLabel={c("liveSessionType")}
+      eyebrow={status}
+      title={storyText(session.title, language)}
+      detail={[schedule, `${c("hostedBy")} ${session.host_name}`, session.topic,
+        session.language.toUpperCase(), session.visibility === "invite" ? c("inviteOnly") : ""]
+        .filter(Boolean).join(" · ")}
+      onPress={onPress}
+    />
+  );
+}

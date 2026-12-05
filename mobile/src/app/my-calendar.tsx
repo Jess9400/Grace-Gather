@@ -17,6 +17,7 @@ import { backend } from "../lib/backend";
 import { gathering, Gathering } from "../lib/gatherings";
 import { storyText } from "../lib/discover";
 import { useClock } from "../lib/use-clock";
+import { isPersonalSession, nextSessionPerSeries } from "../lib/gathering-list";
 export default function MyCalendar() {
   const tr = useInterfaceCopy(),
     { profile } = useApp(),
@@ -43,8 +44,7 @@ export default function MyCalendar() {
           setSignedIn(!!user);
           if (!user) return;
           const rows: Gathering[] = await gathering("list");
-          if (active && request === generation)
-            setItems(rows.filter((g) => g.reserved || g.hosting));
+          if (active && request === generation) setItems(rows);
         } catch {
           if (active && request === generation) setError(true);
         } finally {
@@ -66,12 +66,12 @@ export default function MyCalendar() {
     }, [retry]),
   );
   const upcoming = items
-    .filter((g) => g.status === "published" && Date.parse(g.ends_at) > now)
+    .filter((g) => isPersonalSession(g, now))
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   const key = (date: Date) =>
     `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-  const visible = upcoming.filter(
-    (g) => !selected || key(new Date(g.starts_at)) === selected,
+  const visible = nextSessionPerSeries(
+    upcoming.filter((g) => !selected || key(new Date(g.starts_at)) === selected),
   );
   return (
     <Screen back home>
