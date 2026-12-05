@@ -7,7 +7,7 @@ import { communityCopy } from "../lib/community-copy";
 import type { Language } from "../lib/content";
 import { useClock } from "../lib/use-clock";
 import { Busy, Notice } from "./quiet-ui";
-import GatheringSessionRow from "./GatheringSessionRow";
+import GatheringSessionCard from "./GatheringSessionCard";
 
 export default function PersonalGatheringSessions({ language }: { language: Language }) {
   const now = useClock();
@@ -49,10 +49,9 @@ export default function PersonalGatheringSessions({ language }: { language: Lang
   return (
     <View style={{ gap: 8 }}>
       {visible.map((session) => (
-        <GatheringSessionRow
+        <GatheringSessionCard
           key={session.id}
           session={session}
-          language={language}
           now={now}
           onPress={() => router.push({ pathname: "/gathering/[id]", params: { id: session.id } })}
         />

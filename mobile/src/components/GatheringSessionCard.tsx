@@ -1,18 +1,18 @@
-import { ActivityRow } from "./ActivityRow";
+import GatherPhotoCard, { gatheringCoverSource } from "./GatherPhotoCard";
 import { communityCopy } from "../lib/community-copy";
 import { storyText } from "../lib/discover";
-import type { Language } from "../lib/content";
+import { useApp } from "../lib/state";
 import type { Gathering } from "../lib/gatherings";
 
-export default function GatheringSessionRow({
-  session, language, now, participants = 0, onPress,
+export default function GatheringSessionCard({
+  session, now, participants = 0, onPress,
 }: {
   session: Gathering;
-  language: Language;
   now: number;
   participants?: number;
   onPress: () => void;
 }) {
+  const { profile: { language, tradition } } = useApp();
   const c = (key: string) => communityCopy(language, key);
   const started = Date.parse(session.starts_at) <= now;
   const status = started
@@ -26,14 +26,16 @@ export default function GatheringSessionRow({
   }).formatRange(new Date(session.starts_at), new Date(session.ends_at));
 
   return (
-    <ActivityRow
-      icon={started ? "headset-outline" : "calendar-outline"}
+    <GatherPhotoCard
+      tradition={tradition}
+      banner={gatheringCoverSource(storyText(session.title, "en"))}
       typeLabel={c("liveSessionType")}
       eyebrow={status}
       title={storyText(session.title, language)}
       detail={[schedule, `${c("hostedBy")} ${session.host_name}`, session.topic,
         session.language.toUpperCase(), session.visibility === "invite" ? c("inviteOnly") : ""]
         .filter(Boolean).join(" · ")}
+      action={c("viewGathering")}
       onPress={onPress}
     />
   );

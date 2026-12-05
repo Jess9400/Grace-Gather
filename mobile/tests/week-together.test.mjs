@@ -77,13 +77,13 @@ test("Gatherings lists group availability under the calendar; Your people has jo
   assert.doesNotMatch(cards, /<Subheading|yourGroups/);
   assert.match(read("src/components/GatherPhotoCard.tsx"), /<EventTypeTag label=\{typeLabel\}/);
   assert.match(gatherings, /<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\][\s\S]*?<GatheringGroups stage=\{tab\} query=\{search\}/);
-  assert.match(read("src/components/GatheringSessionRow.tsx"), /typeLabel=\{c\("liveSessionType"\)\}/);
-  assert.match(read("src/components/ActivityRow.tsx"), /<EventTypeTag label=\{typeLabel\}/);
+  assert.match(read("src/components/GatheringSessionCard.tsx"), /typeLabel=\{c\("liveSessionType"\)\}/);
+  assert.match(read("src/components/GatheringSessionCard.tsx"), /<GatherPhotoCard[\s\S]*?banner=\{gatheringCoverSource/);
   assert.match(read("src/app/(tabs)/_layout.tsx"), /"gatherings",\s*churchCopy\(profile\.language, "gather"\),\s*"calendar-outline"/);
   const yourGroups = read("src/components/WeekCard.tsx");
   assert.match(yourGroups, /if \(!mine\)[\s\S]*?router\.push\("\/gatherings"\)/);
   assert.doesNotMatch(yourGroups, /weekTopicIds/);
-  assert.match(gatherings, /<GatheringSessionRow[\s\S]*?onPress=\{\(\) => openGathering\(g\.id\)\}/);
+  assert.match(gatherings, /<GatheringSessionCard[\s\S]*?onPress=\{\(\) => openGathering\(g\.id\)\}/);
   const detail = read("src/app/gathering/[id].tsx");
   assert.match(detail, /onPress=\{\(\) => void act\("reserve"\)\}/);
   assert.match(detail, /onPress=\{\(\) => void act\("leave"\)\}/);

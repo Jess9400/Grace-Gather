@@ -49,9 +49,11 @@ test("the personal calendar keeps individual dates and Your people opens the exi
   const calendar = read("app/my-calendar.tsx");
   assert.match(calendar, /const visible = nextSessionPerSeries\(\s*upcoming\.filter/);
   assert.match(calendar, /gatherings=\{upcoming\}/);
+  assert.match(calendar, /visible\.map[\s\S]*?<GatheringSessionCard/);
   assert.match(read("app/friends.tsx"), /view === "groups" \?[\s\S]*?<PersonalGatheringSessions/);
   const sessions = read("components/PersonalGatheringSessions.tsx");
   assert.match(sessions, /nextSessionPerSeries\(sessions\.filter/);
+  assert.match(sessions, /<GatheringSessionCard/);
   assert.match(sessions, /pathname: "\/gathering\/\[id\]", params: \{ id: session\.id \}/);
   const chat = read("components/WeekCard.tsx");
   assert.match(chat, /const typeLabel = weekCopy\(lang, "chatGroup"\)/);

@@ -3,7 +3,7 @@ import SafetyFooter from "../../components/SafetyFooter";
 import { useCallback, useState, useEffect } from "react";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
-import GatheringSessionRow from "../../components/GatheringSessionRow";
+import GatheringSessionCard from "../../components/GatheringSessionCard";
 import {
   Screen,
   Heading,
@@ -201,10 +201,9 @@ export default function Gatherings() {
       )}
       <View style={{ gap: 8 }}>
         {sorted.slice(activePage * 6, (activePage + 1) * 6).map((g) => (
-          <GatheringSessionRow
+          <GatheringSessionCard
             key={g.id}
             session={g}
-            language={profile.language}
             now={now}
             participants={counts[g.id]}
             onPress={() => openGathering(g.id)}
