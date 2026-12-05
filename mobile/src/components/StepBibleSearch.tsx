@@ -4,10 +4,9 @@ import {
   View,
   Text,
   Pressable,
-  TextInput,
   ActivityIndicator,
 } from "react-native";
-import { Body, colors, External } from "./quiet-ui";
+import { Body, colors, External, Field } from "./quiet-ui";
 import { findStepWords, loadStepWords, type StepWord } from "../lib/stepbible";
 import StudyAskAI from "./StudyAskAI";
 import { StudyAction } from "./StudyControls";
@@ -63,24 +62,16 @@ export default function StepBibleSearch({
           onClose={() => setAsk(null)}
         />
       )}
-      <TextInput
-        accessibilityLabel={c.searchWords}
+      <Field
+        label={c.searchWords}
+        hideLabel
         placeholder={c.searchWords}
-        placeholderTextColor={colors.muted}
         value={query}
         onChangeText={(text) => {
           setQuery(text);
           setSelected(null);
         }}
         autoCapitalize="none"
-        style={{
-          color: colors.ink,
-          padding: 16,
-          borderWidth: 1,
-          borderColor: colors.line,
-          borderRadius: 16,
-          fontSize: 17,
-        }}
         maxLength={80}
       />
       <Body small>{c.sourceEnglish}</Body>

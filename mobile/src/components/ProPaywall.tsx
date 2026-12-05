@@ -47,7 +47,7 @@ import {
 } from "../lib/purchases";
 import copy from "../lib/membership-copy.json";
 import markCopy from "../lib/study-marks-copy.json";
-import { colors, serif } from "./quiet-ui";
+import { Button, colors, serif } from "./quiet-ui";
 export default function ProPaywall() {
   const { width, fontScale } = useWindowDimensions();
   const stackedPlans = width < 360 || fontScale > 1.3;
@@ -430,12 +430,15 @@ export default function ProPaywall() {
           </ScrollView>
           {!paid && (
             <View style={s.freeFooter}>
-              {!loading && view.showOffers && selected && <Pressable
-                disabled={busy} onPress={() => void purchase()} style={s.cta} accessibilityRole="button">
-                {busy ? <ActivityIndicator color={colors.paper} /> : <Text style={s.ctaLabel}>
-                  {selected.trial && selected.trialEligible ? trialButton(profile.language, selected.trial) : c.continue}
-                </Text>}
-              </Pressable>}
+              {!loading && view.showOffers && selected && (
+                <Button
+                  loading={busy}
+                  onPress={() => void purchase()}
+                  title={selected.trial && selected.trialEligible
+                    ? trialButton(profile.language, selected.trial)
+                    : c.continue}
+                />
+              )}
               <Pressable
                 accessibilityRole="button"
                 onPress={closeUpgrade}
@@ -515,13 +518,6 @@ const s = StyleSheet.create({
   planOffer: { minHeight: 26, justifyContent: "flex-start", marginTop: 3 },
   offer: { color: colors.goldInk, fontSize: 12, fontWeight: "600" },
   muted: { color: colors.muted, fontSize: 12 },
-  cta: {
-    backgroundColor: colors.green,
-    padding: 17,
-    borderRadius: 16,
-    alignItems: "center",
-  },
-  ctaLabel: { color: colors.paper, fontWeight: "600", fontSize: 16 },
   legal: { color: colors.muted, fontSize: 14, lineHeight: 22 },
   links: { flexDirection: "row", columnGap: 24, rowGap: 4, flexWrap: "wrap", alignItems: "center" },
   linkControl: { minHeight: 44, paddingVertical: 10, justifyContent: "center", alignSelf: "flex-start" },

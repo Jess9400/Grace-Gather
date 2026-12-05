@@ -2,13 +2,15 @@
 
 ## Your people unread badges and group message review
 
-- [ ] Verify the existing group migrations below, then deploy
-  `community-moderate` with `--no-verify-jwt` and apply
-  `20261205140610_people_activity_and_group_moderation.sql` before releasing the
-  app update. The function still authenticates the caller itself. Existing group
-  messages remain visible. New messages wait for an explicit safe decision from
-  the same AI screening used for public discussions, with the author's existing
-  Community AI consent, or for staff review under Admin → Chat reports.
+- [x] On 5 December 2026, Codex deployed `community-moderate` v14 and applied
+  `20261205140610_people_activity_and_group_moderation.sql` to production from
+  merged PR #356. The five deployed files match the merged source and JWT
+  verification remains off at the gateway, with authentication checked by the
+  function. Verified private receipts, RLS, signed-in badge access, service-only
+  automatic publication and the pending default for new group messages.
+- [x] Production rollback test with synthetic members and moderators confirmed
+  author-only pending messages, one shared moderation decision, and independent
+  unread counts and receipts for group messages and discussion comments.
 - [ ] Verify with two member accounts and two moderators. Check that the
   author sees their held message while other members cannot read it or receive
   an unread badge. Approve it once, verify the other moderator's queue updates,

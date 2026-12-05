@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { Platform, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 
+export type FormFieldProps = TextInputProps & { label: string; hideLabel?: boolean };
+
 type Palette = { ink: string; muted: string; field: string; line: string; focus: string };
 
 /** Shared form treatment; callers supply the colors of the current surface. */
-export function FormField({ label, hideLabel = false, palette, onFocus, onBlur, style, ...props }: TextInputProps & {
-  label: string;
-  hideLabel?: boolean;
-  palette: Palette;
-}) {
+export function FormField({ label, hideLabel = false, palette, onFocus, onBlur, style, ...props }: FormFieldProps & { palette: Palette }) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.group}>

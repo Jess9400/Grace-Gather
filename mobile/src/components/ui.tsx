@@ -10,14 +10,14 @@ import {
   Platform,
   Linking,
   ActivityIndicator,
-  TextInputProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../lib/state";
 import { label } from "../lib/labels";
-import { FormField } from "./FormField";
+import { FormField, type FormFieldProps } from "./FormField";
+import { ActionButton, type ActionButtonProps } from "./ActionButton";
 import BrandMark from "./BrandMark";
 // The same Candlelight palette as quiet-ui, for the older Confession and
 // gathering components: dark espresso, ivory words, cream fills, gold details.
@@ -221,46 +221,15 @@ export function Card({
     </CardSurface.Provider>
   );
 }
-export function Button({
-  title,
-  onPress,
-  secondary = false,
-  disabled = false,
-  accessibilityLabel,
-}: {
-  title: string;
-  onPress: () => void;
-  secondary?: boolean;
-  disabled?: boolean;
-  accessibilityLabel?: string;
-}) {
+export function Button(props: ActionButtonProps) {
   const surface = useSurfaceColors();
   const theme = useContext(SurfaceContext);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        s.button,
-        theme && { backgroundColor: theme.accent },
-        secondary && [s.secondary, { borderColor: surface.line }],
-        { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
-      ]}
-    >
-      <Text
-        style={[
-          s.buttonText,
-          theme && { color: theme.accentInk },
-          secondary && { color: surface.ink },
-        ]}
-      >
-        {title}
-      </Text>
-    </Pressable>
-  );
+  return <ActionButton {...props} palette={{
+    fill: theme?.accent ?? colors.green,
+    primaryInk: theme?.accentInk ?? colors.paper,
+    secondaryInk: surface.ink,
+    line: surface.line,
+  }} />;
 }
 export function Chip({
   title,
@@ -309,7 +278,7 @@ export function Field({
   label,
   hideLabel = false,
   ...props
-}: TextInputProps & { label: string; hideLabel?: boolean }) {
+}: FormFieldProps) {
   const surface = useSurfaceColors();
   const theme = useContext(SurfaceContext);
   return <FormField label={label} hideLabel={hideLabel} {...props} palette={{ ink: surface.ink, muted: theme?.muted ?? colors.cardMuted, field: theme?.field ?? colors.white, line: theme?.line ?? colors.cardLine, focus: theme?.accent ?? colors.gold }} />;
@@ -394,26 +363,6 @@ export const s = StyleSheet.create({
     gap: 14,
   },
   accentCard: { borderTopWidth: 3 },
-  button: {
-    minHeight: 49,
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.green,
-  },
-  secondary: {
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  buttonText: {
-    color: colors.paper,
-    fontSize: 15,
-    fontWeight: "600",
-    textAlign: "center",
-  },
   chip: {
     borderWidth: 1,
     borderColor: colors.line,
@@ -425,16 +374,5 @@ export const s = StyleSheet.create({
   },
   chipText: { fontSize: 13, color: colors.ink },
   row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  field: {
-    borderWidth: 1,
-    borderColor: colors.cardLine,
-    borderRadius: 14,
-    padding: 15,
-    fontSize: 16,
-    color: colors.cardInk,
-    backgroundColor: colors.white,
-    minHeight: 50,
-  },
-  fieldLabel: { fontSize: 13, fontWeight: "600", color: colors.ink },
   notice: { padding: 14, borderRadius: 14, backgroundColor: colors.pale },
 });
