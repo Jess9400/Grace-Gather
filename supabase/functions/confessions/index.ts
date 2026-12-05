@@ -5,7 +5,7 @@ import { transcribeConfession } from '../_shared/confession-audio-asr.ts';
 import { confessionAudioError, confessionAudioType } from '../_shared/confession-audio-upload.js';
 import { qwen, reserveAI } from '../_shared/qwen.ts';
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
-const methods=['get','replyFor','list','reserved','mine','queue','reports','recent','recentReports','blocked','claim','insert','close','thank','remove','audit','report','block','moderate'];
+const methods=['get','replyFor','list','reserved','mine','queue','reports','recent','recentReports','blocked','claim','insert','close','remove','audit','report','block','moderate'];
 serve(async req=>{
  const {user,service}=await identity(req);
  const {data:role}=await service.rpc('staff_role_for_confession',{uid:user.id});
@@ -29,6 +29,12 @@ serve(async req=>{
   else{if(size>16000)return json({error:'too_large'},413);b=await body.json();delete b.audioType;}
   const action=b.action;if(audio&&action!=='share'&&action!=='reply')return json({error:'invalid'},400);if(typeof action!=='string')return json({error:'invalid'},400);
   const store=Object.fromEntries(methods.map(op=>[op,async(...a:unknown[])=>{const {data,error}=await service.rpc('confession_store',{op,a});if(error)throw error;return data;}]));
+  store.thankYou=async(action:unknown,values:unknown)=>{
+   const {data,error}=await service.rpc('confession_thank_you_command',{p_action:action,p_actor:user.id,p_data:values});
+   if(error)throw error;
+   if(data?.error)throw new ConfessionError(data.error,data.error==='forbidden'||data.error==='self_review'?403:data.error==='already_reviewed'?409:data.error==='not_found'?404:400);
+   return data;
+  };
   // The decision and its audit record are committed atomically. Another
   // moderator's newer decision must never be overwritten by a stale screen.
   store.moderate=async(id:unknown,decision:unknown,actor:unknown,note:unknown,expectedStatus:unknown)=>{

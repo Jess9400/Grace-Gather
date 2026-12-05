@@ -56,14 +56,12 @@ export default function Discussions({
   verse,
   onClearVerse,
   onOpen,
-  onStart,
   unread = [],
 }: {
   // Show only discussions about this verse (arriving from the Bible).
   verse?: { id: string; reference: string } | null;
   onClearVerse: () => void;
   onOpen: (topicId: string) => void;
-  onStart: () => void;
   unread?: { id: string; title: string; count: number }[];
 }) {
   const { profile } = useApp(),
@@ -109,7 +107,6 @@ export default function Discussions({
       <Text style={s.intro}>
         {c("Talk together about a verse or anything on your heart.")}
       </Text>
-      <Button compact icon="create-outline" title={c("Start a discussion")} onPress={onStart} />
       {verse && (
         <Chip title={`${verse.reference} ×`} selected onPress={onClearVerse} />
       )}

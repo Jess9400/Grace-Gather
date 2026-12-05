@@ -1,5 +1,15 @@
 # Pending server steps
 
+## Private thank-you notes for comfort
+
+- [ ] Apply `20261205213143_confession_thank_you_notes.sql`, then deploy the
+  updated `confessions` Edge Function. Typed notes enter the Confession review
+  queue. The existing private heart alert is sent when a note is approved,
+  and a heart sent on its own is immediate.
+- [ ] With two test accounts, verify heart-only delivery and approved note
+  delivery. Confirm the notification opens the reply with the heart animation
+  and that the note text appears only in the recipient's reply detail.
+
 ## My activity
 
 - [x] Applied `20261205204534_my_community_activity.sql` to production on
