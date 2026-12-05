@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const ts = require("typescript"), mod = { exports: {} };
 const source = readFileSync(new URL("../src/lib/gathering-list.ts", import.meta.url), "utf8");
 runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { module: mod, exports: mod.exports });
-const { isPersonalSession, nextSessionPerSeries } = mod.exports;
+const { gatheringCountdown, isPersonalSession, nextSessionPerSeries } = mod.exports;
 test("recurring gatherings show the next occurrence once without merging unrelated gatherings", () => {
   const sessions = [
     { id: "b", series_id: "weekly", starts_at: "2026-12-18T10:00:00Z" },
@@ -62,4 +62,19 @@ test("the personal calendar keeps individual dates and Your people opens the exi
   assert.match(chat, /const typeLabel = weekCopy\(lang, "chatGroup"\)/);
   assert.match(chat, /<EventTypeTag label=\{typeLabel\}/);
   assert.match(chat, /<GatherPhotoCard[\s\S]*?typeLabel=\{typeLabel\}/);
+});
+
+test("personal live-session countdown shows minutes and seconds only in the final hour", () => {
+  const startsAt = "2026-12-11T10:30:00Z";
+  const start = Date.parse(startsAt);
+  assert.equal(gatheringCountdown(startsAt, start - 3_600_001), null);
+  assert.equal(gatheringCountdown(startsAt, start - 3_600_000), "60:00");
+  assert.equal(gatheringCountdown(startsAt, start - 1_385_000), "23:05");
+  assert.equal(gatheringCountdown(startsAt, start - 100), "0:01");
+  assert.equal(gatheringCountdown(startsAt, start), null);
+  assert.equal(gatheringCountdown(startsAt, start + 100), null);
+  assert.equal(gatheringCountdown("invalid", start), null);
+  const read = (file) => readFileSync(new URL("../src/" + file, import.meta.url), "utf8");
+  assert.match(read("components/PersonalGroups.tsx"), /<GatheringSessionCard[\s\S]*?showCountdown/);
+  assert.match(read("components/GatherPhotoCard.tsx"), /<StatusBadge label=\{countdown\} icon="time-outline"/);
 });

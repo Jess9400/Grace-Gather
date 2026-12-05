@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
+import type { ComponentProps } from "react";
 import type { Language } from "../lib/content";
 import { interfaceCopy } from "../lib/interface-copy";
 import { colors } from "./quiet-ui";
@@ -16,9 +17,23 @@ export default function UnreadBadge({ count, language, compact = false }: {
 }) {
   if (!(count > 0)) return null;
   return (
+    <StatusBadge
+      label={compact ? count.toLocaleString(language) : unreadLabel(language, count)}
+      icon={compact ? undefined : "chatbubble"}
+      compact={compact}
+    />
+  );
+}
+
+export function StatusBadge({ label, icon, compact = false }: {
+  label: string;
+  icon?: ComponentProps<typeof Ionicons>["name"];
+  compact?: boolean;
+}) {
+  return (
     <View style={[s.badge, compact && s.compact]}>
-      {!compact && <Ionicons name="chatbubble" size={13} color={colors.paper} accessible={false} />}
-      <Text style={s.label}>{compact ? count.toLocaleString(language) : unreadLabel(language, count)}</Text>
+      {icon && <Ionicons name={icon} size={13} color={colors.paper} accessible={false} />}
+      <Text style={s.label}>{label}</Text>
     </View>
   );
 }
