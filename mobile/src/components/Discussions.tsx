@@ -88,7 +88,8 @@ export default function Discussions({
   );
   const topics = [...savedOnly, ...participated];
   const unreadByTopic = new Map(unread.map((item) => [item.id, item.count]));
-  const otherUnread = unread.filter((item) => !topics.some((topic) => topic.id === item.id));
+  const otherUnread = unread.filter((item) => item.count > 0 && !topics.some((topic) => topic.id === item.id));
+  const unreadLabel = (count: number) => `${tr("Unread")} · ${count.toLocaleString(lang)}`;
   // Your own discussions still waiting for the check, visible only to you.
   const waiting = state.topics.filter(
     (topic) => own(topic) && topic.status === "pending",
@@ -103,8 +104,21 @@ export default function Discussions({
         <Chip title={`${verse.reference} ×`} selected onPress={onClearVerse} />
       )}
       <Notice text={error ? tr(error) : c(saved.error)} />
-      {otherUnread.map((item) => <TextAction key={item.id} icon="chatbubble-outline"
-        title={`${item.title} (${item.count})`} onPress={() => onOpen(item.id)} />)}
+      {otherUnread.map((item) => {
+        const label = unreadLabel(item.count);
+        return (
+          <Pressable
+            key={item.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.title}. ${label}`}
+            onPress={() => onOpen(item.id)}
+            style={({ pressed }) => [s.unreadRow, pressed && s.pressed]}
+          >
+            <Text style={s.unreadRowTitle}>{item.title}</Text>
+            <DiscussionUnreadBadge label={label} />
+          </Pressable>
+        );
+      })}
       {waiting.map((topic) => (
         <DiscussionCard
           key={topic.id}
@@ -114,6 +128,7 @@ export default function Discussions({
         />
       ))}
       {topics.map((topic) => {
+        const count = unreadByTopic.get(topic.id) ?? 0;
         const replies = topic.replies.filter((r) =>
           canReadPost(state, r),
         ).length;
@@ -123,9 +138,8 @@ export default function Discussions({
             topic={topic}
             tag={topic.reference || c("Discussion")}
             saved={savedIds.has(topic.id)}
-            detail={unreadByTopic.has(topic.id)
-              ? `${tr("Unread")} · ${unreadByTopic.get(topic.id)}`
-              : participatedIds.has(topic.id) ? replyCount(lang, replies) : undefined}
+            unreadLabel={count > 0 ? unreadLabel(count) : undefined}
+            detail={participatedIds.has(topic.id) ? replyCount(lang, replies) : undefined}
             onPress={() => onOpen(topic.id)}
           />
         );
@@ -146,12 +160,14 @@ function DiscussionCard({
   topic,
   tag,
   detail,
+  unreadLabel,
   saved,
   onPress,
 }: {
   topic: Topic;
   tag: string;
   detail?: string;
+  unreadLabel?: string;
   saved?: boolean;
   onPress: () => void;
 }) {
@@ -160,11 +176,14 @@ function DiscussionCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${topic.title}. ${topic.body}${saved ? `. ${friendCopy(profile.language, "Saved")}` : ""}`}
+      accessibilityLabel={[topic.title, unreadLabel, topic.body, saved && friendCopy(profile.language, "Saved")]
+        .filter(Boolean).join(". ")}
       onPress={onPress}
       style={({ pressed }) => [
         s.card,
-        { backgroundColor: theme.tint, opacity: pressed ? 0.85 : 1 },
+        { backgroundColor: theme.tint },
+        unreadLabel && s.unreadCard,
+        pressed && s.pressed,
       ]}
     >
       <View style={s.cardTop}>
@@ -174,9 +193,10 @@ function DiscussionCard({
             {tag}
           </Text>
         </View>
-        {(detail || saved) && (
+        {(unreadLabel || detail || saved) && (
           <View style={s.cardMeta}>
-            {!!detail && <Text style={s.detail}>{detail}</Text>}
+            {unreadLabel ? <DiscussionUnreadBadge label={unreadLabel} />
+              : detail && <Text style={s.detail}>{detail}</Text>}
             {saved && <Ionicons name="bookmark" color={colors.goldInk} size={16} accessible={false} />}
           </View>
         )}
@@ -189,6 +209,15 @@ function DiscussionCard({
         {friendCopy(profile.language, "Started by")} {topic.name}
       </Text>
     </Pressable>
+  );
+}
+
+function DiscussionUnreadBadge({ label }: { label: string }) {
+  return (
+    <View style={s.unreadBadge}>
+      <Ionicons name="chatbubble" size={13} color={colors.paper} accessible={false} />
+      <Text style={s.unreadBadgeText}>{label}</Text>
+    </View>
   );
 }
 
@@ -534,15 +563,47 @@ const s = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 18,
     borderRadius: 22,
+    borderWidth: 1,
+    borderColor: "transparent",
     boxShadow: "0px 8px 20px rgba(48,44,40,0.07)",
   },
-  cardMeta: { flexDirection: "row", alignItems: "center", gap: 8 },
+  unreadCard: { borderColor: colors.gold + "80" },
+  pressed: { opacity: 0.85 },
+  cardMeta: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   cardTop: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
   },
+  unreadRow: {
+    minHeight: 44,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.gold + "80",
+    backgroundColor: colors.white,
+  },
+  unreadRowTitle: { color: colors.ink, fontSize: 15, fontWeight: "600", flexShrink: 1 },
+  unreadBadge: {
+    minHeight: 26,
+    maxWidth: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: colors.goldInk,
+  },
+  unreadBadgeText: { color: colors.paper, fontSize: 13, fontWeight: "700", flexShrink: 1 },
   tag: {
     flexShrink: 1,
     minHeight: 26,
