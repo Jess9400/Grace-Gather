@@ -32,6 +32,7 @@ export default function SharedNoteThread({
   initiallyExpanded = false,
   detail,
   context,
+  onOpenPlan,
 }: {
   note: SharedStudyNote;
   invitation: string;
@@ -42,6 +43,7 @@ export default function SharedNoteThread({
   /** Shown under the author, e.g. "Psalms 46 · Shared with Jay". */
   detail?: string;
   context?: string;
+  onOpenPlan?: () => void;
 }) {
   const c = collaborationCopy(language);
   const [rows, setRows] = useState<StudyComment[]>([]),
@@ -103,21 +105,53 @@ export default function SharedNoteThread({
       setBusy(false);
     }
   }
-  // One card owns the note, its replies and composer so a conversation never
-  // appears detached from the passage that started it.
+  const noteContent = (
+    <>
+      {!!context && (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+          }}
+        >
+          <Text style={{ color: colors.muted, fontSize: 13, flexShrink: 1 }}>
+            {context}
+          </Text>
+          {onOpenPlan && (
+            <Ionicons
+              name="chevron-forward"
+              size={16}
+              color={colors.goldInk}
+              accessible={false}
+            />
+          )}
+        </View>
+      )}
+      <NoteAuthor
+        name={note.mine ? c.you : note.name}
+        detail={detail ?? note.reference}
+      />
+      <Text style={{ color: colors.ink, fontSize: 17, lineHeight: 25 }}>
+        {note.body}
+      </Text>
+    </>
+  );
   return (
     <View style={{ gap: 12 }}>
       <NoteBox>
-        {!!context && (
-          <Text style={{ color: colors.muted, fontSize: 13 }}>{context}</Text>
+        {onOpenPlan ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onOpenPlan}
+            style={({ pressed }) => ({ gap: 10, opacity: pressed ? 0.7 : 1 })}
+          >
+            {noteContent}
+          </Pressable>
+        ) : (
+          noteContent
         )}
-        <NoteAuthor
-          name={note.mine ? c.you : note.name}
-          detail={detail ?? note.reference}
-        />
-        <Text style={{ color: colors.ink, fontSize: 17, lineHeight: 25 }}>
-          {note.body}
-        </Text>
         <View
           style={{
             flexDirection: "row",

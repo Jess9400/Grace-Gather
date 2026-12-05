@@ -8,7 +8,7 @@ import { canReadPost, visibleTopics } from "../lib/discussion-model";
 import { friendCopy } from "../lib/friends-copy";
 import { Body, Busy, Button, Notice, Screen, colors } from "./community-ui";
 import { TextAction } from "./CommunityControls";
-import DiscoverActions from "./DiscoverActions";
+import DiscoverAction from "./DiscoverAction";
 import DiscussionVerse from "./DiscussionVerse";
 import { CelestialAvatar } from "./MemberAvatar";
 import SafetyFooter from "./SafetyFooter";
@@ -91,20 +91,10 @@ export default function PublicDiscussions({
       onNearEnd={!loading && hasMore && !loadingMore && !error ? append : undefined}
     >
       {header}
-      <DiscoverActions
-        actions={[
-          {
-            icon: "create-outline",
-            title: c("Start a discussion"),
-            onPress: () => router.push({ pathname: "/friends", params: { compose: "1" } }),
-            emphasis: true,
-          },
-          {
-            icon: "chatbubbles-outline",
-            title: tr("My discussions"),
-            onPress: () => router.push({ pathname: "/friends", params: { view: "mine" } }),
-          },
-        ]}
+      <DiscoverAction
+        icon="create-outline"
+        title={c("Start a discussion")}
+        onPress={() => router.push({ pathname: "/friends", params: { compose: "1" } })}
       />
       <Notice text={error ? tr(error) : ""} />
       {unavailable && <Body small>{translationCopy(profile.language, "unavailable")}</Body>}

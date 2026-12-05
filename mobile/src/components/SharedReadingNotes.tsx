@@ -19,11 +19,13 @@ export default function SharedReadingNotes({
   room,
   rooms,
   onPublic,
+  onOpenPlan,
 }: {
   language: Language;
   room: PlanInvite | null;
   rooms: PlanInvite[];
   onPublic: () => void;
+  onOpenPlan?: (plan: PlanInvite) => void;
 }) {
   const w = workspace[language],
     p = proCopy[language];
@@ -82,41 +84,42 @@ export default function SharedReadingNotes({
   }, [load]);
   return (
     <View style={{ gap: 16 }}>
-      {rows.map((note) => (
-        <View
-          key={note.id}
-          style={{
-            paddingVertical: 4,
-          }}
-        >
-          <SharedNoteThread
+      {rows.map((note) => {
+        const plan = !room
+          ? rooms.find(
+              (r) => r.id === note.invitation && r.status === "accepted",
+            )
+          : undefined;
+        return (
+          <View
             key={`${note.invitation}:${note.id}`}
-            note={note}
-            invitation={note.invitation}
-            language={language}
-            context={
-              !room
-                ? p.planTitles[
-                    rooms.find((r) => r.id === note.invitation)?.plan ?? -1
-                  ]
-                : undefined
-            }
-            onPublic={onPublic}
-            onUnshare={
-              note.mine
-                ? () => {
-                    void studyNotebook("unshare", {
-                      invitation: note.invitation,
-                      note: note.id,
-                    })
-                      .then(() => load())
-                      .catch(() => setError(true));
-                  }
-                : undefined
-            }
-          />
-        </View>
-      ))}
+            style={{ paddingVertical: 4 }}
+          >
+            <SharedNoteThread
+              note={note}
+              invitation={note.invitation}
+              language={language}
+              context={plan ? p.planTitles[plan.plan] : undefined}
+              onOpenPlan={
+                plan && onOpenPlan ? () => onOpenPlan(plan) : undefined
+              }
+              onPublic={onPublic}
+              onUnshare={
+                note.mine
+                  ? () => {
+                      void studyNotebook("unshare", {
+                        invitation: note.invitation,
+                        note: note.id,
+                      })
+                        .then(() => load())
+                        .catch(() => setError(true));
+                    }
+                  : undefined
+              }
+            />
+          </View>
+        );
+      })}
       {!busy && !error && !rows.length && <Body small>{w.emptyShared}</Body>}
       {busy && <ActivityIndicator color={colors.goldInk} />}
       {error && (

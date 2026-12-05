@@ -48,6 +48,19 @@ test("the overview alone has tabs and a selected plan shows its notes under Cont
   assert.match(source, /!selected && \(\s*<View style=\{s.tabs\} accessibilityRole="tablist">/);
   assert.match(source, /!selected && tab === "notes" \? \(\s*<SharedReadingNotes[\s\S]*?room=\{null\}/);
   assert.match(source, /onPress=\{\(\) => onReadPlan\(selected.plan\)\}[\s\S]*?\{c.sharedNotes\}[\s\S]*?<SharedReadingNotes[\s\S]*?room=\{selected\}/);
-  assert.match(source, /options && selected.group && \(/);
-  assert.match(source, /options && \(!selected.group \|\| selected.owner\) && \(/);
+  const menu = source.slice(source.indexOf("{options && !inviting && selected"));
+  assert.match(menu, /style=\{\[s\.menu, \{ top: menuTop \}\]\}/);
+  assert.match(menu, /\(!selected.group \|\| selected.owner\)[\s\S]*?c\.inviteAnother[\s\S]*?beginInvite\(\)/);
+  assert.match(menu, /title=\{c\.leave\}[\s\S]*?setLeaving\(true\)/);
+  assert.match(source, /joinedNames \|\| c\.readingGroup/);
+  assert.match(source, /member.status === "accepted"\)\s*\.map\(\(member\) => member.name\)/);
+});
+
+test("an overview note opens its exact accepted plan and keeps its own comment controls", () => {
+  const notes = readFileSync(new URL("../src/components/SharedReadingNotes.tsx", import.meta.url), "utf8");
+  const thread = readFileSync(new URL("../src/components/SharedNoteThread.tsx", import.meta.url), "utf8");
+  assert.match(notes, /r.id === note.invitation && r.status === "accepted"/);
+  assert.match(notes, /\(\) => onOpenPlan\(plan\)/);
+  assert.match(source, /room=\{null\}[\s\S]*?onOpenPlan=\{open\}/);
+  assert.match(thread, /onPress=\{onOpenPlan\}[\s\S]*?<\/Pressable>[\s\S]*?onPress=\{\(\) => setExpanded\(!expanded\)\}/);
 });

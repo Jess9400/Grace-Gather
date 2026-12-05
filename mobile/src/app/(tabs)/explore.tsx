@@ -13,14 +13,13 @@ import {
   Button,
   colors,
 } from "../../components/community-ui";
-import DiscoverActions from "../../components/DiscoverActions";
+import DiscoverAction from "../../components/DiscoverAction";
 import DiscoverPost from "../../components/DiscoverPost";
 import PublicDiscussions from "../../components/PublicDiscussions";
 import WeekCard from "../../components/WeekCard";
 import { weekLanguage } from "../../lib/week-together";
 import { useApp } from "../../lib/state";
 import { useDiscover, useInteractions } from "../../lib/discover";
-import { friendCopy } from "../../lib/friends-copy";
 import { useInterfaceCopy } from "../../lib/use-interface-copy";
 import { journalReturnId } from "../../lib/journal-navigation";
 export default function Explore() {
@@ -147,15 +146,7 @@ export default function Explore() {
       {discoverHeader}
       {category === "groups" ? (
         <>
-          <DiscoverActions
-            actions={[
-              {
-                icon: "people-outline",
-                title: friendCopy(profile.language, "Your people"),
-                onPress: () => router.push({ pathname: "/friends", params: { view: "groups" } }),
-              },
-            ]}
-          />
+          <Body small>{c("chatGroupsHint")}</Body>
           {groupLanguage ? (
             <WeekCard key={profile.language} browse query={groupSearch} />
           ) : (
@@ -164,20 +155,10 @@ export default function Explore() {
         </>
       ) : (
         <>
-          <DiscoverActions
-            actions={[
-              {
-                icon: "create-outline",
-                title: c("shareTestimony"),
-                onPress: () => router.push("/testimonies/edit"),
-                emphasis: true,
-              },
-              {
-                icon: "document-text-outline",
-                title: c("myTestimonies"),
-                onPress: () => router.push("/testimonies"),
-              },
-            ]}
+          <DiscoverAction
+            icon="create-outline"
+            title={c("shareTestimony")}
+            onPress={() => router.push("/testimonies/edit")}
           />
           <Notice
             text={

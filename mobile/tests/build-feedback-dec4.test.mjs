@@ -19,12 +19,24 @@ test("Discover shows the opening post, verse and two readable reply previews", (
   );
 });
 
-test("all Discover tabs use the same action row and testimonies can be opened from the feed", () => {
+test("Discover keeps creation actions and Profile owns the personal shortcuts", () => {
   const explore = read("app/(tabs)/explore.tsx");
   const discussions = read("components/PublicDiscussions.tsx");
-  assert.equal((explore.match(/<DiscoverActions/g) ?? []).length, 2);
-  assert.match(discussions, /<DiscoverActions/);
-  assert.match(explore, /title: c\("myTestimonies"\),\s*onPress: \(\) => router\.push\("\/testimonies"\)/);
+  assert.match(explore, /<DiscoverAction[\s\S]*?router\.push\("\/testimonies\/edit"\)/);
+  assert.match(explore, /<Body small>\{c\("chatGroupsHint"\)\}<\/Body>/);
+  assert.match(discussions, /<DiscoverAction[\s\S]*?compose: "1"/);
+  assert.doesNotMatch(explore, /"myTestimonies"|view: "groups"/);
+  assert.doesNotMatch(discussions, /view: "mine"/);
+  assert.match(read("components/AccountMenuContent.tsx"), /"\/testimonies"/);
+});
+
+test("discussion forms open directly using the profile name without a directory prompt", () => {
+  const friends = read("app/friends.tsx");
+  const discussions = read("components/Discussions.tsx");
+  assert.match(friends, /const displayName = profile\.name\.trim\(\)\.slice\(0, 40\)/);
+  assert.match(friends, /<StartDiscussion\s*myName=\{discussionName\}/);
+  assert.match(friends, /<DiscussionRoom\s*topicId=\{topic\}\s*myName=\{discussionName\}/);
+  assert.doesNotMatch(discussions, /NamePrompt|onSaveName/);
 });
 
 test("a reading plan says a verse can be tapped before the reading, not after it", () => {
