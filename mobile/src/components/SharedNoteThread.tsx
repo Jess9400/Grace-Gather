@@ -1,5 +1,12 @@
 import { chapterNoteVerse } from "../lib/chapter-study";
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentRef,
+} from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -12,6 +19,7 @@ import { router } from "expo-router";
 import { Body, colors } from "./quiet-ui";
 import { NoteAuthor, NoteBox } from "./NoteBox";
 import { StudyAction } from "./StudyControls";
+import { useSharedNoteMenu } from "./SharedNoteMenu";
 import {
   studyNotebook,
   type SharedStudyNote,
@@ -46,14 +54,15 @@ export default function SharedNoteThread({
   onOpenPlan?: () => void;
 }) {
   const c = collaborationCopy(language);
+  const menuId = useId();
+  const menuAnchor = useRef<ComponentRef<typeof Pressable>>(null);
+  const { activeId, open, close } = useSharedNoteMenu();
   const [rows, setRows] = useState<StudyComment[]>([]),
     [body, setBody] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false),
     [more, setMore] = useState(false),
-    [publish, setPublish] = useState(false),
-    [expanded, setExpanded] = useState(initiallyExpanded),
-    [menu, setMenu] = useState(false);
+    [expanded, setExpanded] = useState(initiallyExpanded);
   const load = useCallback(
     async (offset = 0) => {
       const next = await studyNotebook<StudyComment[]>("comments", {
@@ -104,6 +113,35 @@ export default function SharedNoteThread({
     } finally {
       setBusy(false);
     }
+  }
+  function openNoteOptions() {
+    if (!note.mine || !menuAnchor.current) return;
+    if (activeId === menuId) {
+      close();
+      return;
+    }
+    open(menuAnchor.current, {
+      id: menuId,
+      label: c.noteOptions,
+      publicLabel: c.public,
+      publicNotice: c.publicNotice,
+      draftLabel: c.openDraft,
+      unshareLabel: c.leave,
+      onUnshare,
+      onPublic: () => {
+        setStudyDiscussionTopic(note.reference);
+        setStudyDiscussionBody(note.body);
+        onPublic?.();
+        router.push({
+          pathname: "/friends",
+          params: {
+            view: "discussions",
+            compose: "1",
+            verse: chapterNoteVerse(note.verse) ? undefined : note.verse,
+          },
+        });
+      },
+    });
   }
   const noteContent = (
     <>
@@ -190,13 +228,11 @@ export default function SharedNoteThread({
           </Pressable>
           {note.mine && (
             <Pressable
+              ref={menuAnchor}
               accessibilityRole="button"
               accessibilityLabel={c.noteOptions}
-              accessibilityState={{ expanded: menu }}
-              onPress={() => {
-                setMenu(!menu);
-                setPublish(false);
-              }}
+              accessibilityState={{ expanded: activeId === menuId }}
+              onPress={openNoteOptions}
               style={{
                 width: 44,
                 height: 44,
@@ -358,41 +394,6 @@ export default function SharedNoteThread({
             </View>
             {error && <Body small>{c.error}</Body>}
           </View>
-        )}
-        {note.mine && menu && (
-          <View style={{ gap: 8 }}>
-            <StudyAction
-              secondary
-              title={c.public}
-              onPress={() => setPublish(!publish)}
-            />
-            {onUnshare && (
-              <StudyAction secondary title={c.leave} onPress={onUnshare} />
-            )}
-          </View>
-        )}
-        {publish && (
-          <>
-            <Body small>{c.publicNotice}</Body>
-            <StudyAction
-              title={c.public}
-              onPress={() => {
-                setStudyDiscussionTopic(note.reference);
-                setStudyDiscussionBody(note.body);
-                onPublic?.();
-                router.push({
-                  pathname: "/friends",
-                  params: {
-                    view: "discussions",
-                    compose: "1",
-                    verse: chapterNoteVerse(note.verse)
-                      ? undefined
-                      : note.verse,
-                  },
-                });
-              }}
-            />
-          </>
         )}
       </NoteBox>
     </View>

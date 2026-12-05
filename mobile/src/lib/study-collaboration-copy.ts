@@ -19,6 +19,7 @@ const rows = {
     comments: "Comments",
     comment: "Add a comment…",
     public: "Turn into a public discussion",
+    openDraft: "Open draft",
     publicNotice:
       "Only your own note will be copied to a draft. Review it before posting; private replies stay here.",
     shared: "Shared notes",
@@ -56,6 +57,7 @@ const rows = {
     comments: "Comentários",
     comment: "Adicionar comentário…",
     public: "Criar uma discussão pública",
+    openDraft: "Abrir rascunho",
     publicNotice:
       "Apenas sua anotação será copiada para um rascunho. Revise antes de publicar; as respostas privadas ficam aqui.",
     shared: "Anotações compartilhadas",
@@ -94,6 +96,7 @@ const rows = {
     comments: "Comentarios",
     comment: "Añadir un comentario…",
     public: "Crear un debate público",
+    openDraft: "Abrir borrador",
     publicNotice:
       "Solo tu nota se copiará a un borrador. Revísala antes de publicar; las respuestas privadas quedan aquí.",
     shared: "Notas compartidas",
@@ -131,6 +134,7 @@ const rows = {
     comments: "Комментарии",
     comment: "Добавить комментарий…",
     public: "Создать публичное обсуждение",
+    openDraft: "Открыть черновик",
     publicNotice:
       "В черновик попадёт только ваша заметка. Проверьте её перед публикацией; личные ответы останутся здесь.",
     shared: "Общие заметки",
