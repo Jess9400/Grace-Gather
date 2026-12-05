@@ -177,6 +177,9 @@ export default function EditTestimony() {
       </PreviewDialog>
         <>
           <Body small>{t("intro")}</Body>
+          {draft?.status === "rejected" && !!draft.rejection_reason && (
+            <Notice text={`${t("note")} · ${draft.rejection_reason}`} />
+          )}
           {draft?.status === "published" && (
             <Body small>{t("editNotice")}</Body>
           )}

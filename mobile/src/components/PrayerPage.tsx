@@ -28,8 +28,10 @@ import {
 } from "../components/quiet-ui";
 import { FilterStrip } from "../components/CommunityControls";
 import { ActivityRow } from "./ActivityRow";
+import ActionOptions from "./ActionOptions";
+import { communityCopy } from "../lib/community-copy";
 import { Pagination, usePagination } from "./Pagination";
-import { usePrayers, type Prayer } from "../lib/prayers";
+import { usePrayers, type Prayer, type PrayerNotice } from "../lib/prayers";
 import { prayerTime } from "../lib/prayer-time";
 import { useApp } from "../lib/state";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
@@ -177,6 +179,20 @@ function PrayerRoom({
     [reportText, setReportText] = useState(""),
     [decision, setDecision] = useState("");
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+  const [selectedNoticeId, setSelectedNoticeId] = useState<string | null>(null);
+  const selectedNotice = data?.notices.find((item) => item.id === selectedNoticeId);
+  const prayerNoticeTitle = (item: PrayerNotice) => tr(
+    item.kind === "time"
+      ? "It is time to pray together"
+      : item.kind === "prayed"
+        ? "Someone prayed for you"
+        : "A prayer invitation",
+  );
+  function closePrayerNotice() {
+    setSelectedNoticeId(null);
+    setReport(null);
+    setReportText("");
+  }
   const requestRows = (tab === "mine" ? data?.mine : data?.requests.filter((p) => !p.own)) ?? [];
   const requestPagination = usePagination(mode === "requests" ? requestRows : [], 6);
   const selectedRequest = requestRows.find((row) => row.id === selectedRequestId);
@@ -397,6 +413,25 @@ function PrayerRoom({
         />
       </Screen>
     );
+  if (mode === "notifications" && selectedNotice)
+    return (
+      <Screen back home onBack={closePrayerNotice}>
+        <Heading>{prayerNoticeTitle(selectedNotice)}</Heading>
+        <Body small>{notificationTime(selectedNotice.created_at, profile.language)}</Body>
+        <Notice text={tr(error)} />
+        {card(selectedNotice.request)}
+        {!selectedNotice.is_read && (
+          <Button
+            secondary
+            title={tr("Mark read")}
+            disabled={busy}
+            onPress={() => void act("read", selectedNotice.id).then((ok) => {
+              if (ok) closePrayerNotice();
+            })}
+          />
+        )}
+      </Screen>
+    );
   if (mode === "requests" && selectedRequestId)
     return (
       <Screen back home place="altar" onBack={closeRequestDetail}>
@@ -537,39 +572,26 @@ function PrayerRoom({
                       title={tr("Mark prayer notifications read")}
                       onPress={() => void act("read")}
                     />
-                  )}{" "}
+                  )}
                   {data?.notices
                     .filter((n) => !n.is_read)
                     .map((n) => (
-                      <Card key={n.id}>
-                        <Body small>
-                          <Ionicons
-                            name="heart-outline"
-                            size={15}
-                            accessible={false}
+                      <ActivityRow
+                        key={n.id}
+                        icon="heart-outline"
+                        eyebrow={notificationLabels[3]}
+                        title={prayerNoticeTitle(n)}
+                        detail={[n.request.theme, notificationTime(n.created_at, profile.language)].filter(Boolean).join(" · ")}
+                        disabled={busy}
+                        onPress={() => setSelectedNoticeId(n.id)}
+                        accessory={
+                          <ActionOptions
+                            label={`${communityCopy(profile.language, "moreActions")} · ${prayerNoticeTitle(n)}`}
+                            disabled={busy}
+                            actions={[{ icon: "checkmark-outline", title: tr("Mark read"), onPress: () => void act("read", n.id) }]}
                           />
-                          {"  "}
-                          {notificationLabels[3]}
-                        </Body>
-                        <Body>
-                          {tr(
-                            n.kind === "time"
-                              ? "It is time to pray together"
-                              : n.kind === "prayed"
-                                ? "Someone prayed for you"
-                                : "A prayer invitation",
-                          )}
-                        </Body>
-                        <Body small>{[!n.is_read ? tr("Unread") : "", notificationTime(n.created_at, profile.language)].filter(Boolean).join(" · ")}</Body>
-                        {card(n.request)}
-                        {!n.is_read && (
-                          <Button
-                            secondary
-                            title={tr("Mark read")}
-                            onPress={() => void act("read", n.id)}
-                          />
-                        )}
-                      </Card>
+                        }
+                      />
                     ))}
                   {noticeFilter === "prayers" &&
                     data &&

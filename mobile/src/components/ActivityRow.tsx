@@ -1,16 +1,17 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "./quiet-ui";
 
 export function ActivityRow({
-  icon, title, eyebrow, detail, progress, disabled = false, onPress,
+  icon, title, eyebrow, detail, progress, accessory, disabled = false, onPress,
 }: {
   icon: ComponentProps<typeof Ionicons>["name"];
   title: string;
   eyebrow?: string;
   detail?: string;
   progress?: number;
+  accessory?: ReactNode;
   disabled?: boolean;
   onPress?: () => void;
 }) {
@@ -39,7 +40,7 @@ export function ActivityRow({
     </>
   );
   const label = [eyebrow, title, detail].filter(Boolean).join(". ");
-  return onPress ? (
+  const row = onPress ? (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -57,6 +58,12 @@ export function ActivityRow({
   ) : (
     <View accessible accessibilityLabel={label} style={styles.row}>{content}</View>
   );
+  return accessory ? (
+    <View style={styles.withAccessory}>
+      <View style={styles.main}>{row}</View>
+      {accessory}
+    </View>
+  ) : row;
 }
 
 const styles = StyleSheet.create({
@@ -69,6 +76,14 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: colors.white,
   },
+  withAccessory: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingRight: 4,
+    borderRadius: 20,
+    backgroundColor: colors.white,
+  },
+  main: { flex: 1, minWidth: 0 },
   readingPlan: { gap: 14, padding: 16 },
   icon: {
     width: 44,
