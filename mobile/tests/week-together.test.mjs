@@ -122,9 +122,9 @@ test("answers are counted by person and by day", () => {
 
 test("Your people has Chats, Friends and Discussions and remains accessible from Profile", () => {
   const friends = read("src/app/friends.tsx");
-  assert.match(friends, /\["chats", unreadLabel[\s\S]*?\["discussions", unreadLabel[\s\S]*?\["friends", c\("Friends"\)\]/);
-  assert.match(friends, /\["groups", unreadLabel\(c\("Group chats"\)/);
-  assert.match(friends, /\["friends", unreadLabel\(c\("Friend chats"\)/);
+  assert.match(friends, /\["chats", [^\n]+friendUnread \+ groupUnread\][\s\S]*?\["discussions", c\("Discussions"\), counts\?\.people\.comments \?\? 0\][\s\S]*?\["friends", c\("Friends"\), 0\]/);
+  assert.match(friends, /\["groups", c\("Group chats"\), groupUnread\]/);
+  assert.match(friends, /\["friends", c\("Friend chats"\), friendUnread\]/);
   const discussions = read("src/components/Discussions.tsx");
   assert.match(discussions, /own\(topic\) \|\| topic\.replies\.some\(own\)/);
   assert.doesNotMatch(discussions, /setFilter|initialFilter/);

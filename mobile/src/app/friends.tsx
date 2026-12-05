@@ -38,6 +38,7 @@ import { CelestialAvatar } from "../components/MemberAvatar";
 import { avatarVariant } from "../lib/avatar";
 import { track } from "../lib/analytics";
 import WeekCard from "../components/WeekCard";
+import UnreadBadge, { unreadLabel } from "../components/UnreadBadge";
 import { weekLanguage } from "../lib/week-together";
 import { weekCopy } from "../lib/week-copy";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
@@ -514,23 +515,33 @@ function FriendsScreen({
   const pending = links.filter((l) => l.status === "pending"),
     accepted = links.filter((l) => l.status === "accepted");
   const unreadByFriend = new Map(counts?.friendThreads.map((thread) => [thread.link_id, Number(thread.unread)]));
-  const unreadLabel = (label: string, count = 0) => count ? `${label} (${count})` : label;
+  const groupUnread = counts?.people.group ?? 0;
+  const friendUnread = counts?.messages ?? 0;
+  const tabLabel = (title: string, count: number) =>
+    count > 0 ? `${title}. ${unreadLabel(profile.language, count)}` : title;
   const friendRows = accepted.length ? (
     <View style={s.list}>
-      {accepted.map((l, i) => (
-        <Pressable key={l.id} accessibilityRole="button" accessibilityLabel={`${c("Chat")}: ${l.name}`}
-          accessibilityValue={unreadByFriend.has(l.id) ? { text: String(unreadByFriend.get(l.id)) } : undefined}
-          disabled={busy} onPress={() => void run(() => open(l))}
-          style={({ pressed }) => [s.row, i < accepted.length - 1 && s.rowLine, pressed && { opacity: 0.6 }]}>
-          <CelestialAvatar variant={avatarVariant(l.peer)} size={40} />
-          <View style={s.rowWho}>
-            <Text numberOfLines={1} style={s.rowName}>{l.name}</Text>
-            {!!l.username && <Text numberOfLines={1} style={s.rowHandle}>@{l.username}</Text>}
-          </View>
-          {!!unreadByFriend.get(l.id) && <Text style={s.rowName}>{unreadByFriend.get(l.id)}</Text>}
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
-      ))}
+      {accepted.map((l, i) => {
+        const count = unreadByFriend.get(l.id) ?? 0;
+        return (
+          <Pressable key={l.id} accessibilityRole="button"
+            accessibilityLabel={tabLabel(`${c("Chat")}: ${l.name}`, count)}
+            disabled={busy} onPress={() => void run(() => open(l))}
+            style={({ pressed }) => [
+              s.row,
+              count > 0 ? s.unreadRow : i < accepted.length - 1 && s.rowLine,
+              pressed && { opacity: 0.6 },
+            ]}>
+            <CelestialAvatar variant={avatarVariant(l.peer)} size={40} />
+            <View style={[s.rowWho, count > 0 && s.unreadWho]}>
+              <Text numberOfLines={1} style={s.rowName}>{l.name}</Text>
+              {!!l.username && <Text numberOfLines={1} style={s.rowHandle}>@{l.username}</Text>}
+            </View>
+            <UnreadBadge language={profile.language} count={count} />
+            <Ionicons name="chevron-forward" size={18} color={colors.muted} accessible={false} />
+          </Pressable>
+        );
+      })}
     </View>
   ) : <Body>{c("No friends yet.")}</Body>;
   return (
@@ -544,14 +555,15 @@ function FriendsScreen({
       <View accessibilityRole="tablist" style={s.tabs}>
         {(
           [
-            ["chats", unreadLabel(churchCopy(profile.language, "chats"), (counts?.messages ?? 0) + (counts?.people.group ?? 0))],
-            ["discussions", unreadLabel(c("Discussions"), counts?.people.comments)],
-            ["friends", c("Friends")],
+            ["chats", churchCopy(profile.language, "chats"), friendUnread + groupUnread],
+            ["discussions", c("Discussions"), counts?.people.comments ?? 0],
+            ["friends", c("Friends"), 0],
           ] as const
-        ).map(([id, title]) => (
+        ).map(([id, title, count]) => (
           <Pressable
             key={id}
             accessibilityRole="tab"
+            accessibilityLabel={tabLabel(title, count)}
             accessibilityState={{ selected: view === id }}
             onPress={() => {
               setNotice("");
@@ -559,9 +571,10 @@ function FriendsScreen({
             }}
             style={[s.tab, view === id && s.tabOn]}
           >
-            <Text style={[s.tabText, view === id && { color: colors.ink }]}>
-              {title}
-            </Text>
+            <View style={s.tabLabel}>
+              <Text style={[s.tabText, view === id && { color: colors.ink }]}>{title}</Text>
+              <UnreadBadge compact language={profile.language} count={count} />
+            </View>
           </Pressable>
         ))}
       </View>
@@ -569,12 +582,16 @@ function FriendsScreen({
         <>
           <View accessibilityRole="tablist" style={s.friendTabs}>
             {([
-              ["groups", unreadLabel(c("Group chats"), counts?.people.group)],
-              ["friends", unreadLabel(c("Friend chats"), counts?.messages)],
-            ] as const).map(([id, title]) => (
-              <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: chatTab === id }}
+              ["groups", c("Group chats"), groupUnread],
+              ["friends", c("Friend chats"), friendUnread],
+            ] as const).map(([id, title, count]) => (
+              <Pressable key={id} accessibilityRole="tab" accessibilityLabel={tabLabel(title, count)}
+                accessibilityState={{ selected: chatTab === id }}
                 style={[s.friendTab, chatTab === id && s.friendTabOn]} onPress={() => { setNotice(""); setChatTab(id); }}>
-                <Text style={[s.tabText, chatTab === id && { color: colors.ink }]}>{title}</Text>
+                <View style={s.tabLabel}>
+                  <Text style={[s.tabText, chatTab === id && { color: colors.ink }]}>{title}</Text>
+                  <UnreadBadge compact language={profile.language} count={count} />
+                </View>
               </Pressable>
             ))}
           </View>
@@ -939,7 +956,9 @@ const s = StyleSheet.create({
     backgroundColor: colors.white,
     boxShadow: "0px 2px 8px rgba(48,44,40,0.12)",
   },
+  tabLabel: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 5 },
   tabText: {
+    flexShrink: 1,
     fontSize: 15,
     fontWeight: "600",
     color: colors.muted,
@@ -954,13 +973,23 @@ const s = StyleSheet.create({
   list: {
     backgroundColor: colors.white,
     borderRadius: 20,
-    paddingVertical: 4,
-    paddingHorizontal: 16,
+    padding: 6,
     boxShadow:
       "0px 1px 2px rgba(48,44,40,0.05), 0px 8px 22px rgba(48,44,40,0.06)",
   },
-  row: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: 12 },
-  rowLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  row: {
+    minHeight: 68,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  rowLine: { borderBottomColor: colors.line },
+  unreadRow: { borderColor: colors.gold + "80", borderRadius: 14, flexWrap: "wrap" },
+  unreadWho: { minWidth: 64 },
   avatar: {
     width: 44,
     height: 44,
