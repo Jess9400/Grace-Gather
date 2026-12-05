@@ -674,6 +674,19 @@ export default function Home() {
             )}
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={t("home")}
+              disabled={entrance || firstTour}
+              onPress={() => {
+                setToolsOpen(false);
+                if (touring) endTour();
+                setInvitation(!eastern);
+              }}
+              style={s.tool}
+            >
+              <Ionicons name="home-outline" size={20} color="#FFF8E9" />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t("churchControls")}
               accessibilityState={{ expanded: toolsOpen }}
               onPress={() => setToolsOpen(!toolsOpen)}

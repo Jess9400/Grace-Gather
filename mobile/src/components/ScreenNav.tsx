@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router, usePathname } from "expo-router";
+import { router, usePathname, useSegments } from "expo-router";
 import { useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useApp } from "../lib/state";
@@ -15,6 +15,10 @@ export default function ScreenNav({ home = false, dirty = false, onBack }: { hom
   const { profile } = useApp();
   const pathname = usePathname();
   const onAccount = pathname === "/account";
+  const inTabs = useSegments().some((segment) => segment === "(tabs)");
+  // Tab screens already have Home in the bottom bar. Keep direct access on
+  // stacked screens and when leaving has to confirm an unsaved draft.
+  const showHome = onAccount || (home && (!inTabs || dirty));
   const [confirming, setConfirming] = useState(false);
   const nextAction = useRef<(() => void) | null>(null);
   function leave(action: () => void) {
@@ -32,7 +36,7 @@ export default function ScreenNav({ home = false, dirty = false, onBack }: { hom
       </Pressable>
       <BrandMark size={30} />
       <Text style={styles.brand} numberOfLines={1}>GRACE &amp; GATHER</Text>
-      {(home || onAccount) && <Pressable accessibilityRole="button"
+      {showHome && <Pressable accessibilityRole="button"
         accessibilityLabel={churchCopy(profile.language, "home")}
         // Select Home even when this screen is the hidden diary tab. A stack
         // dismiss cannot switch tabs and leaves that journal in place.

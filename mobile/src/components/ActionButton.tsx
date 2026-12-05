@@ -22,7 +22,14 @@ export type ActionButtonProps = {
   onLayout?: (event: LayoutChangeEvent) => void;
 };
 
-type Palette = { fill: string; primaryInk: string; secondaryInk: string; line: string };
+type Palette = {
+  fill: string;
+  primaryInk: string;
+  secondaryInk: string;
+  line: string;
+  compactFill: string;
+  compactAccent: string;
+};
 
 /** Form buttons, compact actions, and choices share their shape and press states. */
 export function ActionButton({
@@ -40,7 +47,9 @@ export function ActionButton({
 }: ActionButtonProps & { palette: Palette }) {
   const choice = selected !== undefined;
   const outlined = choice ? !selected : secondary;
-  const ink = outlined ? palette.secondaryInk : palette.primaryInk;
+  const ink = compact
+    ? selected ? palette.compactAccent : palette.secondaryInk
+    : outlined ? palette.secondaryInk : palette.primaryInk;
   const unavailable = disabled || loading;
   const webSelection = Platform.OS === "web" && choice ? { "aria-pressed": selected } : undefined;
 
@@ -56,20 +65,23 @@ export function ActionButton({
       onLayout={onLayout}
       style={({ pressed }) => [
         styles.button,
-        compact && styles.compact,
         choice && styles.choice,
-        outlined
+        compact && styles.compact,
+        compact ? {
+          backgroundColor: palette.compactFill,
+          borderColor: selected ? palette.compactAccent : palette.line,
+        } : outlined
           ? { borderColor: palette.line }
           : { backgroundColor: palette.fill, borderColor: palette.fill },
-        { opacity: loading ? 0.8 : disabled ? 0.45 : pressed ? 0.75 : 1 },
+        { opacity: loading ? 0.8 : disabled ? 0.45 : pressed ? (compact ? 0.68 : 0.75) : 1 },
       ]}
     >
       {loading ? (
         <ActivityIndicator accessible={false} size="small" color={ink} />
       ) : icon && (
-        <Ionicons accessible={false} name={icon} size={18} color={ink} />
+        <Ionicons accessible={false} name={icon} size={compact ? 17 : 18} color={compact ? palette.compactAccent : ink} />
       )}
-      <Text style={[styles.title, choice && styles.choiceTitle, { color: ink }]}>{title}</Text>
+      <Text style={[styles.title, choice && styles.choiceTitle, compact && styles.compactTitle, { color: ink }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -86,8 +98,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  compact: { minHeight: 44, paddingVertical: 9, alignSelf: "flex-start", maxWidth: "100%" },
+  compact: {
+    minHeight: 44,
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+  },
   choice: { minHeight: 44, paddingVertical: 10, paddingHorizontal: 14 },
   title: { fontSize: 15, fontWeight: "600", textAlign: "center", flexShrink: 1 },
   choiceTitle: { fontSize: 13, fontWeight: "500" },
+  compactTitle: { fontSize: 14, lineHeight: 20, fontWeight: "600" },
 });
