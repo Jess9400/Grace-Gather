@@ -208,22 +208,25 @@ export function ActionCard({
   );
 }
 
-export function FilterStrip({
+export function FilterStrip<T extends string>({
   options,
   value,
   onChange,
   compact,
+  tabs,
 }: {
-  options: { value: string; label: string }[];
-  value: string;
-  onChange: (value: string) => void;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
   compact?: boolean;
+  tabs?: boolean;
 }) {
   // Tapping a choice that is partly hidden scrolls it fully into view.
   const { chipLayout, ...row } = useRevealSelected(value);
   return (
     <ScrollView
       {...row}
+      accessibilityRole={tabs ? "tablist" : undefined}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ gap: 8 }}
@@ -231,6 +234,7 @@ export function FilterStrip({
       {options.map((option) => (
         <Chip
           compact={compact}
+          accessibilityRole={tabs ? "tab" : undefined}
           key={option.value}
           title={option.label}
           selected={option.value === value}

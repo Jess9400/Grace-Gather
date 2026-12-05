@@ -12,7 +12,6 @@ import { useApp } from "../lib/state";
 import { jc } from "../lib/journal-copy";
 import { copy } from "../lib/content";
 import { communityCopy } from "../lib/community-copy";
-import { q } from "../lib/quiet-copy";
 
 type Icon = React.ComponentProps<typeof Ionicons>["name"];
 export function AccountMenuRow({
@@ -96,12 +95,6 @@ export default function AccountMenuContent({
         title={tr("My Journal")}
         icon="book-outline"
         route="/history"
-        onNavigate={onNavigate}
-      />
-      <AccountMenuRow
-        title={q(profile.language, "library")}
-        icon="library-outline"
-        route="/library"
         onNavigate={onNavigate}
       />
       <AccountMenuRow

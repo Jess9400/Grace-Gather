@@ -144,6 +144,7 @@ export default function History() {
       </View>
       <JournalCleanupNotice />
       <FilterStrip
+        compact
         options={[
           { value: "recent", label: t("recent") },
           { value: "archive", label: t("archive") },

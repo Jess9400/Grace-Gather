@@ -1,6 +1,30 @@
 import { Language } from "./content";
 // New community UI copy; authored stories keep their original language.
 const words: Record<string, string[]> = {
+  charityLocationNeeded: [
+    "Add your city and country to find charities and volunteering opportunities.",
+    "Adicione sua cidade e seu país para encontrar ONGs e oportunidades de voluntariado.",
+    "Añade tu ciudad y tu país para encontrar organizaciones y oportunidades de voluntariado.",
+    "Укажите город и страну, чтобы найти благотворительные организации и возможности для волонтёрства.",
+  ],
+  charityLocationEmpty: [
+    "No verified listings for this location yet.",
+    "Ainda não há organizações verificadas para esta localização.",
+    "Aún no hay organizaciones verificadas en esta ubicación.",
+    "Для этого места пока нет проверенных организаций.",
+  ],
+  charityCountryDirectory: [
+    "Countrywide directory",
+    "Diretório nacional",
+    "Directorio nacional",
+    "Общенациональный каталог",
+  ],
+  charityOpenDirectory: [
+    "Find local organizations",
+    "Encontrar organizações locais",
+    "Encontrar organizaciones locales",
+    "Найти местные организации",
+  ],
   responseNotGuaranteed: [
     "A response is not guaranteed.",
     "Uma resposta não é garantida.",

@@ -38,6 +38,9 @@ test("personal lists show ten items and clamp the page when items expire or are 
   const gather = usePagination(rows, 5);
   assert.equal(gather.pages, 5);
   assert.deepEqual(Array.from(gather.items), rows.slice(5, 10));
+  const charities = usePagination(rows, 6);
+  assert.equal(charities.pages, 4);
+  assert.deepEqual(Array.from(charities.items), rows.slice(6, 12));
 });
 
 test("Your people paginates joined groups, discussions, friends, and requests", () => {
@@ -69,9 +72,34 @@ test("confession and comfort detail use compact context and retain the full mess
   assert.match(confession, /\{detailCard\(reply\)\}/);
 });
 
-test("the profile menu opens Library and Pay it forward includes city-matched charities", () => {
-  assert.match(read("components/AccountMenuContent.tsx"), /title=\{q\(profile.language, "library"\)\}[\s\S]*?route="\/library"/);
+test("Pay it forward includes local charities and country directories, six per page", () => {
+  assert.doesNotMatch(read("components/AccountMenuContent.tsx"), /route="\/library"/);
   assert.match(read("app/giving.tsx"), /!review && \([\s\S]*?<Disclosure title=\{copy\(profile.language, "pNearYou"\)\}>\s*<NearYouOrganizations/);
-  assert.match(read("components/NearYouOrganizations.tsx"), /localOrganizations\(profile\)/);
+  const organizations = read("components/NearYouOrganizations.tsx");
+  assert.match(organizations, /localOrganizations\(profile\)/);
+  assert.match(organizations, /countryDirectories\[country\]/);
+  assert.match(organizations, /usePagination\(rows, 6\)[\s\S]*?paging\.items\.map/);
   assert.match(read("app/organizations.tsx"), /<NearYouOrganizations/);
+});
+
+test("local charity matches respect city, country and a supplied region", () => {
+  const catalog = JSON.parse(read("generated/catalog.json"));
+  const module = { exports: {} };
+  runInNewContext(ts.transpileModule(read("lib/content.ts"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  }).outputText, {
+    module,
+    exports: module.exports,
+    require: (name) => name === "../generated/catalog.json" ? catalog : {},
+  });
+  const { localOrganizations } = module.exports;
+  const saoPaulo = { city: " Sao  Paulo ", region: "sp", country: "br" };
+  assert.deepEqual(Array.from(localOrganizations(saoPaulo), ({ id }) => id), [
+    "ondina", "velho-amigo", "sefras",
+  ]);
+  assert.deepEqual(Array.from(localOrganizations({
+    city: "Rio de Janeiro", region: "", country: "BR",
+  }), ({ id }) => id), ["sefras"]);
+  assert.equal(localOrganizations({ ...saoPaulo, region: "RJ" }).length, 0);
+  assert.equal(localOrganizations({ ...saoPaulo, country: "PT" }).length, 0);
 });

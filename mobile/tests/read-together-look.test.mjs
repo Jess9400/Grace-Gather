@@ -45,7 +45,7 @@ test("the overview omits earlier private readings once a plan has an accepted gr
 });
 
 test("the overview alone has tabs and a selected plan shows its notes under Continue reading", () => {
-  assert.match(source, /!selected && \(\s*<View style=\{s.tabs\} accessibilityRole="tablist">/);
+  assert.match(source, /!selected && \(\s*<FilterStrip\s+compact\s+tabs/);
   assert.match(source, /!selected && tab === "notes" \? \(\s*<SharedReadingNotes[\s\S]*?room=\{null\}/);
   assert.match(source, /onPress=\{\(\) => onReadPlan\(selected.plan\)\}[\s\S]*?\{c.sharedNotes\}[\s\S]*?<SharedReadingNotes[\s\S]*?room=\{selected\}/);
   const menu = source.slice(source.indexOf("{options && !inviting && selected"));
