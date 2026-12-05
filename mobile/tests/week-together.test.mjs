@@ -146,3 +146,9 @@ test("the conversation is marked by day, and the last day points to the people",
   assert.match(screen, /if \(readIds\) void markGroupMessagesRead/);
   assert.match(screen, /\{!needsName && <Text style=\{s\.muted\}>\{say\("appearAs"/);
 });
+
+test("each friend in Friends shows their avatar, name and @username", () => {
+  const friends = read("src/app/friends.tsx");
+  assert.match(friends, /style=\{s\.friendManagementChat\}>\s*<CelestialAvatar variant=\{avatarVariant\(friend\.peer\)\} size=\{40\} \/>/);
+  assert.match(friends, /\{!!friend\.username && <Text numberOfLines=\{1\} style=\{s\.rowHandle\}>@\{friend\.username\}<\/Text>\}/);
+});
