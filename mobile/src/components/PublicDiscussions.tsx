@@ -4,6 +4,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { avatarVariant } from "../lib/avatar";
 import { useApp } from "../lib/state";
 import { useCommunity } from "../lib/discussion-state";
+import { useDiscussionInteractions } from "../lib/discussion-interactions";
+import DiscussionPostActions from "./DiscussionPostActions";
 import { canReadPost, visibleTopics } from "../lib/discussion-model";
 import { friendCopy } from "../lib/friends-copy";
 import { Body, Busy, Button, Notice, Screen, colors } from "./community-ui";
@@ -41,6 +43,7 @@ export default function PublicDiscussions({
     const replies = topic.replies.filter((reply) => canReadPost(state, reply));
     return { topic, replyCount: replies.length, previews: replies.slice(-3) };
   });
+  const interactions = useDiscussionInteractions(userId, topics.map(({ topic }) => topic.id));
   const translatedItems = topics.flatMap(({ topic, previews }) => [
     { id: `title:${topic.id}`, reference: topic.id, text: topic.title, source: "community_title" as const },
     { id: `body:${topic.id}`, reference: topic.id, text: topic.body, source: "community_body" as const },
@@ -96,7 +99,7 @@ export default function PublicDiscussions({
         title={c("Start a discussion")}
         onPress={() => router.push({ pathname: "/friends", params: { compose: "1", from: "discover" } })}
       />
-      <Notice text={error ? tr(error) : ""} />
+      <Notice text={error ? tr(error) : c(interactions.error)} />
       {unavailable && <Body small>{translationCopy(profile.language, "unavailable")}</Body>}
       {loading && <Body small>{c("Loading discussions…")}</Body>}
       {!loading &&
@@ -142,21 +145,23 @@ export default function PublicDiscussions({
                 ))}
               </View>
             )}
-            <View style={styles.footer}>
-              <TextAction
-                icon="chatbubble-outline"
-                title={count > previews.length ? c("View all comments") : tr("Comments")}
-                onPress={() =>
-                  router.push({
-                    pathname: "/discussion",
-                    params: { topic: topic.id },
-                  })
-                }
-              />
-              {count > 0 && count < 100 && (
-                <Text style={styles.byline}>{replyCount(profile.language, count)}</Text>
-              )}
-            </View>
+            <DiscussionPostActions topic={topic} interactions={interactions} comment={
+              <View style={styles.footer}>
+                <TextAction
+                  icon="chatbubble-outline"
+                  title={count > previews.length ? c("View all comments") : tr("Comments")}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/discussion",
+                      params: { topic: topic.id },
+                    })
+                  }
+                />
+                {count > 0 && count < 100 && (
+                  <Text style={styles.byline}>{replyCount(profile.language, count)}</Text>
+                )}
+              </View>
+            } />
           </View>
         ))}
       {!loading && !topics.length && !error && (

@@ -1,6 +1,17 @@
 import type { Language } from "./content";
 // Each entry is [pt, es, ru], keyed by the English the screens pass in.
 const words: Record<string, string[]> = {
+  "Discussion link copied.": ["Link da discussão copiado.", "Enlace de la conversación copiado.", "Ссылка на обсуждение скопирована."],
+  "Copy this discussion link.": ["Copie o link desta discussão.", "Copia el enlace de esta conversación.", "Скопируйте ссылку на обсуждение."],
+  "Could not load discussion actions.": ["Não foi possível carregar as ações da discussão.", "No se pudieron cargar las acciones de la conversación.", "Не удалось загрузить действия для обсуждения."],
+  "Could not update this discussion. Please try again.": ["Não foi possível atualizar a discussão. Tente novamente.", "No se pudo actualizar la conversación. Inténtalo de nuevo.", "Не удалось обновить обсуждение. Попробуйте ещё раз."],
+  "Could not load saved discussions.": ["Não foi possível carregar as discussões salvas.", "No se pudieron cargar las conversaciones guardadas.", "Не удалось загрузить сохранённые обсуждения."],
+  "More saved discussions": ["Mais discussões salvas", "Más conversaciones guardadas", "Ещё сохранённые обсуждения"],
+  "Discussions you start, reply to, or save will appear here.": [
+    "As discussões que você iniciar, responder ou salvar aparecerão aqui.",
+    "Aquí aparecerán las conversaciones que inicies, respondas o guardes.",
+    "Здесь появятся обсуждения, которые вы начнёте, прокомментируете или сохраните.",
+  ],
   "View all comments": ["Ver todos os comentários", "Ver todos los comentarios", "Все комментарии"],
   "Could not load older comments.": ["Não foi possível carregar os comentários anteriores.", "No se pudieron cargar los comentarios anteriores.", "Не удалось загрузить предыдущие комментарии."],
   "Older comments": ["Comentários anteriores", "Comentarios anteriores", "Предыдущие комментарии"],

@@ -5,6 +5,7 @@ import { View, Text, Pressable, Share } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Body, colors } from "./community-ui";
+import PostActions from "./PostActions";
 import { TextAction } from "./CommunityControls";
 import { useApp } from "../lib/state";
 import {
@@ -25,65 +26,37 @@ export function StoryActions({
   interactions: ReturnType<typeof useInteractions>;
   showComment?: boolean;
 }) {
-  const { profile } = useApp(),
-    c = (k: string) => communityCopy(profile.language, k),
-    t = (k: string) => copy(profile.language, k),
-    s = interactions.state[item.id];
+  const { profile } = useApp();
+  const s = interactions.state[item.id];
   return (
-    <View
-      style={{
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-      }}
-    >
-      <TextAction
-        icon={s?.liked ? "heart" : "heart-outline"}
-        selected={s?.liked}
-        title={`${t("like")}${s?.likes ? " " + s.likes : ""}`}
-        disabled={interactions.pending.includes(item.id)}
-        onPress={() => void interactions.toggle(item.id, "like")}
-      />
-      {showComment && (
+    <PostActions
+      liked={s?.liked}
+      likes={s?.likes}
+      saved={s?.saved}
+      disabled={interactions.pending.includes(item.id)}
+      onLike={() => void interactions.toggle(item.id, "like")}
+      onSave={() => void interactions.toggle(item.id, "save")}
+      onShare={() =>
+        void Share.share({
+          message: storyText(item.title, profile.language) + "\n" + storyLink(item.id),
+        })
+          .then((r) => {
+            if (r.action === Share.sharedAction) void interactions.toggle(item.id, "share");
+          })
+          .catch(() => {})
+      }
+      comment={showComment && (
         <TextAction
           icon="chatbubble-outline"
-          title={`${t("comment")}${s?.comments ? " " + s.comments : ""}`}
+          title={`${copy(profile.language, "comment")}${s?.comments ? ` ${s.comments}` : ""}`}
           iconOnly
-          onPress={() =>
-            router.push({
-              pathname: "/story/[id]",
-              params: { id: item.id, comments: "1" },
-            })
-          }
+          onPress={() => router.push({
+            pathname: "/story/[id]",
+            params: { id: item.id, comments: "1" },
+          })}
         />
       )}
-      <TextAction
-        icon="share-outline"
-        title={t("share")}
-        iconOnly
-        onPress={() =>
-          void Share.share({
-            message:
-              storyText(item.title, profile.language) +
-              "\n" +
-              storyLink(item.id),
-          })
-            .then((r) => {
-              if (r.action === Share.sharedAction)
-                void interactions.toggle(item.id, "share");
-            })
-            .catch(() => {})
-        }
-      />
-      <TextAction
-        icon={s?.saved ? "bookmark" : "bookmark-outline"}
-        selected={s?.saved}
-        title={c(s?.saved ? "saved" : "save")}
-        iconOnly
-        disabled={interactions.pending.includes(item.id)}
-        onPress={() => void interactions.toggle(item.id, "save")}
-      />
-    </View>
+    />
   );
 }
 export default function DiscoverPost({

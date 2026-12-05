@@ -1,5 +1,14 @@
 # Pending server steps
 
+## Discussion likes and saves
+
+- [ ] Apply `20261205152831_discussion_likes_and_saves.sql` before distributing
+  the new discussion actions. No Edge Function deployment is needed.
+- [ ] In the app, like a discussion from Discover and confirm the count in its
+  thread. Save it and verify it appears in My discussions on the same account,
+  then remove the bookmark. Open its shared link while signed out and verify
+  sign-in returns to the discussion.
+
 ## Older discussion comments
 
 - [ ] Apply `20261205151037_older_discussion_comments.sql` so the full discussion

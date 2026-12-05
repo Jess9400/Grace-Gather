@@ -662,3 +662,68 @@ test("older discussion comments page by cursor and keep unreadable posts hidden"
   assert.deepEqual(await older(root, root), { comments: [], nextCursor: null });
   await assert.rejects(as("", "select public.community_older_comments($1,$2)", [root,recent[0].id], "anon"), /permission denied/);
 });
+
+test("discussion likes and private bookmarks are independent and require a visible topic", async () => {
+  const root = await submit(alice);
+  await review(root);
+  const held = await submit(third, { title: "Held discussion" });
+  const comment = await submit(bob, { parent: root });
+  await review(comment);
+  const set = (member, topic, kind, active) =>
+    as(member, "select public.discussion_set_interaction($1,$2,$3)", [topic, kind, active]);
+  const counts = async (member) =>
+    (await as(member, "select * from public.discussion_interaction_counts($1)", [[root, held, comment]])).rows;
+  const saved = async (member) =>
+    (await as(member, "select public.discussion_saved_topics() result")).rows[0].result.topics.map((topic) => topic.id);
+
+  await set(bob, root, "like", true);
+  await set(bob, root, "like", true);
+  assert.deepEqual(await counts(bob), [{ id: root, likes: 1, liked: true, saved: false }]);
+  assert.deepEqual(await counts(third), [{ id: root, likes: 1, liked: false, saved: false }]);
+  assert.deepEqual(await saved(bob), []);
+
+  await set(bob, root, "save", true);
+  await set(bob, root, "save", true);
+  assert.deepEqual(await counts(bob), [{ id: root, likes: 1, liked: true, saved: true }]);
+  assert.deepEqual(await counts(third), [{ id: root, likes: 1, liked: false, saved: false }]);
+  assert.deepEqual(await saved(bob), [root]);
+  assert.deepEqual(await saved(third), []);
+  await set(bob, root, "like", false);
+  assert.deepEqual(await counts(bob), [{ id: root, likes: 0, liked: false, saved: true }]);
+  assert.deepEqual(await saved(bob), [root]);
+  await set(bob, root, "save", false);
+  assert.deepEqual(await saved(bob), []);
+
+  await assert.rejects(set(bob, held, "save", true), /not_allowed/);
+  await assert.rejects(set(bob, comment, "like", true), /not_allowed/);
+  await assert.rejects(as(bob, "select * from private.discussion_interactions"), /permission denied/);
+  await assert.rejects(as(null, "select public.discussion_saved_topics()", [], "anon"), /permission denied/);
+  await assert.rejects(as(null, "select * from public.discussion_interaction_counts($1)", [[root]], "anon"), /permission denied/);
+
+  await set(bob, root, "save", true);
+  await as(bob, "select public.community_report($1,'Please review')", [root]);
+  assert.deepEqual(await saved(bob), []);
+  assert.deepEqual(await counts(bob), []);
+  await assert.rejects(set(bob, root, "like", true), /not_allowed/);
+  await set(bob, root, "save", false);
+});
+
+test("saved discussions keep a stable cursor when saves share a timestamp", async () => {
+  const inserted = await db.query(`
+    insert into public.community_posts(author,alias,title,body,perspective,status)
+    select $1,'A member','Topic ' || n,'Discussion body','Open discussion','approved'
+    from generate_series(1,21) n returning id
+  `, [alice]);
+  const expected = inserted.rows.map(({ id }) => id).sort().reverse();
+  await db.query(`
+    insert into private.discussion_interactions(user_id,topic_id,kind)
+    select $1,id,'save' from public.community_posts where id=any($2::uuid[])
+  `, [bob, expected]);
+  const page = async (before = null, id = null) =>
+    (await as(bob, "select public.discussion_saved_topics($1,$2) result", [before, id])).rows[0].result;
+  const first = await page();
+  assert.deepEqual(first.topics.map(({ id }) => id), expected.slice(0, 20));
+  const second = await page(first.nextCursor.before, first.nextCursor.id);
+  assert.deepEqual(second.topics.map(({ id }) => id), expected.slice(20));
+  assert.equal(second.nextCursor, null);
+});

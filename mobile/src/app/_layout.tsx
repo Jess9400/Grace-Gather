@@ -102,6 +102,7 @@ function Routes() {
           <Stack.Screen name="terms" />
           <Stack.Screen name="help" />
           <Stack.Screen name="restore" />
+          <Stack.Screen name="discussion" />
           {/* A preview page with nothing private on it: it opens without signing in. */}
           <Stack.Screen name="intro" />
           <Stack.Protected guard={signedIn} redirectTo="/sign-in">
@@ -116,7 +117,6 @@ function Routes() {
                 "(tabs)",
                 "admin/index",
                 "friends",
-                "discussion",
                 "moderation",
                 "my-calendar",
                 "notifications",

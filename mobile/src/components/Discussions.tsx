@@ -28,6 +28,8 @@ import { TranslatedText } from "./TranslatedText";
 import { markDiscussionCommentsRead } from "../lib/people-activity";
 import { copy, needsSupport } from "../lib/content";
 import { useCommunity } from "../lib/discussion-state";
+import { useDiscussionInteractions, useSavedDiscussions } from "../lib/discussion-interactions";
+import DiscussionPostActions from "./DiscussionPostActions";
 import {
   canReadPost,
   visibleTopics,
@@ -47,7 +49,7 @@ import {
 
 const OPEN = "Open discussion" as const;
 
-// Discussions the signed-in member started or replied to.
+// Discussions the signed-in member started, replied to, or saved.
 export default function Discussions({
   verse,
   onClearVerse,
@@ -75,9 +77,16 @@ export default function Discussions({
     }, [reload]),
   );
   const own = (post: Post) => post.author === userId;
-  const topics = visibleTopics(state, verse?.id).filter(
+  const participated = visibleTopics(state, verse?.id).filter(
     (topic) => own(topic) || topic.replies.some(own),
   );
+  const saved = useSavedDiscussions(userId);
+  const participatedIds = new Set(participated.map((topic) => topic.id));
+  const savedIds = new Set(saved.topics.map((topic) => topic.id));
+  const savedOnly = saved.topics.filter(
+    (topic) => !participatedIds.has(topic.id) && (!verse || topic.verseId === verse.id),
+  );
+  const topics = [...savedOnly, ...participated];
   const unreadByTopic = new Map(unread.map((item) => [item.id, item.count]));
   const otherUnread = unread.filter((item) => !topics.some((topic) => topic.id === item.id));
   // Your own discussions still waiting for the check, visible only to you.
@@ -93,7 +102,7 @@ export default function Discussions({
       {verse && (
         <Chip title={`${verse.reference} ×`} selected onPress={onClearVerse} />
       )}
-      <Notice text={error ? tr(error) : ""} />
+      <Notice text={error ? tr(error) : c(saved.error)} />
       {otherUnread.map((item) => <TextAction key={item.id} icon="chatbubble-outline"
         title={`${item.title} (${item.count})`} onPress={() => onOpen(item.id)} />)}
       {waiting.map((topic) => (
@@ -113,13 +122,20 @@ export default function Discussions({
             key={topic.id}
             topic={topic}
             tag={topic.reference || c("Discussion")}
-            detail={unreadByTopic.has(topic.id) ? `${tr("Unread")} · ${unreadByTopic.get(topic.id)}` : replyCount(lang, replies)}
+            saved={savedIds.has(topic.id)}
+            detail={unreadByTopic.has(topic.id)
+              ? `${tr("Unread")} · ${unreadByTopic.get(topic.id)}`
+              : participatedIds.has(topic.id) ? replyCount(lang, replies) : undefined}
             onPress={() => onOpen(topic.id)}
           />
         );
       })}
-      {!topics.length && !waiting.length && !otherUnread.length && !error && (
-        <Body>{c("You have not joined a discussion yet.")}</Body>
+      {saved.hasMore && (
+        <TextAction title={c("More saved discussions")} disabled={saved.loadingMore}
+          onPress={() => void saved.loadMore()} />
+      )}
+      {!topics.length && !waiting.length && !otherUnread.length && !error && !saved.error && (
+        <Body>{c("Discussions you start, reply to, or save will appear here.")}</Body>
       )}
     </>
   );
@@ -130,11 +146,13 @@ function DiscussionCard({
   topic,
   tag,
   detail,
+  saved,
   onPress,
 }: {
   topic: Topic;
   tag: string;
   detail?: string;
+  saved?: boolean;
   onPress: () => void;
 }) {
   const { profile } = useApp();
@@ -142,7 +160,7 @@ function DiscussionCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${topic.title}. ${topic.body}`}
+      accessibilityLabel={`${topic.title}. ${topic.body}${saved ? `. ${friendCopy(profile.language, "Saved")}` : ""}`}
       onPress={onPress}
       style={({ pressed }) => [
         s.card,
@@ -156,7 +174,12 @@ function DiscussionCard({
             {tag}
           </Text>
         </View>
-        {!!detail && <Text style={s.detail}>{detail}</Text>}
+        {(detail || saved) && (
+          <View style={s.cardMeta}>
+            {!!detail && <Text style={s.detail}>{detail}</Text>}
+            {saved && <Ionicons name="bookmark" color={colors.goldInk} size={16} accessible={false} />}
+          </View>
+        )}
       </View>
       <Text style={s.title}>{topic.title}</Text>
       <Text numberOfLines={2} style={s.preview}>
@@ -201,6 +224,8 @@ export function DiscussionComments({
     };
   }, [reload, topicId, userId]);
   const topic = state.topics.find((item) => item.id === topicId);
+  const publicTopic = !!topic && canReadPost(state, topic);
+  const interactions = useDiscussionInteractions(userId, publicTopic ? [topicId] : []);
   const own = (post: Post) => post.author === userId;
   const recent = topic?.replies.filter((post) => own(post) || canReadPost(state, post)) ?? [];
   const recentPublic = recent.filter((post) => post.status === "approved");
@@ -315,6 +340,8 @@ export function DiscussionComments({
             <DiscussionVerse id={topic.verseId} reference={topic.reference} fallbackTitle={topic.title} />
             {!!moderationNote(topic) && <Body small>{moderationNote(topic)}</Body>}
             {actions(topic, true)}
+            {publicTopic && <DiscussionPostActions topic={topic} interactions={interactions} />}
+            {!!interactions.error && <Notice text={c(interactions.error)} />}
           </View>
           <Heading>{tr("Comments")}</Heading>
           {unavailable && <Body small>{translationCopy(lang, "unavailable")}</Body>}
@@ -509,6 +536,7 @@ const s = StyleSheet.create({
     borderRadius: 22,
     boxShadow: "0px 8px 20px rgba(48,44,40,0.07)",
   },
+  cardMeta: { flexDirection: "row", alignItems: "center", gap: 8 },
   cardTop: {
     flexDirection: "row",
     alignItems: "center",
