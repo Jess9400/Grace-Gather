@@ -1,5 +1,11 @@
 # Pending server steps
 
+## My activity
+
+- [ ] Apply `20261205204534_my_community_activity.sql` before releasing My activity.
+  The read-only endpoint lists a member's own liked and saved stories,
+  testimonies and visible discussions. No Edge Function deployment is needed.
+
 ## Chat group discovery in Gatherings
 
 - [x] Applied `20261205191422_gatherings_group_directory.sql` to

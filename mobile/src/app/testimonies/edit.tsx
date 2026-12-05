@@ -104,7 +104,7 @@ export default function EditTestimony() {
         <Body>{t("sentNote")}</Body>
         <Button
           title={t("mine")}
-          onPress={() => router.replace("/testimonies")}
+          onPress={() => router.dismissTo("/my-activity")}
         />
       </Screen>
     );

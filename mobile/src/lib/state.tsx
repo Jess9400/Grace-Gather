@@ -451,7 +451,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!proposed) return;
         const next = normalizeProfile({
           ...proposed,
-          weeklyCheckInAt: typeof p === "function" ? proposed.weeklyCheckInAt : profileRef.current.weeklyCheckInAt,
+          weeklyCheckInAt: typeof p === "function"
+            ? proposed.weeklyCheckInAt
+            : profileRef.current.weeklyCheckInAt,
         });
         const desired = next.journalAIConsentVersion === AI_CONSENT_VERSION;
         const current =

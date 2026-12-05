@@ -119,6 +119,7 @@ function Routes() {
                 "friends",
                 "moderation",
                 "my-calendar",
+                "my-activity",
                 "notifications",
                 "profile",
                 "study",

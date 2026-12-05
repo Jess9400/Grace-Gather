@@ -11,6 +11,7 @@ import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { useApp } from "../lib/state";
 import { jc } from "../lib/journal-copy";
 import { copy } from "../lib/content";
+import { communityCopy } from "../lib/community-copy";
 
 type Icon = React.ComponentProps<typeof Ionicons>["name"];
 export function AccountMenuRow({
@@ -115,9 +116,9 @@ export default function AccountMenuContent({
         onNavigate={onNavigate}
       />
       <AccountMenuRow
-        title={tr("My testimonies")}
-        icon="chatbubble-outline"
-        route="/testimonies"
+        title={communityCopy(profile.language, "myActivity")}
+        icon="time-outline"
+        route="/my-activity"
         onNavigate={onNavigate}
       />
       <AccountMenuRow
