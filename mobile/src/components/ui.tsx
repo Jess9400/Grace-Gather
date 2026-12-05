@@ -229,6 +229,8 @@ export function Button(props: ActionButtonProps) {
     primaryInk: theme?.accentInk ?? colors.paper,
     secondaryInk: surface.ink,
     line: surface.line,
+    compactFill: colors.pale,
+    compactAccent: colors.gold,
   }} />;
 }
 export function Chip({

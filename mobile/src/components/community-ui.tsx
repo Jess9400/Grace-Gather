@@ -262,6 +262,8 @@ export function Button(props: ActionButtonProps) {
     primaryInk: theme?.accentInk ?? colors.paper,
     secondaryInk: surface.ink,
     line: surface.line,
+    compactFill: colors.pale,
+    compactAccent: colors.goldInk,
   }} />;
 }
 export function Chip({
@@ -269,8 +271,9 @@ export function Chip({
   selected = false,
   onPress,
   onLayout,
-}: Pick<ActionButtonProps, "title" | "selected" | "onPress" | "onLayout">) {
-  return <Button title={title} selected={selected} onPress={onPress} onLayout={onLayout} />;
+  compact,
+}: Pick<ActionButtonProps, "title" | "selected" | "onPress" | "onLayout" | "compact">) {
+  return <Button compact={compact} title={title} selected={selected} onPress={onPress} onLayout={onLayout} />;
 }
 export function Row({ children }: { children: React.ReactNode }) {
   return <View style={s.row}>{children}</View>;

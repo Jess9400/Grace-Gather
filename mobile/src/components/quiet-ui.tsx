@@ -367,6 +367,8 @@ export function Button(props: ActionButtonProps) {
     primaryInk: onLetter ? letter.paper : colors.paper,
     secondaryInk: surface.ink,
     line: surface.outline,
+    compactFill: onLetter ? letter.paper : colors.pale,
+    compactAccent: onLetter ? letter.gold : colors.goldInk,
   }} />;
 }
 export function Chip({

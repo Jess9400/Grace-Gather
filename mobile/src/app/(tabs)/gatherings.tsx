@@ -157,6 +157,7 @@ export default function Gatherings() {
         }}
       />
       <FilterStrip
+        compact
         value={tab}
         onChange={(value) => {
           setTab(value);
