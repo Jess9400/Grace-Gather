@@ -360,3 +360,76 @@ begin
  end if;
  raise exception 'invalid_action';
 end $$;
+
+-- Old app builds still open Notifications. Updated builds use the public
+-- discussion ID to open Comments directly from the same generic push.
+create or replace function private.dispatch_member_pushes() returns void language plpgsql security definer set search_path='' as $$
+declare j private.member_push_queue; r record; payload jsonb; ticket jsonb; expo_key text; headers jsonb; lang text; message text; destination jsonb; item_key text;
+begin
+ delete from private.member_push_queue where created_at<now()-interval '30 days' and state in ('sent','cancelled','failed');
+ select decrypted_secret into expo_key from vault.decrypted_secrets where name='expo_push_access_token' limit 1;
+ headers:=jsonb_build_object('Content-Type','application/json');
+ if expo_key is not null and expo_key<>'' then headers:=headers||jsonb_build_object('Authorization','Bearer '||expo_key); end if;
+ for j in select * from private.member_push_queue where state='sending' for update skip locked limit 100 loop
+  select status_code,content,timed_out,error_msg into r from net._http_response where id=j.request_id;
+  if found then
+   if r.status_code=200 and not r.timed_out and r.error_msg is null then
+    begin payload:=r.content::jsonb; ticket:=payload->'data'; exception when others then ticket:=null; end;
+    if ticket->>'status'='ok' and ticket->>'id' is not null then
+     update private.member_push_queue set state='ticketed',ticket_id=ticket->>'id',due_at=now()+interval '15 minutes' where id=j.id;
+    elsif ticket->'details'->>'error'='DeviceNotRegistered' then
+     delete from private.member_push_devices where user_id=j.user_id and token=j.token;
+    else update private.member_push_queue set state=case when attempts<3 then 'retry' else 'failed' end,due_at=now()+interval '2 minutes' where id=j.id; end if;
+   else update private.member_push_queue set state=case when attempts<3 then 'retry' else 'failed' end,due_at=now()+interval '2 minutes' where id=j.id; end if;
+  elsif j.due_at<now()-interval '5 minutes' then
+   update private.member_push_queue set state=case when attempts<3 then 'retry' else 'failed' end,due_at=now()+interval '2 minutes' where id=j.id;
+  end if;
+ end loop;
+ for j in select * from private.member_push_queue where state='ticketed' and due_at<=now() for update skip locked limit 100 loop
+  if j.receipt_request_id is null then
+   update private.member_push_queue set receipt_request_id=net.http_post(
+    url:='https://exp.host/--/api/v2/push/getReceipts',headers:=headers,
+    body:=jsonb_build_object('ids',jsonb_build_array(j.ticket_id))
+   ),due_at=now()+interval '1 minute' where id=j.id;
+  else
+   select status_code,content,timed_out,error_msg into r from net._http_response where id=j.receipt_request_id;
+   if found and r.status_code=200 and not r.timed_out and r.error_msg is null then
+    begin payload:=r.content::jsonb; ticket:=payload->'data'->j.ticket_id; exception when others then ticket:=null; end;
+    if ticket->>'status'='ok' then update private.member_push_queue set state='sent' where id=j.id;
+    elsif ticket->'details'->>'error'='DeviceNotRegistered' then delete from private.member_push_devices where user_id=j.user_id and token=j.token;
+    elsif ticket->>'status'='error' then update private.member_push_queue set state='failed' where id=j.id;
+    elsif j.created_at<now()-interval '23 hours' then update private.member_push_queue set state='failed' where id=j.id;
+    else update private.member_push_queue set receipt_request_id=null,due_at=now()+interval '5 minutes' where id=j.id; end if;
+   elsif j.created_at<now()-interval '23 hours' then update private.member_push_queue set state='failed' where id=j.id;
+   else update private.member_push_queue set receipt_request_id=null,due_at=now()+interval '5 minutes' where id=j.id; end if;
+  end if;
+ end loop;
+ for j in select * from private.member_push_queue where state in ('pending','retry') and due_at<=now() order by due_at for update skip locked limit 50 loop
+  if not private.member_push_still_relevant(j.user_id,j.kind,j.source_id) then
+   update private.member_push_queue set state='cancelled' where id=j.id; continue;
+  end if;
+  select language into lang from private.member_push_devices where user_id=j.user_id and token=j.token;
+  if lang is null then update private.member_push_queue set state='cancelled' where id=j.id; continue; end if;
+  message:=case lang when 'pt' then 'Você tem uma nova atividade no Grace & Gather.'
+   when 'es' then 'Tienes nueva actividad en Grace & Gather.'
+   when 'ru' then 'В Grace & Gather есть новое событие.'
+   else 'You have new activity in Grace & Gather.' end;
+  destination:=jsonb_build_object('screen',case when j.kind='friendship' then 'friends' else 'notifications' end);
+  if j.kind='testimony_comment' then
+   select item_id into item_key from public.comments where id=j.source_id;
+   destination:=jsonb_build_object('screen','story','id',item_key);
+  elsif j.kind='activity' then
+   select target into item_key from private.activity_notices
+   where id=j.source_id and recipient=j.user_id and kind='discussion_reply';
+   if item_key is not null then destination:=destination||jsonb_build_object('discussion',item_key); end if;
+  end if;
+  begin
+   update private.member_push_queue set state='sending',attempts=attempts+1,due_at=now(),request_id=net.http_post(
+    url:='https://exp.host/--/api/v2/push/send',headers:=headers,
+    body:=jsonb_build_object('to',j.token,'title','Grace & Gather','body',message,'sound','default','data',destination)
+   ) where id=j.id;
+  exception when others then
+   update private.member_push_queue set attempts=attempts+1,state=case when attempts+1<3 then 'retry' else 'failed' end,due_at=now()+interval '2 minutes' where id=j.id;
+  end;
+ end loop;
+end; $$;

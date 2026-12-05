@@ -16,7 +16,6 @@ import {
   friendNoticeText,
   groupUnreadActivity,
   isFriendNotice,
-  type ActivityItem,
 } from "../lib/activity-notices";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { freshNotice, type NoticeKind } from "../lib/home-notice";
@@ -38,7 +37,7 @@ const NOTICE: Record<
     href: "/notifications",
   },
   activity: {
-    text: "New reply in a discussion",
+    text: "Notifications",
     icon: "chatbubbles-outline",
     href: "/notifications",
   },
@@ -93,7 +92,7 @@ async function newestItem(
     const { data, error } = await activitySnapshot(db);
     const group = error
       ? undefined
-      : groupUnreadActivity((data?.items ?? []) as ActivityItem[])[0];
+      : groupUnreadActivity((data?.items ?? []).filter((item) => item.kind !== "discussion_reply"))[0];
     if (!group) return null;
     return {
       text: isFriendNotice(group.item.kind)
@@ -105,11 +104,9 @@ async function newestItem(
         ? collaborationCopy(language as import("../lib/content").Language)
             .inviteNotice
         : tr(
-            group.item.kind === "discussion_reply"
-              ? "New reply in a discussion"
-              : group.item.kind === "confession_thanks"
-                ? "Someone thanked you for offering comfort"
-                : "Someone responded to your confession",
+            group.item.kind === "confession_thanks"
+              ? "Someone thanked you for offering comfort"
+              : "Someone responded to your confession",
           ),
       href: activityDestination(group.item),
       markRead: () =>

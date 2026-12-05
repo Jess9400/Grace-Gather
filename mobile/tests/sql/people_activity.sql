@@ -22,6 +22,7 @@ create table private.friend_blocks(actor uuid, target uuid, primary key(actor,ta
 create table private.activity_notices(
   recipient uuid, kind text, target text, source text, is_read boolean default false, created_at timestamptz default now()
 );
+create table private.member_push_queue(id uuid);
 create table private.ai_consent(user_id uuid primary key);
 create function public.ai_community_permission_for(p_user uuid) returns boolean language sql stable as $$
 select exists(select 1 from private.ai_consent where user_id=p_user) $$;
