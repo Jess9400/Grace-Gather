@@ -5,6 +5,8 @@ import { useApp } from "../lib/state";
 import { Body, Busy, Notice, colors, serif } from "./quiet-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
 import WeekCandles from "./WeekCandles";
+import UnreadBadge, { unreadLabel } from "./UnreadBadge";
+import { useUnreadCounts } from "../lib/notification-counts";
 import {
   weekCommand,
   weekHasNew,
@@ -29,6 +31,7 @@ export default function WeekCard({
   query?: string;
 }) {
   const { profile } = useApp();
+  const unread = useUnreadCounts()?.people.group;
   const preferredLanguage = weekLanguage(profile.language);
   const queryLanguage = preferredLanguage ?? (browse ? null : "en");
   const [state, setState] = useState<WeekState | null>(null);
@@ -76,22 +79,31 @@ export default function WeekCard({
     mine && mine.week > 1
       ? weekCopy(lang, "openWeek")
       : topic.days[day - 1].question;
+  const groupUnread = unread ?? 0;
   const currentGroup = openGroup ? (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${weekCopy(lang, "yourGroup")}. ${weekCopy(lang, "day", { n: day })}. ${question}`}
+      accessibilityLabel={[
+        weekCopy(lang, "yourGroup"),
+        weekCopy(lang, "day", { n: day }),
+        groupUnread > 0 && unreadLabel(profile.language, groupUnread),
+        question,
+      ].filter(Boolean).join(". ")}
       onPress={open}
-      style={({ pressed }) => [s.card, s.mine, pressed && { opacity: 0.85 }]}
+      style={({ pressed }) => [s.card, s.mine, groupUnread > 0 && s.unread, pressed && { opacity: 0.85 }]}
     >
       <WeekCandles lit={day} small />
-      <Text style={s.eyebrow}>
-        {`${weekCopy(lang, "yourGroup")} · ${weekCopy(lang, "day", { n: day })}`.toUpperCase()}
-      </Text>
+      <View style={s.cardHeader}>
+        <Text style={s.eyebrow}>
+          {`${weekCopy(lang, "yourGroup")} · ${weekCopy(lang, "day", { n: day })}`.toUpperCase()}
+        </Text>
+        <UnreadBadge language={profile.language} count={groupUnread} />
+      </View>
       <Text style={s.question}>{question}</Text>
       <View style={s.row}>
         <Text style={s.note}>
           {topic.title}
-          {seen !== null && weekHasNew(mine, seen) && (
+          {unread === undefined && seen !== null && weekHasNew(mine, seen) && (
             <Text
               style={s.fresh}
             >{`  ·  ${weekCopy(lang, "newAnswers")}`}</Text>
@@ -172,6 +184,8 @@ const s = StyleSheet.create({
     backgroundColor: colors.white,
   },
   mine: { padding: 18, gap: 8, backgroundColor: "#3A2817" },
+  unread: { borderColor: colors.goldInk },
+  cardHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
   eyebrow: {
     color: colors.goldInk,
     fontSize: 11.5,

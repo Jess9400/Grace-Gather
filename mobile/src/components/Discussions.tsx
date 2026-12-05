@@ -30,6 +30,7 @@ import { copy, needsSupport } from "../lib/content";
 import { useCommunity } from "../lib/discussion-state";
 import { useDiscussionInteractions, useSavedDiscussions } from "../lib/discussion-interactions";
 import DiscussionPostActions from "./DiscussionPostActions";
+import UnreadBadge, { unreadLabel } from "./UnreadBadge";
 import {
   canReadPost,
   visibleTopics,
@@ -89,7 +90,6 @@ export default function Discussions({
   const topics = [...savedOnly, ...participated];
   const unreadByTopic = new Map(unread.map((item) => [item.id, item.count]));
   const otherUnread = unread.filter((item) => item.count > 0 && !topics.some((topic) => topic.id === item.id));
-  const unreadLabel = (count: number) => `${tr("Unread")} · ${count.toLocaleString(lang)}`;
   // Your own discussions still waiting for the check, visible only to you.
   const waiting = state.topics.filter(
     (topic) => own(topic) && topic.status === "pending",
@@ -105,7 +105,7 @@ export default function Discussions({
       )}
       <Notice text={error ? tr(error) : c(saved.error)} />
       {otherUnread.map((item) => {
-        const label = unreadLabel(item.count);
+        const label = unreadLabel(lang, item.count);
         return (
           <Pressable
             key={item.id}
@@ -115,7 +115,7 @@ export default function Discussions({
             style={({ pressed }) => [s.unreadRow, pressed && s.pressed]}
           >
             <Text style={s.unreadRowTitle}>{item.title}</Text>
-            <DiscussionUnreadBadge label={label} />
+            <UnreadBadge language={lang} count={item.count} />
           </Pressable>
         );
       })}
@@ -138,7 +138,7 @@ export default function Discussions({
             topic={topic}
             tag={topic.reference || c("Discussion")}
             saved={savedIds.has(topic.id)}
-            unreadLabel={count > 0 ? unreadLabel(count) : undefined}
+            unreadCount={count}
             detail={participatedIds.has(topic.id) ? replyCount(lang, replies) : undefined}
             onPress={() => onOpen(topic.id)}
           />
@@ -160,29 +160,30 @@ function DiscussionCard({
   topic,
   tag,
   detail,
-  unreadLabel,
+  unreadCount = 0,
   saved,
   onPress,
 }: {
   topic: Topic;
   tag: string;
   detail?: string;
-  unreadLabel?: string;
+  unreadCount?: number;
   saved?: boolean;
   onPress: () => void;
 }) {
   const { profile } = useApp();
   const theme = roomTheme(topic.id);
+  const unread = unreadCount > 0;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[topic.title, unreadLabel, topic.body, saved && friendCopy(profile.language, "Saved")]
+      accessibilityLabel={[topic.title, unread && unreadLabel(profile.language, unreadCount), topic.body, saved && friendCopy(profile.language, "Saved")]
         .filter(Boolean).join(". ")}
       onPress={onPress}
       style={({ pressed }) => [
         s.card,
         { backgroundColor: theme.tint },
-        unreadLabel && s.unreadCard,
+        unread && s.unreadCard,
         pressed && s.pressed,
       ]}
     >
@@ -193,9 +194,9 @@ function DiscussionCard({
             {tag}
           </Text>
         </View>
-        {(unreadLabel || detail || saved) && (
+        {(unread || detail || saved) && (
           <View style={s.cardMeta}>
-            {unreadLabel ? <DiscussionUnreadBadge label={unreadLabel} />
+            {unread ? <UnreadBadge language={profile.language} count={unreadCount} />
               : detail && <Text style={s.detail}>{detail}</Text>}
             {saved && <Ionicons name="bookmark" color={colors.goldInk} size={16} accessible={false} />}
           </View>
@@ -209,15 +210,6 @@ function DiscussionCard({
         {friendCopy(profile.language, "Started by")} {topic.name}
       </Text>
     </Pressable>
-  );
-}
-
-function DiscussionUnreadBadge({ label }: { label: string }) {
-  return (
-    <View style={s.unreadBadge}>
-      <Ionicons name="chatbubble" size={13} color={colors.paper} accessible={false} />
-      <Text style={s.unreadBadgeText}>{label}</Text>
-    </View>
   );
 }
 
@@ -592,18 +584,6 @@ const s = StyleSheet.create({
     backgroundColor: colors.white,
   },
   unreadRowTitle: { color: colors.ink, fontSize: 15, fontWeight: "600", flexShrink: 1 },
-  unreadBadge: {
-    minHeight: 26,
-    maxWidth: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: colors.goldInk,
-  },
-  unreadBadgeText: { color: colors.paper, fontSize: 13, fontWeight: "700", flexShrink: 1 },
   tag: {
     flexShrink: 1,
     minHeight: 26,
