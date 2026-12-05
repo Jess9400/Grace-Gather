@@ -61,7 +61,6 @@ import {
 
 import type { ChurchPlace } from "../../lib/church-scene";
 import type { ChurchArt } from "../../lib/church-art";
-import { pendingStep } from "../../lib/small-step";
 import { firstChurchVisit } from "../../lib/church-tools";
 import { StepCheckIn } from "../../components/SmallStep";
 import { useChurchPresence } from "../../lib/church-presence";
@@ -89,8 +88,7 @@ const THEMES: ChurchWord[] = ["hope", "peaceWeek", "joy", "love"];
 const presentCount = (count: number | null) => count !== null && count >= 1;
 
 export default function Home() {
-  const { profile, saveProfile, entries } = useApp();
-  const weeklyDue = !!pendingStep(entries, new Date());
+  const { profile, saveProfile } = useApp();
   const tr = useInterfaceCopy();
   const insets = useSafeAreaInsets();
   const tabHeight = useBottomTabBarHeight();
@@ -723,7 +721,7 @@ export default function Home() {
           pointerEvents="box-none"
           style={[s.promptArea, { bottom: tabHeight + 18 }]}
         >
-          {invitation && !entrance && (
+          {invitation && !entrance && focused && (
             <Animated.View style={[s.glass, { opacity: invitationOpacity }]}>
               <BlurView
                 blurTarget={blurTarget}
@@ -733,68 +731,67 @@ export default function Home() {
                 style={StyleSheet.absoluteFill}
               />
               <ScrollView contentContainerStyle={s.promptContent}>
-                {weeklyDue ? (
-                  <StepCheckIn styles={{
+                <StepCheckIn
+                  onWrite={journal}
+                  styles={{
                     grabHandle: s.grabHandle,
                     title: s.promptTitle,
                     primary: s.cta,
                     primaryText: s.ctaText,
                     secondary: s.prayerAction,
                     secondaryText: s.invitationText,
-                  }} />
-                ) : (
-                  <>
-                    <View accessibilityElementsHidden importantForAccessibility="no" style={s.grabHandle} />
-                    <HomeToday onOpen={() => setInvitation(false)} />
-                    <Text accessibilityRole="header" style={s.promptTitle}>
-                      {tr("What would you like to tell God today?")}
-                    </Text>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={journal}
-                      style={s.cta}
-                    >
-                      <View style={s.invitationAction}>
-                        <View style={s.actionIcon}><MaterialCommunityIcons name="hands-pray" size={20} color="#613F1F" /></View>
-                        <Text style={s.ctaText}>{tr("Talk to God")}</Text>
-                      </View>
-                    </Pressable>
+                  }}
+                >
+                  <View accessibilityElementsHidden importantForAccessibility="no" style={s.grabHandle} />
+                  <HomeToday onOpen={() => setInvitation(false)} />
+                  <Text accessibilityRole="header" style={s.promptTitle}>
+                    {tr("What would you like to tell God today?")}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={journal}
+                    style={s.cta}
+                  >
+                    <View style={s.invitationAction}>
+                      <View style={s.actionIcon}><MaterialCommunityIcons name="hands-pray" size={20} color="#613F1F" /></View>
+                      <Text style={s.ctaText}>{tr("Talk to God")}</Text>
+                    </View>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setInvitation(false);
+                      enter("altar", () =>
+                        router.push({
+                          pathname: "/prayers",
+                          params: { compose: "1" },
+                        }),
+                      );
+                    }}
+                    style={s.prayerAction}
+                  >
+                    <View style={s.invitationAction}>
+                      <View style={s.actionIcon}><Ionicons name="document-text-outline" size={18} color="#FFF1DC" /></View>
+                      <Text style={s.invitationText}>{tr("Request a prayer")}</Text>
+                    </View>
+                  </Pressable>
+                  {placeButtons(true)}
+                  {!hasExplored && !sceneFailed && (
                     <Pressable
                       accessibilityRole="button"
                       onPress={() => {
-                        setInvitation(false);
-                        enter("altar", () =>
-                          router.push({
-                            pathname: "/prayers",
-                            params: { compose: "1" },
-                          }),
-                        );
+                        dismissInvitation();
+                        setTour(true);
                       }}
-                      style={s.prayerAction}
+                      style={s.exploreLink}
                     >
                       <View style={s.invitationAction}>
-                        <View style={s.actionIcon}><Ionicons name="document-text-outline" size={18} color="#FFF1DC" /></View>
-                        <Text style={s.invitationText}>{tr("Request a prayer")}</Text>
+                        <Text style={s.exploreText}>{t("exploreChurch")}</Text>
+                        <Ionicons name="arrow-forward" size={16} color="#E6CE99" />
                       </View>
                     </Pressable>
-                    {placeButtons(true)}
-                    {!hasExplored && !sceneFailed && (
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => {
-                          dismissInvitation();
-                          setTour(true);
-                        }}
-                        style={s.exploreLink}
-                      >
-                        <View style={s.invitationAction}>
-                          <Text style={s.exploreText}>{t("exploreChurch")}</Text>
-                          <Ionicons name="arrow-forward" size={16} color="#E6CE99" />
-                        </View>
-                      </Pressable>
-                    )}
-                  </>
-                )}
+                  )}
+                </StepCheckIn>
               </ScrollView>
             </Animated.View>
           )}
@@ -1064,7 +1061,6 @@ const s = StyleSheet.create({
     left: 28,
     right: 28,
     alignItems: "center",
-    maxHeight: "48%",
   },
   glass: {
     width: "100%",

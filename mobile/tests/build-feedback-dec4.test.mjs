@@ -27,7 +27,7 @@ test("Discover keeps creation actions and Profile owns the personal shortcuts", 
   assert.match(discussions, /<Button compact[\s\S]*?compose: "1"/);
   assert.doesNotMatch(explore, /"myTestimonies"|view: "groups"/);
   assert.doesNotMatch(discussions, /view: "mine"/);
-  assert.match(read("components/AccountMenuContent.tsx"), /"\/testimonies"/);
+  assert.match(read("components/AccountMenuContent.tsx"), /"\/my-activity"/);
 });
 
 test("discussion forms open directly using the profile name without a directory prompt", () => {

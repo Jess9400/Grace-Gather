@@ -727,3 +727,54 @@ test("saved discussions keep a stable cursor when saves share a timestamp", asyn
   assert.deepEqual(second.topics.map(({ id }) => id), expected.slice(20));
   assert.equal(second.nextCursor, null);
 });
+
+test("My activity pages a member's likes and saves across visible stories, testimonies and discussions", async () => {
+  const discussion = await submit(alice);
+  const held = await submit(alice, { title: "Still in review" });
+  await review(discussion);
+  const storyIds = Array.from({ length: 12 }, (_, index) => "activity-story-" + index.toString().padStart(2, "0"));
+  const testimony = "testimony-activity-example";
+  const unpublished = "activity-draft";
+  const someoneElsesLike = "activity-other";
+  const stamp = "2026-12-01T12:00:00Z";
+  const ids = [...storyIds, testimony, unpublished, someoneElsesLike];
+  const feed = async (user, kind, before = null, key = null) =>
+    (await as(user, "select * from public.my_community_activity($1,$2,$3)", [kind, before, key])).rows;
+  try {
+    await db.query(
+      "insert into public.content_items(id,kind,data,published) select x,'feed',jsonb_build_object('title',jsonb_build_object('en',x)),x <> $2 from unnest($1::text[]) x",
+      [ids, unpublished],
+    );
+    await db.query(
+      "insert into public.likes(user_id,item_id,created_at) select $1,x,$3 from unnest($2::text[]) x",
+      [bob, [...storyIds, testimony, unpublished], stamp],
+    );
+    await db.query("insert into public.likes(user_id,item_id) values($1,$2)", [third, someoneElsesLike]);
+    await db.query(
+      "insert into private.discussion_interactions(user_id,topic_id,kind,created_at) values ($1,$2,'like',$4),($1,$3,'like',$4),($1,$2,'save',$4)",
+      [bob, discussion, held, stamp],
+    );
+    await db.query("insert into public.saved_items(user_id,item_id,created_at) values($1,$2,$3)", [bob, testimony, stamp]);
+
+    const page = await feed(bob, "like");
+    assert.equal(page.length, 11, "ten items plus a next-page indicator");
+    const next = await feed(bob, "like", page[9].acted_at, page[9].cursor_key);
+    const all = [...page.slice(0, 10), ...next];
+    assert.equal(all.length, 14);
+    assert.equal(new Set(all.map((item) => item.cursor_key)).size, 14);
+    assert.deepEqual(new Set(all.map((item) => item.item_type)), new Set(["story", "testimony", "discussion"]));
+    assert.ok(all.some((item) => item.id === discussion));
+    assert.ok(!all.some((item) => [held, unpublished, someoneElsesLike].includes(item.id)));
+    assert.deepEqual((await feed(bob, "save")).map((item) => item.id), [testimony, discussion]);
+    assert.deepEqual((await feed(third, "like")).map((item) => item.id), [someoneElsesLike]);
+    assert.deepEqual(await feed(alice, "like"), []);
+    await assert.rejects(as(null, "select public.my_community_activity('save')", [], "anon"), /permission denied/);
+    await assert.rejects(feed(bob, "other"), /invalid_action/);
+    await assert.rejects(feed(bob, "like", stamp), /invalid_cursor/);
+
+    await as(bob, "select public.community_report($1,'Please review')", [discussion]);
+    assert.deepEqual((await feed(bob, "save")).map((item) => item.id), [testimony]);
+  } finally {
+    await db.query("delete from public.content_items where id = any($1::text[])", [ids]);
+  }
+});

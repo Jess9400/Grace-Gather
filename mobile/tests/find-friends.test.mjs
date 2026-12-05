@@ -44,7 +44,7 @@ test("saving the find-me settings folds them into one line with a short Saved", 
 
 test("one search field and the share link stay above the separate friend/request tabs", () => {
   const actions = page.indexOf("<View style={s.topActions}>");
-  const requests = page.indexOf('friendTab === "requests" && pending.map');
+  const requests = page.indexOf('friendTab === "requests" && requestsPage.items.map');
   const accepted = page.indexOf('friendTab === "friends" && (accepted.length');
   assert.ok(actions > 0 && requests > actions && accepted > actions);
   assert.match(page, /<View style=\{s.searchBar\}>[\s\S]*?accessibilityLabel=\{c\("Search"\)\}[\s\S]*?<TextInput accessibilityLabel=\{c\("Find friends"\)\}/);

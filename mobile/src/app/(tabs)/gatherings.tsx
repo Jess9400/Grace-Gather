@@ -16,7 +16,8 @@ import {
 } from "../../components/community-ui";
 import { FilterStrip, TextAction } from "../../components/CommunityControls";
 import GatheringCalendar from "../../components/GatheringCalendar";
-import GatheringGroups from "../../components/GatheringGroups";
+import { useGatheringGroups } from "../../components/GatheringGroups";
+import { Pagination, usePagination } from "../../components/Pagination";
 import { useApp } from "../../lib/state";
 import { communityCopy } from "../../lib/community-copy";
 import { backend } from "../../lib/backend";
@@ -37,7 +38,6 @@ export default function Gatherings() {
     [counts, setCounts] = useState<Record<string, number>>({}),
     [tab, setTab] = useState("upcoming"),
     [search, setSearch] = useState(""),
-    [page, setPage] = useState(0),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
     [selected, setSelected] = useState(""),
@@ -105,11 +105,24 @@ export default function Gatherings() {
   // A weekly series is one listing, leading to its next matching session.
   // The calendar still marks every occurrence, and choosing a date selects it.
   const sorted = nextSessionPerSeries(visible);
-  const pages = Math.max(1, Math.ceil(sorted.length / 6));
-  const activePage = Math.min(page, pages - 1);
+  const { cards: groupCards, status: groupStatus } = useGatheringGroups(
+    tab === "upcoming" || tab === "live" ? tab : null,
+    search,
+  );
   const searchLabel = c(tab !== "mine" && weekLanguage(profile.language) ? "searchSessionsAndGroups" : "searchSessions");
   const openGathering = (id: string) =>
     router.push({ pathname: "/gathering/[id]", params: { id } });
+  const sessionCards = sorted.map((g) => (
+    <GatheringSessionCard
+      key={g.id}
+      session={g}
+      now={now}
+      participants={counts[g.id]}
+      onPress={() => openGathering(g.id)}
+    />
+  ));
+  const paging = usePagination([...groupCards, ...sessionCards], 5);
+  const { onPageChange: setPage } = paging;
   return (
     <Screen place="gather" back={!!journalReturnId(returnEntry, entries)} home>
       <Heading>{c("gatherings")}</Heading>
@@ -167,7 +180,7 @@ export default function Gatherings() {
           onPress={() => router.push("/gathering/create")}
         />
       )}
-      {(tab === "upcoming" || tab === "live") && <GatheringGroups stage={tab} query={search} />}
+      {groupStatus}
       <Notice text={error ? c(error) : ""} />
       {error === "gatheringsLoadError" && (
         <TextAction
@@ -199,40 +212,8 @@ export default function Gatherings() {
           )}
         </Body>
       )}
-      <View style={{ gap: 8 }}>
-        {sorted.slice(activePage * 6, (activePage + 1) * 6).map((g) => (
-          <GatheringSessionCard
-            key={g.id}
-            session={g}
-            now={now}
-            participants={counts[g.id]}
-            onPress={() => openGathering(g.id)}
-          />
-        ))}
-      </View>
-      {pages > 1 && (
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <TextAction
-            title={c("previousPage")}
-            disabled={activePage === 0}
-            onPress={() => setPage(activePage - 1)}
-          />
-          <Body small>
-            {activePage + 1} / {pages}
-          </Body>
-          <TextAction
-            title={c("nextPage")}
-            disabled={activePage + 1 >= pages}
-            onPress={() => setPage(activePage + 1)}
-          />
-        </View>
-      )}
+      <View style={{ gap: 8 }}>{paging.items}</View>
+      <Pagination {...paging} />
       <SafetyFooter />
     </Screen>
   );

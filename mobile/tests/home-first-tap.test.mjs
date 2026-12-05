@@ -66,3 +66,10 @@ test("candles and the Orthodox prayer screen keep a button on Home", () => {
     /eastern && !invitation && !entrance && !touring[\s\S]{0,120}placeButtons\(false\)/,
   );
 });
+
+test("the Home card grows upward from its clearance above the tab bar", () => {
+  const home = read("src/app/(tabs)/index.tsx");
+  assert.match(home, /style=\{\[s\.promptArea, \{ bottom: tabHeight \+ 18 \}\]\}/);
+  const promptStyle = home.slice(home.indexOf("  promptArea: {"), home.indexOf("  glass: {"));
+  assert.doesNotMatch(promptStyle, /maxHeight/);
+});

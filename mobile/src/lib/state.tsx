@@ -38,6 +38,7 @@ import { deleteJournalAudio } from "./account-journal-audio";
 import { AI_CONSENT_VERSION } from "./ai-copy";
 import { JOURNAL_MESSAGE_LIMIT } from "./journal-chat";
 import { applyRetriedGuidance } from "./journal-retry";
+import { pendingStep } from "./small-step";
 import {
   acknowledgeCleanup,
   mergeJournalWriting,
@@ -61,7 +62,7 @@ interface State {
   saveProfile: (p: Profile) => Promise<void>;
   saveEntry: (e: Entry, keep?: boolean) => Promise<void>;
   chooseJournalStep: (id: string, action: string) => Promise<void>;
-  acknowledgeJournalStep: (id: string, chosenAt: string) => Promise<void>;
+  claimWeeklyJournalCheckIn: () => Promise<boolean>;
   saveJournalResponse: (id: string, response: JournalResponse) => Promise<void>;
   saveRetriedGuidance: (
     id: string,
@@ -442,11 +443,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (timer) clearInterval(timer);
     };
   }, [ready, runRetention, loadAccountJournal]);
-  async function saveProfile(p: Profile) {
+  async function saveProfile(p: Profile | ((current: Profile) => Profile | undefined)) {
     const ticket = gate.current.capture();
     const task = writes.current.then(() =>
       storage.withJournalLock(async () => {
-        const next = normalizeProfile(p);
+        const proposed = typeof p === "function" ? p(profileRef.current) : p;
+        if (!proposed) return;
+        const next = normalizeProfile({
+          ...proposed,
+          weeklyCheckInAt: typeof p === "function"
+            ? proposed.weeklyCheckInAt
+            : profileRef.current.weeklyCheckInAt,
+        });
         const desired = next.journalAIConsentVersion === AI_CONSENT_VERSION;
         const current =
           profileRef.current.journalAIConsentVersion === AI_CONSENT_VERSION;
@@ -578,21 +586,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }),
     );
   }
-  async function acknowledgeJournalStep(id: string, chosenAt: string) {
-    await commitEntries((all) =>
-      all.map((entry) => {
-        if (
-          entry.id !== id ||
-          entry.deletedAt ||
-          entry.step?.chosenAt !== chosenAt
-        )
-          return entry;
-        return {
-          ...entry,
-          step: { ...entry.step, checkedAt: new Date().toISOString() },
-        };
-      }),
-    );
+  async function claimWeeklyJournalCheckIn() {
+    let offered = false;
+    await saveProfile((current) => {
+      const now = new Date();
+      if (!pendingStep(entryRef.current, now, current.weeklyCheckInAt)) return;
+      offered = true;
+      return { ...current, weeklyCheckInAt: now.toISOString() };
+    });
+    return offered;
   }
   async function saveJournalResponse(id: string, response: JournalResponse) {
     await commitEntries((all) =>
@@ -740,7 +742,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         saveProfile,
         saveEntry,
         chooseJournalStep,
-        acknowledgeJournalStep,
+        claimWeeklyJournalCheckIn,
         saveJournalResponse,
         saveRetriedGuidance,
         appendJournalMessages,

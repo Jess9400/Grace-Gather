@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
-import { StyleSheet, View } from "react-native";
 import { useApp } from "../lib/state";
 import { useCommunity } from "../lib/discussion-state";
 import { communityCopy } from "../lib/community-copy";
@@ -16,15 +15,16 @@ import {
 import { Body, Busy, Notice } from "./community-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
 
-export default function GatheringGroups({ stage, query }: { stage: WeekGroupStage; query: string }) {
+export function useGatheringGroups(stage: WeekGroupStage | null, query: string) {
   const { profile } = useApp();
   const { userId } = useCommunity();
   const language = weekLanguage(profile.language);
   const c = (key: string) => communityCopy(profile.language, key);
   const key = userId && language ? `${userId}:${language}` : null;
   const [loaded, setLoaded] = useState<{ key: string; state: WeekState | null } | null>(null);
+  const browsing = !!stage;
   useFocusEffect(useCallback(() => {
-    if (!key || !language) return;
+    if (!key || !language || !browsing) return;
     let focused = true;
     let fetching = false;
     async function refresh() {
@@ -45,9 +45,9 @@ export default function GatheringGroups({ stage, query }: { stage: WeekGroupStag
       focused = false;
       clearInterval(timer);
     };
-  }, [key, language]));
+  }, [key, language, browsing]));
 
-  if (!language || !key) return null;
+  if (!language || !key || !stage) return { cards: [], status: null };
   const current = loaded?.key === key ? loaded : null;
   const state = current?.state;
   const ownGroup = state?.mine && !state.mine.ended ? state.mine : null;
@@ -84,28 +84,22 @@ export default function GatheringGroups({ stage, query }: { stage: WeekGroupStag
     if (joined) router.push("/week");
     else router.push({ pathname: "/week", params: { topic, stage } });
   };
-  return (
-    <View style={s.section}>
-      {!current && <Busy />}
-      {current && !state && <Notice text={say("groupsOffline")} />}
-      {state && !topics.length && (
-        <Body small>{say(search ? "noMatchingGroups" : stage === "live" ? "noLiveGroups" : "noUpcomingGroups")}</Body>
-      )}
-      {topics.map(({ topic, status, joined, canOpen, detail }) => (
-        <GatherPhotoCard
-          key={topic.id}
-          tradition={profile.tradition}
-          typeLabel={say("chatGroup")}
-          eyebrow={status}
-          title={topic.title}
-          detail={joined ? `${say("youreInShort")} · ${detail}` : detail}
-          action={canOpen ? say(joined ? "open" : stage === "live" ? "joinLiveGroup" : "viewGroup") : undefined}
-          onPress={canOpen ? () => open(topic.id, joined) : undefined}
-        />
-      ))}
-    </View>
-  );
+  const status = !current ? <Busy /> : !state
+    ? <Notice text={say("groupsOffline")} />
+    : !topics.length
+      ? <Body small>{say(search ? "noMatchingGroups" : stage === "live" ? "noLiveGroups" : "noUpcomingGroups")}</Body>
+      : null;
+  const cards = topics.map(({ topic, status, joined, canOpen, detail }) => (
+    <GatherPhotoCard
+      key={topic.id}
+      tradition={profile.tradition}
+      typeLabel={say("chatGroup")}
+      eyebrow={status}
+      title={topic.title}
+      detail={joined ? `${say("youreInShort")} · ${detail}` : detail}
+      action={canOpen ? say(joined ? "open" : stage === "live" ? "joinLiveGroup" : "viewGroup") : undefined}
+      onPress={canOpen ? () => open(topic.id, joined) : undefined}
+    />
+  ));
+  return { cards, status };
 }
-const s = StyleSheet.create({
-  section: { gap: 8 },
-});

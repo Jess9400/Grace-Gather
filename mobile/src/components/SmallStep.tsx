@@ -1,12 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { View, Text, Pressable, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
-import { router } from "expo-router";
-import { Notice } from "./quiet-ui";
 import { useApp } from "../lib/state";
-import { useQuiet } from "../lib/quiet-state";
 import { pendingStep } from "../lib/small-step";
 import { jc } from "../lib/journal-copy";
-import { copy } from "../lib/content";
 
 // A private invitation after a chosen action, without a completion requirement.
 type InvitationStyles = {
@@ -18,27 +14,36 @@ type InvitationStyles = {
   secondaryText: StyleProp<TextStyle>;
 };
 
-export function StepCheckIn({ styles }: { styles: InvitationStyles }) {
-  const { entries, profile, acknowledgeJournalStep } = useApp();
-  const { clear } = useQuiet();
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  const pending = pendingStep(entries, new Date());
-  if (!pending) return null;
-  async function respond(write: boolean) {
-    setBusy(true);
-    try {
-      await acknowledgeJournalStep(pending!.entry.id, pending!.step.chosenAt);
-      if (write) {
-        clear();
-        router.push("/(tabs)/diary");
-      }
-    } catch {
-      setError(copy(profile.language, "storageError"));
-    } finally {
-      setBusy(false);
-    }
-  }
+export function StepCheckIn({
+  styles,
+  onWrite,
+  children,
+}: {
+  styles: InvitationStyles;
+  onWrite: () => void;
+  children: ReactNode;
+}) {
+  const { journalItems, profile, claimWeeklyJournalCheckIn } = useApp();
+  const [offered, setOffered] = useState(false);
+  const attempted = useRef(false);
+  const mounted = useRef(false);
+  const due = !!pendingStep(journalItems, new Date(), profile.weeklyCheckInAt);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  useEffect(() => {
+    if (!due || attempted.current) return;
+    attempted.current = true;
+    void claimWeeklyJournalCheckIn()
+      .then((claimed) => {
+        if (mounted.current && claimed) setOffered(true);
+      })
+      .catch(() => {});
+  }, [due, claimWeeklyJournalCheckIn]);
+
+  if (!offered) return children;
   return (
     <View style={{ gap: 10 }}>
       <View accessibilityElementsHidden importantForAccessibility="no" style={styles.grabHandle} />
@@ -50,21 +55,21 @@ export function StepCheckIn({ styles }: { styles: InvitationStyles }) {
       </Text>
       <Pressable
         accessibilityRole="button"
-        disabled={busy}
-        onPress={() => void respond(true)}
-        style={[styles.primary, busy && { opacity: 0.6 }]}
+        onPress={() => {
+          setOffered(false);
+          onWrite();
+        }}
+        style={styles.primary}
       >
         <Text style={styles.primaryText}>{jc(profile.language, "reflect")}</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        disabled={busy}
-        onPress={() => void respond(false)}
-        style={[styles.secondary, busy && { opacity: 0.6 }]}
+        onPress={() => setOffered(false)}
+        style={styles.secondary}
       >
         <Text style={styles.secondaryText}>{jc(profile.language, "later")}</Text>
       </Pressable>
-      <Notice text={error} />
     </View>
   );
 }
