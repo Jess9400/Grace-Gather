@@ -1,5 +1,4 @@
 import HomeToday from "../../components/HomeToday";
-import AdventCard from "../../components/AdventCard";
 import AccountMenuContent from "../../components/AccountMenuContent";
 import { BlurView, BlurTargetView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -93,6 +92,7 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const tabHeight = useBottomTabBarHeight();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const compactChrome = screenHeight - insets.top - tabHeight < 620;
   // Walking into a place: the church glides toward it while the words fade,
   // then its screen opens. Coming back to Home walks out again.
   const [walk] = useState(() => new Animated.Value(0));
@@ -129,10 +129,7 @@ export default function Home() {
     : plain
       ? "protestant"
       : "catholic";
-  // The Russian Orthodox church opens straight onto its named places, with one
-  // «Поговорить с Богом» button instead of the invitation card. It is only for
-  // Orthodox people using the app in Russian; Orthodox people in other
-  // languages keep the earlier church, entrance and invitation.
+  // The Russian Orthodox church has its own entrance and icon prayer corner.
   const eastern = isOrthodox(profile) && profile.language === "ru";
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -154,14 +151,17 @@ export default function Home() {
   const [soundOn, setSoundOn] = useState<boolean | null>(null);
   const [focused, setFocused] = useState(true);
   const live = useChurchPresence(focused && !entrance);
+  // Development preview of the count (e.g. /?present=30); never in release.
+  const present =
+    __DEV__ && params.present ? Number(params.present) || null : live;
   const [presenceOpacity] = useState(() => new Animated.Value(0));
-  const hasPresence = presentCount(live);
+  const [presenceVisible, setPresenceVisible] = useState(false);
+  const hasPresence = presentCount(present);
   useEffect(() => {
     if (!focused || entrance || !hasPresence) {
       presenceOpacity.setValue(0);
       return;
     }
-    presenceOpacity.setValue(1);
     const fade = Animated.sequence([
       Animated.delay(5000),
       Animated.timing(presenceOpacity, {
@@ -170,12 +170,18 @@ export default function Home() {
         useNativeDriver: true,
       }),
     ]);
-    fade.start();
-    return () => fade.stop();
+    const show = requestAnimationFrame(() => {
+      presenceOpacity.setValue(1);
+      setPresenceVisible(true);
+      fade.start(({ finished }) => {
+        if (finished) setPresenceVisible(false);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(show);
+      fade.stop();
+    };
   }, [focused, entrance, hasPresence, presenceOpacity]);
-  // Development preview of the count (e.g. /?present=30); never in release.
-  const present =
-    __DEV__ && params.present ? Number(params.present) || null : live;
   useEffect(() => {
     void loadCandles();
     void loadSoundOn().then(setSoundOn);
@@ -344,10 +350,10 @@ export default function Home() {
     return () => { active = false; clearTimeout(wait); };
   }, [focused, entrance, touring]);
   useEffect(() => {
-    if (entrance || !focused || dismissed || tour || eastern) return;
+    if (entrance || !focused || dismissed || tour) return;
     const timer = setTimeout(() => setInvitation(true), reduced ? 0 : 1000);
     return () => clearTimeout(timer);
-  }, [entrance, focused, dismissed, tour, reduced, eastern]);
+  }, [entrance, focused, dismissed, tour, reduced]);
   useEffect(() => {
     const animation = Animated.timing(invitationOpacity, {
       toValue: invitation ? 1 : 0,
@@ -462,38 +468,21 @@ export default function Home() {
     if (isRoomPlace(place)) enter(place, go, point);
     else go();
   };
-  // Lighting a candle and praying before the icon have no tab of their own,
-  // so each has a button: on the welcome card, and beside "Talk to God" in
-  // the Orthodox church.
-  const placeButton = (
-    place: "candles" | "pray",
-    icon: "candle" | "image-frame",
-    onCard: boolean,
-  ) => (
+  const placeButton = (place: "candles" | "pray", icon: "candle" | "image-frame") => (
     <Pressable
-      key={place}
       accessibilityRole="button"
+      accessibilityLabel={t(place)}
       accessibilityHint={t(place === "candles" ? "candlesSub" : "praySub")}
       onPress={() => {
         setInvitation(false);
         open(place);
       }}
-      style={onCard ? s.prayerAction : s.placeAction}
+      style={s.placeAction}
     >
-      <View style={s.invitationAction}>
-        <View style={s.actionIcon}>
-          <MaterialCommunityIcons name={icon} size={18} color="#FFF1DC" />
-        </View>
-        <Text style={s.invitationText}>{t(place)}</Text>
-      </View>
+      <MaterialCommunityIcons name={icon} size={18} color="#FFF1DC" />
+      <Text style={s.placeActionText}>{t(place === "candles" ? "candleShort" : "pray")}</Text>
     </Pressable>
   );
-  // On the card they read like "Request a prayer"; standing on the picture
-  // they are outlined so they stay readable.
-  const placeButtons = (onCard: boolean) => [
-    ...(eastern ? [placeButton("pray", "image-frame", onCard)] : []),
-    ...(candlesAllowed ? [placeButton("candles", "candle", onCard)] : []),
-  ];
   const toggleSound = () => {
     const next = !(soundOn ?? false);
     setSoundOn(next);
@@ -561,7 +550,7 @@ export default function Home() {
       <Animated.View
         // Hidden controls cannot be tapped while walking into a place.
         pointerEvents={walkTo ? "none" : "box-none"}
-        style={[StyleSheet.absoluteFill, { opacity: chrome }]}
+        style={[s.homeLayout, { opacity: chrome, paddingBottom: tabHeight + 18 }]}
       >
         {/* Tapping outside the welcome card first closes it. This layer sits under
           the header, so the avatar and the church controls answer the first
@@ -582,7 +571,11 @@ export default function Home() {
         />
         <View
           pointerEvents="box-none"
-          style={[s.header, { paddingTop: insets.top + 16 }]}
+          style={[
+            s.header,
+            compactChrome && s.compactHeader,
+            { paddingTop: insets.top + (compactChrome ? 12 : 16) },
+          ]}
         >
           <View style={s.brandRow}>
             <BrandMark size={42} />
@@ -684,7 +677,7 @@ export default function Home() {
               />
             </Pressable>
           </View>
-          {present !== null && present >= 1 && (
+          {presenceVisible && focused && !entrance && present !== null && present >= 1 && (
             <Animated.View
               pointerEvents="none"
               style={[s.presence, { opacity: presenceOpacity }]}
@@ -719,7 +712,7 @@ export default function Home() {
         )}
         <View
           pointerEvents="box-none"
-          style={[s.promptArea, { bottom: tabHeight + 18 }]}
+          style={s.promptArea}
         >
           {invitation && !entrance && focused && (
             <Animated.View style={[s.glass, { opacity: invitationOpacity }]}>
@@ -730,7 +723,7 @@ export default function Home() {
                 tint="dark"
                 style={StyleSheet.absoluteFill}
               />
-              <ScrollView contentContainerStyle={s.promptContent}>
+              <ScrollView contentContainerStyle={[s.promptContent, compactChrome && s.compactPromptContent]}>
                 <StepCheckIn
                   onWrite={journal}
                   styles={{
@@ -757,25 +750,28 @@ export default function Home() {
                       <Text style={s.ctaText}>{tr("Talk to God")}</Text>
                     </View>
                   </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => {
-                      setInvitation(false);
-                      enter("altar", () =>
-                        router.push({
-                          pathname: "/prayers",
-                          params: { compose: "1" },
-                        }),
-                      );
-                    }}
-                    style={s.prayerAction}
-                  >
-                    <View style={s.invitationAction}>
-                      <View style={s.actionIcon}><Ionicons name="document-text-outline" size={18} color="#FFF1DC" /></View>
-                      <Text style={s.invitationText}>{tr("Request a prayer")}</Text>
-                    </View>
-                  </Pressable>
-                  {placeButtons(true)}
+                  <View style={s.secondaryActions}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => {
+                        setInvitation(false);
+                        enter("altar", () =>
+                          router.push({
+                            pathname: "/prayers",
+                            params: { compose: "1" },
+                          }),
+                        );
+                      }}
+                      style={[s.prayerAction, s.prayerRequest]}
+                    >
+                      <View style={s.invitationAction}>
+                        <View style={s.actionIcon}><Ionicons name="document-text-outline" size={18} color="#FFF1DC" /></View>
+                        <Text style={s.invitationText}>{tr("Request a prayer")}</Text>
+                      </View>
+                    </Pressable>
+                    {candlesAllowed && placeButton("candles", "candle")}
+                    {eastern && placeButton("pray", "image-frame")}
+                  </View>
                   {!hasExplored && !sceneFailed && (
                     <Pressable
                       accessibilityRole="button"
@@ -825,24 +821,14 @@ export default function Home() {
               )}
             </View>
           )}
-          {/* The Orthodox church shows no welcome card, so its candle and
-            prayer buttons sit above its one main action. */}
-          {eastern && !invitation && !entrance && !touring && (
-            <View style={s.moreActions}>
-              <AdventCard />
-              {placeButtons(false)}
-            </View>
-          )}
-          {(dismissed || eastern) && !invitation && !entrance && !touring && (
+          {dismissed && !invitation && !entrance && !touring && (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={tr("Talk to God")}
-              onPress={eastern ? journal : () => setInvitation(true)}
-              style={eastern ? s.talk : s.reopen}
+              onPress={() => setInvitation(true)}
+              style={s.reopen}
             >
-              <Text style={eastern ? s.talkText : s.stayText}>
-                {tr("Talk to God")}
-              </Text>
+              <Text style={s.stayText}>{tr("Talk to God")}</Text>
             </Pressable>
           )}
         </View>
@@ -976,14 +962,17 @@ const s = StyleSheet.create({
     backgroundImage:
       "linear-gradient(180deg, rgba(25,19,14,0.6) 0%, rgba(25,19,14,0.36) 60%, rgba(25,19,14,0) 100%)",
   },
+  homeLayout: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: "space-between",
+    gap: 8,
+  },
   header: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
+    flexShrink: 0,
     paddingHorizontal: 20,
     gap: 14,
   },
+  compactHeader: { gap: 7 },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   brand: {
     fontSize: 12,
@@ -1057,12 +1046,13 @@ const s = StyleSheet.create({
     marginTop: 8,
   },
   promptArea: {
-    position: "absolute",
-    left: 28,
-    right: 28,
+    flexShrink: 1,
+    minHeight: 0,
+    marginHorizontal: 28,
     alignItems: "center",
   },
   glass: {
+    flexShrink: 1,
     width: "100%",
     maxWidth: 360,
     borderRadius: 26,
@@ -1072,6 +1062,7 @@ const s = StyleSheet.create({
     overflow: "hidden",
   },
   promptContent: { paddingHorizontal: 20, paddingVertical: 12, gap: 10 },
+  compactPromptContent: { paddingVertical: 8, gap: 6 },
   grabHandle: { alignSelf: "center", width: 34, height: 4, borderRadius: 3, backgroundColor: "#DFC2A27A", marginBottom: 2 },
   promptTitle: {
     fontFamily: serif,
@@ -1096,19 +1087,17 @@ const s = StyleSheet.create({
   ctaText: { flexShrink: 1, fontSize: 16, fontWeight: "600", color: "#543515" },
   invitationText: { flexShrink: 1, fontSize: 14, color: "#FFF8E9", textShadowColor: "#211B16", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
   prayerAction: { minHeight: 42, flexDirection: "row", gap: 8, justifyContent: "center", alignItems: "center" },
-  moreActions: { alignSelf: "stretch", flexDirection: "row", gap: 10 },
+  secondaryActions: { flexDirection: "row", alignItems: "center", gap: 8 },
+  prayerRequest: { flex: 1, minWidth: 0, minHeight: 44 },
   placeAction: {
-    flex: 1,
+    minWidth: 44,
     minHeight: 44,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 22,
+    flexShrink: 1,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,248,233,0.32)",
-    backgroundColor: "rgba(48,44,40,0.5)",
+    gap: 2,
   },
+  placeActionText: { fontSize: 12, color: "#FFF8E9", textAlign: "center" },
   stay: { minHeight: 44, justifyContent: "center", alignItems: "center" },
   stayText: {
     fontSize: 14,
@@ -1135,20 +1124,6 @@ const s = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(48,44,40,0.45)",
   },
-  // The one main action in the Orthodox church.
-  talk: {
-    alignSelf: "stretch",
-    minHeight: 56,
-    paddingHorizontal: 22,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFF7E8",
-    borderWidth: 1.5,
-    borderColor: colors.gold,
-  },
-  // Dark words on the cream button (the ivory text colour vanished on it).
-  talkText: { fontFamily: serif, fontSize: 20, color: colors.paper },
   fallback: { position: "absolute", left: 20, right: 20 },
   modal: {
     flex: 1,
