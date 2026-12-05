@@ -212,10 +212,12 @@ export function FilterStrip({
   options,
   value,
   onChange,
+  compact,
 }: {
   options: { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;
+  compact?: boolean;
 }) {
   // Tapping a choice that is partly hidden scrolls it fully into view.
   const { chipLayout, ...row } = useRevealSelected(value);
@@ -228,6 +230,7 @@ export function FilterStrip({
     >
       {options.map((option) => (
         <Chip
+          compact={compact}
           key={option.value}
           title={option.label}
           selected={option.value === value}
