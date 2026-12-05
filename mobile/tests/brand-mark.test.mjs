@@ -96,3 +96,14 @@ test("the Christmas emblem shows from 1 December to 7 January, in the app and on
   assert.match(landing, /<symbol id="emblem-christmas-small"/);
   assert.match(landing, /m === 11 \|\| \(m === 0 && d\.getDate\(\) <= 7\)/);
 });
+
+test("Home is in the tab bar and stays available on stacked screens", () => {
+  const home = read("src/app/(tabs)/index.tsx");
+  const tabs = read("src/app/(tabs)/_layout.tsx");
+  const navigation = read("src/components/ScreenNav.tsx");
+  assert.doesNotMatch(home, /name="home-outline"/);
+  assert.match(home, /onPress=\{eastern \? journal : \(\) => setInvitation\(true\)\}/);
+  assert.match(tabs, /\["index", churchCopy\(profile\.language, "home"\), "home-outline"\]/);
+  assert.match(navigation, /const showHome = !inTabs && \(home \|\| onAccount\);/);
+  assert.match(navigation, /\{showHome && <Pressable[\s\S]*?name="home-outline"/);
+});

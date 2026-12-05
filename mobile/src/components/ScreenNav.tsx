@@ -16,9 +16,8 @@ export default function ScreenNav({ home = false, dirty = false, onBack }: { hom
   const pathname = usePathname();
   const onAccount = pathname === "/account";
   const inTabs = useSegments().some((segment) => segment === "(tabs)");
-  // Tab screens already have Home in the bottom bar. Keep direct access on
-  // stacked screens and when leaving has to confirm an unsaved draft.
-  const showHome = onAccount || (home && (!inTabs || dirty));
+  // The bottom tab bar already provides Home on tab screens.
+  const showHome = !inTabs && (home || onAccount);
   const [confirming, setConfirming] = useState(false);
   const nextAction = useRef<(() => void) | null>(null);
   function leave(action: () => void) {

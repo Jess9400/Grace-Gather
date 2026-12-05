@@ -1,6 +1,7 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, serif } from "./quiet-ui";
 import WeekArt from "./WeekArt";
+import EventTypeTag from "./EventTypeTag";
 
 const christiansAbroadArt = require("../../assets/gatherings/christians-abroad.jpg");
 
@@ -25,6 +26,7 @@ export function GatheringCover({ title }: { title: string }) {
 export default function GatherPhotoCard({
   tradition,
   eyebrow,
+  typeLabel,
   title,
   detail,
   action,
@@ -32,6 +34,7 @@ export default function GatherPhotoCard({
 }: {
   tradition: string;
   eyebrow: string;
+  typeLabel?: string;
   title: string;
   detail: string;
   action?: string;
@@ -41,7 +44,10 @@ export default function GatherPhotoCard({
     <>
       <View style={s.space} />
       <View style={s.veil}>
-        <Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text>
+        <View style={s.metadata}>
+          {typeLabel && <EventTypeTag label={typeLabel} />}
+          <Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text>
+        </View>
         <Text style={s.title}>{title}</Text>
         <View style={s.row}>
           <Text style={s.detail}>{detail}</Text>
@@ -62,7 +68,7 @@ export default function GatherPhotoCard({
   return onPress ? (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[eyebrow, title, detail, action].filter(Boolean).join(". ")}
+      accessibilityLabel={[typeLabel, eyebrow, title, detail, action].filter(Boolean).join(". ")}
       onPress={onPress}
       style={({ pressed }) => [s.card, pressed && s.pressed]}
     >
@@ -85,7 +91,9 @@ const s = StyleSheet.create({
   art: { flexGrow: 1, minHeight: 270, justifyContent: "flex-end" },
   space: { flex: 1, minHeight: 80 },
   veil: { padding: 18, gap: 8, backgroundColor: "#1B1612D4" },
+  metadata: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   eyebrow: {
+    flexShrink: 1,
     color: colors.goldInk,
     fontSize: 11.5,
     letterSpacing: 1.6,

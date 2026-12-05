@@ -13,8 +13,7 @@ import {
   type WeekGroupStage,
   type WeekState,
 } from "../lib/week-together";
-import { Body, Busy, Notice, Subheading } from "./community-ui";
-import { TextAction } from "./CommunityControls";
+import { Body, Busy, Notice } from "./community-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
 
 export default function GatheringGroups({ stage, query }: { stage: WeekGroupStage; query: string }) {
@@ -87,11 +86,6 @@ export default function GatheringGroups({ stage, query }: { stage: WeekGroupStag
   };
   return (
     <View style={s.section}>
-      <View style={s.header}>
-        <Subheading>{c("chatGroups")}</Subheading>
-        <TextAction icon="people-outline" title={say("yourGroups")}
-          onPress={() => router.navigate({ pathname: "/friends", params: { view: "groups" } })} />
-      </View>
       {!current && <Busy />}
       {current && !state && <Notice text={say("groupsOffline")} />}
       {state && !topics.length && (
@@ -101,7 +95,8 @@ export default function GatheringGroups({ stage, query }: { stage: WeekGroupStag
         <GatherPhotoCard
           key={topic.id}
           tradition={profile.tradition}
-          eyebrow={`${say("chatGroup")} · ${status}`}
+          typeLabel={say("chatGroup")}
+          eyebrow={status}
           title={topic.title}
           detail={joined ? `${say("youreInShort")} · ${detail}` : detail}
           action={canOpen ? say(joined ? "open" : stage === "live" ? "joinLiveGroup" : "viewGroup") : undefined}
@@ -113,5 +108,4 @@ export default function GatheringGroups({ stage, query }: { stage: WeekGroupStag
 }
 const s = StyleSheet.create({
   section: { gap: 8 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 },
 });

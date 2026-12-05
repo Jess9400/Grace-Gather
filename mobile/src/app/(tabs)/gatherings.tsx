@@ -217,7 +217,8 @@ export default function Gatherings() {
             <ActivityRow
               key={g.id}
               icon={started ? "headset-outline" : "calendar-outline"}
-              eyebrow={`${c("liveSessionType")} · ${status}`}
+              typeLabel={c("liveSessionType")}
+              eyebrow={status}
               title={storyText(g.title, profile.language)}
               detail={[schedule, `${c("hostedBy")} ${g.host_name}`, g.topic,
                 g.language.toUpperCase(), g.visibility === "invite" ? c("inviteOnly") : ""]
