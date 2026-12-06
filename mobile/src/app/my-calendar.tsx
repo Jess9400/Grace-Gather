@@ -11,6 +11,7 @@ import {
 } from "../components/quiet-ui";
 import GatheringCalendar from "../components/GatheringCalendar";
 import GatheringSessionCard from "../components/GatheringSessionCard";
+import { TextAction } from "../components/CommunityControls";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { backend } from "../lib/backend";
 import { gathering, Gathering } from "../lib/gatherings";
@@ -103,8 +104,8 @@ export default function MyCalendar() {
             }
           />
           {!!selected && (
-            <Button
-              secondary
+            <TextAction
+              icon="close-outline"
               title={tr("Clear date")}
               onPress={() => setSelected("")}
             />
@@ -127,7 +128,8 @@ export default function MyCalendar() {
             />
           ))}
           <Button
-            secondary
+            compact
+            icon="calendar-outline"
             title={tr("Browse gatherings")}
             onPress={() => router.push("/gatherings")}
           />

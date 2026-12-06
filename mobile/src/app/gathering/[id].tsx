@@ -167,8 +167,13 @@ export default function GatheringPage() {
               ) : (
                 <>
                   <Body small>{c("guestSpeakerNote")}</Body>
-                  <Button secondary title={c("inviteGuestSpeaker")} loading={actionBusy}
-                    onPress={() => void inviteSpeaker()} />
+                  <Button
+                    compact
+                    icon="person-add-outline"
+                    title={c("inviteGuestSpeaker")}
+                    loading={actionBusy}
+                    onPress={() => void inviteSpeaker()}
+                  />
                   <TextAction title={c("cancelSession")} onPress={() => setPendingCancel("cancel")} />
                   {item.series_id && (
                     <TextAction title={c("cancelSeries")} onPress={() => setPendingCancel("cancel_series")} />
