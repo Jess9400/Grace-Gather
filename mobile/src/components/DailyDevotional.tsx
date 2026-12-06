@@ -7,12 +7,12 @@ import {
   View,
   Text,
   Modal,
-  ScrollView,
   Pressable,
   ActivityIndicator,
   StyleSheet,
 } from "react-native";
 import { Button, Card, Body, Heading, colors, serif } from "./quiet-ui";
+import { FilterStrip } from "./CommunityControls";
 import { StudyAction, StudyHeader, StudyLink } from "./StudyControls";
 import {
   devotionalCatalog,
@@ -319,35 +319,18 @@ export default function DailyDevotional({
                     />
                   </View>
                 </View>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={s.monthScroll}
-                >
-                  <View style={s.months}>
-                    {["", ...months].map((value) => (
-                      <Pressable
-                        key={value}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: month === value }}
-                        onPress={() => {
-                          setMonth(value);
-                          setLimit(20);
-                        }}
-                        style={[s.month, month === value && s.monthOn]}
-                      >
-                        <Text
-                          style={[
-                            s.monthText,
-                            month === value && s.monthTextOn,
-                          ]}
-                        >
-                          {value ? monthName(value, language) : c.all}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                </ScrollView>
+                <FilterStrip
+                  compact
+                  value={month}
+                  options={["", ...months].map((value) => ({
+                    value,
+                    label: value ? monthName(value, language) : c.all,
+                  }))}
+                  onChange={(value) => {
+                    setMonth(value);
+                    setLimit(20);
+                  }}
+                />
                 {rows.slice(0, limit).map((entry) => {
                   const seen = read(entry);
                   const finished = !!seen?.completedAt;
@@ -625,19 +608,6 @@ const s = StyleSheet.create({
     overflow: "hidden",
   },
   tallyFill: { height: 4, borderRadius: 2, backgroundColor: colors.gold },
-  monthScroll: { flexGrow: 0, marginHorizontal: -22 },
-  months: { flexDirection: "row", gap: 8, paddingHorizontal: 22 },
-  month: {
-    minHeight: 40,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.line,
-    justifyContent: "center",
-  },
-  monthOn: { backgroundColor: colors.green, borderColor: colors.green },
-  monthText: { fontSize: 14, color: colors.muted },
-  monthTextOn: { color: colors.paper, fontWeight: "600" },
   entry: {
     flexDirection: "row",
     alignItems: "center",
