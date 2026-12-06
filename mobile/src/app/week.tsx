@@ -1,11 +1,14 @@
 import { markGroupMessagesRead } from "../lib/people-activity";
 import { communityCopy } from "../lib/community-copy";
+import { friendCopy } from "../lib/friends-copy";
+import { interfaceCopy } from "../lib/interface-copy";
 import { useCallback, useRef, useState } from "react";
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Body, Busy, Button, Notice, Screen, colors, serif } from "../components/quiet-ui";
 import { CelestialAvatar } from "../components/MemberAvatar";
+import ActionOptions from "../components/ActionOptions";
 import HelpLine from "../components/HelpLine";
 import WeekCandles from "../components/WeekCandles";
 import WeekArt from "../components/WeekArt";
@@ -54,7 +57,6 @@ export default function Week() {
   const [draft, setDraft] = useState("");
   const [adult, setAdult] = useState(false);
   const [support, setSupport] = useState(false);
-  const [menu, setMenu] = useState<string | null>(null);
   // After a finished week, "See the next group" shows the invitation again.
   const [again, setAgain] = useState(false);
   const alive = useRef(true);
@@ -400,43 +402,32 @@ export default function Week() {
             <View style={{ flex: 1, gap: 3 }}>
               <View style={s.nameRow}>
                 <Text style={s.name}>{m.name}</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${say("report")}, ${say("block")}`}
-                  hitSlop={12}
-                  onPress={() => setMenu(menu === m.id ? null : m.id)}
-                >
-                  <Ionicons name="ellipsis-horizontal" size={16} color={colors.muted} />
-                </Pressable>
+                <ActionOptions
+                  label={communityCopy(profile.language, "moreActions")}
+                  disabled={busy}
+                  actions={[
+                    {
+                      title: say("report"),
+                      icon: "flag-outline",
+                      onPress: () => void run(async () => {
+                        await weekSafety("report", m.id);
+                        setNotice(say("reported"));
+                      }),
+                    },
+                    {
+                      title: say("block"),
+                      icon: "ban-outline",
+                      destructive: true,
+                      confirmation: {
+                        message: friendCopy(profile.language, "Block this person?"),
+                        cancelLabel: interfaceCopy(profile.language, "Cancel"),
+                      },
+                      onPress: () => void run(() => weekSafety("block", m.id)),
+                    },
+                  ]}
+                />
               </View>
               <Text style={s.said}>{m.body}</Text>
-              {menu === m.id && (
-                <View style={s.menu}>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() =>
-                      void run(async () => {
-                        await weekSafety("report", m.id);
-                        setMenu(null);
-                        setNotice(say("reported"));
-                      })
-                    }
-                  >
-                    <Text style={s.menuText}>{say("report")}</Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() =>
-                      void run(async () => {
-                        await weekSafety("block", m.id);
-                        setMenu(null);
-                      })
-                    }
-                  >
-                    <Text style={s.menuText}>{say("block")}</Text>
-                  </Pressable>
-                </View>
-              )}
             </View>
           </View>
         ),
@@ -501,8 +492,6 @@ const s = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   name: { color: colors.muted, fontSize: 13 },
   said: { color: colors.ink, fontSize: 17, lineHeight: 25 },
-  menu: { flexDirection: "row", gap: 22, paddingTop: 4 },
-  menuText: { color: colors.goldInk, fontSize: 14, fontWeight: "600", paddingVertical: 8 },
   mine: {
     alignSelf: "flex-end",
     maxWidth: "82%",

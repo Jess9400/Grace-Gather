@@ -1,6 +1,8 @@
 import type { Language } from "./content";
 // Each entry is [pt, es, ru], keyed by the English the screens pass in.
 const words: Record<string, string[]> = {
+  "Remove this friend?": ["Remover esta amizade?", "¿Eliminar a esta persona de tus amigos?", "Удалить этого человека из друзей?"],
+  "Block this person?": ["Bloquear esta pessoa?", "¿Bloquear a esta persona?", "Заблокировать этого человека?"],
   "Friends see your profile name and can always find you by username.": [
     "Seus amigos veem seu nome de perfil e sempre podem encontrar você pelo nome de usuário.",
     "Tus amigos ven tu nombre de perfil y siempre pueden encontrarte por tu nombre de usuario.",

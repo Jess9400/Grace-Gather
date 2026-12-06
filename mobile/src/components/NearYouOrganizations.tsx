@@ -2,9 +2,10 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Linking, StyleSheet, Text, View } from "react-native";
-import { Body, Card, Subheading, External, Field, colors } from "./quiet-ui";
+import { Body, External, Field, Row, colors } from "./quiet-ui";
 import { Button as CompactButton } from "./community-ui";
-import { TextAction } from "./CommunityControls";
+import { Disclosure, TextAction } from "./CommunityControls";
+import { ActivityRow } from "./ActivityRow";
 import { Pagination, usePagination } from "./Pagination";
 import { useApp } from "../lib/state";
 import { copy, localOrganizations, type Profile } from "../lib/content";
@@ -92,27 +93,29 @@ function OrganizationList({ profile }: { profile: Profile }) {
       {paging.items.map((row) => {
         if (row.kind === "country") {
           return (
-            <Card key={row.directory.url}>
-              <Subheading>{row.directory.name}</Subheading>
-              <Body small>{c("charityCountryDirectory")}</Body>
-              <External title={c("charityOpenDirectory")} url={row.directory.url} />
-            </Card>
+            <ActivityRow
+              key={row.directory.url}
+              icon="globe-outline"
+              title={row.directory.name}
+              detail={c("charityCountryDirectory")}
+              onPress={() => void Linking.openURL(row.directory.url)}
+            />
           );
         }
         const { organization: o } = row;
         return (
-          <Card key={o.id}>
-            <Subheading>{o.name}</Subheading>
-            <Body small>{t(o.kind)}</Body>
+          <Disclosure key={o.id} title={o.name} summary={t(o.kind)}>
             <Body>{o.address}</Body>
             {"headquarters" in o && o.headquarters && (
               <Body small>{t("headquarters")}</Body>
             )}
             <Body>{o.phone}</Body>
-            <External title={t("contactOrg")} url={o.contact} />
-            <External title={t("volunteer")} url={o.volunteer} />
-            <External title={t("donate")} url={o.donate} />
-          </Card>
+            <Row>
+              <External compact title={c("charityContact")} url={o.contact} />
+              <External compact title={c("charityVolunteer")} url={o.volunteer} />
+              <External compact title={c("charityDonate")} url={o.donate} />
+            </Row>
+          </Disclosure>
         );
       })}
       <Pagination {...paging} />

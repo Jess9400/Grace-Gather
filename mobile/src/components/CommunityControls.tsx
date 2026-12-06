@@ -14,6 +14,7 @@ export function TextAction({
   disabled = false,
   selected = false,
   iconOnly = false,
+  destructive = false,
 }: {
   title: string;
   icon?: Icon;
@@ -21,8 +22,10 @@ export function TextAction({
   disabled?: boolean;
   selected?: boolean;
   iconOnly?: boolean;
+  destructive?: boolean;
 }) {
   const surface = useSurfaceColors();
+  const ink = destructive ? "#F1A694" : surface.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -39,12 +42,12 @@ export function TextAction({
         <Ionicons
           name={icon}
           size={20}
-          color={surface.ink}
+          color={ink}
           accessible={false}
         />
       )}
       {!iconOnly && (
-        <Text style={[styles.actionText, { color: surface.ink }]}>{title}</Text>
+        <Text style={[styles.actionText, styles.actionLabel, { color: ink }]}>{title}</Text>
       )}
     </Pressable>
   );
@@ -256,8 +259,10 @@ const styles = StyleSheet.create({
     gap: 7,
     paddingHorizontal: 5,
     alignSelf: "flex-start",
+    maxWidth: "100%",
   },
   actionText: { fontSize: 14, fontWeight: "500", lineHeight: 21 },
+  actionLabel: { flexShrink: 1 },
   summary: { fontSize: 13, lineHeight: 20 },
   disclosure: {
     minHeight: 48,

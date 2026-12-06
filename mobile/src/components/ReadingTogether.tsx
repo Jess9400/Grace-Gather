@@ -11,7 +11,8 @@ import {
 import { randomUUID } from "expo-crypto";
 import { Ionicons } from "@expo/vector-icons";
 import { KeyboardLift, SheetScroll } from "./KeyboardSheet";
-import { FilterStrip } from "./CommunityControls";
+import { FilterStrip, TextAction } from "./CommunityControls";
+import { ActionMenuPanel } from "./ActionOptions";
 import { StudyAction as Button, StudyHeader } from "./StudyControls";
 import { Body, colors } from "./quiet-ui";
 import { NoteBox } from "./NoteBox";
@@ -229,7 +230,7 @@ function Together({
       onRequestClose={options ? () => setOptions(false) : onClose}
     >
       <KeyboardLift>
-        <SharedNoteMenuHost style={s.shade}>
+        <SharedNoteMenuHost compactActions style={s.shade}>
           <View style={s.sheet}>
             <StudyHeader
               title={
@@ -660,13 +661,10 @@ function Together({
                   style={StyleSheet.absoluteFill}
                   onPress={() => setOptions(false)}
                 />
-                <View
-                  accessibilityViewIsModal
-                  style={[s.menu, { top: menuTop }]}
-                >
+                <ActionMenuPanel label={c.planOptions} onClose={() => setOptions(false)}
+                  style={[s.menu, { top: menuTop }]}>
                   {(!selected.group || selected.owner) && (
-                    <Button
-                      secondary
+                    <TextAction
                       icon="person-add-outline"
                       title={
                         selected.group ? c.inviteAnother : c.startReadingGroup
@@ -677,8 +675,8 @@ function Together({
                       }}
                     />
                   )}
-                  <Button
-                    secondary
+                  <TextAction
+                    destructive
                     icon="exit-outline"
                     title={c.leave}
                     onPress={() => {
@@ -686,7 +684,7 @@ function Together({
                       setLeaving(true);
                     }}
                   />
-                </View>
+                </ActionMenuPanel>
               </View>
             )}
           </View>
@@ -786,16 +784,8 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   menu: {
-    position: "absolute",
     right: 20,
     width: 240,
     maxWidth: "88%",
-    padding: 8,
-    backgroundColor: colors.white,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.line,
-    elevation: 6,
-    boxShadow: "0 8px 24px #0005",
   },
 });

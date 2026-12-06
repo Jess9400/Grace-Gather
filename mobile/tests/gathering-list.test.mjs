@@ -60,7 +60,7 @@ test("the personal calendar keeps individual dates and Your people opens the exi
   assert.match(sessions, /const paging = usePagination\(rows\)/);
   const chat = read("components/WeekCard.tsx");
   assert.match(chat, /const typeLabel = weekCopy\(lang, "chatGroup"\)/);
-  assert.match(chat, /<EventTypeTag label=\{typeLabel\}/);
+  assert.match(chat, /<CategoryTag label=\{typeLabel\}/);
   assert.match(chat, /<GatherPhotoCard[\s\S]*?typeLabel=\{typeLabel\}/);
 });
 

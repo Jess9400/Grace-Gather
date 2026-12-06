@@ -77,6 +77,7 @@ export default function Practices() {
           {(["catholic", "protestant", "orthodox"] as Tradition[]).map(
             (tradition) => (
               <Chip
+                compact
                 key={tradition}
                 title={copy(profile.language, tradition)}
                 selected={profile.faithChoice === tradition}
@@ -102,6 +103,7 @@ export default function Practices() {
             ] as const
           ).map(([value, title]) => (
             <Chip
+              compact
               key={value}
               title={tr(title)}
               selected={lighting === value}

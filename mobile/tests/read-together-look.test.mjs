@@ -70,8 +70,10 @@ test("only the author can open note actions, and starting a public discussion op
   const menu = readFileSync(new URL("../src/components/SharedNoteMenu.tsx", import.meta.url), "utf8");
   assert.match(thread, /\{note.mine && \(\s*<Pressable[\s\S]*?onPress=\{openNoteOptions\}/);
   assert.match(thread, /setStudyDiscussionBody\(note.body\)[\s\S]*?compose: "1"/);
-  assert.match(menu, /title=\{menu.publicLabel\}\s*onPress=\{\(\) => setConfirm\(true\)\}/);
+  assert.match(menu, /title=\{menu.publicLabel\}\s*onPress=\{\(\) => setConfirm\("public"\)\}/);
   assert.match(menu, /title=\{menu.draftLabel\}[\s\S]*?menu.onPublic\(\)/);
-  assert.match(menu, /title=\{menu.unshareLabel\}[\s\S]*?menu.onUnshare\?\.\(\)/);
+  assert.match(menu, /<ActionMenuPanel/);
+  assert.match(menu, /title=\{menu.unshareLabel\}\s*onPress=\{\(\) => \{\s*if \(compactActions\) \{\s*setConfirm\("unshare"\)/);
+  assert.match(menu, /confirm === "unshare"[\s\S]*?destructive[\s\S]*?menu.onUnshare\?\.\(\)/);
   assert.match(source, /<SharedNoteMenuHost[\s\S]*?<SheetScroll/);
 });

@@ -12,7 +12,7 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from "react-native";
-import { Card, Body, Heading, colors, serif } from "./quiet-ui";
+import { Button, Card, Body, Heading, colors, serif } from "./quiet-ui";
 import { StudyAction, StudyHeader, StudyLink } from "./StudyControls";
 import {
   devotionalCatalog,
@@ -252,7 +252,9 @@ export default function DailyDevotional({
               onChoose={(index) => open(today, index)}
             />
             {!today.approved && <Body small>{c.draft}</Body>}
-            <StudyAction
+            <Button
+              compact
+              icon="book-outline"
               title={
                 read(today)?.completedAt
                   ? study.doneToday

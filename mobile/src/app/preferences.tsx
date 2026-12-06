@@ -125,6 +125,7 @@ export default function Preferences() {
           <Body small>{aiCopy(p.language, "consent")}</Body>
         </Disclosure>
         <Chip
+          compact
           title={jc(
             p.language,
             p.journalAIConsentVersion === AI_CONSENT_VERSION
@@ -161,6 +162,7 @@ export default function Preferences() {
         <Row>
           {Object.entries(languages).map(([k, v]) => (
             <Chip
+              compact
               key={k}
               title={v}
               selected={p.language === k}
@@ -180,6 +182,7 @@ export default function Preferences() {
         <Row>
           {TRADITIONS.map((x) => (
             <Chip
+              compact
               key={x}
               title={t(x)}
               selected={p.faithChoice === x}
@@ -187,6 +190,7 @@ export default function Preferences() {
             />
           ))}
           <Chip
+            compact
             title={q(p.language, "exploring")}
             selected={p.faithChoice === "exploring"}
             onPress={() => update({ faithChoice: "exploring" })}
@@ -203,6 +207,7 @@ export default function Preferences() {
           <Row>
             {editions.map((e) => (
               <Chip
+                compact
                 key={e.id}
                 title={e.name}
                 selected={e.id === p.edition}

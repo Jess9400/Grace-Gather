@@ -170,6 +170,7 @@ export default function CreateGathering() {
           "topicTestimony",
         ].map((key) => (
           <Chip
+            compact
             key={key}
             title={c(key)}
             selected={topic === c(key)}
@@ -187,6 +188,7 @@ export default function CreateGathering() {
       <Row>
         {Object.entries(languages).map(([key, name]) => (
           <Chip
+            compact
             key={key}
             title={name}
             selected={language === key}
@@ -196,11 +198,13 @@ export default function CreateGathering() {
       </Row>
       <Row>
         <Chip
+          compact
           title={c("schedule")}
           selected={!now}
           onPress={() => setNow(false)}
         />
         <Chip
+          compact
           title={c("startNow")}
           selected={now}
           onPress={() => setNow(true)}
@@ -213,11 +217,13 @@ export default function CreateGathering() {
           <Body small>{c("repeat")}</Body>
           <Row>
             <Chip
+              compact
               title={c("doesNotRepeat")}
               selected={!weekly}
               onPress={() => setWeekly(false)}
             />
             <Chip
+              compact
               title={c("weekly")}
               selected={weekly}
               onPress={() => setWeekly(true)}
@@ -258,11 +264,13 @@ export default function CreateGathering() {
       </Disclosure>
       <Row>
         <Chip
+          compact
           title={c("public")}
           selected={visibility === "public"}
           onPress={() => setVisibility("public")}
         />
         <Chip
+          compact
           title={c("inviteOnly")}
           selected={visibility === "invite"}
           onPress={() => setVisibility("invite")}
@@ -278,11 +286,13 @@ export default function CreateGathering() {
       <Body>{c("whoCanSpeak")}</Body>
       <Row>
         <Chip
+          compact
           title={c("speakInvited")}
           selected={!everyoneSpeaks}
           onPress={() => setEveryoneSpeaks(false)}
         />
         <Chip
+          compact
           title={c("speakEveryone")}
           selected={everyoneSpeaks}
           onPress={() => setEveryoneSpeaks(true)}

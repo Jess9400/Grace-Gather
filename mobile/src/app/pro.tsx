@@ -1,4 +1,6 @@
 import { ActivityRow } from "../components/ActivityRow";
+import CategoryTag from "../components/CategoryTag";
+import { FilterStrip } from "../components/CommunityControls";
 import StudyReading from "../components/StudyReading";
 import ChapterStudyPanel from "../components/ChapterStudyPanel";
 import ChapterOriginalStudy from "../components/ChapterOriginalStudy";
@@ -26,7 +28,6 @@ import {
   Pressable,
   StyleSheet,
   Modal,
-  ScrollView,
   ActivityIndicator,
   type ScrollViewInstance,
 } from "react-native";
@@ -789,10 +790,7 @@ export default function StudyWorkspace() {
           </Text>
           <Heading>{c.study}</Heading>
         </View>
-        <View style={s.proPill}>
-          <Ionicons name="sparkles" size={11} color={colors.gold} />
-          <Text style={s.proText}>PRO</Text>
-        </View>
+        <CategoryTag label="PRO" icon="sparkles-outline" />
       </View>
       <View style={s.segment} accessibilityRole="tablist">
         {tabs.map((title, index) => (
@@ -977,27 +975,12 @@ export default function StudyWorkspace() {
               />
             </Pressable>
           )}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={s.chips}
-          >
-            {planFilters.map((id, index) => (
-              <Pressable
-                key={id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: filter === id }}
-                onPress={() => setFilter(id)}
-                style={[s.chip, filter === id && s.chipActive]}
-              >
-                <Text
-                  style={[s.chipText, filter === id && s.segmentTextActive]}
-                >
-                  {c.filters[index]}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+          <FilterStrip
+            compact
+            value={filter}
+            onChange={setFilter}
+            options={planFilters.map((value, index) => ({ value, label: c.filters[index] }))}
+          />
           {["all", "short", "themes"].includes(filter) && (
             <Pressable
               accessibilityRole="button"
@@ -1741,23 +1724,6 @@ const s = StyleSheet.create({
   },
   titleRow: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
   date: { color: colors.muted, fontSize: 13 },
-  proPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    marginBottom: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "#C9A45C99",
-  },
-  proText: {
-    color: colors.goldInk,
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 1.5,
-  },
   segment: {
     flexDirection: "row",
     gap: 4,
@@ -1849,17 +1815,6 @@ const s = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: colors.gold,
   },
-  chips: { gap: 8, paddingVertical: 2 },
-  chip: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "#F4EBDA38",
-    justifyContent: "center",
-  },
-  chipActive: { backgroundColor: colors.green, borderColor: colors.green },
-  chipText: { color: colors.ink, fontSize: 13 },
   devotionalPlan: {
     flexDirection: "row",
     alignItems: "center",

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Linking, View } from "react-native";
 import {
   Screen,
   Heading,
@@ -11,6 +12,8 @@ import {
   Notice,
 } from "../components/quiet-ui";
 import { Disclosure, TextAction } from "../components/CommunityControls";
+import { ActivityRow } from "../components/ActivityRow";
+import ActionOptions from "../components/ActionOptions";
 import NearYouOrganizations from "../components/NearYouOrganizations";
 import { copy } from "../lib/content";
 import PreviewDialog from "../components/PreviewDialog";
@@ -18,6 +21,7 @@ import { requireUser } from "../lib/backend";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { useApp } from "../lib/state";
 import { jc } from "../lib/journal-copy";
+import { communityCopy } from "../lib/community-copy";
 import SafetyReviewBadge, { SafetyReviewUnavailable, useSafetyReviewIds } from "../components/SafetyReviewBadge";
 type Item = {
   id: string;
@@ -178,9 +182,7 @@ export default function Giving({ review = false }: { review?: boolean }) {
         <Subheading>{item.title}</Subheading>
         {!!item.location && <Body small>{item.location}</Body>}
         <Body>{item.body}</Body>
-        {!!item.website && (
-          <External title={tr("Visit website")} url={item.website} />
-        )}
+        {!!item.website && <External compact title={tr("Visit website")} url={item.website} />}
       </>
     );
   }
@@ -197,14 +199,19 @@ export default function Giving({ review = false }: { review?: boolean }) {
           <Disclosure title={copy(profile.language, "pNearYou")}>
             <NearYouOrganizations />
           </Disclosure>
-          {organizations.map(([name, url]) => (
-            <Card key={name}>
-              <Body small>{tr("Official resource")}</Body>
-              <Subheading>{name}</Subheading>
-              <External title={tr("Explore ways to help")} url={url} />
-            </Card>
-          ))}
-          <TextAction
+          <View style={{ gap: 8 }}>
+            {organizations.map(([name, url]) => (
+              <ActivityRow
+                key={name}
+                icon="heart-outline"
+                title={name}
+                detail={tr("Official resource")}
+                onPress={() => void Linking.openURL(url)}
+              />
+            ))}
+          </View>
+          <Button
+            compact
             title={tr("Share charity work or an organization")}
             icon="add"
             onPress={() => {
@@ -279,16 +286,27 @@ export default function Giving({ review = false }: { review?: boolean }) {
           )}
           {!!mine.length && <Subheading>{tr("My submissions")}</Subheading>}
           {mine.map((item) => (
-            <Card key={item.id}>
-              {content(item)}
-              <Body small>{tr(item.status ?? "pending")}</Body>
-              {!!item.reason && <Body>{item.reason}</Body>}
-              <TextAction
-                title={tr("Remove submission")}
+            <View key={item.id} style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Disclosure title={item.title} summary={tr(item.status ?? "pending")}>
+                  {!!item.location && <Body small>{item.location}</Body>}
+                  <Body>{item.body}</Body>
+                  {!!item.reason && <Body>{item.reason}</Body>}
+                  {!!item.website && <External compact title={tr("Visit website")} url={item.website} />}
+                </Disclosure>
+              </View>
+              <ActionOptions
+                label={communityCopy(profile.language, "moreActions")}
                 disabled={busy}
-                onPress={() => void withdraw(item.id)}
+                actions={[{
+                  title: tr("Remove submission"),
+                  icon: "trash-outline",
+                  destructive: true,
+                  confirmation: { message: tr("Confirm removal"), cancelLabel: tr("Cancel") },
+                  onPress: () => void withdraw(item.id),
+                }]}
               />
-            </Card>
+            </View>
           ))}
         </>
       )}
@@ -317,26 +335,27 @@ export default function Giving({ review = false }: { review?: boolean }) {
           maxLength={1000}
         />
       )}
-      {[...items].sort((a, b) => Number(priorityIds.includes(b.id)) - Number(priorityIds.includes(a.id))).map((item) => (
+      {[...items].sort((a, b) => Number(priorityIds.includes(b.id)) - Number(priorityIds.includes(a.id))).map((item) => review ? (
         <Card key={item.id}>
-          {review && priorityIds.includes(item.id) && <SafetyReviewBadge />}
+          {priorityIds.includes(item.id) && <SafetyReviewBadge />}
           {content(item)}
-          {review && (
-            <>
-              <Button
-                title={tr("Approve")}
-                disabled={busy}
-                onPress={() => void moderate(item.id, true)}
-              />
-              <Button
-                secondary
-                title={tr("Reject")}
-                disabled={busy || !reason.trim()}
-                onPress={() => void moderate(item.id, false)}
-              />
-            </>
-          )}
+          <Button
+            title={tr("Approve")}
+            disabled={busy}
+            onPress={() => void moderate(item.id, true)}
+          />
+          <Button
+            secondary
+            title={tr("Reject")}
+            disabled={busy || !reason.trim()}
+            onPress={() => void moderate(item.id, false)}
+          />
         </Card>
+      ) : (
+        <Disclosure key={item.id} title={item.title} summary={item.location || undefined}>
+          <Body>{item.body}</Body>
+          {!!item.website && <External compact title={tr("Visit website")} url={item.website} />}
+        </Disclosure>
       ))}
       {page > 0 && (
         <TextAction title={tr("Previous")} onPress={() => setPage(page - 1)} />

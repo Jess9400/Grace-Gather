@@ -19,6 +19,7 @@ import {
   serif,
 } from "./quiet-ui";
 import { TextAction } from "./CommunityControls";
+import ActionOptions, { type ActionOption } from "./ActionOptions";
 import { Pagination, usePagination } from "./Pagination";
 import DiscussionVerse from "./DiscussionVerse";
 import HelpLine from "./HelpLine";
@@ -235,7 +236,7 @@ export function DiscussionComments({
     useCommunity();
   const [notice, setNotice] = useState(""),
     [draft, setDraft] = useState(""),
-    [selected, setSelected] = useState<string | null>(null),
+    [reporting, setReporting] = useState<string | null>(null),
     [support, setSupport] = useState(false),
     [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -318,31 +319,54 @@ export function DiscussionComments({
     }
   }
   function actions(post: Post, opening = false) {
-    const isOwn = own(post);
-    if (isOwn && opening && post.status !== "pending") return null;
-    const close = () => setSelected(null);
+    const options: ActionOption[] = [];
+    const cancelLabel = tr("Cancel");
+    if (own(post)) {
+      if (post.status === "pending") {
+        options.push({
+          title: c("Check again"),
+          icon: "shield-checkmark-outline",
+          onPress: () => void moderate(post.id),
+        });
+      }
+      if (!opening) {
+        options.push({
+          title: c("Delete comment"),
+          icon: "trash-outline",
+          destructive: true,
+          confirmation: { message: tr("Confirm removal"), cancelLabel },
+          onPress: () => void perform({ type: "delete", postId: post.id }),
+        });
+      }
+    } else {
+      options.push(
+        { title: c("Report"), icon: "flag-outline", onPress: () => setReporting(post.id) },
+        {
+          title: c("Block"),
+          icon: "ban-outline",
+          destructive: true,
+          confirmation: {
+            message: `${c("Block this member?")} ${c("You will stop seeing what this member writes in discussions.")}`,
+            cancelLabel,
+          },
+          onPress: () => void perform({ type: "block", author: post.author }).then((ok) => {
+            if (ok) { setReporting(null); setNotice("Member blocked"); }
+          }),
+        },
+      );
+    }
     return <>
-      <Pressable accessibilityRole="button" accessibilityLabel={c("More")}
-        accessibilityState={{ expanded: selected === post.id }}
-        style={s.commentMenu} onPress={() => setSelected(selected === post.id ? null : post.id)}>
-        <Ionicons name="ellipsis-horizontal" color={colors.muted} size={20} />
-      </Pressable>
-      {selected === post.id && (isOwn ? (
-        <View style={s.commentActions}>
-          {post.status === "pending" && <TextAction title={c("Check again")} disabled={busy}
-            onPress={() => { close(); void moderate(post.id); }} />}
-          {!opening && <TextAction title={c("Delete comment")} disabled={busy}
-            onPress={() => { close(); void perform({ type: "delete", postId: post.id }); }} />}
+      {!!options.length && (
+        <View style={{ alignSelf: "flex-start" }}>
+          <ActionOptions label={c("More")} actions={options} disabled={busy} />
         </View>
-      ) : (
-        <OthersActions busy={busy} c={c} onCancel={close}
+      )}
+      {reporting === post.id && !own(post) && (
+        <ReportDiscussionComment busy={busy} c={c} onCancel={() => setReporting(null)}
           onReport={(reason) => void perform({ type: "report", postId: post.id, reason }).then((ok) => {
-            if (ok) { close(); setNotice("Report sent"); }
-          })}
-          onBlock={() => void perform({ type: "block", author: post.author }).then((ok) => {
-            if (ok) { close(); setNotice("Member blocked"); }
+            if (ok) { setReporting(null); setNotice("Report sent"); }
           })} />
-      ))}
+      )}
     </>;
   }
   function moderationNote(post: Post) {
@@ -417,54 +441,24 @@ function DiscussionReadReceipt({ topicId, commentIds }: { topicId: string; comme
 }
 
 // What you can do about someone else's message.
-function OthersActions({
+function ReportDiscussionComment({
   busy,
   c,
   onReport,
-  onBlock,
   onCancel,
 }: {
   busy: boolean;
   c: (key: string) => string;
   onReport: (reason: string) => void;
-  onBlock: () => void;
   onCancel: () => void;
 }) {
-  const [mode, setMode] = useState<"report" | "block" | null>(null),
-    [reason, setReason] = useState("");
-  if (mode === "report")
-    return (
-      <>
-        <Field
-          label={c("Reason for report")}
-          value={reason}
-          onChangeText={setReason}
-          maxLength={500}
-        />
-        <Button
-          title={c("Report")}
-          disabled={busy || reason.trim().length < 3}
-          onPress={() => onReport(reason)}
-        />
-        <TextAction title={c("Cancel")} onPress={onCancel} />
-      </>
-    );
-  if (mode === "block")
-    return (
-      <>
-        <Body>
-          {c("Block this member?")}{" "}
-          {c("You will stop seeing what this member writes in discussions.")}
-        </Body>
-        <Button title={c("Block")} disabled={busy} onPress={onBlock} />
-        <TextAction title={c("Cancel")} onPress={onCancel} />
-      </>
-    );
+  const [reason, setReason] = useState("");
   return (
-    <View style={{ flexDirection: "row", gap: 16, flexWrap: "wrap" }}>
-      <TextAction title={c("Report")} onPress={() => setMode("report")} />
-      <TextAction title={c("Block")} onPress={() => setMode("block")} />
-    </View>
+    <>
+      <Field label={c("Reason for report")} value={reason} onChangeText={setReason} maxLength={500} />
+      <Button title={c("Report")} disabled={busy || reason.trim().length < 3} onPress={() => onReport(reason)} />
+      <TextAction title={c("Cancel")} onPress={onCancel} />
+    </>
   );
 }
 
@@ -548,7 +542,6 @@ const s = StyleSheet.create({
   comment: { gap: 6, borderLeftWidth: 1, borderLeftColor: colors.line, paddingLeft: 14, marginLeft: 5 },
   commentAuthor: { color: colors.gold, fontSize: 14, fontWeight: "600" },
   commentBody: { color: colors.ink, fontSize: 16, lineHeight: 24 },
-  commentMenu: { alignSelf: "flex-start", minWidth: 44, minHeight: 34, justifyContent: "center" },
   commentActions: { flexDirection: "row", gap: 12, flexWrap: "wrap" },
 
   intro: { fontSize: 14, lineHeight: 20, color: colors.muted },
