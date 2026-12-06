@@ -40,7 +40,7 @@ import { Pagination, usePagination } from "../components/Pagination";
 import UnreadBadge, { unreadLabel } from "../components/UnreadBadge";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { refreshPrayerBadges, useUnreadCounts } from "../lib/notification-counts";
-import FriendOptions from "../components/FriendOptions";
+import FriendOptions, { friendManagementActions } from "../components/FriendOptions";
 
 // Your people brings together chat groups, friends, and discussions. Direct
 // links can open a conversation or start on one of those tabs.
@@ -447,24 +447,17 @@ function FriendsScreen({
           setNotice("");
         }}
         menuLabel={c("More")}
-        menu={[
-          {
-            title: c("Remove friend"),
-            onPress: () =>
-              void run(async () => {
-                await act("remove", { id: active.id });
-                setActive(null);
-              }),
-          },
-          {
-            title: c("Block"),
-            onPress: () =>
-              void run(async () => {
-                await act("block", { peer: active.peer });
-                setActive(null);
-              }),
-          },
-        ]}
+        menu={friendManagementActions(
+          profile.language,
+          () => void run(async () => {
+            await act("remove", { id: active.id });
+            setActive(null);
+          }),
+          () => void run(async () => {
+            await act("block", { peer: active.peer });
+            setActive(null);
+          }),
+        )}
         messages={messages}
         peerName={active.name}
         myName={profileName || (myUsername ? `@${myUsername}` : undefined)}
@@ -544,7 +537,7 @@ function FriendsScreen({
           {c("Talk any day, not only at gatherings.")}
         </Text>
       </View>
-      <View accessibilityRole="tablist" style={s.tabs}>
+      <View accessibilityRole="tablist" style={s.friendTabs}>
         {(
           [
             ["groups", communityCopy(profile.language, "chatGroups"), groupUnread],
@@ -562,7 +555,7 @@ function FriendsScreen({
               setNotice("");
               setView(id);
             }}
-            style={[s.tab, view === id && s.tabOn]}
+            style={[s.friendTab, view === id && s.friendTabOn]}
           >
             <View style={s.tabLabel}>
               <Text style={[s.tabText, view === id && { color: colors.ink }]}>{title}</Text>
@@ -800,8 +793,7 @@ function FriendsScreen({
                   </View>
                   <UnreadBadge language={profile.language} count={count} />
                 </Pressable>
-                <FriendOptions label={`${c("More")} · ${friend.name}`} disabled={busy}
-                  removeLabel={c("Remove friend")} blockLabel={c("Block")}
+                <FriendOptions label={`${c("More")} · ${friend.name}`} language={profile.language} disabled={busy}
                   onRemove={() => void run(() => act("remove", { id: friend.id }))}
                   onBlock={() => void run(() => act("block", { peer: friend.peer }))} />
               </View>
@@ -860,25 +852,6 @@ function ReportMessage({
 
 const s = StyleSheet.create({
   lede: { fontSize: 15, lineHeight: 22, color: colors.muted },
-  tabs: {
-    flexDirection: "row",
-    gap: 4,
-    padding: 4,
-    borderRadius: 24,
-    backgroundColor: colors.pale,
-  },
-  tab: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 8,
-  },
-  tabOn: {
-    backgroundColor: colors.white,
-    boxShadow: "0px 2px 8px rgba(48,44,40,0.12)",
-  },
   tabLabel: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 5 },
   tabText: {
     flexShrink: 1,

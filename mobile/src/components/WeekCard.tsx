@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useApp } from "../lib/state";
 import { colors, serif } from "./quiet-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
-import EventTypeTag from "./EventTypeTag";
+import CategoryTag from "./CategoryTag";
 import WeekCandles from "./WeekCandles";
 import UnreadBadge, { unreadLabel } from "./UnreadBadge";
 import { useUnreadCounts } from "../lib/notification-counts";
@@ -46,7 +46,7 @@ export default function WeekCard({ mine, seen }: { mine: WeekMine; seen: string 
       <WeekCandles lit={day} small />
       <View style={s.cardHeader}>
         <View style={s.metadata}>
-          <EventTypeTag label={typeLabel} />
+          <CategoryTag label={typeLabel} />
           <Text style={s.eyebrow}>{status.toUpperCase()}</Text>
         </View>
         <UnreadBadge language={profile.language} count={groupUnread} />

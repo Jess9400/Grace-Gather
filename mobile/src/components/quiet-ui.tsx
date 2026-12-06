@@ -376,8 +376,9 @@ export function Chip({
   selected = false,
   onPress,
   onLayout,
-}: Pick<ActionButtonProps, "title" | "selected" | "onPress" | "onLayout">) {
-  return <Button title={title} selected={selected} onPress={onPress} onLayout={onLayout} />;
+  compact,
+}: Pick<ActionButtonProps, "title" | "selected" | "onPress" | "onLayout" | "compact">) {
+  return <Button compact={compact} title={title} selected={selected} onPress={onPress} onLayout={onLayout} />;
 }
 export function Row({ children }: { children: React.ReactNode }) {
   return <View style={s.row}>{children}</View>;
@@ -387,9 +388,10 @@ export function Field({ label, ...props }: FormFieldProps) {
   const isLetter = useContext(CardSurface) === "letter";
   return <FormField label={label} {...props} palette={{ ink: surface.ink, muted: surface.muted, field: isLetter ? letter.paper : colors.white, line: surface.line, focus: isLetter ? letter.gold : colors.gold }} />;
 }
-export function External({ title, url }: { title: string; url: string }) {
+export function External({ title, url, compact }: { title: string; url: string; compact?: boolean }) {
   return (
     <Button
+      compact={compact}
       secondary
       title={title + " ↗"}
       onPress={() => {

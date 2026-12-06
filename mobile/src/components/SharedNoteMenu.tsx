@@ -6,9 +6,12 @@ import {
   type ComponentProps,
   type ComponentRef,
 } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Body, colors } from "./quiet-ui";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Body } from "./quiet-ui";
 import { StudyAction } from "./StudyControls";
+import { ActionMenuPanel } from "./ActionOptions";
+import { TextAction } from "./CommunityControls";
+import { useInterfaceCopy } from "../lib/use-interface-copy";
 
 type MenuActions = {
   id: string;
@@ -43,10 +46,12 @@ export function useSharedNoteMenu() {
 export function SharedNoteMenuHost({
   children,
   style,
-}: Pick<ComponentProps<typeof View>, "children" | "style">) {
+  compactActions = false,
+}: Pick<ComponentProps<typeof View>, "children" | "style"> & { compactActions?: boolean }) {
   const host = useRef<ComponentRef<typeof View>>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState<"public" | "unshare" | null>(null);
+  const tr = useInterfaceCopy();
   const close = () => setMenu(null);
 
   function open(anchor: ComponentRef<typeof Pressable>, actions: MenuActions) {
@@ -59,7 +64,7 @@ export function SharedNoteMenuHost({
         const roomAbove = anchorTop - 16;
         const roomBelow = hostHeight - anchorBottom - 16;
         const below = roomBelow >= 220 || roomBelow >= roomAbove;
-        setConfirm(false);
+        setConfirm(null);
         setMenu({
           ...actions,
           left: Math.min(
@@ -90,58 +95,62 @@ export function SharedNoteMenuHost({
               onPress={close}
               style={StyleSheet.absoluteFill}
             />
-            <View
-              accessibilityViewIsModal
-              accessibilityLabel={menu.label}
-              style={[
-                styles.popup,
-                {
-                  left: menu.left,
-                  width: menu.width,
-                  top: menu.top,
-                  bottom: menu.bottom,
-                  maxHeight: menu.maxHeight,
-                },
-              ]}
+            <ActionMenuPanel
+              label={menu.label}
+              onClose={close}
+              style={{
+                left: menu.left,
+                width: menu.width,
+                top: menu.top,
+                bottom: menu.bottom,
+                maxHeight: menu.maxHeight,
+              }}
             >
-              <ScrollView
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.actions}
-              >
-                {confirm ? (
-                  <>
-                    <Body small>{menu.publicNotice}</Body>
-                    <StudyAction
-                      title={menu.draftLabel}
+              {confirm === "public" ? (
+                <>
+                  <Body small>{menu.publicNotice}</Body>
+                  <StudyAction
+                    title={menu.draftLabel}
+                    onPress={() => {
+                      close();
+                      menu.onPublic();
+                    }}
+                  />
+                </>
+              ) : confirm === "unshare" ? (
+                <>
+                  <Body small>{tr("Confirm removal")}</Body>
+                  <TextAction
+                    destructive
+                    icon="eye-off-outline"
+                    title={menu.unshareLabel}
+                    onPress={() => {
+                      close();
+                      menu.onUnshare?.();
+                    }}
+                  />
+                  <TextAction title={tr("Cancel")} onPress={() => setConfirm(null)} />
+                </>
+              ) : (
+                <>
+                  <NoteMenuAction compact={compactActions} icon="chatbubbles-outline"
+                    title={menu.publicLabel} onPress={() => setConfirm("public")} />
+                  {menu.onUnshare && (
+                    <NoteMenuAction compact={compactActions} destructive icon="eye-off-outline"
+                      title={menu.unshareLabel}
                       onPress={() => {
-                        close();
-                        menu.onPublic();
-                      }}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <StudyAction
-                      secondary
-                      icon="chatbubbles-outline"
-                      title={menu.publicLabel}
-                      onPress={() => setConfirm(true)}
-                    />
-                    {menu.onUnshare && (
-                      <StudyAction
-                        secondary
-                        icon="eye-off-outline"
-                        title={menu.unshareLabel}
-                        onPress={() => {
+                        if (compactActions) {
+                          setConfirm("unshare");
+                        } else {
                           close();
                           menu.onUnshare?.();
-                        }}
-                      />
-                    )}
-                  </>
-                )}
-              </ScrollView>
-            </View>
+                        }
+                      }}
+                    />
+                  )}
+                </>
+              )}
+            </ActionMenuPanel>
           </View>
         )}
       </View>
@@ -149,16 +158,13 @@ export function SharedNoteMenuHost({
   );
 }
 
+function NoteMenuAction({ compact, destructive, ...props }: {
+  compact: boolean;
+  destructive?: boolean;
+} & Pick<ComponentProps<typeof TextAction>, "title" | "icon" | "onPress">) {
+  return compact ? <TextAction destructive={destructive} {...props} /> : <StudyAction secondary {...props} />;
+}
+
 const styles = StyleSheet.create({
   overlay: { zIndex: 2 },
-  popup: {
-    position: "absolute",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    boxShadow: "0 8px 24px #0005",
-    elevation: 6,
-  },
-  actions: { padding: 10, gap: 4 },
 });

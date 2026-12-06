@@ -204,6 +204,7 @@ export default function EditTestimony() {
             maxLength={200}
           />
           <Chip
+            compact
             title={t("anonymous")}
             selected={anonymous}
             onPress={() => setAnonymous(!anonymous)}

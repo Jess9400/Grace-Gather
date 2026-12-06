@@ -87,7 +87,7 @@ export default function EveningReminderOffer({ language }: { language: Language 
       <Body small>{w.body}</Body>
       <Row>
         {times.map((h) => (
-          <Chip key={h} title={label(h, language)} selected={hour === h} onPress={() => setHour(h)} />
+          <Chip compact key={h} title={label(h, language)} selected={hour === h} onPress={() => setHour(h)} />
         ))}
       </Row>
       <Notice text={notice} />

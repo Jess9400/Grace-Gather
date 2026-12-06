@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Notice, colors, serif } from "./quiet-ui";
 import { TextAction } from "./CommunityControls";
+import ActionOptions, { type ActionOption } from "./ActionOptions";
 import { avatarColor, initial } from "../lib/people-theme";
 import {
   translationCopy,
@@ -74,7 +75,7 @@ export default function ChatThread({
   backLabel: string;
   onBack: () => void;
   // Less common actions (refresh, remove, block) behind the "more" button.
-  menu?: { title: string; onPress: () => void }[];
+  menu?: ActionOption[];
   menuLabel: string;
   messages: ThreadMessage[];
   // In a friend chat every other message is from this person.
@@ -105,7 +106,6 @@ export default function ChatThread({
   const scroll = useRef<ScrollViewInstance>(null);
   const lastSeen = useRef<string | undefined>(undefined);
   const [draft, setDraft] = useState(""),
-    [menuOpen, setMenuOpen] = useState(false),
     [selected, setSelected] = useState<string | null>(null),
     [showOriginal, setShowOriginal] = useState<Record<string, boolean>>({});
   const { translations, unavailable } = useConversationTranslations(
@@ -153,36 +153,9 @@ export default function ChatThread({
             </Text>
           </View>
           {!!menu?.length && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={menuLabel}
-              accessibilityState={{ expanded: menuOpen }}
-              onPress={() => setMenuOpen(!menuOpen)}
-              style={({ pressed }) => [s.more, pressed && { opacity: 0.6 }]}
-            >
-              <Ionicons
-                name="ellipsis-horizontal"
-                size={22}
-                color={colors.ink}
-              />
-            </Pressable>
+            <ActionOptions label={menuLabel} actions={menu} disabled={busy} />
           )}
         </View>
-        {menuOpen && (
-          <View style={s.menu}>
-            {menu!.map((item) => (
-              <TextAction
-                key={item.title}
-                title={item.title}
-                disabled={busy}
-                onPress={() => {
-                  setMenuOpen(false);
-                  item.onPress();
-                }}
-              />
-            ))}
-          </View>
-        )}
         {context && (
           <View
             style={{
@@ -395,21 +368,6 @@ const s = StyleSheet.create({
   titles: { flex: 1, minWidth: 0, gap: 1 },
   title: { fontFamily: serif, fontSize: 19, lineHeight: 24, color: colors.ink },
   subtitle: { fontSize: 12, lineHeight: 16, color: colors.muted },
-  more: {
-    width: 44,
-    height: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  menu: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 16,
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-    backgroundColor: colors.white,
-  },
   stream: {
     padding: 16,
     paddingBottom: 12,

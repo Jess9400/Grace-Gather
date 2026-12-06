@@ -29,6 +29,8 @@ import {
 } from "../../components/community-ui";
 import { StoryActions } from "../../components/DiscoverPost";
 import { Disclosure, TextAction } from "../../components/CommunityControls";
+import ActionOptions from "../../components/ActionOptions";
+import { friendCopy } from "../../lib/friends-copy";
 import { useApp } from "../../lib/state";
 import { copy, data } from "../../lib/content";
 import { label } from "../../lib/labels";
@@ -83,7 +85,6 @@ export default function Story() {
     [alias, setAlias] = useState(profile.name),
     [notice, setNotice] = useState(""),
     [editAlias, setEditAlias] = useState(!profile.name),
-    [commentMenu, setCommentMenu] = useState<string | null>(null),
     [storyReportNotice, setStoryReportNotice] = useState(""),
     [report, setReport] = useState<{ comment: string | null } | null>(null),
     [busy, setBusy] = useState(false),
@@ -684,23 +685,52 @@ export default function Story() {
                 >
                   {comment.alias}
                 </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={c("commentOptions")}
-                  onPress={() =>
-                    setCommentMenu(
-                      commentMenu === comment.id ? null : comment.id,
-                    )
-                  }
-                  hitSlop={10}
-                  style={{ padding: 6 }}
-                >
-                  <Ionicons
-                    name="ellipsis-horizontal"
-                    size={18}
-                    color={colors.muted}
-                  />
-                </Pressable>
+                <ActionOptions
+                  label={c("commentOptions")}
+                  disabled={busy}
+                  actions={comment.user_id === uid ? [{
+                    title: t("removeComment"),
+                    icon: "trash-outline",
+                    destructive: true,
+                    confirmation: {
+                      message: interfaceCopy(profile.language, "Confirm removal"),
+                      cancelLabel: t("cancel"),
+                    },
+                    onPress: () => void act(async () => {
+                      const { client } = await requireUser();
+                      const { error } = await client.from("comments").delete().eq("id", comment.id);
+                      if (error) throw error;
+                    }),
+                  }] : [
+                    {
+                      title: {
+                        en: "Report comment",
+                        pt: "Denunciar comentário",
+                        es: "Denunciar comentario",
+                        ru: "Пожаловаться на комментарий",
+                      }[profile.language],
+                      icon: "flag-outline",
+                      onPress: () => setReport({ comment: comment.id }),
+                    },
+                    {
+                      title: l("block"),
+                      icon: "ban-outline",
+                      destructive: true,
+                      confirmation: {
+                        message: friendCopy(profile.language, "Block this person?"),
+                        cancelLabel: t("cancel"),
+                      },
+                      onPress: () => void act(async () => {
+                        const { client, user } = await requireUser();
+                        const { error } = await client.from("blocks").upsert(
+                          { user_id: user.id, blocked_user_id: comment.user_id },
+                          { onConflict: "user_id,blocked_user_id", ignoreDuplicates: true },
+                        );
+                        if (error) throw error;
+                      }),
+                    },
+                  ]}
+                />
               </View>
               <TranslatedText
                 original={comment.body}
@@ -715,63 +745,6 @@ export default function Story() {
               )}
               {comment.status === "pending" ? " · " + l("pending") : ""}
             </Body>
-            {commentMenu === comment.id && (
-              <View style={{ gap: 10, marginTop: 8 }}>
-                {comment.user_id === uid ? (
-                  <Button
-                    secondary
-                    title={t("removeComment")}
-                    disabled={busy}
-                    onPress={() =>
-                      void act(async () => {
-                        const { client } = await requireUser();
-                        const r = await client
-                          .from("comments")
-                          .delete()
-                          .eq("id", comment.id);
-                        if (r.error) throw r.error;
-                      })
-                    }
-                  />
-                ) : (
-                  <>
-                    <Button
-                      secondary
-                      title={
-                        {
-                          en: "Report comment",
-                          pt: "Denunciar comentário",
-                          es: "Denunciar comentario",
-                          ru: "Пожаловаться на комментарий",
-                        }[profile.language]
-                      }
-                      onPress={() => setReport({ comment: comment.id })}
-                    />
-                    <Button
-                      secondary
-                      title={l("block")}
-                      disabled={busy}
-                      onPress={() =>
-                        void act(async () => {
-                          const { client, user } = await requireUser();
-                          const r = await client.from("blocks").upsert(
-                            {
-                              user_id: user.id,
-                              blocked_user_id: comment.user_id,
-                            },
-                            {
-                              onConflict: "user_id,blocked_user_id",
-                              ignoreDuplicates: true,
-                            },
-                          );
-                          if (r.error) throw r.error;
-                        })
-                      }
-                    />
-                  </>
-                )}
-              </View>
-            )}
             {report?.comment === comment.id && reportForm(comment.id)}
           </View>
         </View>

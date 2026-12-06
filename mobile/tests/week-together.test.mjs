@@ -75,7 +75,7 @@ test("Gatherings lists group availability under the calendar; Your people has jo
   assert.match(cards, /params: \{ topic, stage \}/);
   assert.match(cards, /typeLabel=\{say\("chatGroup"\)\}/);
   assert.doesNotMatch(cards, /<Subheading|yourGroups/);
-  assert.match(read("src/components/GatherPhotoCard.tsx"), /<EventTypeTag label=\{typeLabel\}/);
+  assert.match(read("src/components/GatherPhotoCard.tsx"), /<CategoryTag label=\{typeLabel\}/);
   assert.match(gatherings, /<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
   assert.match(gatherings, /useGatheringGroups\(\s*tab === "upcoming" \|\| tab === "live" \? tab : null/);
   assert.match(gatherings, /usePagination\(\[\.\.\.groupCards, \.\.\.sessionCards\], 5\)/);

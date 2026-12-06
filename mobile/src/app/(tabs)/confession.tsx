@@ -49,6 +49,7 @@ import {
 } from "../../components/CommunityControls";
 import { ActivityRow } from "../../components/ActivityRow";
 import ActionOptions, { type ActionOption } from "../../components/ActionOptions";
+import CategoryTag from "../../components/CategoryTag";
 import { Pagination, usePagination } from "../../components/Pagination";
 import { designCopy } from "../../lib/design-copy";
 import { jc } from "../../lib/journal-copy";
@@ -759,8 +760,8 @@ export default function ConfessionRoom() {
   const status = (x: Confession) => <Text style={s.status}>{statusLabel(x)}</Text>;
   const meta = (x: Pick<Confession, "theme" | "responseType">) => (
     <View style={s.tags}>
-      <Text style={s.tag}>{t("c_" + x.theme)}</Text>
-      <Text style={s.tag}>{t("c_" + x.responseType)}</Text>
+      <CategoryTag label={t("c_" + x.theme)} />
+      <CategoryTag label={t("c_" + x.responseType)} />
     </View>
   );
   const card = (x: Confession) => (
@@ -828,6 +829,7 @@ export default function ConfessionRoom() {
         {
           title: t("cBlock"),
           icon: "ban-outline",
+          destructive: true,
           onPress: () => {
             setReport(null);
             setBlockTarget(reply.id);
@@ -839,13 +841,15 @@ export default function ConfessionRoom() {
       burdenActions.push({
         title: t("cClose"),
         icon: "lock-closed-outline",
+        destructive: true,
+        confirmation: { message: communityCopy(language, "closeBurdenConfirmation"), cancelLabel: t("cancel") },
         onPress: () => void run(async () => {
           await confessionAPI("close", { id: detail.id });
           await open(detail.id);
         }),
       });
     }
-    burdenActions.push({ title: t("cDelete"), icon: "trash-outline", onPress: remove });
+    burdenActions.push({ title: t("cDelete"), icon: "trash-outline", destructive: true, onPress: remove });
   }
   const blockPrompt = blockTarget ? (
     <Card>
@@ -1041,11 +1045,13 @@ export default function ConfessionRoom() {
                       {Platform.OS !== "web" && !audio && !recording && (
                         <Row>
                           <Chip
+                            compact
                             title={tr("Put it into words")}
                             selected={!audioOpen}
                             onPress={() => setAudioOpen(false)}
                           />
                           <Chip
+                            compact
                             title={tr("Record instead")}
                             selected={audioOpen}
                             onPress={() => setAudioOpen(true)}
@@ -1126,6 +1132,7 @@ export default function ConfessionRoom() {
                         <Row>
                           {themes.map((k) => (
                             <Chip
+                              compact
                               key={k}
                               title={t("c_" + k)}
                               selected={theme === k}
@@ -1146,6 +1153,7 @@ export default function ConfessionRoom() {
                         <Row>
                           {responses.map((k) => (
                             <Chip
+                              compact
                               key={k}
                               title={t("c_" + k)}
                               selected={responseType === k}
@@ -1452,11 +1460,13 @@ export default function ConfessionRoom() {
                       {Platform.OS !== "web" && !replyAudio && !recording && (
                         <Row>
                           <Chip
+                            compact
                             title={tr("Put it into words")}
                             selected={!replyAudioOpen}
                             onPress={() => setReplyAudioOpen(false)}
                           />
                           <Chip
+                            compact
                             title={tr("Record instead")}
                             selected={replyAudioOpen}
                             onPress={() => setReplyAudioOpen(true)}
@@ -1722,17 +1732,7 @@ const s = StyleSheet.create({
   detailCard: { backgroundColor: colors.white, borderRadius: 20, overflow: "hidden" },
   detailBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
   detailText: { color: colors.cardInk, fontSize: 16, lineHeight: 25 },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
-  tag: {
-    color: colors.cardInk,
-    fontSize: 12,
-    lineHeight: 18,
-    borderWidth: 1,
-    borderColor: colors.cardLine,
-    borderRadius: 16,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-  },
+  tags: { flexDirection: "row", alignItems: "flex-start", flexWrap: "wrap", gap: 7 },
   status: { color: colors.cardMuted, fontSize: 13, lineHeight: 20 },
   confession: {
     fontFamily: Platform.OS === "android" ? "serif" : "Georgia",

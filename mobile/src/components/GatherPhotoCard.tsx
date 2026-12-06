@@ -1,7 +1,7 @@
 import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 import { colors, serif } from "./quiet-ui";
 import WeekArt from "./WeekArt";
-import EventTypeTag from "./EventTypeTag";
+import CategoryTag from "./CategoryTag";
 import { StatusBadge } from "./UnreadBadge";
 
 const christiansAbroadArt = require("../../assets/gatherings/christians-abroad.jpg");
@@ -51,7 +51,7 @@ export default function GatherPhotoCard({
       <View style={s.space} />
       <View style={s.veil}>
         <View style={s.metadata}>
-          {typeLabel && <EventTypeTag label={typeLabel} />}
+          {typeLabel && <CategoryTag label={typeLabel} />}
           <Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text>
           {countdown && (
             <View style={s.countdown}>

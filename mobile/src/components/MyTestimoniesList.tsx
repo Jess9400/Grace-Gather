@@ -81,7 +81,7 @@ export default function MyTestimoniesList() {
             onPress: () => router.push({ pathname: "/story/[id]", params: { id: `testimony-${item.id}` } }),
           });
         }
-        actions.push({ title: t("delete"), icon: "trash-outline", onPress: () => { setError(""); setRemoving(item); } });
+        actions.push({ title: t("delete"), icon: "trash-outline", destructive: true, onPress: () => { setError(""); setRemoving(item); } });
         return (
           <ActivityRow
             key={item.id}

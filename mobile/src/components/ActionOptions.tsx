@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRef, useState, type ComponentProps, type ComponentRef } from "react";
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useRef, useState, type ComponentProps, type ComponentRef, type ReactNode } from "react";
+import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TextAction } from "./CommunityControls";
 import { colors } from "./quiet-ui";
@@ -9,7 +9,38 @@ export type ActionOption = {
   title: string;
   icon: ComponentProps<typeof Ionicons>["name"];
   onPress: () => void;
+  destructive?: boolean;
+  confirmation?: { message: string; cancelLabel: string };
 };
+
+export function ActionMenuPanel({ children, label, onClose, style }: {
+  children: ReactNode;
+  label?: string;
+  onClose: () => void;
+  style: ComponentProps<typeof View>["style"];
+}) {
+  return (
+    <View accessibilityViewIsModal accessibilityLabel={label} onAccessibilityEscape={onClose}
+      style={[s.menu, style]}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.actions}>
+        {children}
+      </ScrollView>
+    </View>
+  );
+}
+
+function runAction({ title, onPress, confirmation, destructive }: ActionOption) {
+  if (!confirmation) {
+    onPress();
+  } else if (Platform.OS === "web") {
+    if (window.confirm(confirmation.message)) onPress();
+  } else {
+    Alert.alert(title, confirmation.message, [
+      { text: confirmation.cancelLabel, style: "cancel" },
+      { text: title, style: destructive ? "destructive" : "default", onPress },
+    ]);
+  }
+}
 
 export default function ActionOptions({ label, actions, disabled = false }: {
   label: string;
@@ -80,18 +111,12 @@ export default function ActionOptions({ label, actions, disabled = false }: {
         >
           <View style={s.overlay}>
             <Pressable accessible={false} importantForAccessibility="no" onPress={() => close()} style={StyleSheet.absoluteFill} />
-            <View
-              accessibilityViewIsModal
-              accessibilityLabel={label}
-              onAccessibilityEscape={() => close()}
-              style={[s.menu, position, { width: menuWidth }]}
-            >
-              <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.actions}>
-                {actions.map(({ title, icon, onPress }) => (
-                  <TextAction key={icon} title={title} icon={icon} disabled={disabled} onPress={() => close(onPress)} />
-                ))}
-              </ScrollView>
-            </View>
+            <ActionMenuPanel label={label} onClose={() => close()} style={[position, { width: menuWidth }]}>
+              {actions.map((action) => (
+                <TextAction key={action.icon} title={action.title} icon={action.icon}
+                  destructive={action.destructive} disabled={disabled} onPress={() => close(() => runAction(action))} />
+              ))}
+            </ActionMenuPanel>
           </View>
         </Modal>
       )}

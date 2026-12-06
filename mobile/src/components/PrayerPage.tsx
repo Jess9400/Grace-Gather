@@ -28,7 +28,7 @@ import {
 } from "../components/quiet-ui";
 import { FilterStrip } from "../components/CommunityControls";
 import { ActivityRow } from "./ActivityRow";
-import ActionOptions from "./ActionOptions";
+import ActionOptions, { type ActionOption } from "./ActionOptions";
 import { communityCopy } from "../lib/community-copy";
 import { Pagination, usePagination } from "./Pagination";
 import { usePrayers, type Prayer, type PrayerNotice } from "../lib/prayers";
@@ -254,11 +254,43 @@ function PrayerRoom({
     }
   }
   function card(p: Prayer, review = false) {
+    const actions: ActionOption[] = [];
+    if (p.own && !["closed", "rejected"].includes(p.status)) {
+      actions.push({
+        title: tr("Close request"),
+        icon: "lock-closed-outline",
+        destructive: true,
+        confirmation: {
+          message: communityCopy(profile.language, "closePrayerConfirmation"),
+          cancelLabel: tr("Cancel"),
+        },
+        onPress: () => void act("close", p.id),
+      });
+    }
+    if (!p.own && p.status === "approved" && !review) {
+      actions.push({
+        title: tr("Report"),
+        icon: "flag-outline",
+        onPress: () => {
+          setReport(p.id);
+          setReportText("");
+        },
+      });
+    }
     return (
       <Card key={p.id}>
         {review && priorityIds.includes(p.id) && <SafetyReviewBadge />}
         <Body small>{p.alias || tr("Anonymous member")}</Body>
-        <Heading>{p.theme}</Heading>
+        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Heading>{p.theme}</Heading>
+          </View>
+          <ActionOptions
+            label={communityCopy(profile.language, "moreActions")}
+            actions={actions}
+            disabled={busy}
+          />
+        </View>
         <Body>{p.reason}</Body>
         <Body small>
           {p.scheduled ? format(p.starts_at) : tr("Pray whenever you can")}
@@ -289,40 +321,22 @@ function PrayerRoom({
           <>
             <Body small>{tr(p.status)}</Body>
             {!!p.review_reason && <Body>{p.review_reason}</Body>}
-            {!["closed", "rejected"].includes(p.status) && (
-              <Button
-                secondary
-                title={tr("Close request")}
-                disabled={busy}
-                onPress={() => void act("close", p.id)}
-              />
-            )}
           </>
         )}
         {!p.own && p.status === "approved" && !review && (
-          <>
-            <Button
-              title={tr(
-                p.prayed
-                  ? "You prayed for this person"
-                  : new Date(p.starts_at).getTime() > now
-                    ? "Prayer time has not arrived"
-                    : "I prayed for you",
-              )}
+          <Button
+            title={tr(
+              p.prayed
+                ? "You prayed for this person"
+                : new Date(p.starts_at).getTime() > now
+                  ? "Prayer time has not arrived"
+                  : "I prayed for you",
+            )}
               disabled={
                 busy || p.prayed || new Date(p.starts_at).getTime() > now
               }
               onPress={() => void pray(p.id)}
             />
-            <Button
-              secondary
-              title={tr("Report")}
-              onPress={() => {
-                setReport(p.id);
-                setReportText("");
-              }}
-            />
-          </>
         )}
         {report === p.id && (
           <>
@@ -501,6 +515,8 @@ function PrayerRoom({
         <>
           {mode === "requests" && (
             <Button
+              compact
+              icon="create-outline"
               title={tr("Request a prayer")}
               onPress={() => {
                 setWriting(true);

@@ -19,11 +19,20 @@ const words: Record<string, string[]> = {
     "Directorio nacional",
     "Общенациональный каталог",
   ],
-  charityOpenDirectory: [
-    "Find local organizations",
-    "Encontrar organizações locais",
-    "Encontrar organizaciones locales",
-    "Найти местные организации",
+  charityContact: ["Contact", "Contato", "Contacto", "Контакты"],
+  charityVolunteer: ["Volunteer", "Voluntariado", "Voluntariado", "Волонтёрство"],
+  charityDonate: ["Donate", "Doar", "Donar", "Пожертвовать"],
+  closeBurdenConfirmation: [
+    "Close replies on this confession?",
+    "Fechar as respostas desta confissão?",
+    "¿Cerrar las respuestas de esta confesión?",
+    "Закрыть ответы на эту исповедь?",
+  ],
+  closePrayerConfirmation: [
+    "Close this prayer request?",
+    "Encerrar este pedido de oração?",
+    "¿Cerrar esta petición de oración?",
+    "Закрыть эту просьбу о молитве?",
   ],
   charitySearchLabel: [
     "Search for more charities",

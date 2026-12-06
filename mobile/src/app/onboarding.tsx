@@ -160,6 +160,7 @@ export default function Onboarding() {
           <Row>
             {Object.entries(languages).map(([k, v]) => (
               <Chip
+                compact
                 key={k}
                 title={v}
                 selected={p.language === k}
@@ -177,6 +178,7 @@ export default function Onboarding() {
           <Row>
             {TRADITIONS.map((x) => (
               <Chip
+                compact
                 key={x}
                 title={t(x)}
                 selected={p.faithChoice === x}
@@ -184,6 +186,7 @@ export default function Onboarding() {
               />
             ))}
             <Chip
+              compact
               title={q(p.language, "exploring")}
               selected={p.faithChoice === "exploring"}
               onPress={() => update({ faithChoice: "exploring" })}
@@ -281,6 +284,7 @@ export default function Onboarding() {
             </Disclosure>
             <Row>
               <Chip
+                compact
                 title={jc(
                   p.language,
                   p.journalAIConsentVersion === AI_CONSENT_VERSION

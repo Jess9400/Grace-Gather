@@ -100,11 +100,13 @@ export default function Pray() {
         <Subheading>{t("forOthers")}</Subheading>
         <Row>
           <Chip
+            compact
             title={t("health")}
             selected={kind === "health"}
             onPress={() => setKind("health")}
           />
           <Chip
+            compact
             title={t("repose")}
             selected={kind === "repose"}
             onPress={() => setKind("repose")}
