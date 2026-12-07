@@ -70,5 +70,13 @@
     "devotionals:check": "node scripts/compile-devotionals.mjs --require-year",
     "devotionals:preview": "node scripts/compile-devotionals.mjs --preview"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@xmldom/xmldom@<0.8.15": "0.8.15",
+    "cross-spawn": "7.1.2",
+    "node-forge": "1.4.4",
+    "terser": "5.51.4",
+    "ws@7": "7.5.14",
+    "ws@8": "8.23.1"
+  }
 }

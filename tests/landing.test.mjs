@@ -12,7 +12,7 @@ test('the landing page has every picture and file it points to', () => {
   assert.ok(existsSync(root + 'share-card.png'));
 });
 
-test('the landing page shows the app is coming soon and gives the right contact address', () => {
+test('the landing page links to the published app and gives the right contact address', () => {
   const app = [...page.matchAll(/href="(https:\/\/[^"]+)"/g)].map((m) => m[1]).filter((url) => !url.includes('fonts.g'));
   assert.ok(app.length >= 1);
   // The privacy policy and support pages are published beside the page, so
@@ -21,11 +21,18 @@ test('the landing page shows the app is coming soon and gives the right contact 
     assert.match(page, new RegExp(`href="${file}"`));
     assert.ok(existsSync(root + file), file);
   }
-  for (const url of app) assert.match(url, /^https:\/\/(grace-gather\.findflockie\.workers\.dev|www\.graceandgather\.online)\//, url);
+  const store = 'https://apps.apple.com/app/id6833897169';
+  assert.equal(app.filter((url) => url === store).length, 3);
+  const allowedLinks = new Set([
+    store,
+    'https://www.graceandgather.online/',
+    'https://www.instagram.com/graceandgather.app/',
+    'https://www.tiktok.com/@gracegather_online',
+  ]);
+  for (const url of app) assert.ok(allowedLinks.has(url), url);
   assert.match(page, /hello@graceandgather\.online/);
-  assert.equal((page.match(/Coming soon to the App Store/g) || []).length, 2);
+  assert.doesNotMatch(page, /Coming soon to the App Store/);
   assert.doesNotMatch(page, /href="https:\/\/grace-gather\.findflockie\.workers\.dev\/"/);
-  assert.doesNotMatch(page, /href="https:\/\/apps\.apple\.com\/app\/id6833897169"/);
   assert.doesNotMatch(page, /graceandgather\.com/);
 });
 

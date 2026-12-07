@@ -20,6 +20,11 @@ const required = [
   "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "EXPO_PUBLIC_EAS_PROJECT_ID",
   ...(androidPreview ? ["ANDROID_PACKAGE_ID"] : ["APPLE_BUNDLE_ID"]),
+  ...(process.env.EXPO_PUBLIC_PRO_BILLING_ENABLED === "true"
+    ? [androidPreview || process.env.EAS_BUILD_PLATFORM === "android"
+      ? "EXPO_PUBLIC_REVENUECAT_GOOGLE_KEY"
+      : "EXPO_PUBLIC_REVENUECAT_APPLE_KEY"]
+    : []),
 ];
 const missing = required.filter((key) => !process.env[key]);
 if (!testflight && !androidPreview) {

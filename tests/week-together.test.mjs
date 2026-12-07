@@ -381,6 +381,7 @@ test('a declined idea is answered kindly, and a suggested group that does not fi
   assert.deepEqual((await db.query("select private.member_push_destination($1,'group_suggestion',$2) as r",[U[5],item.id])).rows[0].r,{screen:'groups'});
   assert.deepEqual(await review(db,U[1],'topics',{}),{},'a declined idea is never shown');
   // An approved idea with two people a week later closes; they are told.
+  await db.query("insert into private.pro_test_accounts(user_id,expires_at) values($1,now()+interval '1 day'),($2,now()+interval '1 day')",[U[0],U[1]]);
   for (const n of [0,1]) await db.query("insert into private.member_push_devices(user_id,token,language) values($1,$2,'en')",[U[n],'ExponentPushToken[c'+n+']']);
   await suggest(db,U[0],{title:'Night shift workers'});
   [item]=await review(db,U[11],'review_list');
@@ -392,6 +393,8 @@ test('a declined idea is answered kindly, and a suggested group that does not fi
   assert.equal((await state(db,U[0])).mine.count,2,'still waiting after a few days');
   await db.exec("update private.week_groups set created_at=now()-interval '8 days' where topic like 's-%'");
   assert.equal((await state(db,U[0])).mine,null,'closed');
+  assert.equal((await state(db,U[0])).freeGroupAvailable,true,'an unlaunched group preserves the free participation');
+  assert.equal((await state(db,U[1])).freeGroupAvailable,true,'the other waiting member keeps theirs too');
   assert.equal((await db.query('select status from private.week_topics where id=$1',[item.id])).rows[0].status,'closed');
   assert.deepEqual((await db.query("select user_id from private.member_push_queue where kind='group_closed' order by user_id")).rows.map(r=>r.user_id),[U[0],U[1]]);
   assert.equal((await db.query("select private.member_push_text($1,'group_closed',$2,'en') as r",[U[0],item.id])).rows[0].r,'The group you were waiting for did not fill up. Other groups are waiting for you.');
@@ -400,5 +403,46 @@ test('a declined idea is answered kindly, and a suggested group that does not fi
   await join(db,U[3]);
   await db.exec("update private.week_groups set created_at=now()-interval '30 days' where topic='lonely'");
   assert.equal((await state(db,U[3])).mine.status,'forming');
+ } finally { await db.close(); }
+});
+
+test('Free keeps its participation until a group opens and cannot spend it twice', async () => {
+ const db=await setup(); try {
+  await db.query("insert into private.pro_test_accounts(user_id,expires_at) values($1,now()+interval '1 day')",[U[0]]);
+  assert.equal((await state(db,U[0])).freeGroupAvailable,true);
+  await join(db,U[0]);
+  assert.equal((await state(db,U[0])).freeGroupAvailable,true);
+  await call(db,U[0],'leave');
+  assert.equal((await state(db,U[0])).freeGroupAvailable,true);
+  await call(db,U[0],'join',{topic:'grief',language:'en'});
+  for (const u of U.slice(1,4)) await call(db,u,'join',{topic:'grief',language:'en'});
+  const entries=await db.query("select group_id from private.week_free_participations where user_id=$1",[U[0]]);
+  assert.equal(entries.rows.length,1,'fourth registration opens and charges in the same transaction');
+  assert.equal((await state(db,U[0])).freeGroupAvailable,false);
+  await call(db,U[0],'leave');
+  await call(db,U[0],'join',{topic:'grief',language:'en',stage:'live'});
+  await call(db,U[0],'leave');
+  await assert.rejects(join(db,U[0]),/week_group_limit/);
+  await db.query("delete from private.group_chats where id=(select chat_id from private.week_groups where id=$1)",[entries.rows[0].group_id]);
+  await assert.rejects(join(db,U[0]),/week_group_limit/);
+  assert.equal((await state(db,U[4])).freeGroupAvailable,null,'rollout remains off for the general public');
+ } finally { await db.close(); }
+});
+
+test('Free joining a live group uses its participation and Pro can join successive groups', async () => {
+ const db=await setup(); try {
+  await db.query("insert into private.pro_test_accounts(user_id,expires_at) values($1,now()+interval '1 day'),($2,now()+interval '1 day')",[U[0],U[1]]);
+  await db.query("insert into private.pro_entitlements(user_id,expires_at,verified_at,source_time,environment,active) values($1,now()+interval '1 day',now(),now(),'production',true)",[U[1]]);
+  for (const u of U.slice(2,6)) await join(db,u);
+  for (const u of U.slice(6,10)) await call(db,u,'join',{topic:'grief',language:'en'});
+  for (const u of U.slice(0,2)) {
+   await call(db,u,'join',{topic:'lonely',language:'en',stage:'live'});
+   await call(db,u,'leave');
+  }
+  await assert.rejects(call(db,U[0],'join',{topic:'grief',language:'en',stage:'live'}),/week_group_limit/);
+  await call(db,U[1],'join',{topic:'grief',language:'en',stage:'live'});
+  assert.equal((await state(db,U[1])).mine.topic,'grief');
+  assert.equal((await db.query("select count(*)::int as count from private.week_free_participations where user_id=$1",[U[1]])).rows[0].count,0);
+  await assert.rejects(as(db,U[0],'select * from private.week_free_participations'),/permission denied/);
  } finally { await db.close(); }
 });

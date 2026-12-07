@@ -16,6 +16,7 @@ import { useApp } from "../lib/state";
 import { avatarVariant } from "../lib/avatar";
 import { needsSupport } from "../lib/safety";
 import { track } from "../lib/analytics";
+import { proBillingUIEnabled, showUpgrade } from "../lib/membership";
 import {
   disableWeekMornings,
   enableWeekMornings,
@@ -127,7 +128,10 @@ export default function Week() {
       await load();
     } catch (error) {
       const code = weekError(error);
-      if (code.includes("group_closed")) {
+      if (code === "week_group_limit") {
+        setNotice(communityCopy(profile.language, "freeGroupUsed"));
+        if (proBillingUIEnabled()) showUpgrade("week_group_limit");
+      } else if (code.includes("group_closed")) {
         setNotice(say("groupClosed"));
         forgetWeekState();
         await load();
@@ -199,6 +203,9 @@ export default function Week() {
         <Text style={s.big}>{topic.title}</Text>
         <Text style={s.lead}>{topic.lead}</Text>
         <Text style={s.muted}>{say("groupsIntro")}</Text>
+        {!viewingAnother && state.freeGroupAvailable === true && (
+          <Text style={s.muted}>{communityCopy(profile.language, "oneFreeGroup")}</Text>
+        )}
         <Text style={s.muted}>
           {viewingAnother
             ? say("alreadyInGroup")

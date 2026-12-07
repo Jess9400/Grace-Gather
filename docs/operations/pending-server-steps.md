@@ -74,10 +74,11 @@
 
 ## Older discussion comments
 
-- [ ] Apply `20261205151037_older_discussion_comments.sql` so the full discussion
-  can move back beyond the latest 100 comments in the existing snapshot.
-  Discover previews at most three approved comments. The older page uses the
-  same discussion visibility rules and needs no Edge Function deployment.
+- [x] Applied `20261205151037_older_discussion_comments.sql` in production.
+  Supabase recorded version `20261207134904`. Authenticated members can call
+  the older-comments RPC and signed-out visitors cannot. The discussion's
+  existing visibility rules apply.
+- [ ] Open an older discussion page on a signed-in test device.
 
 ## Your people unread badges and group message review
 
@@ -121,12 +122,8 @@ translation function now names the language to the AI ("English", not the
 code "en"), skips text already in the reader's language, and refuses a reply
 that is clearly in another language. The app needs no new build for this.
 
-- [ ] Deploy `translate-conversation` from the repository root on `main`.
-  No database migration is needed.
-
-  ```bash
-  npx supabase functions deploy translate-conversation --no-verify-jwt --project-ref <project-ref>
-  ```
+- [x] Deployed `translate-conversation` v8 and verified the deployed handler
+  skips text already written in the reader's language.
 
 - [ ] Check: with the app in English, open Discover → Discussions and a
   discussion written in English. It stays in English, with no "See original".
@@ -630,11 +627,9 @@ above describes the earlier correction, not the approved additive follow-up.
   Highlights are whole verses selected by their number, not arbitrary text spans.
   No additional Edge Function deployment is needed for this storage migration.
 
-## A week together: one-week groups in Discover
+## Thematic groups in Gather
 
-Small private groups that open on Monday with at least four people and meet
-for seven days, one question a day. Until the migration is applied the app
-shows that Chat groups could not load.
+Small private groups that open with four people and meet for seven days.
 
 - [x] **1. Verify the base group backend** from
   `supabase/migrations/20261204120000_week_together.sql`. It adds three tables and the
@@ -645,13 +640,11 @@ shows that Chat groups could not load.
   `supabase/migrations/20261205120000_week_polish.sql`. Confirmed in production
   on 5 December 2026 that group state includes the latest visible activity and
   the group lifecycle keeps the group open when at least three members opt in.
-- [ ] **1c. Apply** `supabase/migrations/20261207120000_week_open_at_four.sql`
+- [x] **1c. Applied** `supabase/migrations/20261207120000_week_open_at_four.sql`
   (after 1b; safe to run again). It replaces one function: a waiting group
   opens the moment its fourth member joins (no more waiting for Monday), lasts
-  seven days from that moment, and needs four yes votes to keep meeting. Until
-  it is applied the app says "Opens with 4" but groups still open on Mondays.
-  After it, the `update … set starts_on` line in step 2 is no longer needed.
-- [ ] **1d. Apply** `supabase/migrations/20261207130000_week_open_push.sql`
+  seven days from that moment, and needs four yes votes to keep meeting.
+- [x] **1d. Applied** `supabase/migrations/20261207130000_week_open_push.sql`
   (after 1c; safe to run again). Two phone alerts for groups: when a group
   opens, the people who were waiting get "Your group has opened. Come and say
   hello."; when someone writes in a group, the other members get "New
@@ -661,12 +654,12 @@ shows that Chat groups could not load.
   the group opener with those additions. No Edge Function deploy. To check:
   with alerts on for a waiting account, let a fourth account join (the alert
   arrives within about a minute), then send a message from another member.
-- [ ] **1e. Apply** `supabase/migrations/20261207140000_alerts_say_what_happened.sql`
+- [x] **1e. Applied** `supabase/migrations/20261207140000_alerts_say_what_happened.sql`
   (after 1d; safe to run again). Phone alerts now say what kind of thing
   happened ("A friend sent you a message.", "Someone prayed for you.") instead
   of "You have new activity", still with no names, topics or message text.
   It adds one function for the words and replaces the alert sender to use it.
-- [ ] **1f. Apply** `supabase/migrations/20261207150000_week_suggested_groups.sql`
+- [x] **1f. Applied** `supabase/migrations/20261207150000_week_suggested_groups.sql`
   (after 1e; safe to run again). Members can suggest a group (a title and one
   line); moderators approve or decline it in Admin → Chat reports, under
   "Group ideas". Approved, it joins the list with the person who suggested it
@@ -675,10 +668,16 @@ shows that Chat groups could not load.
   told. It adds one table, one command (`week_suggest`), a guard on new
   groups, two alert kinds, and replaces the alert helpers, the alert words
   and the group opener. No Edge Function deploy.
-- [ ] **2. Check with two or more accounts:** in Discover → Chat groups, join "Feeling
-  lonely" (confirm 18+, choose a name). With four accounts in, run
-  `update private.week_groups set starts_on = current_date where status='forming';`
-  then reopen the tab: the group opens on day 1. Send a message, try a link
+- [x] Verified the four group and alert migrations above against production
+  functions and triggers and recorded their existing state in the migration
+  ledger without rerunning their SQL.
+- [x] Applied `20261207160000_thematic_group_participation.sql`. Supabase
+  recorded version `20261207140608`. A rolled-back production test checked
+  unspent waiting participation, charging at opening, a refused second Free
+  group, and successive Pro groups. Public enforcement remains off.
+- [ ] **2. Check with four test accounts:** in Gather → Groups, join "Feeling
+  lonely" (confirm 18+, choose a name). Confirm the fourth join opens the group
+  and the waiting accounts receive a phone alert. Send a message, try a link
   (it is refused), report a message (it appears in Admin with the chat
   reports), and add a friend from "People in this group".
 - [ ] **3. Founders join the first groups** as ordinary members, so the first

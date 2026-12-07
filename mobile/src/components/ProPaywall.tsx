@@ -1,4 +1,5 @@
 import { membershipPresentation } from "../lib/membership-presentation";
+import { communityCopy } from "../lib/community-copy";
 import allowanceCopy from "../lib/journal-allowance-copy.json";
 import { journalLimitNotice } from "../lib/journal-allowance";
 import { router } from "expo-router";
@@ -207,8 +208,13 @@ export default function ProPaywall() {
             <Text style={s.title} accessibilityRole="header">
               {!billingEnabled
                 ? c.membership
-                : (limit ?? (reason === "membership" ? c.membership : c.title))}
+                : reason === "week_group_limit"
+                  ? communityCopy(profile.language, "freeGroupUsed")
+                  : (limit ?? (reason === "membership" ? c.membership : c.title))}
             </Text>
+            {billingEnabled && reason === "week_group_limit" && (
+              <Text style={s.description}>{communityCopy(profile.language, "unlimitedProGroups")}</Text>
+            )}
             {!loading && member && !paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
             {billingEnabled && limit && reset && (
               <Text style={s.description}>
