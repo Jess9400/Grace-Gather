@@ -311,12 +311,14 @@ export default function Week() {
 
   // 3. The group itself.
   const day = weekDayNumber(mine.startsOn);
-  const today = mine.week === 1 ? topic.days[day - 1] : null;
+  // Suggested groups have no daily questions; they talk about their topic.
+  const today = mine.week === 1 ? topic.days[day - 1] ?? null : null;
   const last = messages.at(-1)?.id;
   // In the first week each day has its own question, so the conversation is
   // marked where a new day begins and answers stay with their question.
-  const dayOf = (m: WeekMessage) => (mine.week === 1 ? weekDayNumber(mine.startsOn, new Date(m.created_at)) : 0);
-  const answered = mine.week === 1 && !mine.ended ? weekAnsweredOn(messages, mine.startsOn, day) : 0;
+  const daily = mine.week === 1 && topic.days.length > 0;
+  const dayOf = (m: WeekMessage) => (daily ? weekDayNumber(mine.startsOn, new Date(m.created_at)) : 0);
+  const answered = daily && !mine.ended ? weekAnsweredOn(messages, mine.startsOn, day) : 0;
   const dayMark = (n: number) => {
     const info = topic.days[n - 1];
     const isToday = n === day && !mine.ended;
@@ -402,7 +404,7 @@ export default function Week() {
           </Text>
         </>
       ) : (
-        <Text style={[s.question, s.centerText]}>{say("openWeek")}</Text>
+        <Text style={[s.question, s.centerText]}>{topic.suggested && topic.lead ? topic.lead : say("openWeek")}</Text>
       )}
       {mine.ended && (
         <>
@@ -456,7 +458,7 @@ export default function Week() {
         ),
       ])}
       {/* A new day nobody has answered yet still gets its mark under older answers. */}
-      {mine.week === 1 && !mine.ended && messages.length > 0 && answered === 0 && dayMark(day)}
+      {daily && !mine.ended && messages.length > 0 && answered === 0 && dayMark(day)}
       {morningControl}
       {support && <HelpLine gentle />}
       {!!notice && <Notice text={notice} />}

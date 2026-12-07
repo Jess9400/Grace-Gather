@@ -7,7 +7,7 @@ Notifications.setNotificationHandler({
   handleNotification: async (notice) => {
     const screen = notice.request.content.data?.screen;
     // "week": a group that has just opened, or its morning question.
-    const supported = screen === "admin" || screen === "notifications" || screen === "friends" || screen === "story" || screen === "week";
+    const supported = screen === "admin" || screen === "notifications" || screen === "friends" || screen === "story" || screen === "week" || screen === "groups";
     return { shouldShowBanner: supported, shouldShowList: supported, shouldPlaySound: supported, shouldSetBadge: false };
   },
 });
@@ -39,6 +39,8 @@ export default function ModeratorPushListener() {
       }
       // A morning question from the person's one-week group.
       else if (response.notification.request.content.data?.screen === "week") router.push("/week");
+      // A suggested group that closed, or a declined idea: the list of groups.
+      else if (response.notification.request.content.data?.screen === "groups") router.push("/gatherings");
       else if (response.notification.request.content.data?.screen === "story") {
         const id = response.notification.request.content.data?.id;
         if (typeof id === "string" && /^testimony-[0-9a-f-]{36}$/i.test(id)) router.push({ pathname: "/story/[id]", params: { id, comments: "1" } });

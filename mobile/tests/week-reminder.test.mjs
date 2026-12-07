@@ -69,6 +69,6 @@ test("while waiting, the person can ask to be told when the group opens", () => 
   assert.match(screen, /alerts \? \(\s*<Text style=\{\[s\.muted, s\.centerText\]\}>\{say\("tellMeOpenOn"\)\}<\/Text>/);
   // The alert shows even when the app is open, and tapping it opens the group.
   const listener = read("src/components/ModeratorPushListener.native.tsx");
-  assert.match(listener, /const supported = [^;]*screen === "week";/);
+  assert.match(listener, /const supported = [^;]*screen === "week"/);
   assert.match(listener, /screen === "week"\) router\.push\("\/week"\)/);
 });
