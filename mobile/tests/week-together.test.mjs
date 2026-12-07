@@ -54,13 +54,15 @@ test("the card says how close a group is to opening", () => {
   assert.equal(copy.weekFormingLine("en", 0), "Be the first. It opens with 4.");
   assert.equal(copy.weekFormingLine("en", 2), "2 are in. It opens with 4.");
   assert.equal(copy.weekFormingLine("en", 3), "3 are in. One more and it opens.");
-  assert.equal(copy.weekFormingLine("en", 5), "5 are in. It opens Monday.");
+  assert.equal(copy.weekFormingLine("en", 5), "5 are in. It is opening now.");
+  assert.equal(copy.weekCopy("en", "opensAtFour"), "Opens with 4");
+  assert.doesNotMatch(read("src/lib/week-copy.ts"), /Monday|segunda-feira/);
   assert.equal(copy.weekFormingLine("pt", 3), "3 já entraram. Falta só mais uma pessoa.");
   assert.equal(copy.weekFormingLine("en", 1), "1 person is in. It opens with 4.");
   assert.equal(copy.weekFormingLine("pt", 1), "1 pessoa já entrou. Abre com 4.");
   assert.equal(
     copy.weekCopy("en", "keepBody", { n: 3 }),
-    "If at least three of you say yes, the group stays open another week for those who want to stay. Said yes so far: 3.",
+    "If at least four of you say yes, the group stays open another week for those who want to stay. Said yes so far: 3.",
   );
 });
 

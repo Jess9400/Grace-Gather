@@ -34,13 +34,10 @@ test("an open group gets each remaining day's question at nine in the morning", 
   assert.match(plan(open(), "pt", "2026-12-07T07:00:00")[0].title, /^Sentindo-se só · Dia 1 de 7$/);
 });
 
-test("a waiting group is announced on its Monday only when it has enough people", () => {
+test("a waiting group plans nothing: it opens when its fourth member joins", () => {
   const forming = (count) => open({ status: "forming", count });
   assert.deepEqual(plan(forming(3), "en", "2026-12-04T12:00:00"), []);
-  const mornings = plan(forming(4), "en", "2026-12-04T12:00:00");
-  assert.equal(mornings.length, 1);
-  assert.equal(mornings[0].at, "2026-12-7 9:00");
-  assert.equal(mornings[0].body, "Your group opens today. Come and say hello.");
+  assert.deepEqual(plan(forming(4), "en", "2026-12-04T12:00:00"), []);
 });
 
 test("nothing is planned after the week, outside a group, or in a language without questions", () => {
@@ -64,30 +61,4 @@ test("mornings are asked for, can be turned off, and a tap opens the group; Home
   assert.match(today, /<AdventCard onOpen=\{onOpen\} \/>/);
   assert.match(today, /refreshWeekMornings\(weekMorningPlan/);
   assert.doesNotMatch(today, /WeekHomeLine|router\.(push|navigate)/);
-});
-
-test("east of UTC the opening note waits until the group has opened", () => {
-  const before = process.env.TZ;
-  try {
-    // Sydney is 11 hours ahead in December: at 9 on Monday the group is not open yet.
-    process.env.TZ = "Australia/Sydney";
-    const [note] = reminder.weekMorningPlan(
-      { topic: "lonely", language: "en", status: "forming", startsOn: "2026-12-07", endsAt: null, week: 1, ended: false, count: 4, stay: null, staying: 0 },
-      "en",
-      new Date("2026-12-04T00:00:00Z"),
-    );
-    assert.equal(note.at.toISOString(), "2026-12-07T00:10:00.000Z");
-    assert.equal(note.id, "week-morning-2026-12-07");
-    // In Los Angeles the group opened on Sunday afternoon; nine on Monday is right.
-    process.env.TZ = "America/Los_Angeles";
-    const [west] = reminder.weekMorningPlan(
-      { topic: "lonely", language: "en", status: "forming", startsOn: "2026-12-07", endsAt: null, week: 1, ended: false, count: 4, stay: null, staying: 0 },
-      "en",
-      new Date("2026-12-04T00:00:00Z"),
-    );
-    assert.equal(west.at.toISOString(), "2026-12-07T17:00:00.000Z");
-  } finally {
-    if (before === undefined) delete process.env.TZ;
-    else process.env.TZ = before;
-  }
 });

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 
-// A week together: small private groups that open on Monday with at least 4
-// people, last seven days, and leave friendships behind.
+// A week together: small private groups that open as soon as 4 people are in,
+// last seven days, and leave friendships behind.
 const U=Array.from({length:12},(_,n)=>`00000000-0000-4000-8000-0000000000${String(n).padStart(2,'0')}`);
 async function setup() {
   const db = new PGlite();
@@ -42,46 +42,53 @@ const join=(db,user)=>call(db,user,'join',{topic:'lonely',language:'en'});
 async function approve(db,id) {
   await as(db,U[11],"select public.group_chat_command('review_message',$1::jsonb)",[JSON.stringify({id,approve:true})]);
 }
-// Pretend the forming group's Monday has come.
+// The old rule opened groups on their Monday; the date no longer matters.
 const monday=db=>db.exec("update private.week_groups set starts_on=(now() at time zone 'UTC')::date where status='forming'");
 
-test('a group needs four people to open; three wait for the next Monday and keep their place',async()=>{
+test('a group opens the moment its fourth member joins, and lasts seven days from then',async()=>{
  const db=await setup(); try {
   for (const n of [0,1,2]) await join(db,U[n]);
   let s=await state(db,U[0]);
-  assert.equal(s.mine.status,'forming'); assert.equal(s.mine.count,3); assert.equal(s.forming.lonely.count,3);
-  await monday(db);
-  s=await state(db,U[0]);
-  assert.equal(s.mine.status,'forming','three is not enough');
-  assert.ok(new Date(s.mine.startsOn)>new Date(),'moved to the next Monday');
-  assert.equal(new Date(s.mine.startsOn+'T00:00:00Z').getUTCDay(),1);
+  assert.equal(s.mine.status,'forming','three is not enough'); assert.equal(s.mine.count,3); assert.equal(s.forming.lonely.count,3);
   await assert.rejects(call(db,U[0],'messages'),/not_open/);
-  await join(db,U[3]); await monday(db);
+  // Waiting does not depend on the day of the week.
+  await monday(db);
+  assert.equal((await state(db,U[0])).mine.status,'forming');
+  await join(db,U[3]);
   s=await state(db,U[3]);
-  assert.equal(s.mine.status,'open'); assert.equal(s.mine.count,4); assert.equal(s.mine.week,1);
+  assert.equal(s.mine.status,'open','open as soon as the fourth person is in'); assert.equal(s.mine.count,4); assert.equal(s.mine.week,1);
   assert.deepEqual(s.forming,{},'the waiting list is now a group');
+  const left=new Date(s.mine.endsAt)-Date.now();
+  assert.ok(left>6.99*86400000 && left<=7*86400000,'seven days from the moment it opened');
+  assert.equal(s.mine.startsOn,new Date().toISOString().slice(0,10));
  } finally { await db.close(); }
 });
 
-test('nine people become two rooms; people join once, as adults with a name',async()=>{
+test('a room takes eight; the ninth starts the next waiting list; people join once, as adults with a name',async()=>{
  const db=await setup(); try {
   await db.query('delete from private.week_adults where user_id=$1',[U[9]]);
   await assert.rejects(join(db,U[9]),/adult_required/);
-  await call(db,U[9],'adult'); 
+  await call(db,U[9],'adult');
   await db.query('delete from private.friend_directory where user_id=$1',[U[10]]);
   await assert.rejects(join(db,U[10]),/name_required/);
-  for (let n=0;n<9;n++) await join(db,U[n]);
-  await join(db,U[9]).catch(()=>{});
+  // The first four open the room; the next four are late joiners in its first two days.
+  for (let n=0;n<8;n++) await join(db,U[n]);
   await assert.rejects(join(db,U[0]),/already_in/);
-  await call(db,U[9],'leave');
-  await monday(db); await state(db,U[0]);
-  const sizes=(await db.query("select count(*)::int as n from private.week_members group by group_id order by n desc")).rows.map(r=>r.n);
-  assert.deepEqual(sizes,[5,4]);
-  assert.equal((await db.query("select count(*)::int as n from private.group_chats where not open")).rows[0].n,2);
-  // A late joiner in the first two days takes a free place in the smaller room.
-  await join(db,U[9]);
-  assert.equal((await state(db,U[9])).mine.status,'open');
-  assert.deepEqual((await db.query("select count(*)::int as n from private.week_members group by group_id order by n desc")).rows.map(r=>r.n),[5,5]);
+  let s=await state(db,U[7]);
+  assert.equal(s.mine.status,'open'); assert.equal(s.mine.count,8);
+  // The room is full, so the ninth person waits for the next one.
+  await join(db,U[8]);
+  s=await state(db,U[8]);
+  assert.equal(s.mine.status,'forming'); assert.equal(s.mine.count,1);
+  assert.deepEqual((await db.query("select count(*)::int as n from private.week_members group by group_id order by n desc")).rows.map(r=>r.n),[8,1]);
+  assert.equal((await db.query("select count(*)::int as n from private.group_chats where not open")).rows[0].n,1);
+  // A waiting list that already holds more than eight (from before this rule) still splits evenly.
+  const db2=await setup(); try {
+   const g=(await db2.query("insert into private.week_groups(topic,language,starts_on) values('lonely','en',current_date+30) returning id")).rows[0].id;
+   for (let n=0;n<9;n++) await db2.query('insert into private.week_members(group_id,user_id,joined_at) values($1,$2,now()+make_interval(secs=>$3))',[g,U[n],n]);
+   await state(db2,U[0]);
+   assert.deepEqual((await db2.query("select count(*)::int as n from private.week_members group by group_id order by n desc")).rows.map(r=>r.n),[5,4]);
+  } finally { await db2.close(); }
  } finally { await db.close(); }
 });
 
@@ -156,20 +163,20 @@ test('friends are made the ordinary way: a request to someone in your group, whi
  } finally { await db.close(); }
 });
 
-test('after seven days the room is read-only, then deleted; three saying yes keeps it open',async()=>{
+test('after seven days the room is read-only, then deleted; four saying yes keeps it open',async()=>{
  const db=await setup(); try {
   for (const n of [0,1,2,3,4]) await join(db,U[n]);
   await monday(db); await state(db,U[0]);
   await call(db,U[0],'send',{body:'Day one.'});
-  for (const n of [0,1,2]) await call(db,U[n],'stay',{stay:true});
-  await call(db,U[3],'stay',{stay:false});
+  for (const n of [0,1,2,3]) await call(db,U[n],'stay',{stay:true});
+  await call(db,U[4],'stay',{stay:false});
   await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
   let s=await state(db,U[0]);
-  assert.equal(s.mine.week,2,'three of five said yes'); assert.equal(s.mine.count,3); assert.equal(s.mine.ended,false);
-  assert.equal((await state(db,U[3])).mine,null,'those who did not say yes are free to join another');
+  assert.equal(s.mine.week,2,'four of five said yes'); assert.equal(s.mine.count,4); assert.equal(s.mine.ended,false);
+  assert.equal((await state(db,U[4])).mine,null,'those who did not say yes are free to join another');
   await call(db,U[0],'send',{body:'Week two.'});
-  // The second week ends with fewer than three saying yes: read-only, and nobody is held back.
-  await call(db,U[0],'stay',{stay:true});
+  // The second week ends with only three saying yes: read-only, and nobody is held back.
+  for (const n of [0,1,2]) await call(db,U[n],'stay',{stay:true});
   await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
   s=await state(db,U[0]);
   assert.equal(s.mine.ended,true);
@@ -188,13 +195,13 @@ test('silent members do not stop the others from carrying on',async()=>{
  const db=await setup(); try {
   for (const n of [0,1,2,3,4,5,6,7]) await join(db,U[n]);
   await monday(db); await state(db,U[0]);
-  for (const n of [0,1,2]) await call(db,U[n],'stay',{stay:true});
+  for (const n of [0,1,2,3]) await call(db,U[n],'stay',{stay:true});
   await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
   const s=await state(db,U[0]);
-  assert.equal(s.mine.week,2,'three of eight said yes and five never answered'); assert.equal(s.mine.count,3);
+  assert.equal(s.mine.week,2,'four of eight said yes and four never answered'); assert.equal(s.mine.count,4);
   assert.equal((await state(db,U[7])).mine,null);
-  // Two is not a group.
-  for (const n of [0,1]) await call(db,U[n],'stay',{stay:true});
+  // Three is no longer enough to carry on.
+  for (const n of [0,1,2]) await call(db,U[n],'stay',{stay:true});
   await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
   assert.equal((await state(db,U[0])).mine.ended,true);
  } finally { await db.close(); }

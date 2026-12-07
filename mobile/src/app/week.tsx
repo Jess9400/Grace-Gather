@@ -188,7 +188,7 @@ export default function Week() {
       <Screen back keyboard>
         <WeekArt tradition={profile.tradition} crossAt={125} style={s.art} />
         <Text style={s.eyebrow}>
-          {`${say("chatGroup")}${stage === "live" ? "" : ` · ${say("opensMonday")}`}`.toUpperCase()}
+          {`${say("chatGroup")}${stage === "live" ? "" : ` · ${say("opensAtFour")}`}`.toUpperCase()}
         </Text>
         <Text style={s.big}>{topic.title}</Text>
         <Text style={s.lead}>{topic.lead}</Text>
@@ -266,7 +266,7 @@ export default function Week() {
           <WeekCandles lit={0} />
         </View>
         <Text style={[s.eyebrow, s.centerText]}>
-          {`${topic.title} · ${say("opensMonday")}`.toUpperCase()}
+          {`${topic.title} · ${say("opensAtFour")}`.toUpperCase()}
         </Text>
         <Text style={[s.question, s.centerText]}>{say("youreIn")}</Text>
         <View style={[s.rule, s.centerRule]} />

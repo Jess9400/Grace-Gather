@@ -64,13 +64,8 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
 
     const joined = stage === "live" ? mine?.status === "open" : mine?.status === "forming";
     const canOpen = joined || (!ownGroup && (stage === "upcoming" || live?.joinable));
-    const startsOn = forming?.startsOn ?? state.nextMonday;
-    const date = new Intl.DateTimeFormat(language, {
-      weekday: "short", day: "numeric", month: "short", timeZone: "UTC",
-    }).format(new Date(`${startsOn}T00:00:00Z`));
-    const status = stage === "live"
-      ? c("liveNow")
-      : weekCopy(language, "groupNextOpening", { date });
+    // A waiting group has no date: it opens the moment four people are in.
+    const status = stage === "live" ? c("liveNow") : weekCopy(language, "opensAtFour");
     const detail = stage === "upcoming"
       ? weekFormingLine(language, forming?.count ?? 0)
       : joined ? topic.lead : live?.joinable ? say("groupJoinable") : say("groupJoiningClosed");
