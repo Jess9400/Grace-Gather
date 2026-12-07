@@ -140,8 +140,8 @@ const words = {
     "Sobre o que você gostaria de conversar com algumas pessoas? Se aprovarmos, ele aparece entre os grupos e você já começa dentro dele.",
   ],
   suggestRules: [
-    "Same as every group: it opens when 4 people are in, holds up to 8, and lasts seven days. If 4 have not joined within 7 days, it closes.",
-    "Igual a todo grupo: abre quando 4 pessoas entram, cabe até 8 e dura sete dias. Se 4 pessoas não entrarem em 7 dias, ele fecha.",
+    "Same as every group: it opens when 4 people are in, holds up to 6, and lasts seven days. If 4 have not joined within 7 days, it closes.",
+    "Igual a todo grupo: abre quando 4 pessoas entram, cabe até 6 e dura sete dias. Se 4 pessoas não entrarem em 7 dias, ele fecha.",
   ],
   suggestTitle: ["What is it about?", "Sobre o que é?"],
   suggestTitleHint: ["For example: New in Lisbon, Grief, Night shift workers", "Por exemplo: Recém-chegados em Lisboa, Luto, Quem trabalha à noite"],

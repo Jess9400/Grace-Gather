@@ -22,6 +22,7 @@ import { testimony, Testimony } from "../../lib/discover";
 import { useApp } from "../../lib/state";
 import { useInterfaceCopy } from "../../lib/use-interface-copy";
 import PreviewDialog from "../../components/PreviewDialog";
+import { mayWrite } from "../../lib/community-write";
 export default function EditTestimony() {
   const submitting = useRef(false);
   const tr = useInterfaceCopy();
@@ -67,6 +68,10 @@ export default function EditTestimony() {
     (anonymous || name.trim().length > 0) &&
     tags.split(",").filter((x) => x.trim()).length <= 5;
   async function save(publish: boolean) {
+    if (submitting.current) return;
+    // A shared story is checked by AI; the person agrees to that first.
+    // Saving a draft stays private and needs no answer.
+    if (publish && !(await mayWrite(profile.language))) return;
     if (submitting.current) return;
     submitting.current = true;
     setBusy(true);
