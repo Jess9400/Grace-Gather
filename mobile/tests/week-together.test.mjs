@@ -313,6 +313,8 @@ test("an open group on screen hears about new messages at once, with nothing pri
   assert.match(screen, /const announce = useWeekLive\(lookingAtGroup \? mine\.id : undefined, load\);/);
   // Others are told only after the safety check has finished.
   assert.match(screen, /sendWeekMessage\(text, groupId, \(\) => \{ announce\(\); if \(alive\.current\) void load\(\); \}\)/);
+  // A message shows as soon as it is saved, so the others are told then too.
+  assert.match(screen, /\.then\(\(\) => \{ announce\(\); forgetWeekState\(\); return load\(\); \}\)/);
   // The regular refresh stays as the fallback.
   assert.match(screen, /setInterval\(\(\) => void load\(\), 20000\)/);
 });
