@@ -689,3 +689,14 @@ Small private groups that open with four people and meet for seven days.
   reports), and add a friend from "People in this group".
 - [ ] **3. Founders join the first groups** as ordinary members, so the first
   weeks have people in them.
+
+## Groups of six (7 December 2026)
+
+- [ ] **1. Database migration.** Apply
+  `supabase/migrations/20261208130000_week_groups_of_six.sql` (after
+  `20261207170000_week_multiple_pro_groups.sql`; safe to run again). It
+  replaces `week_tick` and `week_together` with the same text and one number
+  changed: a group takes six people instead of eight. Groups that already
+  hold seven or eight keep everyone. No Edge Function deploy; the app needs
+  no update (one sentence on the Suggest a group screen says "up to 6" from
+  the next build).
