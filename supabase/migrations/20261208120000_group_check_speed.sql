@@ -118,8 +118,11 @@ begin
   return jsonb_build_object('body',c->>'body');
 end;
 $$;
-create or replace function public.group_check_begin(p_post uuid,p_actor uuid) returns jsonb
-language sql security invoker set search_path='' as $$ select private.group_check_begin(p_post,p_actor) $$;
+-- Bound when defined (as in 20261207181029): the service role may run the
+-- private helper but cannot look names up in the private schema.
+create or replace function public.group_check_begin(p_post uuid,p_actor uuid)
+returns jsonb language sql security invoker set search_path=''
+return private.group_check_begin(p_post,p_actor);
 
 -- A removed message is checked afresh the next time someone writes it.
 create or replace function private.group_known_text_forget() returns trigger
@@ -167,8 +170,9 @@ begin
   return picked;
 end;
 $$;
-create or replace function public.group_sweep_claim(p_ticket uuid) returns jsonb
-language sql security invoker set search_path='' as $$ select private.group_sweep_claim(p_ticket) $$;
+create or replace function public.group_sweep_claim(p_ticket uuid)
+returns jsonb language sql security invoker set search_path=''
+return private.group_sweep_claim(p_ticket);
 
 revoke all on function private.group_auto_result(uuid,uuid,boolean,text[]), private.group_check_begin(uuid,uuid),
   public.group_check_begin(uuid,uuid), private.group_sweep_claim(uuid), public.group_sweep_claim(uuid) from public, anon, authenticated;

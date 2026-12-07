@@ -32,10 +32,12 @@ async function setup() {
   return db;
 }
 const one = async (db,sql,args=[]) => (await db.query(sql,args)).rows[0];
+// The function runs these as the service role, which has no access to the private schema.
+const service = async (db,sql,args=[]) => { await db.exec('set role service_role'); try { return (await db.query(sql,args)).rows[0]; } finally { await db.exec('reset role'); } };
 const send = async (db,sender,body,age='0 seconds') => (await one(db,
   `insert into private.group_messages(chat_id,sender,body,created_at) values('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',$1,$2,now()-$3::interval) returning id`,[sender,body,age])).id;
-const begin = async (db,id,actor) => (await one(db,'select public.group_check_begin($1,$2) as r',[id,actor])).r;
-const result = async (db,id,actor,publish,flags=[]) => (await one(db,'select public.group_auto_result($1,$2,$3,$4::text[]) as r',[id,actor,publish,flags])).r;
+const begin = async (db,id,actor) => (await service(db,'select public.group_check_begin($1,$2) as r',[id,actor])).r;
+const result = async (db,id,actor,publish,flags=[]) => (await service(db,'select public.group_auto_result($1,$2,$3,$4::text[]) as r',[id,actor,publish,flags])).r;
 const message = (db,id) => one(db,'select pending,removed,published_at is not null as published,reviewed_at is not null as reviewed from private.group_messages where id=$1',[id]);
 const today = "to_char(clock_timestamp() at time zone 'UTC','YYYYMMDD')";
 const usage = async (db,key) => (await one(db,`select coalesce((select requests from private.ai_usage where key=$1||${today}),0) as n`,[key])).n;
@@ -64,11 +66,11 @@ test('staff hear once when chat passes 70% of its own allowance', async()=>{
  const db=await setup(); try {
   const day=(await one(db,`select ${today} as d`)).d;
   await db.query(`insert into private.ai_usage(key,requests,expires_at) values('chat-global:'||${today},13999,now()+interval '2 days')`);
-  assert.equal((await one(db,"select public.reserve_ai_request($1,'group_message') as ok",[ann])).ok,true);
-  assert.equal((await one(db,"select public.reserve_ai_request($1,'group_message') as ok",[ben])).ok,true);
+  assert.equal((await service(db,"select public.reserve_ai_request($1,'group_message') as ok",[ann])).ok,true);
+  assert.equal((await service(db,"select public.reserve_ai_request($1,'group_message') as ok",[ben])).ok,true);
   assert.deepEqual((await db.query("select source_id from private.moderator_push_queue where category='ai_budget'")).rows,[{source_id:day+':chat70'}]);
   await db.query(`update private.ai_usage set requests=20000 where key='chat-global:'||${today}`);
-  assert.equal((await one(db,"select public.reserve_ai_request($1,'group_message') as ok",[ben])).ok,false,'the chat allowance is a real limit');
+  assert.equal((await service(db,"select public.reserve_ai_request($1,'group_message') as ok",[ben])).ok,false,'the chat allowance is a real limit');
   assert.equal((await one(db,"select public.reserve_ai_request($1,'journey') as ok",[ben])).ok,true,'and it does not block the journal');
  } finally { await db.close(); }
 });
@@ -129,7 +131,7 @@ test('a held or removed text is forgotten, and a suspended member gets no shortc
 
 test('the server re-check picks up waiting messages, with a one-time ticket and longer waits', async()=>{
  const db=await setup(); try {
-  const claim=async(ticket)=>(await one(db,'select public.group_sweep_claim($1) as r',[ticket])).r;
+  const claim=async(ticket)=>(await service(db,'select public.group_sweep_claim($1) as r',[ticket])).r;
   const ticket=async()=>(await one(db,`insert into private.group_sweep_tickets(expires_at) values(now()+interval '2 minutes') returning id`)).id;
   const stuck=await send(db,ann,'Still waiting for a check','2 minutes');
   const fresh=await send(db,ann,'Just sent');                       // the app is checking this one itself
@@ -165,6 +167,7 @@ test('the server re-check picks up waiting messages, with a one-time ticket and 
 
 test('only the service can reach the new functions and tables', async()=>{
  const db=await setup(); try {
+  assert.equal((await one(db,"select has_schema_privilege('service_role','private','usage') as allowed")).allowed,false);
   for (const role of ['anon','authenticated']) {
     for (const fn of ["public.group_check_begin('00000000-0000-4000-8000-000000000000','00000000-0000-4000-8000-000000000000')","public.group_sweep_claim('00000000-0000-4000-8000-000000000000')","private.dispatch_group_checks()","public.reserve_ai_request('00000000-0000-4000-8000-000000000000','group_message')"]) {
       await db.exec('set role '+role);
