@@ -58,10 +58,10 @@ const WORDS = {
   group: ["Group", "Grupo", "Grupo", "Группа"],
   groups: ["Groups", "Grupos", "Grupos", "Группы"],
   groupsHint: [
-    "a few people, seven days, by writing",
-    "poucas pessoas, sete dias, por escrito",
-    "pocas personas, siete días, por escrito",
-    "несколько человек, семь дней, в переписке",
+    "a few people, seven days",
+    "poucas pessoas, sete dias",
+    "pocas personas, siete días",
+    "несколько человек, семь дней",
   ],
   all: ["All", "Todos", "Todos", "Все"],
   gatherings: ["Gatherings", "Encontros", "Encuentros", "Встречи"],
@@ -254,7 +254,7 @@ export default function Gatherings() {
       </Section>
 
       <Section label={say("discussions")} hint={say("discussionsHint")} link={say("all")}
-        onLink={() => router.push({ pathname: "/explore", params: { category: "discussions" } })}>
+        onLink={() => router.push("/discussions")}>
         <Pressable accessibilityRole="button"
           onPress={() => topic
             ? router.push({ pathname: "/discussion", params: { topic: topic.id } })

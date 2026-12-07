@@ -225,7 +225,11 @@ test("the Gather tab shows your people, a group, the next gatherings and a discu
   assert.match(hub, /onLink=\{\(\) => router\.push\("\/gather-calendar"\)\}/);
   // A discussion: one small line with a picture; all discussions in Discover.
   assert.match(hub, /<Image source=\{scene\} style=\{s\.thumb\}/);
-  assert.match(hub, /pathname: "\/explore", params: \{ category: "discussions" \}/);
+  assert.match(hub, /onLink=\{\(\) => router\.push\("\/discussions"\)\}/);
+  // All discussions is its own page with a way back.
+  assert.match(read("src/app/discussions.tsx"), /<PublicDiscussions\s+back/);
+  assert.match(read("src/app/_layout.tsx"), /"groups",\s*"discussions",/);
+  assert.doesNotMatch(read("src/lib/week-copy.ts") + hub, /by writing|por escrito|No questions each day/);
   // Older links to the Gather tab still work.
   assert.match(hub, /journalMatch === "none"/);
   assert.match(read("src/app/_layout.tsx"), /"week-suggest",\s*"gather-calendar",/);
