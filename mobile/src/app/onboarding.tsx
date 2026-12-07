@@ -262,6 +262,8 @@ export default function Onboarding() {
             autoComplete="given-name"
             onChangeText={(name) => update({ name })}
           />
+          {/* The profile name is the name friends and groups see. */}
+          <Body small>{tr("Friends and groups will see this name.")}</Body>
           <CountryPicker language={p.language} value={p.country} onChange={(country) => update({ country })} />
           <Field
             label={t("pCity")}

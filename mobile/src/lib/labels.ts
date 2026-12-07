@@ -30,10 +30,10 @@ const rows: Record<string, string[]> = {
   signIn: ["Sign in", "Entrar", "Entrar", "Войти"],
   // Under the sign-in heading: what the app is, for someone who just arrived.
   signInPurpose: [
-    "A church away from church. Write what is on your heart, and receive a verse and one small step.",
-    "Uma igreja longe da igreja. Escreva o que está no seu coração e receba um versículo e um pequeno passo.",
-    "Una iglesia lejos de la iglesia. Escribe lo que hay en tu corazón y recibe un versículo y un pequeño paso.",
-    "Церковь вдали от церкви. Напишите, что у вас на сердце, и получите стих и один небольшой шаг.",
+    "A church away from church. Bring what is on your heart, pray with others, and find friends who share your faith.",
+    "Uma igreja longe da igreja. Traga o que está no seu coração, ore com outras pessoas e encontre amigos que compartilham a sua fé.",
+    "Una iglesia lejos de la iglesia. Trae lo que hay en tu corazón, ora con otros y encuentra amigos que comparten tu fe.",
+    "Церковь вдали от церкви. Принесите то, что у вас на сердце, молитесь вместе с другими и найдите друзей, разделяющих вашу веру.",
   ],
   // On the web sign-in screen: the iPhone app is the full experience.
   getApp: [
