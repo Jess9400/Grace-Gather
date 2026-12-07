@@ -1,6 +1,24 @@
 import { Language } from "./content";
 // New community UI copy; authored stories keep their original language.
 const words: Record<string, string[]> = {
+  oneFreeGroup: [
+    "Your first group is free. It only counts once you’re in an open group.",
+    "Seu primeiro grupo é gratuito. Ele só conta quando você participa de um grupo aberto.",
+    "Tu primer grupo es gratis. Solo cuenta cuando participas en un grupo abierto.",
+    "Первая группа бесплатна. Она засчитывается, когда вы участвуете в открытой группе.",
+  ],
+  freeGroupUsed: [
+    "You’ve used your free group",
+    "Você já usou seu grupo gratuito",
+    "Ya usaste tu grupo gratuito",
+    "Вы уже использовали бесплатное участие в группе",
+  ],
+  unlimitedProGroups: [
+    "With Pro, you can join as many groups as you like over time.",
+    "Com o Pro, você pode participar de quantos grupos quiser ao longo do tempo.",
+    "Con Pro puedes participar en tantos grupos como quieras a lo largo del tiempo.",
+    "С подпиской Pro можно участвовать в неограниченном числе групп по очереди.",
+  ],
   charityLocationNeeded: [
     "Add your city and country to find charities and volunteering opportunities.",
     "Adicione sua cidade e seu país para encontrar ONGs e oportunidades de voluntariado.",

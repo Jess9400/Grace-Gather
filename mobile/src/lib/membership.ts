@@ -18,6 +18,7 @@ export type UpgradeReason =
   | "first_entry"
   | "journal_entry_limit"
   | "journal_followup_limit"
+  | "week_group_limit"
   | "study_monthly_limit";
 const subscribers = new Set<() => void>();
 let lastReason: UpgradeReason | null = null;

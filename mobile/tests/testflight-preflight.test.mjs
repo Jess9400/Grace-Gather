@@ -46,3 +46,11 @@ test('purchase testing is an explicit profile without activating normal builds',
   assert.notEqual(eas.build.production.env.EXPO_PUBLIC_PRO_BILLING_ENABLED,'true');
   assert.equal(eas.submit['testflight-payments'].extends,'testflight');
 });
+
+test('a purchase-enabled TestFlight build requires the iOS RevenueCat key', () => {
+  const env = {...required,TESTFLIGHT_BUILD:'true',EXPO_PUBLIC_PRO_BILLING_ENABLED:'true'};
+  const missing = run(env);
+  assert.equal(missing.status,1);
+  assert.match(missing.stderr,/EXPO_PUBLIC_REVENUECAT_APPLE_KEY/);
+  assert.equal(run({...env,EXPO_PUBLIC_REVENUECAT_APPLE_KEY:'test-apple-key'}).status,0);
+});

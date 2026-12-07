@@ -2,8 +2,8 @@ import data from "./week-together.json";
 import { requireBackend } from "./backend";
 import { getItem, setItem } from "./storage";
 
-// "A week together": small private groups that open on Monday with at least
-// four people and meet for seven days, one question a day. The questions live
+// "A week together": small private groups that open with at least four people
+// and meet for seven days. The questions for the original topics live
 // in week-together.json; the server (supabase week_together) decides who is in
 // which group and when it opens, closes and is deleted.
 
@@ -90,6 +90,7 @@ export type WeekState = {
   forming: Record<string, { startsOn: string; count: number }>;
   live?: Record<string, WeekLiveTopic>;
   nextMonday: string;
+  freeGroupAvailable?: boolean | null;
   mine: WeekMine | null;
 };
 export type WeekMessage = {

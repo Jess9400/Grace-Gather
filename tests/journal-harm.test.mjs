@@ -5,6 +5,7 @@ import ts from '../mobile/node_modules/typescript/lib/typescript.js';
 import { createContext, runInContext } from 'node:vm';
 import { harmedWriting, HARM_ACTIONS } from '../shared/harm-writing.js';
 import * as harmPolicy from '../supabase/functions/_shared/harm-writing.js';
+import * as chatGeneration from '../supabase/functions/_shared/journal-chat-generation.js';
 import * as chatPolicy from '../supabase/functions/_shared/journal-chat-policy.js';
 import * as journeyPolicy from '../supabase/functions/_shared/journey-policy.js';
 import * as unclearPolicy from '../supabase/functions/_shared/unclear-writing.js';
@@ -84,6 +85,7 @@ test('when the day’s replies are used up, danger and abuse are still recognise
     if (id.endsWith('unclear-writing.js')) return unclearPolicy;
     if (id.endsWith('harm-writing.js')) return harmPolicy;
     if (id.endsWith('journal-chat-policy.js')) return chatPolicy;
+    if (id.endsWith('journal-chat-generation.js')) return chatGeneration;
     if (id.endsWith('journey-policy.js')) return journeyPolicy;
     if (id.endsWith('journal-map.json')) return map;
     if (id.endsWith('journey-catalog.json')) return catalog;
