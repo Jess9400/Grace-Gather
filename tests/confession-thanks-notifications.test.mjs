@@ -60,6 +60,14 @@ test("private comfort notes notify only after approval and remain visible only t
   const db = await fixture();
   t.after(() => db.close());
   await db.exec(await readFile(new URL('../supabase/migrations/20261205213143_confession_thank_you_notes.sql', import.meta.url), 'utf8'));
+  await db.exec(`
+    create table private.test_community_consent (user_id uuid primary key);
+    create function public.ai_community_permission_for(p_user uuid) returns boolean
+      language sql stable security definer set search_path='' as $$
+      select exists(select 1 from private.test_community_consent where user_id=p_user)
+    $$;
+  `);
+  await db.exec(await readFile(new URL('../supabase/migrations/20261207181144_screen_private_comfort_notes.sql', import.meta.url), 'utf8'));
   await db.exec('grant usage on schema private to authenticated');
   await db.exec('delete from public.confessions');
   await db.exec(`
@@ -107,8 +115,12 @@ test("private comfort notes notify only after approval and remain visible only t
   assert.deepEqual(await command("info", alice, { id }), { thankNoteStatus: "pending" });
   assert.deepEqual(await command("info", bob, { id }), {});
   assert.deepEqual(await notices(id), []);
+  assert.deepEqual(await command("auto_candidate", alice, { id }), {}, "no consent keeps the note in staff review");
+  await db.query("insert into private.test_community_consent values ($1)", [alice]);
   const [first] = await command("queue", staff);
   assert.equal(first.body, body);
+  assert.deepEqual(await command("auto_candidate", alice, { id }), { body, revision: first.revision });
+  assert.deepEqual(await command("auto_candidate", bob, { id }), {}, "only the sender can request a screen");
   const review = { id, revision: first.revision, decision: "approved" };
   assert.deepEqual(await command("review", bob, review), { error: "self_review" });
   assert.deepEqual(await command("review", staff, { ...review, decision: "rejected" }), { status: "rejected" });
@@ -117,7 +129,16 @@ test("private comfort notes notify only after approval and remain visible only t
   assert.deepEqual(await command("send", alice, { id, note: body }), { status: "pending" });
   const [second] = await command("queue", staff);
   assert.deepEqual(await command("review", staff, review), { error: "already_reviewed" });
-  assert.deepEqual(await command("review", staff, { ...review, revision: second.revision }), { status: "approved" });
+  assert.deepEqual(await command("auto_approve", alice, review), { error: "already_reviewed" });
+  const revision = { id, revision: second.revision };
+  await db.query("delete from private.test_community_consent where user_id=$1", [alice]);
+  assert.deepEqual(await command("auto_approve", alice, revision), { error: "forbidden" }, "withdrawn consent stops approval");
+  await db.query("insert into private.test_community_consent values ($1)", [alice]);
+  await db.query("insert into public.confession_blocks values ($1,$2)", [bob, alice]);
+  assert.deepEqual(await command("auto_approve", alice, revision), { error: "forbidden" }, "a new block prevents delivery");
+  await db.exec("delete from public.confession_blocks");
+  assert.deepEqual(await command("auto_approve", alice, revision), { status: "approved" });
+  assert.deepEqual(await command("auto_approve", alice, revision), { error: "already_reviewed" });
   assert.deepEqual(await command("info", bob, { id }), { thankNote: body });
   assert.deepEqual(await command("info", staff, { id }), {});
   assert.deepEqual(await command("send", alice, { id, note: "Another note" }), { status: "sent" });
