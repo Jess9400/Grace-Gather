@@ -72,7 +72,16 @@ const FRIEND_COPY = {
   },
 };
 export function showsInNotifications(kind: ActivityItem["kind"]) {
-  return kind !== "discussion_reply" && kind !== "friend_request";
+  return kind !== "friend_request";
+}
+
+export function discussionReplyText(language: keyof typeof FRIEND_COPY) {
+  return {
+    en: "A discussion you joined has a new reply",
+    pt: "Uma conversa da qual você participa tem uma nova resposta",
+    es: "Hay una nueva respuesta en una conversación en la que participas",
+    ru: "Новый ответ в обсуждении, в котором вы участвуете",
+  }[language];
 }
 
 export function incomingFriendRequestCount(items: ActivityItem[]) {
@@ -133,8 +142,8 @@ export function activityDestination(
     return { pathname: "/pro" as const, params: { together: item.target } };
   if (item.kind === "discussion_reply") {
     return {
-      pathname: "/discussion" as const,
-      params: { topic: item.target },
+      pathname: "/discussions" as const,
+      params: { focusTopic: item.target },
     };
   }
   return {

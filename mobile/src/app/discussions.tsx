@@ -1,36 +1,22 @@
-import { useEffect, useState } from "react";
-import PublicDiscussions from "../components/PublicDiscussions";
-import { Body, Field, Heading } from "../components/community-ui";
-import { useApp } from "../lib/state";
-import { friendCopy } from "../lib/friends-copy";
+import { router, useLocalSearchParams } from "expo-router";
+import Discussions from "../components/Discussions";
+import { Heading, Screen } from "../components/quiet-ui";
+import { useUnreadCounts } from "../lib/notification-counts";
+import { useInterfaceCopy } from "../lib/use-interface-copy";
 
-// All discussions, opened from Gather ("All ›"). The same list as Discover →
-// Discussions, as its own page with a way back.
-export default function AllDiscussions() {
-  const { profile } = useApp();
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
-  useEffect(() => {
-    const timer = setTimeout(() => setQuery(search), 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-  const label = {
-    en: "Search discussions",
-    pt: "Buscar discussões",
-    es: "Buscar conversaciones",
-    ru: "Поиск обсуждений",
-  }[profile.language];
+export default function MyDiscussions() {
+  const tr = useInterfaceCopy();
+  const { focusTopic } = useLocalSearchParams<{ focusTopic?: string }>();
+  const unread = useUnreadCounts()?.people.discussions;
+
   return (
-    <PublicDiscussions
-      back
-      query={query}
-      header={
-        <>
-          <Heading>{friendCopy(profile.language, "Discussions")}</Heading>
-          <Body>{friendCopy(profile.language, "Talk together about a verse or anything on your heart.")}</Body>
-          <Field label={label} hideLabel placeholder={label} value={search} onChangeText={setSearch} />
-        </>
-      }
-    />
+    <Screen back home>
+      <Heading>{tr("My discussions")}</Heading>
+      <Discussions
+        focusTopic={focusTopic}
+        unread={unread}
+        onOpen={(topic) => router.push({ pathname: "/discussion", params: { topic } })}
+      />
+    </Screen>
   );
 }

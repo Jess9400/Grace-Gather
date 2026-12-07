@@ -9,10 +9,12 @@ import {
   type UnreadCounts,
 } from "../lib/prayers";
 import { backend } from "../lib/backend";
+import type { Language } from "../lib/content";
 import { useApp } from "../lib/state";
 import {
   activityDestination,
   activitySnapshot,
+  discussionReplyText,
   friendNoticeText,
   groupUnreadActivity,
   isFriendNotice,
@@ -64,7 +66,7 @@ type Opened = {
 async function newestItem(
   kind: Kind,
   tr: (text: string) => string,
-  language: string,
+  language: Language,
 ): Promise<Opened | null> {
   if (!backend) return null;
   const db = backend;
@@ -95,15 +97,17 @@ async function newestItem(
       ? undefined
       : groupUnreadActivity((data?.items ?? []).filter((item) => showsInNotifications(item.kind)))[0];
     if (!group) return null;
+    if (group.item.kind === "discussion_reply") {
+      return {
+        text: discussionReplyText(language),
+        href: activityDestination(group.item),
+      };
+    }
     return {
       text: isFriendNotice(group.item.kind)
-        ? friendNoticeText(
-            language as import("../lib/content").Language,
-            group.item,
-          )
+        ? friendNoticeText(language, group.item)
         : group.item.kind.startsWith("study_")
-        ? collaborationCopy(language as import("../lib/content").Language)
-            .inviteNotice
+        ? collaborationCopy(language).inviteNotice
         : tr(
             group.item.kind === "confession_thanks"
               ? "Someone sent you a private thank-you for the comfort you offered."

@@ -55,13 +55,15 @@ const OPEN = "Open discussion" as const;
 // Discussions the signed-in member started, replied to, or saved.
 export default function Discussions({
   verse,
+  focusTopic,
   onClearVerse,
   onOpen,
   unread = [],
 }: {
   // Show only discussions about this verse (arriving from the Bible).
   verse?: { id: string; reference: string } | null;
-  onClearVerse: () => void;
+  focusTopic?: string;
+  onClearVerse?: () => void;
   onOpen: (topicId: string) => void;
   unread?: { id: string; title: string; count: number }[];
 }) {
@@ -95,20 +97,21 @@ export default function Discussions({
   );
   const displayedIds = new Set([...topics, ...waiting].map((topic) => topic.id));
   const otherUnread = unread.filter((item) => item.count > 0 && !displayedIds.has(item.id));
+  const priority = (id: string) => id === focusTopic ? 0 : (unreadByTopic.get(id) ?? 0) > 0 ? 1 : 2;
   const rows = [
-    ...otherUnread.map((item) => ({ kind: "unread" as const, item })),
-    ...waiting.map((topic) => ({ kind: "waiting" as const, topic })),
-    ...topics.map((topic) => ({ kind: "published" as const, topic })),
-  ];
+    ...otherUnread.map((item) => ({ id: item.id, kind: "unread" as const, item })),
+    ...waiting.map((topic) => ({ id: topic.id, kind: "waiting" as const, topic })),
+    ...topics.map((topic) => ({ id: topic.id, kind: "published" as const, topic })),
+  ].sort((a, b) => priority(a.id) - priority(b.id));
   const paging = usePagination(rows);
   const { onPageChange } = paging;
-  useEffect(() => onPageChange(0), [onPageChange, verse?.id]);
+  useEffect(() => onPageChange(0), [focusTopic, onPageChange, verse?.id]);
   return (
     <>
       <Text style={s.intro}>
         {c("Talk together about a verse or anything on your heart.")}
       </Text>
-      {verse && (
+      {verse && onClearVerse && (
         <Chip title={`${verse.reference} ×`} selected onPress={onClearVerse} />
       )}
       <Notice text={error ? tr(error) : c(saved.error)} />
@@ -159,7 +162,7 @@ export default function Discussions({
   );
 }
 
-// Compact cards for the discussion lists in Your people.
+// Compact cards for personal discussions.
 function DiscussionCard({
   topic,
   tag,

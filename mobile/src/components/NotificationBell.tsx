@@ -17,13 +17,13 @@ export default function NotificationBell({ onPress, onPeoplePress, elevated = fa
   const { profile } = useApp();
   const unread = usePrayerUnread();
   const counts = useUnreadCounts();
-  const peopleUnread = counts ? counts.messages + counts.people.group + counts.people.comments + counts.friendRequests : 0;
+  const peopleUnread = counts ? counts.messages + counts.people.group + counts.friendRequests : 0;
   function openPeople() {
-    const view = counts?.messages ? "friendChats" : counts?.people.group ? "groups"
-      : counts?.people.comments ? "discussions" : undefined;
+    const view = !counts?.messages && counts?.people.group ? "groups" : "friendChats";
+    const requests = !counts?.messages && view !== "groups" && counts?.friendRequests;
     router.navigate({
       pathname: "/friends",
-      params: view ? { view } : counts?.friendRequests ? { view: "friends", requests: "1" } : {},
+      params: requests ? { view: "friends", requests: "1" } : { view },
     });
   }
   function badge(count: number) {
