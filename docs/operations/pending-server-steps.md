@@ -651,6 +651,16 @@ shows that Chat groups could not load.
   seven days from that moment, and needs four yes votes to keep meeting. Until
   it is applied the app says "Opens with 4" but groups still open on Mondays.
   After it, the `update … set starts_on` line in step 2 is no longer needed.
+- [ ] **1d. Apply** `supabase/migrations/20261207130000_week_open_push.sql`
+  (after 1c; safe to run again). Two phone alerts for groups: when a group
+  opens, the people who were waiting get "Your group has opened. Come and say
+  hello."; when someone writes in a group, the other members get "New
+  messages in your group.", at most one an hour for each group. Tapping
+  either opens the group. It adds two alert kinds and one trigger on group
+  messages, wraps the two alert helpers, and replaces the alert sender and
+  the group opener with those additions. No Edge Function deploy. To check:
+  with alerts on for a waiting account, let a fourth account join (the alert
+  arrives within about a minute), then send a message from another member.
 - [ ] **2. Check with two or more accounts:** in Discover → Chat groups, join "Feeling
   lonely" (confirm 18+, choose a name). With four accounts in, run
   `update private.week_groups set starts_on = current_date where status='forming';`

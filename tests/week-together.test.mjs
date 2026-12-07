@@ -227,3 +227,76 @@ test('a reported message leaves the reporter\'s screen at once, and the state sa
   assert.equal((await call(db,U[0],'messages')).length,1,'and for its author');
  } finally { await db.close(); }
 });
+
+test('the people who were waiting get a phone alert when their group opens; tapping it opens the group',async()=>{
+ const db=await setup(); try {
+  // Members 0, 1 and 3 have alerts turned on; member 2 does not.
+  for (const n of [0,1,3]) await db.query("insert into private.member_push_devices(user_id,token,language) values($1,$2,'en')",[U[n],'ExponentPushToken[m'+n+']']);
+  for (const n of [0,1,2]) await join(db,U[n]);
+  await state(db,U[0]);
+  assert.equal((await db.query("select count(*)::int as n from private.member_push_queue where kind='group'")).rows[0].n,0,'nothing while it waits');
+  await join(db,U[3]); await state(db,U[3]);
+  const queued=(await db.query("select user_id,source_id from private.member_push_queue where kind='group' order by user_id")).rows;
+  assert.deepEqual(queued.map(r=>r.user_id),[U[0],U[1]],'the two who were waiting with alerts on; not the person who just joined');
+  const group=(await db.query('select group_id from private.week_members where user_id=$1',[U[0]])).rows[0].group_id;
+  assert.equal(queued[0].source_id,group);
+  const one=async(sql,args)=>(await db.query(sql,args)).rows[0].r;
+  assert.equal(await one("select private.member_push_still_relevant($1,'group',$2) as r",[U[0],group]),true);
+  assert.deepEqual(await one("select private.member_push_destination($1,'group',$2) as r",[U[0],group]),{screen:'week'});
+  // Someone who left, or a group that has ended, is not alerted.
+  await call(db,U[1],'leave');
+  assert.equal(await one("select private.member_push_still_relevant($1,'group',$2) as r",[U[1],group]),false);
+  await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
+  assert.equal(await one("select private.member_push_still_relevant($1,'group',$2) as r",[U[0],group]),false);
+  // Other alerts still go where they went.
+  assert.deepEqual(await one("select private.member_push_destination($1,'prayer',$2) as r",[U[0],group]),{screen:'notifications'});
+  // Opening again later does not repeat the alert.
+  await state(db,U[0]);
+  assert.equal((await db.query("select count(*)::int as n from private.member_push_queue where kind='group'")).rows[0].n,2);
+ } finally { await db.close(); }
+});
+
+test('the open-at-four and opening-alert migrations are safe to run a second time',async()=>{
+ const db=await setup(); try {
+  for (const file of ['20261207120000_week_open_at_four.sql','20261207130000_week_open_push.sql'])
+   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+  for (const n of [0,1,2,3]) await join(db,U[n]);
+  assert.equal((await state(db,U[0])).mine.status,'open');
+  assert.deepEqual((await db.query("select private.member_push_destination($1,'group',$1) as r",[U[0]])).rows[0].r,{screen:'week'});
+  assert.deepEqual((await db.query("select private.member_push_destination($1,'prayer',$1) as r",[U[0]])).rows[0].r,{screen:'notifications'});
+ } finally { await db.close(); }
+});
+
+test('a new message in your group alerts the other members, at most once an hour',async()=>{
+ const db=await setup(); try {
+  for (const n of [0,1,2]) await db.query("insert into private.member_push_devices(user_id,token,language) values($1,$2,'en')",[U[n],'ExponentPushToken[g'+n+']']);
+  for (const n of [0,1,2,3]) await join(db,U[n]);
+  await state(db,U[0]);
+  await db.exec("delete from private.member_push_queue");
+  const alerts=async()=>(await db.query("select user_id,source_id,group_key from private.member_push_queue where kind='group_message' order by user_id")).rows;
+  const send=async(n,body)=>{ await call(db,U[n],'send',{body});
+   return (await db.query('select id,pending from private.group_messages where sender=$1 order by created_at desc limit 1',[U[n]])).rows[0]; };
+  // A message waiting for review alerts nobody; once it is approved the others are told.
+  const first=await send(0,'Hello everyone.');
+  if (first.pending) { assert.equal((await alerts()).length,0); await approve(db,first.id); }
+  let rows=await alerts();
+  assert.deepEqual(rows.map(r=>r.user_id),[U[1],U[2]],'the members with alerts on, never the writer');
+  assert.equal(rows[0].source_id,first.id);
+  const one=async(sql,args)=>(await db.query(sql,args)).rows[0].r;
+  assert.equal(await one("select private.member_push_still_relevant($1,'group_message',$2) as r",[U[1],first.id]),true);
+  assert.equal(await one("select private.member_push_still_relevant($1,'group_message',$2) as r",[U[0],first.id]),false,'not for the writer');
+  assert.deepEqual(await one("select private.member_push_destination($1,'group_message',$2) as r",[U[1],first.id]),{screen:'week'});
+  // Once the alert has gone out, more messages within the hour stay quiet.
+  await db.exec("update private.member_push_queue set state='sent'");
+  const second=await send(3,'Good to meet you.'); if (second.pending) await approve(db,second.id);
+  rows=await alerts();
+  assert.equal(rows.filter(r=>r.user_id===U[1]).length,1,'still one for a member alerted this hour');
+  // An hour later the next message alerts again.
+  await db.exec("update private.member_push_queue set created_at=created_at-interval '61 minutes'");
+  const third=await send(3,'How was your day?'); if (third.pending) await approve(db,third.id);
+  assert.equal((await alerts()).filter(r=>r.user_id===U[1]).length,2);
+  // Reading the message makes its alert not worth sending.
+  await as(db,U[1],"select public.people_mark_read('group',$1::uuid[],null)",[[third.id]]);
+  assert.equal(await one("select private.member_push_still_relevant($1,'group_message',$2) as r",[U[1],third.id]),false);
+ } finally { await db.close(); }
+});
