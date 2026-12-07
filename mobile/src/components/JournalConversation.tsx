@@ -48,6 +48,7 @@ import { useJournalAllowance } from "../lib/use-journal-allowance";
 import { journalAllowance } from "../lib/journal-allowance";
 import JournalResetNotice from "./JournalResetNotice";
 import allowanceCopy from "../lib/journal-allowance-copy.json";
+import membershipCopy from "../lib/membership-copy.json";
 export default function JournalConversation({
   entry,
   initialAction,
@@ -239,7 +240,12 @@ export default function JournalConversation({
     } catch (error) {
       if (isMembershipLimit(error)) {
         setChatting(false);
-        upgradeForError(error);
+        if (error.message === "journal_followup_limit") {
+          // Keep the limit visible with the saved, retryable message even if
+          // membership status is still loading or the person closes checkout.
+          setError(membershipCopy[lang].followupLimit);
+        }
+        if (proBillingUIEnabled()) upgradeForError(error);
         return;
       }
       setNeedsSignIn(

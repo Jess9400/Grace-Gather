@@ -45,6 +45,27 @@ async function approve(db,id) {
 // The old rule opened groups on their Monday; the date no longer matters.
 const monday=db=>db.exec("update private.week_groups set starts_on=(now() at time zone 'UTC')::date where status='forming'");
 
+test('the moderation service can screen group messages without private schema access', async () => {
+ const db = await setup();
+ try {
+  for (const u of U.slice(0,4)) await join(db,u);
+  const body = 'Glad to meet everyone.';
+  const { id } = await call(db,U[0],'send',{body});
+  const candidate = (member, role = 'service_role') =>
+   as(db,member,'select public.group_auto_candidate($1,$2) as candidate',[id,member],role)
+    .then(result => result.rows[0].candidate);
+  assert.equal((await db.query("select has_schema_privilege('service_role','private','usage') as allowed")).rows[0].allowed,false);
+  assert.equal(await candidate(U[0]),null,'the bot requires consent');
+  await as(db,U[0],"select public.set_ai_community_permission(true,$1)",[U[0]]);
+  assert.deepEqual(await candidate(U[0]),{body});
+  assert.equal(await candidate(U[1]),null,'only the author can request screening');
+  await assert.rejects(candidate(U[0],'authenticated'),/permission denied/);
+  const result = await as(db,U[0],"select public.group_auto_result($1,$2,true,'{}') as status",[id,U[0]],'service_role');
+  assert.equal(result.rows[0].status,'approved');
+  assert.equal((await call(db,U[1],'messages'))[0].body,body);
+ } finally { await db.close(); }
+});
+
 test('a group opens the moment its fourth member joins, and lasts seven days from then',async()=>{
  const db=await setup(); try {
   for (const n of [0,1,2]) await join(db,U[n]);

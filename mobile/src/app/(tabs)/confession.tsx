@@ -433,6 +433,7 @@ export default function ConfessionRoom() {
         setError("");
         setItems(result.items);
         setReviewReports(result.reports || []);
+        setThanksNotes(result.thanksNotes ?? []);
         setReserved([]);
         setReport(null);
         setPage("review");
@@ -461,6 +462,7 @@ export default function ConfessionRoom() {
           if (active) {
             setItems(result.items);
             setReviewReports(result.reports || []);
+            setThanksNotes(result.thanksNotes ?? []);
           }
         })
         .catch(() => {
