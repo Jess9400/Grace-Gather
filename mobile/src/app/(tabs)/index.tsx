@@ -681,15 +681,15 @@ export default function Home() {
               />
             </Pressable>
           </View>
-          {/* Shown only when someone else is here too: telling a newcomer they
-              are alone is the opposite of a welcome. */}
-          {presenceVisible && focused && !entrance && present !== null && present >= 2 && (
+          {presenceVisible && focused && !entrance && present !== null && present >= 1 && (
             <Animated.View
               pointerEvents="none"
               style={[s.presence, { opacity: presenceOpacity }]}
             >
               <Text style={s.presenceText}>
-                {t("present").replace("{n}", String(present))}
+                {present === 1
+                  ? t("presentAlone")
+                  : t("present").replace("{n}", String(present))}
               </Text>
             </Animated.View>
           )}

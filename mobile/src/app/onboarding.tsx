@@ -262,21 +262,15 @@ export default function Onboarding() {
             autoComplete="given-name"
             onChangeText={(name) => update({ name })}
           />
-          {/* The profile name is the name friends and groups see. */}
-          <Body small>{tr("Friends and groups will see this name.")}</Body>
+          {/* The profile name is the name friends and groups see; the unique
+              @username is chosen later, the first time they look for friends. */}
+          <Body small>{tr("Friends and groups will see this name. You’ll choose an @username when you look for friends.")}</Body>
           <CountryPicker language={p.language} value={p.country} onChange={(country) => update({ country })} />
           <Field
             label={t("pCity")}
             value={p.city}
             maxLength={80}
             onChangeText={(city) => update({ city })}
-          />
-          <Field
-            label={t("pRegion") + (p.country === "BR" ? " (SP, RJ…)" : "")}
-            autoCapitalize="characters"
-            value={p.region}
-            maxLength={80}
-            onChangeText={(region) => update({ region: region.toUpperCase() })}
           />
           <Card>
             <Subheading>{jc(p.language, "aiSetting")}</Subheading>

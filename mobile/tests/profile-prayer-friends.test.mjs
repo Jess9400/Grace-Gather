@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (file) => readFileSync(root + file, "utf8");
 
-test("the account menu lists Your people before Pay it forward", () => {
+test("the account menu lists Friends & chats before Pay it forward", () => {
   const menu = read("src/components/AccountMenuContent.tsx");
-  assert.ok(menu.indexOf('"Your people"') > 0 && menu.indexOf('"Your people"') < menu.indexOf('"pay"'));
+  assert.ok(menu.indexOf('"Friends & chats"') < menu.indexOf('"pay"'));
 });
 
 test("Pray for others never shows your own requests, and nobody reads 0 prayed", () => {

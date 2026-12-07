@@ -1,5 +1,5 @@
 {
-  "Friends and groups will see this name.": { "pt": "Amigos e grupos vão ver este nome.", "es": "Tus amigos y grupos verán este nombre.", "ru": "Это имя увидят друзья и группы." },
+  "Friends and groups will see this name. You’ll choose an @username when you look for friends.": { "pt": "Amigos e grupos vão ver este nome. Você escolhe um @usuário quando for procurar amigos.", "es": "Tus amigos y grupos verán este nombre. Elegirás un @usuario cuando busques amigos.", "ru": "Это имя увидят друзья и группы. @имя пользователя вы выберете, когда начнёте искать друзей." },
   "Text size": { "pt": "Tamanho do texto", "es": "Tamaño del texto", "ru": "Размер текста" },
   "Small": { "pt": "Pequeno", "es": "Pequeño", "ru": "Мелкий" },
   "Medium": { "pt": "Médio", "es": "Mediano", "ru": "Средний" },
