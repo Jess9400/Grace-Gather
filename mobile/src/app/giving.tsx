@@ -22,6 +22,7 @@ import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { useApp } from "../lib/state";
 import { jc } from "../lib/journal-copy";
 import { communityCopy } from "../lib/community-copy";
+import { mayWrite } from "../lib/community-write";
 import SafetyReviewBadge, { SafetyReviewUnavailable, useSafetyReviewIds } from "../components/SafetyReviewBadge";
 type Item = {
   id: string;
@@ -105,6 +106,9 @@ export default function Giving({ review = false }: { review?: boolean }) {
     return () => clearInterval(timer);
   }, []);
   async function submit() {
+    if (submitting.current) return;
+    // A submission is checked by AI; the person agrees to that first.
+    if (!(await mayWrite(profile.language))) return;
     if (submitting.current) return;
     submitting.current = true;
     setBusy(true);

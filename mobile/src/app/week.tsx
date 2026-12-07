@@ -48,6 +48,7 @@ import {
   type WeekState,
 } from "../lib/week-together";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
+import { mayWrite } from "../lib/community-write";
 
 // "A week together": one screen that is the invitation, the waiting room and
 // the group itself, depending on where the person is.
@@ -391,9 +392,13 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
   // Sending never waits for the safety check: the message appears at once as
   // "waiting for a safety check", and the screen refreshes as soon as the
   // check is done.
-  const send = () => {
+  const send = async () => {
     const text = draft.trim();
     if (!text) return;
+    // Group messages are checked by AI; the person agrees to that first.
+    // "Not now" leaves what they wrote in the box.
+    if (!(await mayWrite(profile.language))) return;
+    if (!alive.current) return;
     setDraft("");
     setNotice("");
     const local = outgoing(text);
@@ -436,7 +441,7 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
               accessibilityLabel={say("send")}
               accessibilityState={{ disabled: busy || !draft.trim() }}
               disabled={busy || !draft.trim()}
-              onPress={send}
+              onPress={() => void send()}
               style={[s.send, (busy || !draft.trim()) && { opacity: 0.4 }]}
             >
               <Ionicons name="arrow-forward" size={20} color={colors.paper} />

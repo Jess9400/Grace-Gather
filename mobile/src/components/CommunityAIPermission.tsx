@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { backend } from "../lib/backend";
 import type { Language } from "../lib/content";
+import { WRITE_WORDS, forgetWriteChoice } from "../lib/community-write";
 import { Disclosure, TextAction } from "./CommunityControls";
 import { Body, Button, Card, Notice, Subheading } from "./quiet-ui";
 
@@ -109,6 +110,8 @@ export function useCommunityAIPreference(language: Language) {
       });
       if (owner.current !== expectedOwner) throw Error(t.failed);
       if (result.error) throw Error(t.failed);
+      // Turning it off must be noticed the next time they write.
+      forgetWriteChoice();
       setAllowed(next);
     } catch {
       if (owner.current === expectedOwner) setError(t.failed);
@@ -170,6 +173,8 @@ export function CommunityAIChoice({
       ) : (
         <Body small>{t.info}</Body>
       )}
+      {/* Say what the choice means before it is made, not after. */}
+      <Body small>{WRITE_WORDS[language].card}</Body>
       <Notice text={error ?? ""} />
       {!!error && onRetry && (
         <TextAction

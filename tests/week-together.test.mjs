@@ -85,25 +85,25 @@ test('a group opens the moment its fourth member joins, and lasts seven days fro
  } finally { await db.close(); }
 });
 
-test('a room takes eight; the ninth starts the next waiting list; people join once, as adults with a name',async()=>{
+test('a room takes six; the seventh starts the next waiting list; people join once, as adults with a name',async()=>{
  const db=await setup(); try {
   await db.query('delete from private.week_adults where user_id=$1',[U[9]]);
   await assert.rejects(join(db,U[9]),/adult_required/);
   await call(db,U[9],'adult');
   await db.query('delete from private.friend_directory where user_id=$1',[U[10]]);
   await assert.rejects(join(db,U[10]),/name_required/);
-  // The first four open the room; the next four are late joiners in its first two days.
-  for (let n=0;n<8;n++) await join(db,U[n]);
+  // The first four open the room; the next two are late joiners in its first two days.
+  for (let n=0;n<6;n++) await join(db,U[n]);
   await assert.rejects(join(db,U[0]),/already_in/);
-  let s=await state(db,U[7]);
-  assert.equal(s.mine.status,'open'); assert.equal(s.mine.count,8);
-  // The room is full, so the ninth person waits for the next one.
-  await join(db,U[8]);
-  s=await state(db,U[8]);
+  let s=await state(db,U[5]);
+  assert.equal(s.mine.status,'open'); assert.equal(s.mine.count,6);
+  // The room is full, so the seventh person waits for the next one.
+  await join(db,U[6]);
+  s=await state(db,U[6]);
   assert.equal(s.mine.status,'forming'); assert.equal(s.mine.count,1);
-  assert.deepEqual((await db.query("select count(*)::int as n from private.week_members group by group_id order by n desc")).rows.map(r=>r.n),[8,1]);
+  assert.deepEqual((await db.query("select count(*)::int as n from private.week_members group by group_id order by n desc")).rows.map(r=>r.n),[6,1]);
   assert.equal((await db.query("select count(*)::int as n from private.group_chats where not open")).rows[0].n,1);
-  // A waiting list that already holds more than eight (from before this rule) still splits evenly.
+  // A waiting list that already holds more than six (from before this rule) still splits evenly.
   const db2=await setup(); try {
    const g=(await db2.query("insert into private.week_groups(topic,language,starts_on) values('lonely','en',current_date+30) returning id")).rows[0].id;
    for (let n=0;n<9;n++) await db2.query('insert into private.week_members(group_id,user_id,joined_at) values($1,$2,now()+make_interval(secs=>$3))',[g,U[n],n]);
@@ -127,7 +127,7 @@ test('the directory separates live and upcoming joins and keeps rooms private', 
 
   await call(db, U[4], 'join', { topic: 'lonely', language: 'en', stage: 'upcoming' });
   assert.equal((await state(db, U[4])).mine.status, 'forming');
-  for (const n of [5, 6, 7, 8]) {
+  for (const n of [5, 6]) {
    await call(db, U[n], 'join', { topic: 'lonely', language: 'en', stage: 'live' });
   }
   assert.equal((await state(db, U[5])).mine.status, 'open');
@@ -214,13 +214,13 @@ test('after seven days the room is read-only, then deleted; four saying yes keep
 
 test('silent members do not stop the others from carrying on',async()=>{
  const db=await setup(); try {
-  for (const n of [0,1,2,3,4,5,6,7]) await join(db,U[n]);
+  for (const n of [0,1,2,3,4,5]) await join(db,U[n]);
   await monday(db); await state(db,U[0]);
   for (const n of [0,1,2,3]) await call(db,U[n],'stay',{stay:true});
   await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
   const s=await state(db,U[0]);
-  assert.equal(s.mine.week,2,'four of eight said yes and four never answered'); assert.equal(s.mine.count,4);
-  assert.equal((await state(db,U[7])).mine,null);
+  assert.equal(s.mine.week,2,'four of six said yes and two never answered'); assert.equal(s.mine.count,4);
+  assert.equal((await state(db,U[5])).mine,null);
   // Three is no longer enough to carry on.
   for (const n of [0,1,2]) await call(db,U[n],'stay',{stay:true});
   await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
