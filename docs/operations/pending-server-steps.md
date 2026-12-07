@@ -696,7 +696,8 @@ Group messages get their own AI allowance, a memory for short texts already
 approved, a verdict-only check with a short wait and one retry, and a server
 re-check each minute for messages whose check could not run. No app update.
 
-- [ ] **1. Database migration.** Apply
+- [x] **1. Database migration.** Applied by 7 December 2026 (the deployed
+  function's re-check path answers, which needs `group_sweep_claim`). Was: apply
   `supabase/migrations/20261208120000_group_check_speed.sql` (safe to run
   again). It can go in before step 2: the deployed function keeps working with
   it. It replaces `reserve_ai_request` (adds the `group_message` kind: 20 a
@@ -705,7 +706,9 @@ re-check each minute for messages whose check could not run. No app update.
   schedules `grace-group-checks` each minute. The scheduler calls
   `https://gxuwmgztksktacwvdipy.supabase.co/functions/v1/community-moderate`
   with a one-time ticket; it needs no new secret.
-- [ ] **2. Deploy the `community-moderate` function** (it also picks up the
+- [x] **2. Deployed `community-moderate` v15** from `main` (87cd1cb) on
+  7 December 2026, 20:04 UTC. It refuses a request without sign-in (401) and
+  a made-up re-check ticket opens nothing. Was: deploy the function (it also picks up the
   changed `_shared/qwen.ts` and new `_shared/group-check.js`). Before step 1
   it falls back to the earlier database calls, so either order is safe.
 - [ ] **3. Check:** send "Amen" twice in a group from two accounts. The first
