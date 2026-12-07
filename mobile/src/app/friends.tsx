@@ -196,6 +196,7 @@ function FriendsScreen({
     setHasName(!!data.me);
     setMyUsername(data.me?.username ?? null);
     setUsernamesOn(data.usernames === true);
+    setDirectoryKnown(true);
     return data;
   }, []);
   useFocusEffect(
@@ -249,6 +250,7 @@ function FriendsScreen({
             setHasName(!!data.me);
             setMyUsername(data.me?.username ?? null);
             setUsernamesOn(data.usernames === true);
+            setDirectoryKnown(true);
           })
           .catch(() => {});
       };
@@ -301,7 +303,7 @@ function FriendsScreen({
   const usernameCheck = useUsernameCheck(
     usernameDraft,
     myUsername,
-    usernamesOn && (askUsername || editingFindable),
+    usernamesOn && (askUsername || (finding && (!myUsername || editingFindable))),
   );
   const usernameOk = usernameCheck.ok && usernameDraft !== lostUsername;
   async function run(action: () => Promise<void>) {
@@ -681,7 +683,7 @@ function FriendsScreen({
             </View>
           )}
           <TextAction title={c("Friend search settings")} onPress={() => setFinding(!finding)} />
-          {finding && (
+          {finding && directoryKnown && (
             <>
               {myUsername && !editingFindable ? (
                 <View style={[s.findable, s.findableRow]}>

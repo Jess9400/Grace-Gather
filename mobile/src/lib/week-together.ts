@@ -165,10 +165,13 @@ export type WeekSuggestion = { title: string; status: "pending" | "approved" | "
 
 export async function sendWeekMessage(body: string, groupId?: string) {
   const result = await weekCommand<{ id?: string }>("send_for_review", { body, ...weekRoomParams(groupId) });
-  if (!result.id) return;
+  return result.id;
+}
+
+export async function screenWeekMessage(id: string) {
   // The saved message stays pending if consent is absent or screening fails.
   await requireBackend().functions.invoke("community-moderate", {
-    body: { postId: result.id, kind: "group" },
+    body: { postId: id, kind: "group" },
   }).catch(() => undefined);
 }
 

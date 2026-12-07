@@ -31,6 +31,7 @@ import {
   setWeekName,
   forgetWeekState,
   markWeekSeen,
+  screenWeekMessage,
   selectWeekGroup,
   sendWeekMessage,
   weekAnsweredOn,
@@ -378,8 +379,9 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
     void run(async () => {
       const text = draft.trim();
       if (!text) return;
-      await sendWeekMessage(text, mine.id);
+      const id = await sendWeekMessage(text, mine.id);
       setDraft("");
+      if (id) void screenWeekMessage(id).then(() => { if (alive.current) void load(); });
       // Someone who writes something worrying sees where help is, privately.
       if (needsSupport(text)) setSupport(true);
     });

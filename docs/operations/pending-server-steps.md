@@ -22,6 +22,10 @@
 - [ ] With two test accounts, verify heart-only delivery and approved note
   delivery. Confirm the notification opens the reply with the heart animation
   and that the note text appears only in the recipient's reply detail.
+- [ ] Apply `20261207181144_screen_private_comfort_notes.sql` before
+  deploying the updated `confessions` function. Test automatic approval with
+  community AI consent and staff review without it. Notes already waiting
+  remain in the Confessions review queue.
 
 ## My activity
 
@@ -96,6 +100,9 @@
   an unread badge. Approve it once, verify the other moderator's queue updates,
   then open the group to clear just that unread count. Also test a friend
   message and an approved public comment. Their badges belong to Your people.
+- [ ] Apply `20261207181029_restore_automatic_group_screening.sql` to fix the
+  service-role permission error. Verify a consented new message can be
+  approved automatically and a held message still reaches the staff queue.
 
 ## Explicit Christian study-reference fallback (4 December 2026)
 

@@ -1,6 +1,6 @@
 import GatherPhotoCard, { gatheringCoverSource } from "./GatherPhotoCard";
 import { communityCopy } from "../lib/community-copy";
-import { gatheringCountdown } from "../lib/gathering-list";
+import { gatheringCountdown, gatheringSchedule } from "../lib/gathering-list";
 import { storyText } from "../lib/discover";
 import { useApp } from "../lib/state";
 import type { Gathering } from "../lib/gatherings";
@@ -23,10 +23,7 @@ export default function GatheringSessionCard({
       : c("readyToJoin")
     : session.hosting ? c("youAreHosting") : session.reserved ? c("reservedPlace") : c("upcoming");
   const countdown = showCountdown ? gatheringCountdown(session.starts_at, now) : null;
-  const schedule = new Intl.DateTimeFormat(language, {
-    weekday: "short", month: "short", day: "numeric",
-    hour: "numeric", minute: "2-digit", timeZoneName: "short",
-  }).formatRange(new Date(session.starts_at), new Date(session.ends_at));
+  const schedule = gatheringSchedule(session.starts_at, session.ends_at, language);
 
   return (
     <GatherPhotoCard

@@ -18,6 +18,7 @@ import { GatheringCover } from "../../components/GatherPhotoCard";
 import SafetyFooter from "../../components/SafetyFooter";
 import { useAudioRoom } from "../../lib/audio-room";
 import { gathering, Gathering, speakerInviteLink } from "../../lib/gatherings";
+import { gatheringSchedule } from "../../lib/gathering-list";
 import { Share, StyleSheet, View } from "react-native";
 import { storyText } from "../../lib/discover";
 import { useApp } from "../../lib/state";
@@ -93,14 +94,7 @@ export default function GatheringPage() {
     ? [item.hosting ? c("youAreHosting") : item.host_name, item.topic, item.language.toUpperCase()]
         .filter(Boolean).join(" · ")
     : "";
-  const when = start && end ? new Intl.DateTimeFormat(locale, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  }).formatRange(start, end) : "";
+  const when = item ? gatheringSchedule(item.starts_at, item.ends_at, locale) : "";
   const status = cancelled ? "cancelled" : ended ? "ended" : item?.reserved && !item.hosting && upcoming ? "reservedPlace" : "";
 
   return (
