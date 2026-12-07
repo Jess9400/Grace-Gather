@@ -52,6 +52,7 @@ import {
 import { TranslatedText } from "../../components/TranslatedText";
 import { commentsReadyForJump } from "../../lib/story-comment-navigation";
 import { publisherBlocks } from "../../lib/publisher-prose";
+import { mayWrite } from "../../lib/community-write";
 interface Comment {
   id: string;
   user_id: string;
@@ -600,6 +601,8 @@ export default function Story() {
                   onPress={() => {
                     setSendingComment(true);
                     void act(async () => {
+                      // A comment is checked by AI; the person agrees to that first.
+                      if (!(await mayWrite(profile.language))) return;
                       const { client } = await requireUser();
                       const r = await client.rpc("post_comment", {
                         p_item: id,

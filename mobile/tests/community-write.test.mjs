@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const read = (path) => readFileSync(root + path, "utf8");
+const lib = read("src/lib/community-write.ts");
+
+test("everything written for others asks for the AI check first", () => {
+  const places = {
+    "src/app/week.tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) return;\s+if \(!alive\.current\) return;\s+setDraft\(""\)/,
+    "src/lib/discussion-state.tsx": /\(action\.type === "topic" \|\| action\.type === "reply"\) && !\(await mayWrite\(language\)\)/,
+    "src/components/PrayerPage.tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) return;\s+if \(\s+await act\("create"/,
+    "src/app/testimonies/edit.tsx": /if \(publish && !\(await mayWrite\(profile\.language\)\)\) return;/,
+    "src/app/giving.tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) return;/,
+    "src/app/story/[id].tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) return;\s+const \{ client \} = await requireUser\(\);\s+const r = await client\.rpc\("post_comment"/,
+  };
+  for (const [path, pattern] of Object.entries(places)) assert.match(read(path), pattern, path);
+});
+
+test("the question says what Not now means, in every language", () => {
+  for (const language of ["en", "pt", "es", "ru"]) {
+    const block = lib.slice(lib.indexOf(`  ${language}: {`), lib.indexOf("  },", lib.indexOf(`  ${language}: {`)));
+    for (const key of ["title", "body", "without", "card", "agree", "later", "failed"])
+      assert.match(block, new RegExp(`\\n    ${key}: "[^"]{4,}"`), `${language}.${key}`);
+    assert.match(block, /Alibaba Cloud/, "names where the text goes");
+  }
+  assert.match(lib, /you can't send messages in groups or post in discussions, prayers and stories/);
+  assert.match(lib, /You can change this any time in Preferences/);
+  assert.doesNotMatch(lib, /gentle|gentil/i);
+});
+
+test("only a yes is remembered; a no is asked again; trouble never blocks writing", () => {
+  assert.match(lib, /if \(agreed === user\) return true;/);
+  assert.match(lib, /if \(!\(await ask\(language\)\)\) return false;/);
+  assert.match(lib, /set_ai_community_permission", \{ p_allowed: true, p_expected_user: user \}/);
+  assert.match(lib, /if \(current\.error\) return true;/);
+  assert.match(lib, /\} catch \{\s+return true;/);
+  // Turning the permission off in Preferences is noticed at the next write.
+  const card = read("src/components/CommunityAIPermission.tsx");
+  assert.match(card, /forgetWriteChoice\(\);\s+setAllowed\(next\);/);
+  assert.match(card, /WRITE_WORDS\[language\]\.card/);
+});

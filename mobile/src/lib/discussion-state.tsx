@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 import { backend } from "./backend";
+import { mayWrite } from "./community-write";
+import { useApp } from "./state";
 import {
   communityError,
   loadCommunity,
@@ -51,6 +53,8 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<DiscussionState>(() =>
     demo ? initialDiscussions() : empty(),
   );
+  const { profile } = useApp();
+  const language = profile.language;
   const [userId, setUserId] = useState<string | null>(demo ? "you" : null);
   const [moderator, setModerator] = useState(demo),
     [busy, setBusy] = useState(false),
@@ -227,6 +231,9 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         setError("Sign in to take part in Community.");
         return false;
       }
+      // A new post or reply is checked by AI; the person agrees to that first.
+      if ((action.type === "topic" || action.type === "reply") && !(await mayWrite(language))) return false;
+      if (working.current) return false;
       const uid = identity.current,
         ticket = generation.current;
       working.current = true;
@@ -264,7 +271,7 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         if (active.current) setBusy(false);
       }
     },
-    [reload],
+    [reload, language],
   );
   const screen = async (postId: string) => {
     if (!backend || !moderator || working.current)
