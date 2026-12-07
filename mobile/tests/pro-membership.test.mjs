@@ -91,21 +91,19 @@ test("quota errors open the relevant closeable sheet; unrelated provider errors 
     /onRequestClose=\{closeUpgrade\}/,
   );
   assert.match(read("src/components/StudyAskAI.tsx"), /studyRemaining/);
-  assert.match(
-    read("src/components/ProPaywall.tsx"),
-    /billingEnabled && limit && member && !paid && \([\s\S]*?c\.backTomorrow/,
-    "the explicit reset-or-upgrade message belongs only to free members at a limit",
-  );
-  const allowance = JSON.parse(read("src/lib/journal-allowance-copy.json"));
-  assert.match(read("src/components/ProPaywall.tsx"), /reason === "journal_entry_limit" \? allowanceCopy\[profile.language\].entryUpgrade/);
-  assert.match(read("src/components/ProPaywall.tsx"), /reason === "journal_followup_limit" \? allowanceCopy\[profile.language\].replyUpgrade/);
-  for (const language of ["en", "pt", "es", "ru"]) {
-    assert.ok(allowance[language].entryUpgrade?.length > 60);
-    assert.ok(allowance[language].replyUpgrade?.length > 60);
-  }
-  const copy = JSON.parse(read("src/lib/membership-copy.json"));
-  for (const language of ["en", "pt", "es", "ru"])
-    assert.ok(copy[language].backTomorrow?.trim());
+});
+test("the upgrade sheet opens only with a resolved offer and uses the same heading for free journal and Pro tool entry points", () => {
+  const paywall = read("src/components/ProPaywall.tsx");
+  assert.match(paywall, /reason \? <UpgradeSheet key=\{reason\} reason=\{reason\} \/> : null/);
+  assert.match(paywall, /await storePlans\(\)[\s\S]+setOffer\(\{ member, plans \}\)/);
+  assert.match(paywall, /if \(billingEnabled && !offer\) return null;[\s\S]+<Modal/);
+  assert.doesNotMatch(paywall, /ActivityIndicator|setOffer\(null\)/);
+  assert.match(paywall, /view.paused \? limit : reason === "membership" \? c.membership : c.title/);
+  assert.match(paywall, /view.paused && reset/);
+  assert.match(read("src/components/DiaryPage.tsx"), /entryUpgrade/);
+  const reset = read("src/components/JournalResetNotice.tsx");
+  assert.match(reset, /replyCountdown/);
+  assert.match(reset, /showUpgrade\("journal_followup_limit"\)/);
 });
 test("server gates paid AI, separates monthly study from journal usage, and starts rollout off", () => {
   const sql = read(
@@ -216,13 +214,6 @@ test("membership is discoverable and account deletion never requires cancellatio
   assert.match(profile, /deletionNotice/);
   assert.match(profile, /apps.apple.com\/account\/subscriptions/);
   assert.match(profile, /functions.invoke\(\s*"account-delete"/);
-  const allowance = JSON.parse(read("src/lib/journal-allowance-copy.json"));
-  assert.match(read("src/components/ProPaywall.tsx"), /reason === "journal_entry_limit" \? allowanceCopy\[profile.language\].entryUpgrade/);
-  assert.match(read("src/components/ProPaywall.tsx"), /reason === "journal_followup_limit" \? allowanceCopy\[profile.language\].replyUpgrade/);
-  for (const language of ["en", "pt", "es", "ru"]) {
-    assert.ok(allowance[language].entryUpgrade?.length > 60);
-    assert.ok(allowance[language].replyUpgrade?.length > 60);
-  }
   const copy = JSON.parse(read("src/lib/membership-copy.json"));
   for (const language of ["en", "pt", "es", "ru"])
     for (const key of [

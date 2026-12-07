@@ -19,7 +19,6 @@ import {
   Text,
   Pressable,
   StyleSheet,
-  ActivityIndicator,
   Linking,
   AppState,
   useWindowDimensions,
@@ -38,6 +37,7 @@ import {
   subscribeMembershipAccount,
   syncTimeZone,
   type Membership,
+  type UpgradeReason,
 } from "../lib/membership";
 import {
   storePlans,
@@ -50,88 +50,96 @@ import copy from "../lib/membership-copy.json";
 import markCopy from "../lib/study-marks-copy.json";
 import { Button, colors, serif } from "./quiet-ui";
 export default function ProPaywall() {
+  const reason = useSyncExternalStore(onUpgrade, upgradeSnapshot, () => null);
+
+  useEffect(() => {
+    // The server counts daily allowances in the member's own time zone.
+    const sync = () => void syncTimeZone().catch(() => {});
+    sync();
+    const account = subscribeMembershipAccount(() => {
+      closeUpgrade();
+      sync();
+    });
+    const app = AppState.addEventListener("change", (state) => {
+      if (state === "active") sync();
+    });
+    return () => {
+      account?.unsubscribe();
+      app.remove();
+    };
+  }, []);
+
+  return reason ? <UpgradeSheet key={reason} reason={reason} /> : null;
+}
+
+function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
   const { width, fontScale } = useWindowDimensions();
   const stackedPlans = width < 360 || fontScale > 1.3;
   const { profile } = useApp();
   const c = copy[profile.language];
   const billingEnabled = proBillingUIEnabled();
-  const reason = useSyncExternalStore(onUpgrade, upgradeSnapshot, () => null);
-  const [member, setMember] = useState<Membership | null>(null),
-    [plans, setPlans] = useState<StorePlan[]>([]),
-    [chosen, setChosen] = useState(""),
+  const [offer, setOffer] = useState<{
+    member: Membership | null;
+    plans: StorePlan[];
+  } | null>(null);
+  const [choice, setChoice] = useState(""),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(""),
-    [loading, setLoading] = useState(true);
+    [refreshing, setRefreshing] = useState(false);
   const [purchaseHelp, setPurchaseHelp] = useState(false);
   const sequence = useRef(0);
+  const trigger = reason;
+  const trackView = useCallback(() => track("paywall_viewed", { trigger }), [trigger]);
   const load = useCallback(async () => {
     const ticket = ++sequence.current;
-    setLoading(true);
-    setNotice("");
-    setPurchaseHelp(false);
-    setMember(null);
-    setPlans([]);
-    if (!billingEnabled) {
-      setLoading(false);
-      return;
-    }
+    setRefreshing(true);
+    let member: Membership | null = null;
+    let plans: StorePlan[] = [];
+    let message = "";
     try {
-      const m = await membershipStatus();
+      member = await membershipStatus();
       if (ticket !== sequence.current) return;
-      setMember(m);
-      const p =
-        Platform.OS === "ios" && !m.admin && m.plan !== "pro"
-          ? await storePlans().catch(() => { throw Error("plans_unavailable"); })
-          : [];
-      if (ticket !== sequence.current) return;
-      setPlans(p);
-      setChosen(p.find((x) => x.kind === "monthly")?.id ?? p[0]?.id ?? "");
-      if (Platform.OS === "ios" && !m.admin && m.plan !== "pro" && !p.length)
-        setNotice(c.plansUnavailable);
-    } catch (error) {
-      if (ticket === sequence.current)
-        setNotice(error instanceof Error && error.message === "plans_unavailable"
-          ? c.plansUnavailable : c.statusUnavailable);
-    } finally {
-      if (ticket === sequence.current) setLoading(false);
+      if (Platform.OS === "ios" && !member.admin && member.plan !== "pro") {
+        plans = await storePlans().catch(() => []);
+        if (!plans.length) message = c.plansUnavailable;
+      }
+    } catch {
+      message = c.statusUnavailable;
     }
-  }, [c, billingEnabled]);
-  // Counted each time the sheet opens, with what opened it: a daily or
-  // monthly limit, a Pro tool, or Membership in Profile (a fixed word).
+    if (ticket !== sequence.current) return;
+    setOffer({ member, plans });
+    setNotice(message);
+    setRefreshing(false);
+  }, [c]);
+
   useEffect(() => {
-    const trigger = reason;
-    if (trigger) track("paywall_viewed", { trigger });
-  }, [reason]);
-  useEffect(() => {
+    if (!billingEnabled) return;
+    const requests = sequence;
     let active = true;
-    if (reason)
-      void Promise.resolve().then(() => {
-        if (active) return load();
-      });
+    void Promise.resolve().then(() => {
+      if (active) return load();
+    });
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void load();
+    });
     return () => {
       active = false;
+      requests.current++;
+      sub.remove();
     };
-  }, [reason, load]);
-  useEffect(() => {
-    // The server counts daily allowances in the member's own time zone.
-    void syncTimeZone().catch(() => {});
-    const sub = subscribeMembershipAccount(() => {
-      sequence.current++;
-      setMember(null);
-      setPlans([]);
-      closeUpgrade();
-      void syncTimeZone().catch(() => {});
-    });
-    return () => sub?.unsubscribe();
-  }, []);
-  useEffect(() => {
-    const sub = AppState.addEventListener("change", (state) => {
-      if (state === "active") void syncTimeZone().catch(() => {});
-      if (state === "active" && reason) void load();
-    });
-    return () => sub.remove();
-  }, [reason, load]);
-  const selected = plans.find((p) => p.id === chosen);
+  }, [billingEnabled, load]);
+
+  // Present the complete sheet in its first frame. Refreshes keep the last
+  // loaded content visible while membership and StoreKit are checked again.
+  if (billingEnabled && !offer) return null;
+
+  const member = offer?.member ?? null;
+  const plans = offer?.plans ?? [];
+  const selected =
+    plans.find((plan) => plan.id === choice) ??
+    plans.find((plan) => plan.kind === "monthly") ??
+    plans[0];
+  const chosen = selected?.id ?? "";
   const saving = yearlySaving(plans);
   const freeMonths = yearlyFreeMonths(plans);
   const limit =
@@ -163,10 +171,11 @@ export default function ProPaywall() {
       if (restore) await restorePurchases();
       else await purchasePlan(chosen);
       const value = await membershipStatus();
-      setMember(value);
       const pro = value.plan === "pro";
       track(restore ? "restore_completed" : "purchase_completed", { plan, pro });
-      if (pro || value.admin) closeUpgrade();
+      if (pro || value.admin) {
+        if (upgradeSnapshot() === reason) closeUpgrade();
+      }
       else setNotice(c.none);
     } catch (error) {
       const cancelled = !!(
@@ -184,9 +193,10 @@ export default function ProPaywall() {
   return (
     <Modal
       transparent
-      visible={!!reason}
+      visible
       animationType="fade"
       onRequestClose={closeUpgrade}
+      onShow={trackView}
     >
       <View style={s.scrim}>
         <View style={s.sheet} accessibilityViewIsModal>
@@ -210,13 +220,13 @@ export default function ProPaywall() {
                 ? c.membership
                 : reason === "week_group_limit"
                   ? communityCopy(profile.language, "freeGroupUsed")
-                  : (limit ?? (reason === "membership" ? c.membership : c.title))}
+                  : (view.paused ? limit : reason === "membership" ? c.membership : c.title)}
             </Text>
             {billingEnabled && reason === "week_group_limit" && (
               <Text style={s.description}>{communityCopy(profile.language, "unlimitedProGroups")}</Text>
             )}
-            {!loading && member && !paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
-            {billingEnabled && limit && reset && (
+            {member && !paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
+            {view.paused && reset && (
               <Text style={s.description}>
                 {(reason === "journal_entry_limit" ? allowanceCopy[profile.language].entryReset
                   : reason === "journal_followup_limit" ? allowanceCopy[profile.language].replyReset : c.reset).replace(
@@ -228,17 +238,9 @@ export default function ProPaywall() {
                 )}
               </Text>
             )}
-            {billingEnabled && limit && member && !paid && (
-              <Text style={s.description}>
-                {reason === "journal_entry_limit" ? allowanceCopy[profile.language].entryUpgrade
-                  : reason === "journal_followup_limit" ? allowanceCopy[profile.language].replyUpgrade
-                    : c.backTomorrow}
-              </Text>
-            )}
             {!billingEnabled ? (
               <Text style={s.description}>{c.preparing}</Text>
-            ) : loading ? <ActivityIndicator color={colors.goldInk} />
-            : view.paused ? (
+            ) : view.paused ? (
               <View style={{ gap: 12 }}>
                 {journalNotice && <Text style={s.description}>{journalNotice.intro}</Text>}
                 {journalNotice?.canWrite && <Pressable accessibilityRole="button"
@@ -297,30 +299,27 @@ export default function ProPaywall() {
                     </View>
                   ))}
                 </View>
-                {loading ? (
-                  <ActivityIndicator color={colors.goldInk} />
-                ) : (
-                  view.showOffers && (
-                    <>
-                      <View style={[s.plans, stackedPlans && s.plansStacked]}>
-                        {plans.map((plan) => (
-                          <Pressable
-                            key={plan.id}
-                            accessibilityRole="radio"
-                            accessibilityState={{ checked: chosen === plan.id }}
-                            onPress={() => setChosen(plan.id)}
-                            style={[s.plan, chosen === plan.id && s.selected]}
-                          >
-                            <Text style={s.planLabel}>
-                              {plan.kind === "monthly" ? c.monthly : c.yearly}
-                            </Text>
-                            <Text style={s.price}>{plan.trialEligible && plan.annualIntro ? plan.annualIntro.price : plan.price}</Text>
-                            <Text style={s.muted}>
-                              {plan.kind === "monthly"
-                                ? c.monthlyUnit
-                                : c.yearlyUnit}
-                            </Text>
-                            <View style={s.planOffer}>
+                {view.showOffers && selected && (
+                  <>
+                    <View style={[s.plans, stackedPlans && s.plansStacked]}>
+                      {plans.map((plan) => (
+                        <Pressable
+                          key={plan.id}
+                          accessibilityRole="radio"
+                          accessibilityState={{ checked: chosen === plan.id }}
+                          onPress={() => setChoice(plan.id)}
+                          style={[s.plan, chosen === plan.id && s.selected]}
+                        >
+                          <Text style={s.planLabel}>
+                            {plan.kind === "monthly" ? c.monthly : c.yearly}
+                          </Text>
+                          <Text style={s.price}>{plan.trialEligible && plan.annualIntro ? plan.annualIntro.price : plan.price}</Text>
+                          <Text style={s.muted}>
+                            {plan.kind === "monthly"
+                              ? c.monthlyUnit
+                              : c.yearlyUnit}
+                          </Text>
+                          <View style={s.planOffer}>
                             {/* The yearly saving against monthly, unless this person
                                 gets the first-year offer, which has its own label. */}
                             {plan.kind === "yearly" &&
@@ -335,23 +334,18 @@ export default function ProPaywall() {
                                 </View>
                               )}
                             {plan.trialEligible && plan.annualIntro && <Text style={s.offer}>{annualIntroLabel(profile.language, plan.annualIntro.discountPercent)}</Text>}
-                            </View>
-                          </Pressable>
-                        ))}
-                      </View>
-                      {!!selected && (
-                        <>
-                          <Text style={s.legal}>
-                            {selected.trial && selected.trialEligible
-                              ? `${trialTerms(profile.language, selected.trial, selected.price, selected.kind === "monthly" ? c.monthlyUnit : c.yearlyUnit)} `
-                              : ""}
-                            {selected.trialEligible && selected.annualIntro ? `${annualIntroTerms(profile.language, selected.annualIntro.price, selected.price)} ` : ""}
-                            {c.renew}
-                          </Text>
-                        </>
-                      )}
-                    </>
-                  )
+                          </View>
+                        </Pressable>
+                      ))}
+                    </View>
+                    <Text style={s.legal}>
+                      {selected.trial && selected.trialEligible
+                        ? `${trialTerms(profile.language, selected.trial, selected.price, selected.kind === "monthly" ? c.monthlyUnit : c.yearlyUnit)} `
+                        : ""}
+                      {selected.trialEligible && selected.annualIntro ? `${annualIntroTerms(profile.language, selected.annualIntro.price, selected.price)} ` : ""}
+                      {c.renew}
+                    </Text>
+                  </>
                 )}
               </>
             )}
@@ -388,7 +382,7 @@ export default function ProPaywall() {
               )}
               {!!notice && (
                 <Pressable
-                  disabled={loading || busy}
+                  disabled={refreshing || busy}
                   onPress={() => void load()}
                   style={s.linkControl}
                   accessibilityRole="button"
@@ -436,7 +430,7 @@ export default function ProPaywall() {
           </ScrollView>
           {!paid && (
             <View style={s.freeFooter}>
-              {!loading && view.showOffers && selected && (
+              {view.showOffers && selected && (
                 <Button
                   loading={busy}
                   onPress={() => void purchase()}
