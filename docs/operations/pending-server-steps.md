@@ -661,6 +661,11 @@ shows that Chat groups could not load.
   the group opener with those additions. No Edge Function deploy. To check:
   with alerts on for a waiting account, let a fourth account join (the alert
   arrives within about a minute), then send a message from another member.
+- [ ] **1e. Apply** `supabase/migrations/20261207140000_alerts_say_what_happened.sql`
+  (after 1d; safe to run again). Phone alerts now say what kind of thing
+  happened ("A friend sent you a message.", "Someone prayed for you.") instead
+  of "You have new activity", still with no names, topics or message text.
+  It adds one function for the words and replaces the alert sender to use it.
 - [ ] **2. Check with two or more accounts:** in Discover → Chat groups, join "Feeling
   lonely" (confirm 18+, choose a name). With four accounts in, run
   `update private.week_groups set starts_on = current_date where status='forming';`
