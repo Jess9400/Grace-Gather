@@ -716,3 +716,14 @@ re-check each minute for messages whose check could not run. No app update.
 - [ ] **4. Budget:** review the chat allowance numbers against the Alibaba
   bill after the first busy week. Staff get one phone alert when chat passes
   70% of its daily allowance.
+
+## Groups of six (7 December 2026)
+
+- [ ] **1. Database migration.** Apply
+  `supabase/migrations/20261208130000_week_groups_of_six.sql` (after
+  `20261207170000_week_multiple_pro_groups.sql`; safe to run again). It
+  replaces `week_tick` and `week_together` with the same text and one number
+  changed: a group takes six people instead of eight. Groups that already
+  hold seven or eight keep everyone. No Edge Function deploy; the app needs
+  no update (one sentence on the Suggest a group screen says "up to 6" from
+  the next build).
