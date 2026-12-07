@@ -300,3 +300,30 @@ test('a new message in your group alerts the other members, at most once an hour
   assert.equal(await one("select private.member_push_still_relevant($1,'group_message',$2) as r",[U[1],third.id]),false);
  } finally { await db.close(); }
 });
+
+test('each phone alert says what kind of thing happened, without names or words',async()=>{
+ const db=await setup(); try {
+  const text=async(user,kind,source,lang='en')=>(await db.query('select private.member_push_text($1,$2,$3,$4) as r',[user,kind,source,lang])).rows[0].r;
+  const none='00000000-0000-4000-8000-00000000ffff';
+  assert.equal(await text(U[0],'message',none),'A friend sent you a message.');
+  assert.equal(await text(U[0],'group',none),'Your group has opened. Come and say hello.');
+  assert.equal(await text(U[0],'group_message',none,'pt'),'Há novas mensagens no seu grupo.');
+  // A friend request, then the same link once accepted.
+  await db.query("insert into private.friend_links(sender,recipient) values($1,$2)",[U[1],U[0]]);
+  const link=(await db.query('select id from private.friend_links where recipient=$1',[U[0]])).rows[0].id;
+  assert.equal(await text(U[0],'friendship',link),'You have a new friend request.');
+  await db.query("update private.friend_links set status='accepted' where id=$1",[link]);
+  assert.equal(await text(U[1],'friendship',link),'You have a new friend.');
+  // Activity notices by their kind; anything unknown keeps the general sentence.
+  const notice=async(kind)=>(await db.query("insert into private.activity_notices(recipient,actor,kind,target,source) values($1,$2,$3,'x',gen_random_uuid()::text) returning id",[U[0],U[1],kind])).rows[0].id;
+  assert.equal(await text(U[0],'activity',await notice('confession_reply')),'Someone answered what you shared.');
+  assert.equal(await text(U[0],'activity',await notice('discussion_reply'),'es'),'Alguien respondió a tu conversación.');
+  assert.equal(await text(U[0],'activity',none),'You have new activity in Grace & Gather.');
+  assert.equal(await text(U[0],'something_new',none,'ru'),'В Grace & Gather есть новое событие.');
+  // The sender uses these words, and nothing private: no names in any sentence.
+  const sender=(await db.query("select prosrc from pg_proc where proname='dispatch_member_pushes'")).rows[0].prosrc;
+  assert.match(sender,/message:=private\.member_push_text\(j\.user_id,j\.kind,j\.source_id,lang\);/);
+  const words=(await db.query("select prosrc from pg_proc where proname='member_push_text'")).rows[0].prosrc;
+  assert.doesNotMatch(words,/\|\||name|body/i,'no names, topics or message text are ever added');
+ } finally { await db.close(); }
+});
