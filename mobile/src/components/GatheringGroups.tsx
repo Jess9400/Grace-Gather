@@ -16,6 +16,7 @@ import {
 } from "../lib/week-together";
 import { Body, Busy, Notice } from "./community-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
+import { weekArtView } from "./WeekArt";
 
 export function useGatheringGroups(stage: WeekGroupStage | null, query: string) {
   const { profile } = useApp();
@@ -97,6 +98,7 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
     <GatherPhotoCard
       key={topic.id}
       tradition={profile.tradition}
+      view={weekArtView(topic.id)}
       typeLabel={say("chatGroup")}
       eyebrow={status}
       title={topic.title}

@@ -1,6 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
 import { colors, serif } from "./quiet-ui";
-import WeekArt from "./WeekArt";
+import WeekArt, { type WeekArtView } from "./WeekArt";
 import CategoryTag from "./CategoryTag";
 import { StatusBadge } from "./UnreadBadge";
 
@@ -27,6 +27,7 @@ export function GatheringCover({ title }: { title: string }) {
 
 export default function GatherPhotoCard({
   tradition,
+  view,
   banner,
   eyebrow,
   typeLabel,
@@ -37,6 +38,7 @@ export default function GatherPhotoCard({
   onPress,
 }: {
   tradition: string;
+  view?: WeekArtView;
   banner?: ImageSourcePropType;
   eyebrow: string;
   typeLabel?: string;
@@ -84,7 +86,7 @@ export default function GatherPhotoCard({
       {content}
     </View>
   ) : (
-    <WeekArt tradition={tradition} crossAt={70} style={s.art}>
+    <WeekArt tradition={tradition} view={view} crossAt={70} style={s.art}>
       {content}
     </WeekArt>
   );

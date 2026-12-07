@@ -11,7 +11,7 @@ import { CelestialAvatar } from "../components/MemberAvatar";
 import ActionOptions from "../components/ActionOptions";
 import HelpLine from "../components/HelpLine";
 import WeekCandles from "../components/WeekCandles";
-import WeekArt from "../components/WeekArt";
+import WeekArt, { weekArtView } from "../components/WeekArt";
 import { useApp } from "../lib/state";
 import { avatarVariant } from "../lib/avatar";
 import { needsSupport } from "../lib/safety";
@@ -228,7 +228,7 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
     const ready = isAdult && !!displayName && !liveClosed;
     return (
       <Screen back keyboard>
-        <WeekArt tradition={profile.tradition} crossAt={125} style={s.art} />
+        <WeekArt tradition={profile.tradition} view={weekArtView(topic.id)} crossAt={125} style={s.art} />
         <Text style={s.eyebrow}>
           {`${say("chatGroup")}${stage === "live" ? "" : ` · ${say("opensAtFour")}`}`.toUpperCase()}
         </Text>

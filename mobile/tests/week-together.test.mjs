@@ -236,7 +236,16 @@ test("the Gather tab shows your people, a group, the next gatherings and a discu
   // A group: your own group (candles and today's question), or the group closest to opening, with the church picture.
   assert.match(hub, /if \(mine\?\.status === "open"\)/);
   assert.match(hub, /\(state\.forming\[b\]\?\.count \?\? 0\) - \(state\.forming\[a\]\?\.count \?\? 0\)/);
-  assert.match(hub, /<WeekArt tradition=\{tradition\} crossAt=\{102\} style=\{s\.groupArt\}>/);
+  assert.match(hub, /<WeekArt tradition=\{tradition\} view=\{weekArtView\(topic\.id\)\} crossAt=\{102\} style=\{s\.groupArt\}>/);
+  // Each permanent topic shows its own part of the church; the first keeps the cross.
+  const art = read("src/components/WeekArt.tsx");
+  assert.match(art, /const TOPIC_VIEW: Record<string, WeekArtView> = \{ "new-to-faith": "table", friends: "pews" \};/);
+  assert.match(art, /if \(!topicId\.startsWith\("s-"\)\) return "cross";/);
+  assert.match(art, /top: Math\.max\(lowest, Math\.min\(0, crossAt - height \* FOCUS\[key\]\[view\]\)\)/);
+  assert.match(read("src/components/GatheringGroups.tsx"), /view=\{weekArtView\(topic\.id\)\}/);
+  for (const id of ["new-to-faith", "friends"]) assert.ok(data.topics[id], id);
+  // Nothing in a group asks people to pick each other out in front of everyone.
+  assert.doesNotMatch(JSON.stringify(data.topics), /as a friend|como amigo/i);
   // Gatherings: the next two, as dated rows; the calendar is one tap away.
   assert.match(hub, /\.slice\(0, 2\)/);
   assert.match(hub, /onLink=\{\(\) => router\.push\("\/gather-calendar"\)\}/);

@@ -6,7 +6,7 @@ import { Body, Heading, Screen, colors } from "../../components/community-ui";
 import { serif } from "../../components/quiet-ui";
 import { CelestialAvatar } from "../../components/MemberAvatar";
 import SafetyFooter from "../../components/SafetyFooter";
-import WeekArt from "../../components/WeekArt";
+import WeekArt, { weekArtView } from "../../components/WeekArt";
 import { useApp } from "../../lib/state";
 import { useClock } from "../../lib/use-clock";
 import { useCommunity } from "../../lib/discussion-state";
@@ -327,7 +327,7 @@ function GroupCard({ state, seen, tradition, language }: {
     <Pressable accessibilityRole="button" accessibilityLabel={`${topic.title}. ${weekFormingLine(language, count)}`}
       onPress={() => mine ? openRoom() : router.push({ pathname: "/week", params: { topic: topic.id, stage: "upcoming" } })}
       style={({ pressed }) => [s.groupCard, pressed && { opacity: 0.85 }]}>
-      <WeekArt tradition={tradition} crossAt={102} style={s.groupArt}>
+      <WeekArt tradition={tradition} view={weekArtView(topic.id)} crossAt={102} style={s.groupArt}>
         <View style={s.groupVeil}>
           <Text style={s.groupEyebrow}>{say("opensAtFour").toUpperCase()}</Text>
           <Text style={s.groupTitle} numberOfLines={1}>{topic.title}</Text>
