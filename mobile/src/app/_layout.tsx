@@ -135,6 +135,7 @@ function Routes() {
                 "week",
                 "week-people",
                 "week-suggest",
+                "gather-calendar",
                 "pro",
                 "library",
                 "community",
