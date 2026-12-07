@@ -172,7 +172,7 @@ test("Your people has Groups and Friends; a discussion link still opens on its o
 
 test("the conversation is marked by day, and the last day points to the people", () => {
   const screen = read("src/app/week.tsx");
-  assert.match(screen, /dayOf\(messages\[i - 1\]\) !== dayOf\(m\)\) \? dayMark\(dayOf\(m\)\)/);
+  assert.match(screen, /dayOf\(shown\[i - 1\]\) !== dayOf\(m\)\) \? dayMark\(dayOf\(m\)\)/);
   assert.match(screen, /\{day === 7 && !mine\.ended && people\("keepInTouch"\)\}/);
   assert.match(screen, /\{people\("keepInTouchEnded"\)\}/);
   assert.match(screen, /void markWeekSeen\(latestAt\)/);
@@ -250,4 +250,44 @@ test("the Gather tab shows your people, a group, the next gatherings and a discu
   // Older links to the Gather tab still work.
   assert.match(hub, /journalMatch === "none"/);
   assert.match(read("src/app/_layout.tsx"), /"week-suggest",\s*"gather-calendar",/);
+});
+
+test("a group message shows at once; the safety check runs in the background and is tried twice", () => {
+  const screen = read("src/app/week.tsx");
+  // The draft clears and the message appears straight away, before the server answers.
+  assert.match(screen, /setDraft\(""\);\s*setNotice\(""\);\s*const local = outgoing\(text\);\s*setOutbox\(\(list\) => \[\.\.\.list, local\]\);/);
+  assert.match(screen, /const shown = \[\.\.\.messages, \.\.\.outbox\];/);
+  // If sending fails, the words come back to the box.
+  assert.match(screen, /setDraft\(\(current\) => current \|\| text\);/);
+  const lib = read("src/lib/week-together.ts");
+  // Sending returns once the message is saved; the check does not hold it up.
+  assert.match(lib, /void \(async \(\) => \{\s*const first = await check\(\);/);
+  assert.match(lib, /first\.publication === "pending" && first\.reason === "check_unavailable"/);
+  assert.match(lib, /onChecked\?\.\(\);/);
+});
+
+test("gathering times never call formatRange directly (the iPhone app does not have it)", () => {
+  for (const file of ["src/components/GatheringSessionCard.tsx", "src/app/gathering/[id].tsx"]) {
+    assert.doesNotMatch(read(file), /\.formatRange\(/, file);
+    assert.match(read(file), /formatTimeRange\(/, file);
+  }
+  const helper = load("src/lib/time-range.ts");
+  // Without formatRange, as on the iPhone.
+  const plain = (locale, options) => { const f = new Intl.DateTimeFormat(locale, options); return { format: (d) => f.format(d) }; };
+  const NoRange = function (locale, options) { return plain(locale, options); };
+  const src = ts.transpileModule(read("src/lib/time-range.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const module = { exports: {} };
+  runInNewContext(src, { module, exports: module.exports, Intl: { DateTimeFormat: NoRange } });
+  const out = module.exports.formatTimeRange("en", new Date(2026, 11, 13, 19), new Date(2026, 11, 13, 20));
+  assert.match(out, /^Sun, Dec 13, 7:00\s?PM – 8:00\s?PM/);
+  assert.equal(typeof helper.formatTimeRange, "function");
+});
+
+test("the testimony form says what is missing before it can be shared", () => {
+  const form = read("src/app/testimonies/edit.tsx");
+  assert.match(form, /body\.trim\(\)\.length < 20 && \(\s*<Body small>\{t\("bodyMin"\)\.replace\("\{n\}", String\(20 - body\.trim\(\)\.length\)\)\}<\/Body>/);
+  assert.match(form, /title\.trim\(\)\.length > 0 && title\.trim\(\)\.length < 3 && <Body small>\{t\("titleMin"\)\}/);
+  assert.match(form, /!anonymous && !name\.trim\(\) && <Body small>\{t\("nameNeeded"\)\}/);
+  // The hint matches the rule the form and the server use.
+  assert.match(form, /body\.trim\(\)\.length >= 20 &&/);
 });
