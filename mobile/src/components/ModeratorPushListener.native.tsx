@@ -6,7 +6,8 @@ import { activityDestination } from "../lib/activity-notices";
 Notifications.setNotificationHandler({
   handleNotification: async (notice) => {
     const screen = notice.request.content.data?.screen;
-    const supported = screen === "admin" || screen === "notifications" || screen === "friends" || screen === "story";
+    // "week": a group that has just opened, or its morning question.
+    const supported = screen === "admin" || screen === "notifications" || screen === "friends" || screen === "story" || screen === "week";
     return { shouldShowBanner: supported, shouldShowList: supported, shouldPlaySound: supported, shouldSetBadge: false };
   },
 });

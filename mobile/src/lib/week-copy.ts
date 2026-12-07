@@ -118,6 +118,11 @@ const words = {
   ],
   openYourGroup: ["Open your group", "Abrir seu grupo"],
   dayShort: ["Day {n}", "Dia {n}"],
+  tellMeOpen: ["Tell me when it opens", "Avise-me quando abrir"],
+  tellMeOpenOn: [
+    "You’ll get a notification when your group opens.",
+    "Você vai receber uma notificação quando o seu grupo abrir.",
+  ],
   morning: ["Tell me each morning", "Avise-me toda manhã"],
   morningOn: ["You’ll get each day’s question in the morning.", "Você vai receber a pergunta de cada dia pela manhã."],
   morningOff: ["Turn off", "Desativar"],

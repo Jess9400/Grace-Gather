@@ -227,3 +227,42 @@ test('a reported message leaves the reporter\'s screen at once, and the state sa
   assert.equal((await call(db,U[0],'messages')).length,1,'and for its author');
  } finally { await db.close(); }
 });
+
+test('the people who were waiting get a phone alert when their group opens; tapping it opens the group',async()=>{
+ const db=await setup(); try {
+  // Members 0, 1 and 3 have alerts turned on; member 2 does not.
+  for (const n of [0,1,3]) await db.query("insert into private.member_push_devices(user_id,token,language) values($1,$2,'en')",[U[n],'ExponentPushToken[m'+n+']']);
+  for (const n of [0,1,2]) await join(db,U[n]);
+  await state(db,U[0]);
+  assert.equal((await db.query("select count(*)::int as n from private.member_push_queue where kind='group'")).rows[0].n,0,'nothing while it waits');
+  await join(db,U[3]); await state(db,U[3]);
+  const queued=(await db.query("select user_id,source_id from private.member_push_queue where kind='group' order by user_id")).rows;
+  assert.deepEqual(queued.map(r=>r.user_id),[U[0],U[1]],'the two who were waiting with alerts on; not the person who just joined');
+  const group=(await db.query('select group_id from private.week_members where user_id=$1',[U[0]])).rows[0].group_id;
+  assert.equal(queued[0].source_id,group);
+  const one=async(sql,args)=>(await db.query(sql,args)).rows[0].r;
+  assert.equal(await one("select private.member_push_still_relevant($1,'group',$2) as r",[U[0],group]),true);
+  assert.deepEqual(await one("select private.member_push_destination($1,'group',$2) as r",[U[0],group]),{screen:'week'});
+  // Someone who left, or a group that has ended, is not alerted.
+  await call(db,U[1],'leave');
+  assert.equal(await one("select private.member_push_still_relevant($1,'group',$2) as r",[U[1],group]),false);
+  await db.exec("update private.week_groups set ends_at=now()-interval '1 minute'");
+  assert.equal(await one("select private.member_push_still_relevant($1,'group',$2) as r",[U[0],group]),false);
+  // Other alerts still go where they went.
+  assert.deepEqual(await one("select private.member_push_destination($1,'prayer',$2) as r",[U[0],group]),{screen:'notifications'});
+  // Opening again later does not repeat the alert.
+  await state(db,U[0]);
+  assert.equal((await db.query("select count(*)::int as n from private.member_push_queue where kind='group'")).rows[0].n,2);
+ } finally { await db.close(); }
+});
+
+test('the open-at-four and opening-alert migrations are safe to run a second time',async()=>{
+ const db=await setup(); try {
+  for (const file of ['20261207120000_week_open_at_four.sql','20261207130000_week_open_push.sql'])
+   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+  for (const n of [0,1,2,3]) await join(db,U[n]);
+  assert.equal((await state(db,U[0])).mine.status,'open');
+  assert.deepEqual((await db.query("select private.member_push_destination($1,'group',$1) as r",[U[0]])).rows[0].r,{screen:'week'});
+  assert.deepEqual((await db.query("select private.member_push_destination($1,'prayer',$1) as r",[U[0]])).rows[0].r,{screen:'notifications'});
+ } finally { await db.close(); }
+});

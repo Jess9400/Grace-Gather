@@ -19,6 +19,8 @@ import { track } from "../lib/analytics";
 import {
   disableWeekMornings,
   enableWeekMornings,
+  memberPushEnabled,
+  registerMemberPush,
   refreshWeekMornings,
   weekMorningsOn,
 } from "../lib/notifications";
@@ -62,6 +64,8 @@ export default function Week() {
   const alive = useRef(true);
   // Morning notifications: null until we know, and never offered on the web.
   const [mornings, setMornings] = useState<boolean | null>(null);
+  // Phone alerts, which carry "Your group has opened": null until we know.
+  const [alerts, setAlerts] = useState<boolean | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -72,6 +76,8 @@ export default function Week() {
       // Keep the planned mornings in step with the group (only if they are on).
       void refreshWeekMornings(weekMorningPlan(next.mine, profile.language)).catch(() => {});
       void weekMorningsOn().then((on) => alive.current && setMornings(on)).catch(() => {});
+      if (next.mine?.status === "forming")
+        void memberPushEnabled().then((on) => alive.current && setAlerts(on)).catch(() => {});
       if (next.mine?.status === "open") {
         const list = await weekCommand<WeekMessage[]>("messages");
         if (alive.current) setMessages(list);
@@ -275,7 +281,24 @@ export default function Week() {
         </Text>
         {!!notice && <Notice text={notice} />}
         <Button title={say("invite")} onPress={() => void Share.share({ message: say("inviteText") }).catch(() => {})} />
-        {morningControl}
+        {/* While waiting there is no morning to plan: offer the alert that
+            says the group has opened. It also turns the mornings on. */}
+        {Platform.OS === "web" || alerts === null ? null : alerts ? (
+          <Text style={[s.muted, s.centerText]}>{say("tellMeOpenOn")}</Text>
+        ) : (
+          <Button
+            secondary
+            title={say("tellMeOpen")}
+            onPress={() =>
+              void registerMemberPush(profile.language)
+                .then(async () => {
+                  setAlerts(true);
+                  setMornings(await enableWeekMornings(weekMorningPlan(mine, profile.language)));
+                })
+                .catch(() => setNotice(say("morningDenied")))
+            }
+          />
+        )}
         <Button
           secondary
           title={say("changeMind")}

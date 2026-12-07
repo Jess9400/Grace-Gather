@@ -62,3 +62,13 @@ test("mornings are asked for, can be turned off, and a tap opens the group; Home
   assert.match(today, /refreshWeekMornings\(weekMorningPlan/);
   assert.doesNotMatch(today, /WeekHomeLine|router\.(push|navigate)/);
 });
+
+test("while waiting, the person can ask to be told when the group opens", () => {
+  const screen = read("src/app/week.tsx");
+  assert.match(screen, /title=\{say\("tellMeOpen"\)\}[\s\S]*?registerMemberPush\(profile\.language\)[\s\S]*?enableWeekMornings\(weekMorningPlan\(mine, profile\.language\)\)/);
+  assert.match(screen, /alerts \? \(\s*<Text style=\{\[s\.muted, s\.centerText\]\}>\{say\("tellMeOpenOn"\)\}<\/Text>/);
+  // The alert shows even when the app is open, and tapping it opens the group.
+  const listener = read("src/components/ModeratorPushListener.native.tsx");
+  assert.match(listener, /const supported = [^;]*screen === "week";/);
+  assert.match(listener, /screen === "week"\) router\.push\("\/week"\)/);
+});
