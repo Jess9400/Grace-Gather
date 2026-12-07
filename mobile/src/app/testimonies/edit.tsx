@@ -189,6 +189,9 @@ export default function EditTestimony() {
             onChangeText={setTitle}
             maxLength={160}
           />
+          {/* Each rule shows only while it is not met, so the reason the
+              buttons are not ready is always on screen. */}
+          {title.trim().length > 0 && title.trim().length < 3 && <Body small>{t("titleMin")}</Body>}
           <Field
             label={t("body")}
             value={body}
@@ -197,12 +200,16 @@ export default function EditTestimony() {
             maxLength={20000}
             style={{ minHeight: 250, textAlignVertical: "top" }}
           />
+          {body.trim().length < 20 && (
+            <Body small>{t("bodyMin").replace("{n}", String(20 - body.trim().length))}</Body>
+          )}
           <Field
             label={t("topics")}
             value={tags}
             onChangeText={setTags}
             maxLength={200}
           />
+          {tags.split(",").filter((x) => x.trim()).length > 5 && <Body small>{t("tooManyTopics")}</Body>}
           <Chip
             compact
             title={t("anonymous")}
@@ -217,6 +224,7 @@ export default function EditTestimony() {
               maxLength={60}
             />
           )}
+          {!anonymous && !name.trim() && <Body small>{t("nameNeeded")}</Body>}
           <Body small>{t("privacy")}</Body>
           <Button
             title={t("previewButton")}

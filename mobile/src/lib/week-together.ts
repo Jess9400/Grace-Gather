@@ -163,16 +163,27 @@ export async function weekSuggest<T>(action: "suggest" | "mine" | "review_list" 
 }
 export type WeekSuggestion = { title: string; status: "pending" | "approved" | "declined" | "closed"; createdAt: string };
 
-export async function sendWeekMessage(body: string, groupId?: string) {
+/**
+ * Saves the message (fast) and returns; the safety check then runs in the
+ * background and `onChecked` is called when it has finished, so the screen
+ * can show the result at once instead of waiting for its next refresh.
+ * A check that could not run is tried once more. A message stays waiting for
+ * a moderator only if the check still cannot run.
+ */
+export async function sendWeekMessage(body: string, groupId?: string, onChecked?: () => void) {
   const result = await weekCommand<{ id?: string }>("send_for_review", { body, ...weekRoomParams(groupId) });
-  return result.id;
-}
-
-export async function screenWeekMessage(id: string) {
-  // The saved message stays pending if consent is absent or screening fails.
-  await requireBackend().functions.invoke("community-moderate", {
-    body: { postId: id, kind: "group" },
-  }).catch(() => undefined);
+  if (!result.id) return;
+  const check = () => requireBackend().functions.invoke("community-moderate", {
+    body: { postId: result.id, kind: "group" },
+  }).then((r) => (r.data as { publication?: string; reason?: string } | null) ?? null).catch(() => null);
+  void (async () => {
+    const first = await check();
+    if (!first || (first.publication === "pending" && first.reason === "check_unavailable")) {
+      await new Promise((done) => setTimeout(done, 2000));
+      await check();
+    }
+    onChecked?.();
+  })();
 }
 
 // Home shows one line about the group; it can live with an answer up to a

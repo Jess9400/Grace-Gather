@@ -31,7 +31,6 @@ import {
   setWeekName,
   forgetWeekState,
   markWeekSeen,
-  screenWeekMessage,
   selectWeekGroup,
   sendWeekMessage,
   weekAnsweredOn,
@@ -52,6 +51,16 @@ import { weekCopy, weekFormingLine } from "../lib/week-copy";
 
 // "A week together": one screen that is the invitation, the waiting room and
 // the group itself, depending on where the person is.
+// A message the person has just sent, shown until the server has it.
+let sentCount = 0;
+function outgoing(body: string): WeekMessage {
+  sentCount += 1;
+  return {
+    id: `local-${sentCount}`, body, name: "", mine: true,
+    created_at: new Date().toISOString(), pending: true, key: "me",
+  };
+}
+
 export default function Week() {
   const { groupId, topic, stage: stageParam } = useLocalSearchParams<{
     groupId?: string; topic?: string; stage?: string;
@@ -65,6 +74,8 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
   const preferredLanguage = weekLanguage(profile.language);
   const [state, setState] = useState<WeekState | null>(null);
   const [messages, setMessages] = useState<WeekMessage[]>([]);
+  // Messages just sent, shown until the server has them.
+  const [outbox, setOutbox] = useState<WeekMessage[]>([]);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -348,7 +359,9 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
   const day = weekDayNumber(mine.startsOn);
   // Suggested groups have no daily questions; they talk about their topic.
   const today = mine.week === 1 ? topic.days[day - 1] ?? null : null;
-  const last = messages.at(-1)?.id;
+  // What was just sent shows at once, before the server answers.
+  const shown = [...messages, ...outbox];
+  const last = shown.at(-1)?.id;
   // In the first week each day has its own question, so the conversation is
   // marked where a new day begins and answers stay with their question.
   const daily = mine.week === 1 && topic.days.length > 0;
@@ -375,16 +388,31 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
         onPress={() => router.push({ pathname: "/week-people", params: room })} />
     </>
   );
-  const send = () =>
-    void run(async () => {
-      const text = draft.trim();
-      if (!text) return;
-      const id = await sendWeekMessage(text, mine.id);
-      setDraft("");
-      if (id) void screenWeekMessage(id).then(() => { if (alive.current) void load(); });
-      // Someone who writes something worrying sees where help is, privately.
-      if (needsSupport(text)) setSupport(true);
-    });
+  // Sending never waits for the safety check: the message appears at once as
+  // "waiting for a safety check", and the screen refreshes as soon as the
+  // check is done.
+  const send = () => {
+    const text = draft.trim();
+    if (!text) return;
+    setDraft("");
+    setNotice("");
+    const local = outgoing(text);
+    setOutbox((list) => [...list, local]);
+    // Someone who writes something worrying sees where help is, privately.
+    if (needsSupport(text)) setSupport(true);
+    const groupId = mine.id;
+    void sendWeekMessage(text, groupId, () => { if (alive.current) void load(); })
+      .then(() => { forgetWeekState(); return load(); })
+      .catch((error) => {
+        if (!alive.current) return;
+        setDraft((current) => current || text);
+        const code = weekError(error);
+        setNotice(say(code.includes("no_links") ? "noLinks" : code.includes("rate_limited") ? "slow" : "failed"));
+      })
+      .finally(() => {
+        if (alive.current) setOutbox((list) => list.filter((m) => m.id !== local.id));
+      });
+  };
   return (
     <Screen
       back
@@ -450,9 +478,9 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
           <Button title={say("next")} onPress={() => setAgain(true)} />
         </>
       )}
-      {messages.length === 0 && !mine.ended && <Text style={[s.muted, s.centerText]}>{say("empty")}</Text>}
-      {messages.flatMap((m, i) => [
-        dayOf(m) > 0 && (i === 0 || dayOf(messages[i - 1]) !== dayOf(m)) ? dayMark(dayOf(m)) : null,
+      {shown.length === 0 && !mine.ended && <Text style={[s.muted, s.centerText]}>{say("empty")}</Text>}
+      {shown.flatMap((m, i) => [
+        dayOf(m) > 0 && (i === 0 || dayOf(shown[i - 1]) !== dayOf(m)) ? dayMark(dayOf(m)) : null,
         m.mine ? (
           <View key={m.id} style={s.mine}>
             <Text style={s.mineText}>{m.body}</Text>
@@ -495,7 +523,7 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
         ),
       ])}
       {/* A new day nobody has answered yet still gets its mark under older answers. */}
-      {daily && !mine.ended && messages.length > 0 && answered === 0 && dayMark(day)}
+      {daily && !mine.ended && shown.length > 0 && answered === 0 && dayMark(day)}
       {morningControl}
       {support && <HelpLine gentle />}
       {!!notice && <Notice text={notice} />}

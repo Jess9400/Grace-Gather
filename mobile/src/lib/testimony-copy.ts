@@ -172,6 +172,31 @@ const values: Record<string, string[]> = {
     "Удалить моё свидетельство",
   ],
   keep: ["Keep it", "Manter", "Conservar", "Оставить"],
+  // Under the fields while they are too short to share.
+  titleMin: [
+    "At least 3 characters.",
+    "Pelo menos 3 caracteres.",
+    "Al menos 3 caracteres.",
+    "Не меньше 3 символов.",
+  ],
+  bodyMin: [
+    "At least 20 characters. {n} more to go.",
+    "Pelo menos 20 caracteres. Faltam {n}.",
+    "Al menos 20 caracteres. Faltan {n}.",
+    "Не меньше 20 символов. Осталось {n}.",
+  ],
+  nameNeeded: [
+    "Add the name to show, or choose to publish anonymously.",
+    "Adicione o nome a mostrar ou escolha publicar anonimamente.",
+    "Añade el nombre que se mostrará o elige publicar de forma anónima.",
+    "Укажите имя для публикации или выберите анонимную публикацию.",
+  ],
+  tooManyTopics: [
+    "Up to 5 topics.",
+    "Até 5 temas.",
+    "Hasta 5 temas.",
+    "Не больше 5 тем.",
+  ],
 };
 export const testimonyCopy = (language: Language, key: string) =>
   values[key]?.[({ en: 0, pt: 1, es: 2, ru: 3 } as const)[language]] ?? key;

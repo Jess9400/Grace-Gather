@@ -6,23 +6,6 @@ export function isPersonalSession(gathering: Gathering, now: number) {
     Date.parse(gathering.ends_at) > now;
 }
 
-export function gatheringSchedule(startsAt: string, endsAt: string, language: string) {
-  const start = new Date(startsAt);
-  const end = new Date(endsAt);
-  if (!Number.isFinite(start.getTime())) return "";
-
-  const formatter = new Intl.DateTimeFormat(language, {
-    weekday: "short", month: "short", day: "numeric",
-    hour: "numeric", minute: "2-digit", timeZoneName: "short",
-  });
-  if (!Number.isFinite(end.getTime()) || end < start) return formatter.format(start);
-  // Some Hermes versions omit formatRange. Formatting each end still includes
-  // the local date and zone, including sessions that cross midnight.
-  return typeof formatter.formatRange === "function"
-    ? formatter.formatRange(start, end)
-    : [formatter.format(start), formatter.format(end)].join(" – ");
-}
-
 // Show minutes and seconds during the hour leading into a session.
 export function gatheringCountdown(startsAt: string, now: number) {
   const seconds = Math.ceil((Date.parse(startsAt) - now) / 1000);

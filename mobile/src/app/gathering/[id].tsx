@@ -18,10 +18,10 @@ import { GatheringCover } from "../../components/GatherPhotoCard";
 import SafetyFooter from "../../components/SafetyFooter";
 import { useAudioRoom } from "../../lib/audio-room";
 import { gathering, Gathering, speakerInviteLink } from "../../lib/gatherings";
-import { gatheringSchedule } from "../../lib/gathering-list";
 import { Share, StyleSheet, View } from "react-native";
 import { storyText } from "../../lib/discover";
 import { useApp } from "../../lib/state";
+import { formatTimeRange } from "../../lib/time-range";
 import { communityCopy } from "../../lib/community-copy";
 export default function GatheringPage() {
   const now = useClock();
@@ -94,7 +94,7 @@ export default function GatheringPage() {
     ? [item.hosting ? c("youAreHosting") : item.host_name, item.topic, item.language.toUpperCase()]
         .filter(Boolean).join(" · ")
     : "";
-  const when = item ? gatheringSchedule(item.starts_at, item.ends_at, locale) : "";
+  const when = start && end ? formatTimeRange(locale, start, end) : "";
   const status = cancelled ? "cancelled" : ended ? "ended" : item?.reserved && !item.hosting && upcoming ? "reservedPlace" : "";
 
   return (

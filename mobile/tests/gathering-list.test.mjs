@@ -4,28 +4,10 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
 const require = createRequire(import.meta.url);
-const ts = require("typescript");
+const ts = require("typescript"), mod = { exports: {} };
 const source = readFileSync(new URL("../src/lib/gathering-list.ts", import.meta.url), "utf8");
-const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-function loadGatheringList(globals = {}) {
-  const module = { exports: {} };
-  runInNewContext(compiled, { module, exports: module.exports, ...globals });
-  return module.exports;
-}
-const { gatheringCountdown, isPersonalSession, nextSessionPerSeries } = loadGatheringList();
-
-test("session dates render on runtimes without Intl formatRange", () => {
-  class DateTimeFormat {
-    format(date) { return date.toISOString(); }
-  }
-  const { gatheringSchedule } = loadGatheringList({ Intl: { DateTimeFormat } });
-  const start = "2026-12-07T23:45:00.000Z";
-  const end = "2026-12-08T00:45:00.000Z";
-  assert.equal(gatheringSchedule(start, end, "en"), start + " – " + end);
-  assert.equal(gatheringSchedule("invalid", end, "en"), "");
-  assert.equal(gatheringSchedule(start, "invalid", "en"), start);
-  assert.equal(gatheringSchedule(end, start, "en"), end);
-});
+runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { module: mod, exports: mod.exports });
+const { gatheringCountdown, isPersonalSession, nextSessionPerSeries } = mod.exports;
 test("recurring gatherings show the next occurrence once without merging unrelated gatherings", () => {
   const sessions = [
     { id: "b", series_id: "weekly", starts_at: "2026-12-18T10:00:00Z" },
