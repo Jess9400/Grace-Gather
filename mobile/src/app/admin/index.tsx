@@ -24,6 +24,8 @@ import SafetyReviewGuide from "../../components/SafetyReviewGuide";
 import GatheringSafetyReports from "../../components/GatheringSafetyReports";
 import { useUnreadCounts } from "../../lib/notification-counts";
 import ModerationHistory from "../../components/ModerationHistory";
+import GroupSuggestionsReview from "../../components/GroupSuggestionsReview";
+import { weekSuggest } from "../../lib/week-together";
 export default function AdminDashboard() {
   const tr = useInterfaceCopy();
   const pendingGroupMessages = useUnreadCounts()?.people.groupReview ?? 0;
@@ -35,7 +37,11 @@ export default function AdminDashboard() {
   const [queue, setQueue] = useState("");
   const surface = useSurfaceColors();
   const [serverCounts, setCounts] = useState<Record<string, number> | null>(null);
-  const counts: Record<string, number> | null = serverCounts || pendingGroupMessages ? { ...serverCounts, chats: (serverCounts?.chats ?? 0) + pendingGroupMessages } : null;
+  // Group ideas members suggested, waiting for a decision (own line below).
+  const [groupIdeas, setGroupIdeas] = useState(0);
+  const counts: Record<string, number> | null = serverCounts || pendingGroupMessages || groupIdeas
+    ? { ...serverCounts, chats: (serverCounts?.chats ?? 0) + pendingGroupMessages, groupIdeas }
+    : null;
   const [countsFailed, setCountsFailed] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
@@ -70,6 +76,10 @@ export default function AdminDashboard() {
       setCounts(null);
       setCountsFailed(true);
     }
+    // A server without group ideas yet simply shows none.
+    await weekSuggest<unknown[]>("review_list")
+      .then((list) => setGroupIdeas(Array.isArray(list) ? list.length : 0))
+      .catch(() => setGroupIdeas(0));
   }, []);
   useFocusEffect(useCallback(() => {
     let active = true;
@@ -137,6 +147,8 @@ export default function AdminDashboard() {
           <Screen><GatheringSafetyReports /></Screen>
         ) : queue === "chats" ? (
           <Screen><ChatSafetyReports /></Screen>
+        ) : queue === "groupIdeas" ? (
+          <Screen><GroupSuggestionsReview always /></Screen>
         ) : queue === "stories" ? (
           <Staff />
         ) : queue === "giving" ? (
@@ -185,19 +197,20 @@ export default function AdminDashboard() {
             ["giving", "Pay it forward"],
             ["stories", queueCopy.stories],
             ["chats", priorityCopy.chat],
+            ["groupIdeas", { en: "Group ideas", pt: "Ideias de grupos", es: "Ideas de grupos", ru: "Идеи групп" }[profile.language]],
             ["gatherings", priorityCopy.gatherings],
           ].sort((a, b) => (priority?.[b[0]] ?? 0) - (priority?.[a[0]] ?? 0) || (counts?.[b[0]] ?? 0) - (counts?.[a[0]] ?? 0)).map(([id, label]) => (
             <Pressable
               key={id}
               accessibilityRole="button"
-              accessibilityLabel={`${id === "stories" || id === "chats" || id === "gatherings" ? label : tr(label)}${priority?.[id] ? `, ${priority[id]} ${queueCopy.count}` : counts?.[id] ? `, ${counts[id]} ${queueCopy.count}` : ""}`}
+              accessibilityLabel={`${id === "stories" || id === "chats" || id === "gatherings" || id === "groupIdeas" ? label : tr(label)}${priority?.[id] ? `, ${priority[id]} ${queueCopy.count}` : counts?.[id] ? `, ${counts[id]} ${queueCopy.count}` : ""}`}
               onPress={() => {
                 if (id === "confessions") router.setParams({ view: "review" });
                 setQueue(id);
               }}
               style={({ pressed }) => ({ minHeight: 52, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: surface.line, opacity: pressed ? 0.7 : 1 })}
             >
-              <Text style={{ color: surface.ink, fontSize: 16, flex: 1 }}>{id === "stories" || id === "chats" || id === "gatherings" ? label : tr(label)}</Text>
+              <Text style={{ color: surface.ink, fontSize: 16, flex: 1 }}>{id === "stories" || id === "chats" || id === "gatherings" || id === "groupIdeas" ? label : tr(label)}</Text>
               {(priority?.[id] || counts?.[id] || 0) > 0 && <View style={{ backgroundColor: priority?.[id] ? "#D8AC61" : "#B88B3E", borderRadius: 12, minWidth: 26, paddingHorizontal: 8, paddingVertical: 3, alignItems: "center" }}><Text style={{ color: "#1B1612", fontSize: 13, fontWeight: "700" }}>{priority?.[id] || counts?.[id]}</Text></View>}
               <Ionicons name="chevron-forward" size={18} color={surface.muted} />
             </Pressable>

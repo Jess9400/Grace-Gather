@@ -204,7 +204,12 @@ test("members suggest a group from Gather; moderators review ideas in Admin", ()
   const form = read("src/app/week-suggest.tsx");
   assert.match(form, /weekSuggest\("suggest", \{ title: title\.trim\(\), lead: lead\.trim\(\), language: lang \}\)/);
   assert.match(form, /const ready = isAdult && !!name && title\.trim\(\)\.length >= 3 && !waiting && !busy;/);
-  assert.match(read("src/components/ChatSafetyReports.tsx"), /<GroupSuggestionsReview \/>/);
+  // Group ideas have their own line on the Admin dashboard, with a count.
+  const admin = read("src/app/admin/index.tsx");
+  assert.match(admin, /\["groupIdeas", \{ en: "Group ideas", pt: "Ideias de grupos", es: "Ideas de grupos", ru: "Идеи групп" \}\[profile\.language\]\]/);
+  assert.match(admin, /weekSuggest<unknown\[\]>\("review_list"\)\s*\.then\(\(list\) => setGroupIdeas\(Array\.isArray\(list\) \? list\.length : 0\)\)/);
+  assert.match(admin, /queue === "groupIdeas" \? \(\s*<Screen><GroupSuggestionsReview always \/><\/Screen>/);
+  assert.doesNotMatch(read("src/components/ChatSafetyReports.tsx"), /GroupSuggestionsReview/);
   assert.match(read("src/components/GroupSuggestionsReview.tsx"), /weekSuggest\("review", \{ id, approve \}\)/);
   const listener = read("src/components/ModeratorPushListener.native.tsx");
   assert.match(listener, /screen === "groups"\) router\.push\("\/groups"\)/);
