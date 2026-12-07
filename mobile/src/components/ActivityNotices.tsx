@@ -144,6 +144,11 @@ export default function ActivityNotices({
   );
   async function openActivity(item: ActivityItem, ids: string[]) {
     if (!backend || opening) return;
+    if (item.kind === "discussion_reply") {
+      // Keep the thread marked unread until its comments open.
+      router.push(activityDestination(item));
+      return;
+    }
     setOpening(true);
     loadVersion.current++;
     try {

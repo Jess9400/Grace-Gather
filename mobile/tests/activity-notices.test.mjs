@@ -16,9 +16,9 @@ test('read notices are hidden and unread replies for one destination form a sing
   assert.deepEqual(groups[2].ids, ['thanks']);
 });
 
-test('activity opens the actual discussion or the relevant private confession item', () => {
+test('discussion alerts focus the thread in My discussions and confession alerts open the private item', () => {
   assert.deepEqual(activityDestination({ kind: 'discussion_reply', target: 'topic-1' }),
-    { pathname: '/discussion', params: { topic: 'topic-1' } });
+    { pathname: '/discussions', params: { focusTopic: 'topic-1' } });
   for (const kind of ['confession_reply', 'confession_thanks']) {
     assert.deepEqual(activityDestination({ kind, target: 'item-1' }),
       { pathname: '/confession', params: { view: 'detail', item: 'item-1' } });

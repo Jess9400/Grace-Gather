@@ -97,13 +97,17 @@ async function newestItem(
       ? undefined
       : groupUnreadActivity((data?.items ?? []).filter((item) => showsInNotifications(item.kind)))[0];
     if (!group) return null;
+    if (group.item.kind === "discussion_reply") {
+      return {
+        text: discussionReplyText(language),
+        href: activityDestination(group.item),
+      };
+    }
     return {
       text: isFriendNotice(group.item.kind)
         ? friendNoticeText(language, group.item)
         : group.item.kind.startsWith("study_")
         ? collaborationCopy(language).inviteNotice
-        : group.item.kind === "discussion_reply"
-        ? discussionReplyText(language)
         : tr(
             group.item.kind === "confession_thanks"
               ? "Someone sent you a private thank-you for the comfort you offered."
