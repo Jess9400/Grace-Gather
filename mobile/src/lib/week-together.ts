@@ -69,6 +69,7 @@ export function weekDayNumber(startsOn: string, now = new Date()) {
 }
 
 export type WeekMine = {
+  id?: string;
   topic: string;
   language: string;
   status: "forming" | "open";
@@ -91,8 +92,33 @@ export type WeekState = {
   live?: Record<string, WeekLiveTopic>;
   nextMonday: string;
   freeGroupAvailable?: boolean | null;
+  multipleGroups?: boolean;
+  groups?: WeekMine[];
   mine: WeekMine | null;
 };
+
+export function weekGroups(state: WeekState | null | undefined): WeekMine[] {
+  return state?.groups ?? (state?.mine ? [state.mine] : []);
+}
+
+export function weekRoomParams(groupId: string | undefined) {
+  return groupId ? { groupId } : {};
+}
+
+export function selectWeekGroup(
+  state: WeekState,
+  groupId?: string,
+  topic?: string,
+  stage?: WeekGroupStage,
+  language?: WeekLanguage | null,
+) {
+  const groups = weekGroups(state);
+  if (groupId) return groups.find((group) => group.id === groupId);
+  if (!topic) return state.mine ?? undefined;
+  return groups.find((group) => !group.ended && group.topic === topic &&
+    (!language || group.language === language) &&
+    (!stage || group.status === (stage === "live" ? "open" : "forming")));
+}
 export type WeekMessage = {
   id: string;
   body: string;
@@ -137,8 +163,8 @@ export async function weekSuggest<T>(action: "suggest" | "mine" | "review_list" 
 }
 export type WeekSuggestion = { title: string; status: "pending" | "approved" | "declined" | "closed"; createdAt: string };
 
-export async function sendWeekMessage(body: string) {
-  const result = await weekCommand<{ id?: string }>("send_for_review", { body });
+export async function sendWeekMessage(body: string, groupId?: string) {
+  const result = await weekCommand<{ id?: string }>("send_for_review", { body, ...weekRoomParams(groupId) });
   if (!result.id) return;
   // The saved message stays pending if consent is absent or screening fails.
   await requireBackend().functions.invoke("community-moderate", {

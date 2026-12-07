@@ -20,8 +20,10 @@ import { storyText } from "../../lib/discover";
 import { journalReturnId } from "../../lib/journal-navigation";
 import {
   weekDayNumber,
+  weekGroups,
   weekHasNew,
   weekLanguage,
+  weekRoomParams,
   weekSeenAt,
   weekStateFor,
   weekTopic,
@@ -145,7 +147,8 @@ export default function Gatherings() {
 
   // Your people: your group first, then friends with unread messages first.
   const unread = new Map(counts?.friendThreads.map((t) => [t.link_id, Number(t.unread)]) ?? []);
-  const mine = week?.mine && !week.mine.ended ? week.mine : null;
+  const activeGroups = weekGroups(week).filter((group) => !group.ended);
+  const mine = activeGroups[0];
   const shownFriends = [...people]
     .sort((a, b) => (unread.get(b.id) ?? 0) - (unread.get(a.id) ?? 0))
     .slice(0, mine ? 3 : 4);
@@ -182,7 +185,10 @@ export default function Gatherings() {
         onLink={() => router.push({ pathname: "/friends", params: { view: "friends" } })}>
         <View style={s.people}>
           {mine && (
-            <Bubble label={say("group")} dot={(counts?.people.group ?? 0) > 0} onPress={() => router.push("/week")}>
+            <Bubble label={say("group")} dot={(counts?.people.group ?? 0) > 0}
+              onPress={() => activeGroups.length > 1
+                ? router.push({ pathname: "/friends", params: { view: "groups" } })
+                : router.push({ pathname: "/week", params: weekRoomParams(mine.id) })}>
               <View style={s.candles}>
                 {[0, 1, 2, 3, 4].map((i) => <View key={i} style={[s.candle, mine.status !== "open" && i > 0 && s.candleOff]} />)}
               </View>
@@ -283,16 +289,20 @@ function GroupCard({ state, seen, tradition, language }: {
   state: WeekState; seen: string; tradition: string; language: NonNullable<ReturnType<typeof weekLanguage>>;
 }) {
   const say = (key: Parameters<typeof weekCopy>[1], values?: Record<string, string | number>) => weekCopy(language, key, values);
-  const mine = state.mine && !state.mine.ended ? state.mine : null;
+  const mine = weekGroups(state).find((group) => !group.ended);
+  const people = useUnreadCounts()?.people;
+  const openRoom = () => router.push({ pathname: "/week", params: weekRoomParams(mine?.id) });
   if (mine?.status === "open") {
     const topic = weekTopic(mine.topic, language);
     if (!topic) return null;
     const day = weekDayNumber(mine.startsOn);
     const question = mine.week > 1 ? say("openWeek") : topic.days[day - 1]?.question ?? (topic.lead || topic.title);
-    const fresh = weekHasNew(mine, seen);
+    const fresh = mine.id && people?.groupUnread
+      ? (people.groupUnread[mine.id] ?? 0) > 0
+      : weekHasNew(mine, seen);
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={`${topic.title}. ${say("day", { n: day })}. ${question}`}
-        onPress={() => router.push("/week")} style={({ pressed }) => [s.groupCard, s.groupMine, pressed && { opacity: 0.85 }]}>
+        onPress={openRoom} style={({ pressed }) => [s.groupCard, s.groupMine, pressed && { opacity: 0.85 }]}>
         <View style={s.candlesRow}>
           {[1, 2, 3, 4, 5, 6, 7].map((n) => <View key={n} style={[s.bigCandle, n > day && s.candleOff]} />)}
           <Text style={s.groupEyebrow}>{`  ${say("day", { n: day })}`.toUpperCase()}</Text>
@@ -315,7 +325,7 @@ function GroupCard({ state, seen, tradition, language }: {
   const count = mine ? mine.count : state.forming[topic.id]?.count ?? 0;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${topic.title}. ${weekFormingLine(language, count)}`}
-      onPress={() => mine ? router.push("/week") : router.push({ pathname: "/week", params: { topic: topic.id, stage: "upcoming" } })}
+      onPress={() => mine ? openRoom() : router.push({ pathname: "/week", params: { topic: topic.id, stage: "upcoming" } })}
       style={({ pressed }) => [s.groupCard, pressed && { opacity: 0.85 }]}>
       <WeekArt tradition={tradition} crossAt={102} style={s.groupArt}>
         <View style={s.groupVeil}>

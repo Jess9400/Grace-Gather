@@ -1,28 +1,29 @@
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Busy, Button, Notice, Screen, colors, serif } from "../components/quiet-ui";
 import { CelestialAvatar } from "../components/MemberAvatar";
 import { useApp } from "../lib/state";
 import { avatarVariant } from "../lib/avatar";
-import { weekCommand, weekLanguage, type WeekMember } from "../lib/week-together";
+import { forgetWeekState, weekCommand, weekLanguage, weekRoomParams, type WeekMember } from "../lib/week-together";
 import { weekCopy } from "../lib/week-copy";
 
 // Who is in the group. Friends are made the ordinary way: a request the other
 // person accepts in Friends and messages. Nobody is chosen in secret or paired up.
 export default function WeekPeople() {
   const { profile } = useApp();
+  const { groupId } = useLocalSearchParams<{ groupId?: string }>();
   const lang = weekLanguage(profile.language);
   const [members, setMembers] = useState<WeekMember[] | null>(null);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     try {
-      setMembers(await weekCommand<WeekMember[]>("members"));
+      setMembers(await weekCommand<WeekMember[]>("members", weekRoomParams(groupId)));
     } catch {
       setMembers([]);
     }
-  }, []);
+  }, [groupId]);
   useFocusEffect(
     useCallback(() => {
       void load();
@@ -69,7 +70,7 @@ export default function WeekPeople() {
                 accessibilityLabel={`${say("addFriend")}: ${m.name}`}
                 disabled={busy}
                 hitSlop={10}
-                onPress={() => void act(() => weekCommand("befriend", { member: m.key }))}
+                onPress={() => void act(() => weekCommand("befriend", { member: m.key, ...weekRoomParams(groupId) }))}
               >
                 <Text style={s.action}>{say("addFriend")}</Text>
               </Pressable>
@@ -83,7 +84,10 @@ export default function WeekPeople() {
         secondary
         title={say("leave")}
         loading={busy}
-        onPress={() => void act(() => weekCommand("leave"), () => router.replace("/(tabs)/gatherings"))}
+        onPress={() => void act(() => weekCommand("leave", weekRoomParams(groupId)), () => {
+          forgetWeekState();
+          router.dismissTo({ pathname: "/friends", params: { view: "groups" } });
+        })}
       />
     </Screen>
   );

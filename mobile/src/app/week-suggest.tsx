@@ -16,8 +16,7 @@ import {
 import { weekCopy } from "../lib/week-copy";
 
 // Suggest a group: a short title and one line. A moderator approves it before
-// anyone sees it; then it is a group like any other, with the person who
-// suggested it already in it.
+// anyone sees it. The person who suggested it is enrolled if eligible.
 export default function WeekSuggest() {
   const { profile } = useApp();
   const lang = weekLanguage(profile.language);
@@ -59,7 +58,7 @@ export default function WeekSuggest() {
     setNotice("");
     try {
       if (!state.adult) await weekCommand("adult");
-      await weekSuggest("suggest", { title: title.trim(), lead: lead.trim(), language: lang });
+      await weekSuggest("suggest", { title: title.trim(), lead: lead.trim(), language: lang, multipleGroups: true });
       track("week_group_suggested");
       setSent(true);
       await load();

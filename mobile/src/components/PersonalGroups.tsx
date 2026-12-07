@@ -6,7 +6,7 @@ import { isPersonalSession, nextSessionPerSeries } from "../lib/gathering-list";
 import { communityCopy } from "../lib/community-copy";
 import type { Language } from "../lib/content";
 import { useClock } from "../lib/use-clock";
-import { weekCommand, weekLanguage, weekSeenAt, type WeekState } from "../lib/week-together";
+import { weekCommand, weekGroups, weekLanguage, weekSeenAt, type WeekState } from "../lib/week-together";
 import { weekCopy } from "../lib/week-copy";
 import { Body, Busy, Notice } from "./quiet-ui";
 import { TextAction } from "./CommunityControls";
@@ -58,12 +58,11 @@ export default function PersonalGroups({ language, signedIn }: { language: Langu
     };
   }, [groupLanguage, signedIn]));
 
-  const mine = week?.mine;
-  const activeChat = mine && !mine.ended &&
-    (mine.status === "forming" || (mine.endsAt && Date.parse(mine.endsAt) > now));
+  const activeChats = weekGroups(week).filter((group) => !group.ended &&
+    (group.status === "forming" || (group.endsAt && Date.parse(group.endsAt) > now)));
   const visible = nextSessionPerSeries((sessions ?? []).filter((session) => isPersonalSession(session, now)));
   const rows = [
-    ...(mine && activeChat ? [{ kind: "chat" as const, mine }] : []),
+    ...activeChats.map((mine) => ({ kind: "chat" as const, mine })),
     ...visible.map((session) => ({ kind: "session" as const, session })),
   ];
   const paging = usePagination(rows);
@@ -76,7 +75,7 @@ export default function PersonalGroups({ language, signedIn }: { language: Langu
       {((!week && !weekFailed) || (!sessions && !sessionsFailed)) && <Busy />}
       <Pagination {...paging} />
       {paging.items.map((item) => item.kind === "chat" ? (
-        <WeekCard key="chat" mine={item.mine} seen={seen} />
+        <WeekCard key={item.mine.id ?? "chat"} mine={item.mine} seen={seen} />
       ) : (
         <GatheringSessionCard
           key={item.session.id}

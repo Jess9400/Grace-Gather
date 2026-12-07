@@ -53,22 +53,31 @@ test("mornings are asked for, can be turned off, and a tap opens the group; Home
   const native = read("src/lib/notifications.native.ts");
   assert.match(native, /export async function refreshWeekMornings\(plan: WeekReminder\[\]\) \{\s*if \(!\(await weekMorningsOn\(\)\)\) return;/);
   assert.match(native, /export async function disableWeekMornings\(\) \{\s*await setItem\(WEEK_KEY, "off"\);\s*await clearWeekMornings\(\);/);
-  assert.match(read("src/components/ModeratorPushListener.native.tsx"), /data\?\.screen === "week"\) router\.push\("\/week"\);/);
+  assert.match(read("src/components/ModeratorPushListener.native.tsx"), /data\?\.screen === "week"\)[\s\S]*?params: \{ groupId \}/);
   const screen = read("src/app/week.tsx");
   assert.match(screen, /Platform\.OS === "web" \|\| mornings === null \|\| !mine \|\| mine\.ended \? null/);
-  assert.match(screen, /enableWeekMornings\(weekMorningPlan\(mine, profile\.language\)\)/);
+  assert.match(screen, /enableWeekMornings\(weekMorningsFor\(state, profile\.language\)\)/);
   const today = read("src/components/HomeToday.tsx");
   assert.match(today, /<AdventCard onOpen=\{onOpen\} \/>/);
-  assert.match(today, /refreshWeekMornings\(weekMorningPlan/);
+  assert.match(today, /refreshWeekMornings\(weekMorningsFor/);
   assert.doesNotMatch(today, /WeekHomeLine|router\.(push|navigate)/);
 });
 
 test("while waiting, the person can ask to be told when the group opens", () => {
   const screen = read("src/app/week.tsx");
-  assert.match(screen, /title=\{say\("tellMeOpen"\)\}[\s\S]*?registerMemberPush\(profile\.language\)[\s\S]*?enableWeekMornings\(weekMorningPlan\(mine, profile\.language\)\)/);
+  assert.match(screen, /title=\{say\("tellMeOpen"\)\}[\s\S]*?registerMemberPush\(profile\.language\)[\s\S]*?enableWeekMornings\(weekMorningsFor\(state, profile\.language\)\)/);
   assert.match(screen, /alerts \? \(\s*<Text style=\{\[s\.muted, s\.centerText\]\}>\{say\("tellMeOpenOn"\)\}<\/Text>/);
   // The alert shows even when the app is open, and tapping it opens the group.
   const listener = read("src/components/ModeratorPushListener.native.tsx");
   assert.match(listener, /const supported = [^;]*screen === "week"/);
-  assert.match(listener, /screen === "week"\) router\.push\("\/week"\)/);
+  assert.match(listener, /screen === "week"\)[\s\S]*?params: \{ groupId \}/);
+});
+
+test("several rooms keep one morning reminder per day and open the room named in the reminder", () => {
+  const first = open({ id: "first" });
+  const second = open({ id: "second", startsOn: "2026-12-09" });
+  const mornings = reminder.weekMorningsFor({ mine: first, groups: [first, second] }, "en", new Date("2026-12-07T07:00:00"));
+  assert.equal(mornings.length, 9);
+  assert.equal(mornings[0].data.groupId, "first");
+  assert.equal(mornings.at(-1).data.groupId, "second");
 });

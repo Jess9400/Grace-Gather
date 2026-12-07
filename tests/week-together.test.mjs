@@ -242,7 +242,7 @@ test('the people who were waiting get a phone alert when their group opens; tapp
   assert.equal(queued[0].source_id,group);
   const one=async(sql,args)=>(await db.query(sql,args)).rows[0].r;
   assert.equal(await one("select private.member_push_still_relevant($1,'group',$2) as r",[U[0],group]),true);
-  assert.deepEqual(await one("select private.member_push_destination($1,'group',$2) as r",[U[0],group]),{screen:'week'});
+  assert.deepEqual(await one("select private.member_push_destination($1,'group',$2) as r",[U[0],group]),{screen:'week',groupId:group});
   // Someone who left, or a group that has ended, is not alerted.
   await call(db,U[1],'leave');
   assert.equal(await one("select private.member_push_still_relevant($1,'group',$2) as r",[U[1],group]),false);
@@ -285,7 +285,7 @@ test('a new message in your group alerts the other members, at most once an hour
   const one=async(sql,args)=>(await db.query(sql,args)).rows[0].r;
   assert.equal(await one("select private.member_push_still_relevant($1,'group_message',$2) as r",[U[1],first.id]),true);
   assert.equal(await one("select private.member_push_still_relevant($1,'group_message',$2) as r",[U[0],first.id]),false,'not for the writer');
-  assert.deepEqual(await one("select private.member_push_destination($1,'group_message',$2) as r",[U[1],first.id]),{screen:'week'});
+  assert.deepEqual(await one("select private.member_push_destination($1,'group_message',$2) as r",[U[1],first.id]),{screen:'week',groupId:rows[0].group_key});
   // Once the alert has gone out, more messages within the hour stay quiet.
   await db.exec("update private.member_push_queue set state='sent'");
   const second=await send(3,'Good to meet you.'); if (second.pending) await approve(db,second.id);
@@ -358,7 +358,7 @@ test('a member suggests a group; nobody sees it until a moderator approves it, a
   await db.exec("delete from private.member_push_queue");
   const text=(await db.query("select private.member_push_text($1,'group_suggestion',$2,'en') as r",[U[0],item.id])).rows[0].r;
   assert.equal(text,'Your group idea was approved. It opens when 4 people join.');
-  assert.deepEqual((await db.query("select private.member_push_destination($1,'group_suggestion',$2) as r",[U[0],item.id])).rows[0].r,{screen:'week'});
+  assert.deepEqual((await db.query("select private.member_push_destination($1,'group_suggestion',$2) as r",[U[0],item.id])).rows[0].r,{screen:'week',groupId:s.mine.id});
   // Same rules as every group: open at 4.
   for (const n of [1,2,3]) await call(db,U[n],'join',{topic:key,language:'en'});
   assert.equal((await state(db,U[3])).mine.status,'open');
@@ -444,5 +444,53 @@ test('Free joining a live group uses its participation and Pro can join successi
   assert.equal((await state(db,U[1])).mine.topic,'grief');
   assert.equal((await db.query("select count(*)::int as count from private.week_free_participations where user_id=$1",[U[1]])).rows[0].count,0);
   await assert.rejects(as(db,U[0],'select * from private.week_free_participations'),/permission denied/);
+ } finally { await db.close(); }
+});
+
+test('verified Pro can belong to multiple rooms with public enforcement off', async () => {
+ const db=await setup(); try {
+  const pro=U[0], free=U[1];
+  await db.query("insert into private.pro_entitlements(user_id,expires_at,verified_at,source_time,environment,active) values($1,now()+interval '1 day',now(),now(),'production',true)",[pro]);
+  await db.query("insert into private.pro_test_accounts(user_id,expires_at) values($1,now()+interval '2 days')",[pro]);
+  const enroll=(user,topic,stage='upcoming')=>call(db,user,'join',{topic,language:'en',stage,multipleGroups:true});
+  const {groupId:first}=await enroll(pro,'lonely');
+  const {groupId:second}=await enroll(pro,'grief');
+  for (const user of U.slice(2,5)) await enroll(user,'lonely');
+  for (const user of U.slice(5,8)) await enroll(user,'grief');
+  assert.equal((await enroll(pro,'grief')).groupId,second,'a retry after opening does not create another group');
+  assert.equal((await state(db,pro)).multipleGroups,true);
+  assert.equal((await state(db,free)).freeGroupAvailable,null,'public enforcement stays off');
+  assert.equal((await state(db,pro)).mine.id,first,'the legacy default remains stable');
+  assert.deepEqual((await state(db,pro)).groups.map(g=>[g.id,g.status]),[[first,'open'],[second,'open']]);
+  await enroll(free,'lonely','live');
+  await assert.rejects(enroll(free,'grief','live'),/already_in/,'a client flag alone cannot unlock Pro');
+  await assert.rejects(call(db,free,'messages',{groupId:second}),/not_in_group/);
+  await assert.rejects(call(db,pro,'send',{body:'No selected room'}),/group_selection_required/);
+
+  const message=(await call(db,U[5],'send',{groupId:second,body:'Hello group two'})).id;
+  await approve(db,message);
+  assert.deepEqual(await call(db,pro,'messages',{groupId:first}),[]);
+  assert.deepEqual((await call(db,pro,'messages',{groupId:second})).map(m=>m.id),[message]);
+  const activity=async()=>(await as(db,pro,'select public.people_activity() as r')).rows[0].r;
+  assert.equal((await activity()).group,1);
+  assert.deepEqual((await activity()).groupUnread,{[second]:1});
+  assert.equal((await db.query("select private.member_push_destination($1,'group_message',$2) as r",[pro,message])).rows[0].r.groupId,second);
+  await as(db,pro,"select public.people_mark_read('group',$1::uuid[],null)",[[message]]);
+  assert.deepEqual((await activity()).groupUnread,{});
+  await call(db,pro,'stay',{groupId:second,stay:true});
+  assert.deepEqual((await state(db,pro)).groups.map(g=>g.stay),[null,true]);
+  assert.equal((await call(db,pro,'members',{groupId:second})).length,4);
+
+  await suggest(db,pro,{title:'A third group',multipleGroups:true});
+  const [item]=await review(db,U[11],'review_list');
+  await review(db,U[11],'review',{id:item.id,approve:true});
+  assert.equal((await state(db,pro)).groups.length,3,'approval adds a group without replacing the others');
+  assert.equal((await db.query("select count(*)::int n from private.week_free_participations where user_id=$1",[pro])).rows[0].n,0);
+  await call(db,pro,'leave',{groupId:second});
+  assert.equal((await state(db,pro)).groups.length,2,'leaving one room preserves the other memberships');
+  await assert.rejects(call(db,pro,'members',{groupId:second}),/not_in_group/);
+  await db.query("update private.pro_entitlements set expires_at=now()-interval '1 minute' where user_id=$1",[pro]);
+  assert.equal((await state(db,pro)).multipleGroups,false);
+  await assert.rejects(enroll(pro,'grief','live'),/already_in/);
  } finally { await db.close(); }
 });

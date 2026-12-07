@@ -25,22 +25,26 @@ import {
   refreshWeekMornings,
   weekMorningsOn,
 } from "../lib/notifications";
-import { weekMorningPlan } from "../lib/week-reminder";
+import { weekMorningsFor } from "../lib/week-reminder";
 import {
   WEEK_MINIMUM,
   setWeekName,
   forgetWeekState,
   markWeekSeen,
+  selectWeekGroup,
   sendWeekMessage,
   weekAnsweredOn,
   weekCommand,
   weekDayNumber,
   weekError,
+  weekGroups,
   weekLanguage,
+  weekRoomParams,
   weekSafety,
   weekTopic,
   weekTopicIds,
   type WeekMessage,
+  type WeekGroupStage,
   type WeekState,
 } from "../lib/week-together";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
@@ -48,9 +52,15 @@ import { weekCopy, weekFormingLine } from "../lib/week-copy";
 // "A week together": one screen that is the invitation, the waiting room and
 // the group itself, depending on where the person is.
 export default function Week() {
-  const { profile } = useApp();
-  const { topic: topicParam, stage: stageParam } = useLocalSearchParams<{ topic?: string; stage?: string }>();
+  const { groupId, topic, stage: stageParam } = useLocalSearchParams<{
+    groupId?: string; topic?: string; stage?: string;
+  }>();
   const stage = stageParam === "upcoming" || stageParam === "live" ? stageParam : undefined;
+  return <WeekRoom key={JSON.stringify([groupId, topic, stage])} groupId={groupId} topicParam={topic} stage={stage} />;
+}
+
+function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam?: string; stage?: WeekGroupStage }) {
+  const { profile } = useApp();
   const preferredLanguage = weekLanguage(profile.language);
   const [state, setState] = useState<WeekState | null>(null);
   const [messages, setMessages] = useState<WeekMessage[]>([]);
@@ -72,21 +82,26 @@ export default function Week() {
     try {
       const next = await weekCommand<WeekState>("state", { language: preferredLanguage ?? "en" });
       if (!alive.current) return;
-      setState(next);
-      setFailed(false);
-      // Keep the planned mornings in step with the group (only if they are on).
-      void refreshWeekMornings(weekMorningPlan(next.mine, profile.language)).catch(() => {});
-      void weekMorningsOn().then((on) => alive.current && setMornings(on)).catch(() => {});
-      if (next.mine?.status === "forming")
-        void memberPushEnabled().then((on) => alive.current && setAlerts(on)).catch(() => {});
-      if (next.mine?.status === "open") {
-        const list = await weekCommand<WeekMessage[]>("messages");
-        if (alive.current) setMessages(list);
+      const selected = selectWeekGroup(next, groupId, topicParam, stage, preferredLanguage);
+      if (selected?.id && !groupId) {
+        router.setParams({ groupId: selected.id, topic: undefined, stage: undefined });
+        return;
       }
+      const list = selected?.status === "open"
+        ? await weekCommand<WeekMessage[]>("messages", weekRoomParams(selected.id))
+        : [];
+      if (!alive.current) return;
+      setState(next);
+      setMessages(list);
+      setFailed(false);
+      void refreshWeekMornings(weekMorningsFor(next, profile.language)).catch(() => {});
+      void weekMorningsOn().then((on) => alive.current && setMornings(on)).catch(() => {});
+      if (selected?.status === "forming")
+        void memberPushEnabled().then((on) => alive.current && setAlerts(on)).catch(() => {});
     } catch {
       if (alive.current) setFailed(true);
     }
-  }, [preferredLanguage, profile.language]);
+  }, [groupId, topicParam, stage, preferredLanguage, profile.language]);
 
   useFocusEffect(
     useCallback(() => {
@@ -100,17 +115,16 @@ export default function Week() {
       };
     }, [load]),
   );
-  const mine = state?.mine;
-  const sameStage = !stage || mine?.status === (stage === "live" ? "open" : "forming");
-  const lookingAtGroup = !!mine && mine.status === "open" &&
-    (mine.ended ? !again && !topicParam : !topicParam || (topicParam === mine.topic && sameStage));
+  const mine = state ? selectWeekGroup(state, groupId, topicParam, stage, preferredLanguage) : undefined;
+  const room = weekRoomParams(mine?.id);
+  const lookingAtGroup = !!mine && mine.status === "open" && !again;
   const readIds = lookingAtGroup ? messages.filter((message) => !message.mine).map((message) => message.id).join(",") : "";
-  const latestAt = lookingAtGroup && readIds ? mine.latestAt : null;
+  const latestAt = lookingAtGroup && readIds ? String(mine.latestAt ?? "") : "";
   useFocusEffect(useCallback(() => {
     if (readIds) void markGroupMessagesRead(readIds.split(",")).catch(() => {});
     if (latestAt) void markWeekSeen(latestAt).catch(() => {});
   }, [readIds, latestAt]));
-  const lang = preferredLanguage ?? weekLanguage(mine?.language ?? "");
+  const lang = (mine && !again ? weekLanguage(mine.language) : preferredLanguage) ?? preferredLanguage;
   if (!lang) return (
     <Screen back>
       {!state && !failed ? <Busy /> : <Body>{communityCopy(profile.language, "noChatGroups")}</Body>}
@@ -149,12 +163,18 @@ export default function Week() {
         {failed ? <Notice text={say("failed")} /> : <Busy />}
       </Screen>
     );
-
+  if (groupId && !mine) return (
+    <Screen back>
+      <Notice text={say("groupUnavailable")} />
+      <Button title={say("exploreGroups")} onPress={() => router.replace("/groups")} />
+    </Screen>
+  );
 
   const requestedTopic = topicParam ? weekTopic(topicParam, lang) : null;
-  const viewingAnother = !!requestedTopic && !!mine && !mine.ended && (requestedTopic.id !== mine.topic || !sameStage);
-  const showingInvitation = !mine || (mine.ended && (again || !!requestedTopic)) || viewingAnother;
-  const topic = showingInvitation
+  const activeGroup = weekGroups(state).find((group) => !group.ended);
+  const viewingAnother = !mine && !!activeGroup && !state.multipleGroups;
+  const showingInvitation = !mine || (mine.ended && again);
+  const topic = !mine || showingInvitation
     ? requestedTopic ?? weekTopic(weekTopicIds[0], lang)
     : weekTopic(mine.topic, lang);
   if (!topic) return null;
@@ -176,7 +196,7 @@ export default function Week() {
         secondary
         title={say("morning")}
         onPress={() =>
-          void enableWeekMornings(weekMorningPlan(mine, profile.language))
+          void enableWeekMornings(weekMorningsFor(state, profile.language))
             .then((on) => {
               setMornings(on);
               if (!on) setNotice(say("morningDenied"));
@@ -187,7 +207,7 @@ export default function Week() {
     );
 
   // 1. The invitation for the selected topic.
-  if (showingInvitation) {
+  if (!mine || showingInvitation) {
     const count = state.forming[topic.id]?.count ?? 0;
     const displayName = profile.name.trim() || state.name;
     const liveClosed = stage === "live" && !state.live?.[topic.id]?.joinable;
@@ -216,7 +236,8 @@ export default function Week() {
                 : weekFormingLine(lang, count)}
         </Text>
         {viewingAnother ? (
-          <Button title={say("openYourGroup")} onPress={() => router.replace("/week")} />
+          <Button title={say("openYourGroup")}
+            onPress={() => router.replace({ pathname: "/week", params: weekRoomParams(activeGroup?.id) })} />
         ) : liveClosed ? (
           <Button
             title={say("joinNextGroup")}
@@ -258,8 +279,11 @@ export default function Week() {
                 void run(async () => {
                   if (!state.adult) await weekCommand("adult");
                   if (!state.name && displayName) await setWeekName(displayName);
-                  await weekCommand("join", { topic: topic.id, language: lang, ...(stage ? { stage } : {}) });
-                  if (requestedTopic) router.setParams({ topic: undefined, stage: undefined });
+                  const joined = await weekCommand<{ groupId?: string }>("join", {
+                    topic: topic.id, language: lang, stage, multipleGroups: true,
+                  });
+                  if (joined.groupId || requestedTopic)
+                    router.setParams({ groupId: joined.groupId, topic: undefined, stage: undefined });
                   track("week_joined", { topic: topic.id });
                   setAgain(false);
                 })
@@ -271,7 +295,7 @@ export default function Week() {
     );
   }
 
-  // 2. Waiting for Monday.
+  // 2. Waiting for enough people to open the room.
   if (mine.status === "forming") {
     return (
       <Screen back centered>
@@ -300,7 +324,7 @@ export default function Week() {
               void registerMemberPush(profile.language)
                 .then(async () => {
                   setAlerts(true);
-                  setMornings(await enableWeekMornings(weekMorningPlan(mine, profile.language)));
+                  setMornings(await enableWeekMornings(weekMorningsFor(state, profile.language)));
                 })
                 .catch(() => setNotice(say("morningDenied")))
             }
@@ -310,7 +334,10 @@ export default function Week() {
           secondary
           title={say("changeMind")}
           loading={busy}
-          onPress={() => void run(() => weekCommand("leave"))}
+          onPress={() => void run(async () => {
+            await weekCommand("leave", room);
+            router.dismissTo({ pathname: "/friends", params: { view: "groups" } });
+          })}
         />
       </Screen>
     );
@@ -343,14 +370,15 @@ export default function Week() {
   const people = (key: "keepInTouch" | "keepInTouchEnded") => (
     <>
       <Text style={[s.muted, s.centerText]}>{say(key)}</Text>
-      <Button secondary title={say("seePeople")} onPress={() => router.push("/week-people")} />
+      <Button secondary title={say("seePeople")}
+        onPress={() => router.push({ pathname: "/week-people", params: room })} />
     </>
   );
   const send = () =>
     void run(async () => {
       const text = draft.trim();
       if (!text) return;
-      await sendWeekMessage(text);
+      await sendWeekMessage(text, mine.id);
       setDraft("");
       // Someone who writes something worrying sees where help is, privately.
       if (needsSupport(text)) setSupport(true);
@@ -479,14 +507,14 @@ export default function Week() {
               <Button
                 title={say("keepYes")}
                 secondary={mine.stay !== true}
-                onPress={() => void run(() => weekCommand("stay", { stay: true }))}
+                onPress={() => void run(() => weekCommand("stay", { stay: true, ...room }))}
               />
             </View>
             <View style={{ flex: 1 }}>
               <Button
                 title={say("keepNo")}
                 secondary={mine.stay !== false}
-                onPress={() => void run(() => weekCommand("stay", { stay: false }))}
+                onPress={() => void run(() => weekCommand("stay", { stay: false, ...room }))}
               />
             </View>
           </View>

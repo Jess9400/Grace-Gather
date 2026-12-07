@@ -11,6 +11,7 @@ import {
   weekHasNew,
   weekDayNumber,
   weekLanguage,
+  weekRoomParams,
   weekTopic,
   type WeekMine,
 } from "../lib/week-together";
@@ -18,12 +19,13 @@ import { weekCopy, weekFormingLine } from "../lib/week-copy";
 
 export default function WeekCard({ mine, seen }: { mine: WeekMine; seen: string }) {
   const { profile } = useApp();
-  const unread = useUnreadCounts()?.people.group;
+  const people = useUnreadCounts()?.people;
+  const unread = mine.id && people?.groupUnread ? people.groupUnread[mine.id] ?? 0 : people?.group;
   const lang = weekLanguage(profile.language) ?? weekLanguage(mine.language);
   if (!lang) return null;
   const topic = weekTopic(mine.topic, lang);
   if (!topic) return null;
-  const open = () => router.push("/week");
+  const open = () => router.push({ pathname: "/week", params: weekRoomParams(mine.id) });
   const typeLabel = weekCopy(lang, "chatGroup");
 
   const openGroup = mine.status === "open";

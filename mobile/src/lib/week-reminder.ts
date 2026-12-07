@@ -1,6 +1,6 @@
 import type { Language } from "./content";
 import { weekCopy } from "./week-copy";
-import { weekLanguage, weekTopic, type WeekMine } from "./week-together";
+import { weekGroups, weekLanguage, weekRoomParams, weekTopic, type WeekMine, type WeekState } from "./week-together";
 
 // Morning notifications for a one-week group, planned on the phone:
 // - while the group is waiting: nothing (it opens when four people are in);
@@ -15,7 +15,7 @@ export type WeekReminder = {
   at: Date;
   title: string;
   body: string;
-  data: { screen: "week" };
+  data: { screen: "week"; groupId?: string };
 };
 
 function morning(startsOn: string, dayIndex: number) {
@@ -32,7 +32,10 @@ export function weekMorningPlan(mine: WeekMine | null, language: Language, now =
   if (!topic) return [];
   const plan: WeekReminder[] = [];
   const add = (at: Date, title: string, body: string) => {
-    if (at > now) plan.push({ id: WEEK_REMINDER_PREFIX + stamp(at), at, title, body, data: { screen: "week" } });
+    if (at > now) plan.push({
+      id: WEEK_REMINDER_PREFIX + stamp(at), at, title, body,
+      data: { screen: "week", ...weekRoomParams(mine.id) },
+    });
   };
   // A waiting group opens when its fourth member joins, so there is no day to
   // plan for; the mornings begin once it is open.
@@ -45,4 +48,15 @@ export function weekMorningPlan(mine: WeekMine | null, language: Language, now =
     add(morning(mine.startsOn, i), `${topic.title} · ${weekCopy(lang, "day", { n: i + 1 })}`, day.question),
   );
   return plan;
+}
+
+/** Keep the existing one-question-per-morning cadence across all joined rooms. */
+export function weekMorningsFor(state: WeekState, language: Language, now = new Date()) {
+  const byDay = new Map<string, WeekReminder>();
+  for (const group of weekGroups(state)) {
+    for (const reminder of weekMorningPlan(group, language, now)) {
+      if (!byDay.has(reminder.id)) byDay.set(reminder.id, reminder);
+    }
+  }
+  return [...byDay.values()].sort((a, b) => a.at.getTime() - b.at.getTime());
 }
