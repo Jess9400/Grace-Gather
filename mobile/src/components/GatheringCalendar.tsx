@@ -83,14 +83,16 @@ function ScaledDateHolder({
   id,
   day,
   dim = false,
+  base = HOLDER_WIDTH,
 }: {
   id: HolyDayId;
   day: number;
   dim?: boolean;
+  base?: number;
 }) {
-  const width = HOLDER_WIDTH * (holyDayArtScale[holyDayArt[id]] ?? 1);
+  const width = base * (holyDayArtScale[holyDayArt[id]] ?? 1);
   return (
-    <View style={{ marginTop: dateTop(HOLDER_WIDTH) - dateTop(width) }}>
+    <View style={{ marginTop: dateTop(base) - dateTop(width) }}>
       <DateHolder id={id} day={day} width={width} dim={dim} />
     </View>
   );
@@ -100,13 +102,18 @@ export default function GatheringCalendar({
   selected,
   onSelect,
   onOpen,
+  compact = false,
 }: {
   gatherings: Gathering[];
   selected: string;
   onSelect: (key: string) => void;
   // Opens a gathering from the chosen day's panel.
   onOpen?: (id: string) => void;
+  // Shorter rows and smaller feast drawings, for a page where the calendar
+  // is not the main thing. Each day stays at least 44 points tall to tap.
+  compact?: boolean;
 }) {
+  const holder = compact ? 34 : HOLDER_WIDTH;
   const { profile } = useApp(),
     t = (k: string) => copy(profile.language, k),
     setSelected = onSelect,
@@ -184,7 +191,7 @@ export default function GatheringCalendar({
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         {Array.from({ length: 7 }, (_, i) => (
-          <View key={"w" + i} style={{ width: "14.28%", paddingVertical: 9 }}>
+          <View key={"w" + i} style={{ width: "14.28%", paddingVertical: compact ? 4 : 9 }}>
             <Text
               style={{
                 textAlign: "center",
@@ -235,7 +242,7 @@ export default function GatheringCalendar({
                 ].join(", ")}
                 onPress={() => setSelected(on ? "" : key(d))}
                 style={{
-                  height: 56,
+                  height: compact ? 44 : 56,
                   alignItems: "center",
                   borderRadius: 14,
                   backgroundColor: on
@@ -248,12 +255,12 @@ export default function GatheringCalendar({
                 }}
               >
                 {feast ? (
-                  <ScaledDateHolder id={feast.id} day={day} dim={past && !on} />
+                  <ScaledDateHolder id={feast.id} day={day} dim={past && !on} base={holder} />
                 ) : (
                   <Text
                     style={{
                       position: "absolute",
-                      top: dateTop(HOLDER_WIDTH),
+                      top: dateTop(holder),
                       lineHeight: DATE_LINE,
                       fontSize: 15,
                       fontWeight: isToday ? "700" : "500",

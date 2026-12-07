@@ -532,16 +532,19 @@ function FriendsScreen({
   return (
     <Screen back home>
       <View style={{ gap: 6 }}>
-        <Heading>{c("Your people")}</Heading>
+        <Heading>{c(view === "discussions" ? "Discussions" : "Your people")}</Heading>
         <Text style={s.lede}>
           {c("Talk any day, not only at gatherings.")}
         </Text>
       </View>
+      {/* Your people is your groups and your friends. Discussions are public,
+          browsed in Discover; a link to one still opens here on its own,
+          without these tabs. */}
+      {view !== "discussions" && (
       <View accessibilityRole="tablist" style={s.friendTabs}>
         {(
           [
             ["groups", communityCopy(profile.language, "chatGroups"), groupUnread],
-            ["discussions", c("Discussions"), counts?.people.comments ?? 0],
             ["friends", c("Friends"), friendUnread + requestCount],
           ] as const
         ).map(([id, title, count]) => (
@@ -564,6 +567,7 @@ function FriendsScreen({
           </Pressable>
         ))}
       </View>
+      )}
       {view === "groups" ? (
         <>
           <Notice text={notice ? c(notice) : ""} />

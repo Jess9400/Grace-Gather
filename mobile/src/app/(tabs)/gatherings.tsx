@@ -172,7 +172,7 @@ export default function Gatherings() {
 
   return (
     <Screen place="gather" back={!!journalReturnId(returnEntry, entries)} home>
-      <View style={{ gap: 4 }}>
+      <View style={{ gap: 6 }}>
         <Heading>{say("title")}</Heading>
         <Body>{say("intro")}</Body>
       </View>
@@ -203,7 +203,7 @@ export default function Gatherings() {
 
       {!!groupLang && (
         <Section label={say("groups")} hint={say("groupsHint")} link={say("all")}
-          onLink={() => router.push({ pathname: "/gather-calendar", params: { tab: "upcoming" } })}>
+          onLink={() => router.push("/groups")}>
           {week && <GroupCard state={week} seen={seen} tradition={profile.tradition} language={groupLang} />}
         </Section>
       )}
@@ -317,7 +317,7 @@ function GroupCard({ state, seen, tradition, language }: {
     <Pressable accessibilityRole="button" accessibilityLabel={`${topic.title}. ${weekFormingLine(language, count)}`}
       onPress={() => mine ? router.push("/week") : router.push({ pathname: "/week", params: { topic: topic.id, stage: "upcoming" } })}
       style={({ pressed }) => [s.groupCard, pressed && { opacity: 0.85 }]}>
-      <WeekArt tradition={tradition} crossAt={95} style={s.groupArt}>
+      <WeekArt tradition={tradition} crossAt={102} style={s.groupArt}>
         <View style={s.groupVeil}>
           <Text style={s.groupEyebrow}>{say("opensAtFour").toUpperCase()}</Text>
           <Text style={s.groupTitle} numberOfLines={1}>{topic.title}</Text>
@@ -335,7 +335,7 @@ function Section({ label, hint, link, onLink, children }: {
   label: string; hint?: string; link: string; onLink: () => void; children: ReactNode;
 }) {
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 14, marginTop: 14 }}>
       <View style={s.head}>
         <Text style={s.headText} numberOfLines={1}>
           <Text style={s.label}>{label.toUpperCase()}</Text>
@@ -370,7 +370,7 @@ const s = StyleSheet.create({
   label: { color: colors.goldInk, fontSize: 12, letterSpacing: 1.8, fontWeight: "600" },
   hint: { color: colors.muted, fontSize: 13 },
   link: { color: "#E6CE99", fontSize: 14 },
-  people: { flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap" },
+  people: { flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap", paddingVertical: 2 },
   bubble: { alignItems: "center", gap: 5, width: 60 },
   ring: { width: 56, height: 56, borderRadius: 28, borderWidth: 1.5, borderColor: colors.gold, alignItems: "center", justifyContent: "center", backgroundColor: "#2A221B" },
   dashed: { borderStyle: "dashed" },
@@ -381,10 +381,10 @@ const s = StyleSheet.create({
   candle: { width: 4, height: 17, borderRadius: 2, backgroundColor: "#F1E4CB" },
   candleOff: { opacity: 0.25 },
   groupCard: { borderRadius: 22, overflow: "hidden", borderWidth: 1, borderColor: "#C9A45C88" },
-  groupMine: { backgroundColor: "#3A2817", padding: 14, gap: 7 },
-  groupArt: { height: 150, justifyContent: "flex-end" },
+  groupMine: { backgroundColor: "#3A2817", padding: 18, gap: 10 },
+  groupArt: { height: 164, justifyContent: "flex-end" },
   // Dark enough for the words, light enough that the church shows through.
-  groupVeil: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12, gap: 3, backgroundColor: "#1B1612C8" },
+  groupVeil: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 14, gap: 4, backgroundColor: "#1B1612C8" },
   groupEyebrow: { color: colors.goldInk, fontSize: 11, letterSpacing: 1.7, fontWeight: "600" },
   groupTitle: { color: "#FFF8E9", fontSize: 24, lineHeight: 29, fontFamily: serif },
   groupQuestion: { color: "#FFF8E9", fontSize: 19, lineHeight: 24, fontFamily: serif },
@@ -395,7 +395,7 @@ const s = StyleSheet.create({
   candlesRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   bigCandle: { width: 4.5, height: 18, borderRadius: 2.5, backgroundColor: "#F1E4CB" },
   list: { borderRadius: 20, borderWidth: 1, borderColor: "#C9A45C33", backgroundColor: "#2A221B" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11, paddingHorizontal: 13 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, paddingHorizontal: 15 },
   rowLine: { borderTopWidth: 1, borderColor: "#F4EBDA1A" },
   date: { width: 48, alignItems: "center", borderRadius: 12, backgroundColor: "#3A2817", paddingVertical: 5 },
   dateDay: { color: colors.goldInk, fontSize: 10, letterSpacing: 1 },
@@ -407,6 +407,6 @@ const s = StyleSheet.create({
   check: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: "#C9A45C66", alignItems: "center", justifyContent: "center" },
   live: { borderRadius: 10, backgroundColor: "#E6CE99", paddingHorizontal: 8, paddingVertical: 4 },
   liveText: { color: "#1B1612", fontSize: 10.5, fontWeight: "700", letterSpacing: 0.8 },
-  discussion: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8, paddingRight: 14, borderRadius: 20, borderWidth: 1, borderColor: "#C9A45C40", backgroundColor: "#2A221B" },
+  discussion: { flexDirection: "row", alignItems: "center", gap: 14, padding: 10, paddingRight: 16, borderRadius: 20, borderWidth: 1, borderColor: "#C9A45C40", backgroundColor: "#2A221B" },
   thumb: { width: 50, height: 50, borderRadius: 13 },
 });

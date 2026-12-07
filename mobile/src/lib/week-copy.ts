@@ -93,7 +93,8 @@ const words = {
   reported: ["Thank you. Our team will look at it.", "Obrigado. Nossa equipe vai olhar."],
   youreInShort: ["You’re in", "Você entrou"],
   group: ["Group", "Grupo"],
-  chatGroup: ["Chat group", "Grupo de conversa"],
+  // One name everywhere: a group.
+  chatGroup: ["Group", "Grupo"],
   viewGroup: ["View group", "Ver grupo"],
   noJoinedGroups: ["You haven’t joined a chat group yet.", "Você ainda não entrou em um grupo de conversa."],
   groupNextOpening: ["Next opening {date}", "Próxima abertura {date}"],
@@ -119,6 +120,20 @@ const words = {
   openYourGroup: ["Open your group", "Abrir seu grupo"],
   dayShort: ["Day {n}", "Dia {n}"],
   suggestGroup: ["Suggest a group", "Sugerir um grupo"],
+  groupsTitle: ["Groups", "Grupos"],
+  groupsLead: [
+    "A few people, seven days, by writing. A group opens when 4 people are in.",
+    "Poucas pessoas, sete dias, por escrito. Um grupo abre quando 4 pessoas entram.",
+  ],
+  groupsSearch: ["Search groups", "Buscar grupos"],
+  groupsOpenNow: ["Open now", "Abertos agora"],
+  groupsOpenNowHint: ["you can still join in the first two days", "ainda dá para entrar nos dois primeiros dias"],
+  groupsWaiting: ["Waiting to open", "Esperando para abrir"],
+  groupsWaitingHint: ["closest to opening first", "os mais perto de abrir primeiro"],
+  groupsMissing: [
+    "Don’t see what you’re looking for?",
+    "Não encontrou o que procura?",
+  ],
   suggestIntro: [
     "What would you like to talk about with a few others? If we approve it, it appears among the groups and you are in it from the start.",
     "Sobre o que você gostaria de conversar com algumas pessoas? Se aprovarmos, ele aparece entre os grupos e você já começa dentro dele.",
