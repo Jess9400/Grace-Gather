@@ -49,20 +49,25 @@ test("tour caption keeps its full width for every stop", () => {
   assert.doesNotMatch(home, /tourCaptionNarrow/);
 });
 
-test("the welcome card gives prayer and candle actions their own matching rows", () => {
+test("the welcome card shows Pray and Candle as round icons where candles are used, and a line of text otherwise", () => {
   const home = read("src/app/(tabs)/index.tsx");
   assert.match(home, /if \(entrance \|\| !focused \|\| dismissed \|\| tour\) return;/);
   assert.match(home, /invitation && !entrance && focused && \([\s\S]*?style=\{\[s\.glass/);
-  const prayer = home.indexOf('tr("Request a prayer")');
-  const candle = home.indexOf('candlesAllowed && placeButton("candles", "candle")');
-  const iconPrayer = home.indexOf('eastern && placeButton("pray", "image-frame")');
-  const explore = home.indexOf('{!hasExplored && !sceneFailed', prayer);
-  assert.ok(prayer > 0 && prayer < candle && candle < iconPrayer && iconPrayer < explore);
-  const placeButton = home.slice(home.indexOf("const placeButton"), home.indexOf("const toggleSound"));
-  assert.match(placeButton, /style=\{s\.prayerAction\}/);
-  assert.match(placeButton, /style=\{s\.invitationText\}>\{t\(place\)\}/);
-  assert.match(placeButton, /accessibilityLabel=\{t\(place\)\}/);
-  assert.doesNotMatch(home, /secondaryActions|candleShort/);
+  // With candles: one row of round icons, Pray then Candle (then the icon corner for Russian Orthodox).
+  const row = home.indexOf("{candlesAllowed ? (");
+  const pray = home.indexOf('roomIcon("request", roomWords.request, "hand-heart-outline"', row);
+  const candle = home.indexOf('roomIcon("candles", roomWords.candle, "candle"', row);
+  const icon = home.indexOf('eastern && roomIcon("pray", t("pray"), "image-frame"', row);
+  // Without candles (most Protestant churches): the prayer request stays one line of text.
+  const textLine = home.indexOf('tr("Request a prayer")}</Text>', row);
+  const explore = home.indexOf("{!hasExplored && !sceneFailed", row);
+  assert.ok(row > 0 && row < pray && pray < candle && candle < icon && icon < textLine && textLine < explore);
+  const button = home.slice(home.indexOf("const roomIcon"), home.indexOf("const toggleSound"));
+  assert.match(button, /accessibilityLabel=\{label\}/);
+  assert.match(button, /if \(place === "request"\) return requestPrayer\(\);/);
+  assert.match(home, /roomCircle: \{ width: 48, height: 48, borderRadius: 24/);
+  assert.match(home, /request: \{ en: "Pray", pt: "Orar", es: "Orar", ru: eastern \? "Просьбы" : "Молиться" \}/);
+  assert.doesNotMatch(home, /secondaryActions|candleShort|placeButton/);
   assert.match(home, /glass: \{[\s\S]*?maxWidth: 360/);
 });
 
