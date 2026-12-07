@@ -16,7 +16,6 @@ import {
 } from "../components/community-ui";
 import { FilterStrip, TextAction } from "../components/CommunityControls";
 import GatheringCalendar from "../components/GatheringCalendar";
-import { useGatheringGroups } from "../components/GatheringGroups";
 import { Pagination, usePagination } from "../components/Pagination";
 import { useApp } from "../lib/state";
 import { communityCopy } from "../lib/community-copy";
@@ -24,10 +23,8 @@ import { backend } from "../lib/backend";
 import { gathering, audioCommand, Gathering } from "../lib/gatherings";
 import { isPersonalSession, nextSessionPerSeries } from "../lib/gathering-list";
 import { storyText } from "../lib/discover";
-import { weekLanguage } from "../lib/week-together";
-import { weekCopy } from "../lib/week-copy";
-// Every gathering and group, with the calendar, filters and search. The Gather
-// tab shows the few that matter now and links here ("Calendar ›", "All ›").
+// Every gathering, with the calendar, filters and search. The Gather tab shows
+// the next few and links here ("Calendar ›"). Groups have their own page.
 export default function GatherCalendar() {
   const now = useClock();
   const { journalMatch, tab: requestedTab } = useLocalSearchParams<{
@@ -107,11 +104,8 @@ export default function GatherCalendar() {
   // A weekly series is one listing, leading to its next matching session.
   // The calendar still marks every occurrence, and choosing a date selects it.
   const sorted = nextSessionPerSeries(visible);
-  const { cards: groupCards, status: groupStatus } = useGatheringGroups(
-    tab === "upcoming" || tab === "live" ? tab : null,
-    search,
-  );
-  const searchLabel = c(tab !== "mine" && weekLanguage(profile.language) ? "searchSessionsAndGroups" : "searchSessions");
+  // Groups have their own page (/groups); this one is for gatherings.
+  const searchLabel = c("searchSessions");
   const openGathering = (id: string) =>
     router.push({ pathname: "/gathering/[id]", params: { id } });
   const sessionCards = sorted.map((g) => (
@@ -123,7 +117,7 @@ export default function GatherCalendar() {
       onPress={() => openGathering(g.id)}
     />
   ));
-  const paging = usePagination([...groupCards, ...sessionCards], 5);
+  const paging = usePagination(sessionCards, 5);
   const { onPageChange: setPage } = paging;
   return (
     <Screen back home>
@@ -143,6 +137,7 @@ export default function GatherCalendar() {
       )}
       <Card>
         <GatheringCalendar
+          compact
           gatherings={items}
           selected={selected}
           onSelect={(value) => {
@@ -182,12 +177,6 @@ export default function GatherCalendar() {
           onPress={() => router.push("/gathering/create")}
         />
       )}
-      {/* Members suggest groups; a moderator approves them before anyone sees them. */}
-      {tab === "upcoming" && !!weekLanguage(profile.language) && (
-        <Button compact secondary icon="bulb-outline" title={weekCopy(weekLanguage(profile.language)!, "suggestGroup")}
-          onPress={() => router.push("/week-suggest")} />
-      )}
-      {groupStatus}
       <Notice text={error ? c(error) : ""} />
       {error === "gatheringsLoadError" && (
         <TextAction

@@ -40,7 +40,7 @@ export default function ModeratorPushListener() {
       // A morning question from the person's one-week group.
       else if (response.notification.request.content.data?.screen === "week") router.push("/week");
       // A suggested group that closed, or a declined idea: the list of groups.
-      else if (response.notification.request.content.data?.screen === "groups") router.push("/gatherings");
+      else if (response.notification.request.content.data?.screen === "groups") router.push("/groups");
       else if (response.notification.request.content.data?.screen === "story") {
         const id = response.notification.request.content.data?.id;
         if (typeof id === "string" && /^testimony-[0-9a-f-]{36}$/i.test(id)) router.push({ pathname: "/story/[id]", params: { id, comments: "1" } });

@@ -90,7 +90,7 @@ export default function PersonalGroups({ language, signedIn }: { language: Langu
         groupLanguage ? (
           <View style={{ alignItems: "flex-start", gap: 8 }}>
             <Body>{weekCopy(groupLanguage, "noJoinedGroups")}</Body>
-            <TextAction title={weekCopy(groupLanguage, "exploreGroups")} icon="calendar-outline" onPress={() => router.push("/gatherings")} />
+            <TextAction title={weekCopy(groupLanguage, "exploreGroups")} icon="calendar-outline" onPress={() => router.push("/groups")} />
           </View>
         ) : <Body>{communityCopy(language, "noChatGroups")}</Body>
       )}

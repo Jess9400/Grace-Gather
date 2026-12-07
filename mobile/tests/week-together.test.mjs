@@ -66,7 +66,7 @@ test("the card says how close a group is to opening", () => {
   );
 });
 
-test("the calendar page lists group availability under the calendar; Your people has joined groups", () => {
+test("the calendar page is for gatherings; groups have their own page; Your people has joined groups", () => {
   const discover = read("src/app/(tabs)/explore.tsx");
   const gatherings = read("src/app/gather-calendar.tsx");
   const cards = read("src/components/GatheringGroups.tsx");
@@ -79,13 +79,19 @@ test("the calendar page lists group availability under the calendar; Your people
   assert.doesNotMatch(cards, /<Subheading|yourGroups/);
   assert.match(read("src/components/GatherPhotoCard.tsx"), /<CategoryTag label=\{typeLabel\}/);
   assert.match(gatherings, /<GatheringCalendar[\s\S]*?\["upcoming", "live", "mine"\]/);
-  assert.match(gatherings, /useGatheringGroups\(\s*tab === "upcoming" \|\| tab === "live" \? tab : null/);
-  assert.match(gatherings, /usePagination\(\[\.\.\.groupCards, \.\.\.sessionCards\], 5\)/);
+  assert.doesNotMatch(gatherings, /useGatheringGroups|suggestGroup/);
+  assert.match(gatherings, /usePagination\(sessionCards, 5\)/);
+  const groups = read("src/app/groups.tsx");
+  assert.match(groups, /useGatheringGroups\(lang \? "live" : null, search\)/);
+  assert.match(groups, /useGatheringGroups\(lang \? "upcoming" : null, search\)/);
+  assert.match(groups, /router\.push\("\/week-suggest"\)/);
+  assert.match(read("src/app/(tabs)/gatherings.tsx"), /onLink=\{\(\) => router\.push\("\/groups"\)\}/);
+  assert.match(read("src/app/_layout.tsx"), /"gather-calendar",\s*"groups",/);
   assert.match(read("src/components/GatheringSessionCard.tsx"), /typeLabel=\{c\("liveSessionType"\)\}/);
   assert.match(read("src/components/GatheringSessionCard.tsx"), /<GatherPhotoCard[\s\S]*?banner=\{gatheringCoverSource/);
   assert.match(read("src/app/(tabs)/_layout.tsx"), /"gatherings",\s*churchCopy\(profile\.language, "gather"\),\s*"calendar-outline"/);
   const yourGroups = read("src/components/WeekCard.tsx");
-  assert.match(read("src/components/PersonalGroups.tsx"), /onPress=\{\(\) => router\.push\("\/gatherings"\)/);
+  assert.match(read("src/components/PersonalGroups.tsx"), /onPress=\{\(\) => router\.push\("\/groups"\)/);
   assert.doesNotMatch(yourGroups, /weekTopicIds/);
   assert.match(gatherings, /<GatheringSessionCard[\s\S]*?onPress=\{\(\) => openGathering\(g\.id\)\}/);
   const detail = read("src/app/gathering/[id].tsx");
@@ -133,9 +139,11 @@ test("answers are counted by person and by day", () => {
   assert.equal(week.weekAnsweredOn(list, "2026-12-07", 3), 0);
 });
 
-test("Your people has Groups, Discussions and Friends, each once, and remains accessible from Profile", () => {
+test("Your people has Groups and Friends; a discussion link still opens on its own; accessible from Profile", () => {
   const friends = read("src/app/friends.tsx");
-  assert.match(friends, /\["groups", communityCopy\(profile\.language, "chatGroups"\), groupUnread\],\s*\["discussions", c\("Discussions"\), counts\?\.people\.comments \?\? 0\],\s*\["friends", c\("Friends"\), friendUnread \+ requestCount\]/);
+  assert.match(friends, /\["groups", communityCopy\(profile\.language, "chatGroups"\), groupUnread\],\s*\["friends", c\("Friends"\), friendUnread \+ requestCount\],/);
+  assert.doesNotMatch(friends, /\["discussions", c\("Discussions"\)/);
+  assert.match(friends, /\{view !== "discussions" && \(\s*<View accessibilityRole="tablist"/);
   // Friend chats are the Friends tab, not a second list; older links to them still land there.
   assert.doesNotMatch(friends, /"Group chats"|"Friend chats"|chatTab/);
   assert.match(friends, /params\.view === "friendChats"\) \{\s*setView\("friends"\);/);
@@ -191,7 +199,7 @@ test("the group screens work without daily questions, and the closest groups to 
 });
 
 test("members suggest a group from Gather; moderators review ideas in Admin", () => {
-  assert.match(read("src/app/gather-calendar.tsx"), /tab === "upcoming" && !!weekLanguage\(profile\.language\) &&[\s\S]*?"suggestGroup"\)\}\s*onPress=\{\(\) => router\.push\("\/week-suggest"\)\}/);
+  assert.match(read("src/app/groups.tsx"), /title=\{say\("suggestGroup"\)\} onPress=\{\(\) => router\.push\("\/week-suggest"\)\}/);
   assert.match(read("src/app/_layout.tsx"), /"week-people",\s*"week-suggest",/);
   const form = read("src/app/week-suggest.tsx");
   assert.match(form, /weekSuggest\("suggest", \{ title: title\.trim\(\), lead: lead\.trim\(\), language: lang \}\)/);
@@ -199,7 +207,7 @@ test("members suggest a group from Gather; moderators review ideas in Admin", ()
   assert.match(read("src/components/ChatSafetyReports.tsx"), /<GroupSuggestionsReview \/>/);
   assert.match(read("src/components/GroupSuggestionsReview.tsx"), /weekSuggest\("review", \{ id, approve \}\)/);
   const listener = read("src/components/ModeratorPushListener.native.tsx");
-  assert.match(listener, /screen === "groups"\) router\.push\("\/gatherings"\)/);
+  assert.match(listener, /screen === "groups"\) router\.push\("\/groups"\)/);
   assert.equal(copy.weekCopy("en", "suggestGroup"), "Suggest a group");
   assert.equal(copy.weekCopy("pt", "suggestGroup"), "Sugerir um grupo");
 });
@@ -211,7 +219,7 @@ test("the Gather tab shows your people, a group, the next gatherings and a discu
   // A group: your own group (candles and today's question), or the group closest to opening, with the church picture.
   assert.match(hub, /if \(mine\?\.status === "open"\)/);
   assert.match(hub, /\(state\.forming\[b\]\?\.count \?\? 0\) - \(state\.forming\[a\]\?\.count \?\? 0\)/);
-  assert.match(hub, /<WeekArt tradition=\{tradition\} crossAt=\{95\} style=\{s\.groupArt\}>/);
+  assert.match(hub, /<WeekArt tradition=\{tradition\} crossAt=\{102\} style=\{s\.groupArt\}>/);
   // Gatherings: the next two, as dated rows; the calendar is one tap away.
   assert.match(hub, /\.slice\(0, 2\)/);
   assert.match(hub, /onLink=\{\(\) => router\.push\("\/gather-calendar"\)\}/);
