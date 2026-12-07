@@ -122,8 +122,8 @@ const words = {
   suggestGroup: ["Suggest a group", "Sugerir um grupo"],
   groupsTitle: ["Groups", "Grupos"],
   groupsLead: [
-    "A few people, seven days, by writing. A group opens when 4 people are in.",
-    "Poucas pessoas, sete dias, por escrito. Um grupo abre quando 4 pessoas entram.",
+    "A few people, seven days. A group opens when 4 people are in.",
+    "Poucas pessoas, sete dias. Um grupo abre quando 4 pessoas entram.",
   ],
   groupsSearch: ["Search groups", "Buscar grupos"],
   groupsOpenNow: ["Open now", "Abertos agora"],
@@ -139,8 +139,8 @@ const words = {
     "Sobre o que você gostaria de conversar com algumas pessoas? Se aprovarmos, ele aparece entre os grupos e você já começa dentro dele.",
   ],
   suggestRules: [
-    "Same as every group: it opens when 4 people are in, holds up to 8, and lasts seven days. If 4 have not joined within 7 days, it closes. No questions each day: you simply talk about it.",
-    "Igual a todo grupo: abre quando 4 pessoas entram, cabe até 8 e dura sete dias. Se 4 pessoas não entrarem em 7 dias, ele fecha. Não há perguntas diárias: vocês simplesmente conversam sobre o tema.",
+    "Same as every group: it opens when 4 people are in, holds up to 8, and lasts seven days. If 4 have not joined within 7 days, it closes.",
+    "Igual a todo grupo: abre quando 4 pessoas entram, cabe até 8 e dura sete dias. Se 4 pessoas não entrarem em 7 dias, ele fecha.",
   ],
   suggestTitle: ["What is it about?", "Sobre o que é?"],
   suggestTitleHint: ["For example: New in Lisbon, Grief, Night shift workers", "Por exemplo: Recém-chegados em Lisboa, Luto, Quem trabalha à noite"],
