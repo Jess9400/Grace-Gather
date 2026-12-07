@@ -666,6 +666,15 @@ shows that Chat groups could not load.
   happened ("A friend sent you a message.", "Someone prayed for you.") instead
   of "You have new activity", still with no names, topics or message text.
   It adds one function for the words and replaces the alert sender to use it.
+- [ ] **1f. Apply** `supabase/migrations/20261207150000_week_suggested_groups.sql`
+  (after 1e; safe to run again). Members can suggest a group (a title and one
+  line); moderators approve or decline it in Admin → Chat reports, under
+  "Group ideas". Approved, it joins the list with the person who suggested it
+  already in it, same rules as every group. A suggested group that has not
+  reached 4 people 7 days after approval closes and the people waiting are
+  told. It adds one table, one command (`week_suggest`), a guard on new
+  groups, two alert kinds, and replaces the alert helpers, the alert words
+  and the group opener. No Edge Function deploy.
 - [ ] **2. Check with two or more accounts:** in Discover → Chat groups, join "Feeling
   lonely" (confirm 18+, choose a name). With four accounts in, run
   `update private.week_groups set starts_on = current_date where status='forming';`

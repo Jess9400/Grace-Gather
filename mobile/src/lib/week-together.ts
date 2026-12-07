@@ -23,13 +23,32 @@ export function weekLanguage(language: string): WeekLanguage | null {
 
 export const weekTopicIds = Object.keys(data.topics);
 
+// Groups members suggested and a moderator approved. They come from the server
+// with each "state" answer, have a title and one line, and no daily questions.
+export type SuggestedTopic = { title: string; lead: string; language: string; open: boolean };
+let suggested: Record<string, SuggestedTopic> = {};
+export function rememberSuggestedTopics(topics: Record<string, SuggestedTopic> | null | undefined) {
+  if (topics && typeof topics === "object") suggested = topics;
+}
+/** Built-in topics first, then approved suggestions in this language, still open to join. */
+export function weekTopicIdsFor(language: WeekLanguage) {
+  return [
+    ...weekTopicIds,
+    ...Object.entries(suggested).filter(([, t]) => t.open && t.language === language).map(([id]) => id),
+  ];
+}
+
 export function weekTopic(id: string, language: WeekLanguage) {
   const topic = (data.topics as Record<string, (typeof data.topics)["lonely"]>)[id];
-  if (!topic) return null;
+  if (!topic) {
+    const idea = suggested[id];
+    return idea ? { id, title: idea.title, lead: idea.lead, suggested: true, days: [] as WeekDay[] } : null;
+  }
   return {
     id,
     title: topic.title[language],
     lead: topic.lead[language],
+    suggested: false,
     days: topic.days.map(
       (d): WeekDay => ({
         name: d.name[language],
@@ -95,13 +114,27 @@ export function weekError(error: unknown) {
 }
 
 export async function weekCommand<T>(action: string, payload: Record<string, unknown> = {}) {
-  const { data: result, error } = await requireBackend().rpc("week_together", {
-    p_action: action,
-    p_data: payload,
-  });
+  const backend = requireBackend();
+  // With the group's state, also learn the titles of suggested groups (an older
+  // server without them simply has none).
+  const [{ data: result, error }, topics] = await Promise.all([
+    backend.rpc("week_together", { p_action: action, p_data: payload }),
+    action === "state"
+      ? Promise.resolve(backend.rpc("week_suggest", { p_action: "topics", p_data: {} })).catch(() => null)
+      : null,
+  ]);
+  if (error) throw Error(error.message);
+  if (topics && !topics.error) rememberSuggestedTopics(topics.data as Record<string, SuggestedTopic>);
+  return result as T;
+}
+
+/** Suggesting a group, and the moderators' review of suggestions. */
+export async function weekSuggest<T>(action: "suggest" | "mine" | "review_list" | "review", payload: Record<string, unknown> = {}) {
+  const { data: result, error } = await requireBackend().rpc("week_suggest", { p_action: action, p_data: payload });
   if (error) throw Error(error.message);
   return result as T;
 }
+export type WeekSuggestion = { title: string; status: "pending" | "approved" | "declined" | "closed"; createdAt: string };
 
 export async function sendWeekMessage(body: string) {
   const result = await weekCommand<{ id?: string }>("send_for_review", { body });

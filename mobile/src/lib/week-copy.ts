@@ -118,6 +118,35 @@ const words = {
   ],
   openYourGroup: ["Open your group", "Abrir seu grupo"],
   dayShort: ["Day {n}", "Dia {n}"],
+  suggestGroup: ["Suggest a group", "Sugerir um grupo"],
+  suggestIntro: [
+    "What would you like to talk about with a few others? If we approve it, it appears among the groups and you are in it from the start.",
+    "Sobre o que você gostaria de conversar com algumas pessoas? Se aprovarmos, ele aparece entre os grupos e você já começa dentro dele.",
+  ],
+  suggestRules: [
+    "Same as every group: it opens when 4 people are in, holds up to 8, and lasts seven days. If 4 have not joined within 7 days, it closes. No questions each day: you simply talk about it.",
+    "Igual a todo grupo: abre quando 4 pessoas entram, cabe até 8 e dura sete dias. Se 4 pessoas não entrarem em 7 dias, ele fecha. Não há perguntas diárias: vocês simplesmente conversam sobre o tema.",
+  ],
+  suggestTitle: ["What is it about?", "Sobre o que é?"],
+  suggestTitleHint: ["For example: New in Lisbon, Grief, Night shift workers", "Por exemplo: Recém-chegados em Lisboa, Luto, Quem trabalha à noite"],
+  suggestLead: ["One line about it (optional)", "Uma frase sobre ele (opcional)"],
+  suggestSend: ["Send suggestion", "Enviar sugestão"],
+  suggestNeedsName: ["Add a name in your profile to suggest a group.", "Adicione um nome ao seu perfil para sugerir um grupo."],
+  suggestThanks: [
+    "Thank you. We will look at it soon and let you know.",
+    "Obrigado. Vamos olhar em breve e avisaremos você.",
+  ],
+  suggestPending: ["Waiting for review: {title}", "Aguardando revisão: {title}"],
+  suggestApproved: ["Approved: {title}", "Aprovado: {title}"],
+  suggestDeclined: ["Not opened this time: {title}", "Não foi aberto desta vez: {title}"],
+  suggestOnePending: [
+    "Your last idea is still waiting for review.",
+    "Sua última ideia ainda está aguardando revisão.",
+  ],
+  suggestTooMany: [
+    "You can suggest up to three groups a month.",
+    "Você pode sugerir até três grupos por mês.",
+  ],
   tellMeOpen: ["Tell me when it opens", "Avise-me quando abrir"],
   tellMeOpenOn: [
     "You’ll get a notification when your group opens.",

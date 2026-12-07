@@ -73,7 +73,7 @@ test("Gatherings lists group availability under the calendar; Your people has jo
   assert.match(discover, /value: "all", label: tr\("Testimonies & stories"\) \},\s*\{ value: "discussions", label: tr\("Discussions"\) \},\s*\]/);
   assert.doesNotMatch(discover, /WeekCard|"groups"/);
   assert.match(read("src/app/entry/[id].tsx"), /selectedAction === "A19" \? \{ category: "all" \}/);
-  assert.match(cards, /weekTopicIds\.flatMap/);
+  assert.match(cards, /const topics = state \? ids\.flatMap/);
   assert.match(cards, /params: \{ topic, stage \}/);
   assert.match(cards, /typeLabel=\{say\("chatGroup"\)\}/);
   assert.doesNotMatch(cards, /<Subheading|yourGroups/);
@@ -158,4 +158,48 @@ test("the conversation is marked by day, and the last day points to the people",
   assert.match(screen, /void markWeekSeen\(latestAt\)/);
   assert.match(screen, /if \(readIds\) void markGroupMessagesRead/);
   assert.match(screen, /if \(!state\.name && displayName\) await setWeekName\(displayName\)/);
+});
+
+test("suggested groups have a title and one line, no daily questions, and appear only once approved and open", () => {
+  week.rememberSuggestedTopics({
+    "s-abcdefabcdef": { title: "New in Lisbon", lead: "For anyone who moved here.", language: "en", open: true },
+    "s-111111111111": { title: "Grupo antigo", lead: "", language: "pt", open: true },
+    "s-222222222222": { title: "Closed one", lead: "", language: "en", open: false },
+  });
+  const idea = week.weekTopic("s-abcdefabcdef", "en");
+  assert.equal(idea.title, "New in Lisbon");
+  assert.equal(idea.suggested, true);
+  assert.equal(idea.days.length, 0);
+  assert.equal(week.weekTopic("lonely", "en").suggested, false);
+  // The list: built-in topics, then open suggestions in this language only.
+  assert.deepEqual([...week.weekTopicIdsFor("en")], [...week.weekTopicIds, "s-abcdefabcdef"]);
+  assert.deepEqual([...week.weekTopicIdsFor("pt")], [...week.weekTopicIds, "s-111111111111"]);
+  // A closed group a member was in still has its title.
+  assert.equal(week.weekTopic("s-222222222222", "en").title, "Closed one");
+  assert.equal(week.weekTopic("s-unknown00000", "en"), null);
+});
+
+test("the group screens work without daily questions, and the closest groups to opening come first", () => {
+  const screen = read("src/app/week.tsx");
+  assert.match(screen, /const today = mine\.week === 1 \? topic\.days\[day - 1\] \?\? null : null;/);
+  assert.match(screen, /const daily = mine\.week === 1 && topic\.days\.length > 0;/);
+  assert.match(screen, /topic\.suggested && topic\.lead \? topic\.lead : say\("openWeek"\)/);
+  assert.match(read("src/components/WeekCard.tsx"), /topic\.days\[day - 1\]\?\.question \?\? \(topic\.lead \|\| topic\.title\)/);
+  const list = read("src/components/GatheringGroups.tsx");
+  assert.match(list, /\(state\.forming\[b\.id\]\?\.count \?\? 0\) - \(state\.forming\[a\.id\]\?\.count \?\? 0\)/);
+  assert.match(list, /weekTopicIdsFor\(language\)/);
+});
+
+test("members suggest a group from Gather; moderators review ideas in Admin", () => {
+  assert.match(read("src/app/(tabs)/gatherings.tsx"), /tab === "upcoming" && !!weekLanguage\(profile\.language\) &&[\s\S]*?"suggestGroup"\)\}\s*onPress=\{\(\) => router\.push\("\/week-suggest"\)\}/);
+  assert.match(read("src/app/_layout.tsx"), /"week-people",\s*"week-suggest",/);
+  const form = read("src/app/week-suggest.tsx");
+  assert.match(form, /weekSuggest\("suggest", \{ title: title\.trim\(\), lead: lead\.trim\(\), language: lang \}\)/);
+  assert.match(form, /const ready = isAdult && !!name && title\.trim\(\)\.length >= 3 && !waiting && !busy;/);
+  assert.match(read("src/components/ChatSafetyReports.tsx"), /<GroupSuggestionsReview \/>/);
+  assert.match(read("src/components/GroupSuggestionsReview.tsx"), /weekSuggest\("review", \{ id, approve \}\)/);
+  const listener = read("src/components/ModeratorPushListener.native.tsx");
+  assert.match(listener, /screen === "groups"\) router\.push\("\/gatherings"\)/);
+  assert.equal(copy.weekCopy("en", "suggestGroup"), "Suggest a group");
+  assert.equal(copy.weekCopy("pt", "suggestGroup"), "Sugerir um grupo");
 });

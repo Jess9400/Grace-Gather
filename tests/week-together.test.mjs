@@ -256,9 +256,9 @@ test('the people who were waiting get a phone alert when their group opens; tapp
  } finally { await db.close(); }
 });
 
-test('the open-at-four and opening-alert migrations are safe to run a second time',async()=>{
+test('the group and alert migrations are safe to run a second time',async()=>{
  const db=await setup(); try {
-  for (const file of ['20261207120000_week_open_at_four.sql','20261207130000_week_open_push.sql'])
+  for (const file of ['20261207120000_week_open_at_four.sql','20261207130000_week_open_push.sql','20261207140000_alerts_say_what_happened.sql','20261207150000_week_suggested_groups.sql'])
    await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
   for (const n of [0,1,2,3]) await join(db,U[n]);
   assert.equal((await state(db,U[0])).mine.status,'open');
@@ -325,5 +325,80 @@ test('each phone alert says what kind of thing happened, without names or words'
   assert.match(sender,/message:=private\.member_push_text\(j\.user_id,j\.kind,j\.source_id,lang\);/);
   const words=(await db.query("select prosrc from pg_proc where proname='member_push_text'")).rows[0].prosrc;
   assert.doesNotMatch(words,/\|\||name|body/i,'no names, topics or message text are ever added');
+ } finally { await db.close(); }
+});
+
+// Suggested groups.
+const suggest=(db,user,data)=>as(db,user,'select public.week_suggest($1,$2::jsonb) as r',['suggest',JSON.stringify({language:'en',...data})]).then(r=>r.rows[0].r);
+const review=(db,user,action,data={})=>as(db,user,'select public.week_suggest($1,$2::jsonb) as r',[action,JSON.stringify(data)]).then(r=>r.rows[0].r);
+
+test('a member suggests a group; nobody sees it until a moderator approves it, and the suggester is then in it',async()=>{
+ const db=await setup(); try {
+  await assert.rejects(suggest(db,U[0],{title:'Hi'}),/invalid_input/,'a title of at least 3 letters');
+  await assert.rejects(suggest(db,U[0],{title:'Visit mysite.com'}),/no_links/);
+  await suggest(db,U[0],{title:'New in Lisbon',lead:'For anyone who moved here recently.'});
+  await assert.rejects(suggest(db,U[0],{title:'Another idea'}),/already_suggested/,'one waiting for review at a time');
+  assert.deepEqual(await review(db,U[1],'topics',{}),{},'not visible before approval');
+  assert.equal((await review(db,U[0],'mine',{})).status,'pending');
+  await assert.rejects(review(db,U[1],'review_list'),/forbidden/);
+  const [item]=await review(db,U[11],'review_list');
+  assert.equal(item.title,'New in Lisbon');
+  // Nobody can start a group on it before approval.
+  const key=(await db.query('select key from private.week_topics where id=$1',[item.id])).rows[0].key;
+  await assert.rejects(call(db,U[2],'join',{topic:key,language:'en'}),/unavailable/);
+  await review(db,U[11],'review',{id:item.id,approve:true});
+  await assert.rejects(review(db,U[11],'review',{id:item.id,approve:true}),/already_reviewed/);
+  const topics=await review(db,U[1],'topics',{});
+  assert.deepEqual(topics[key],{title:'New in Lisbon',lead:'For anyone who moved here recently.',language:'en',open:true});
+  const s=await state(db,U[0]);
+  assert.equal(s.mine.topic,key,'the suggester is in it already'); assert.equal(s.mine.status,'forming'); assert.equal(s.mine.count,1);
+  assert.equal(s.forming[key].count,1);
+  // The suggester is told, and the alert opens their group.
+  await db.query("insert into private.member_push_devices(user_id,token,language) values($1,'ExponentPushToken[s0]','en')",[U[0]]);
+  await db.exec("delete from private.member_push_queue");
+  const text=(await db.query("select private.member_push_text($1,'group_suggestion',$2,'en') as r",[U[0],item.id])).rows[0].r;
+  assert.equal(text,'Your group idea was approved. It opens when 4 people join.');
+  assert.deepEqual((await db.query("select private.member_push_destination($1,'group_suggestion',$2) as r",[U[0],item.id])).rows[0].r,{screen:'week'});
+  // Same rules as every group: open at 4.
+  for (const n of [1,2,3]) await call(db,U[n],'join',{topic:key,language:'en'});
+  assert.equal((await state(db,U[3])).mine.status,'open');
+  // A new suggestion is allowed once the first has been reviewed; three a month at most.
+  await suggest(db,U[0],{title:'Second idea'});
+  await db.exec("update private.week_topics set status='declined' where title='Second idea'");
+  await suggest(db,U[0],{title:'Third idea'});
+  await db.exec("update private.week_topics set status='declined' where title='Third idea'");
+  await assert.rejects(suggest(db,U[0],{title:'Fourth idea'}),/rate_limited/);
+ } finally { await db.close(); }
+});
+
+test('a declined idea is answered kindly, and a suggested group that does not fill up in 7 days closes',async()=>{
+ const db=await setup(); try {
+  await suggest(db,U[5],{title:'Something else'});
+  let [item]=await review(db,U[11],'review_list');
+  await review(db,U[11],'review',{id:item.id,approve:false});
+  assert.equal((await review(db,U[5],'mine',{})).status,'declined');
+  assert.equal((await db.query("select private.member_push_text($1,'group_suggestion',$2,'en') as r",[U[5],item.id])).rows[0].r,'Thank you for your group idea. It was not opened this time.');
+  assert.deepEqual((await db.query("select private.member_push_destination($1,'group_suggestion',$2) as r",[U[5],item.id])).rows[0].r,{screen:'groups'});
+  assert.deepEqual(await review(db,U[1],'topics',{}),{},'a declined idea is never shown');
+  // An approved idea with two people a week later closes; they are told.
+  for (const n of [0,1]) await db.query("insert into private.member_push_devices(user_id,token,language) values($1,$2,'en')",[U[n],'ExponentPushToken[c'+n+']']);
+  await suggest(db,U[0],{title:'Night shift workers'});
+  [item]=await review(db,U[11],'review_list');
+  await review(db,U[11],'review',{id:item.id,approve:true});
+  const key=(await db.query('select key from private.week_topics where id=$1',[item.id])).rows[0].key;
+  await call(db,U[1],'join',{topic:key,language:'en'});
+  await db.exec("delete from private.member_push_queue");
+  await state(db,U[0]);
+  assert.equal((await state(db,U[0])).mine.count,2,'still waiting after a few days');
+  await db.exec("update private.week_groups set created_at=now()-interval '8 days' where topic like 's-%'");
+  assert.equal((await state(db,U[0])).mine,null,'closed');
+  assert.equal((await db.query('select status from private.week_topics where id=$1',[item.id])).rows[0].status,'closed');
+  assert.deepEqual((await db.query("select user_id from private.member_push_queue where kind='group_closed' order by user_id")).rows.map(r=>r.user_id),[U[0],U[1]]);
+  assert.equal((await db.query("select private.member_push_text($1,'group_closed',$2,'en') as r",[U[0],item.id])).rows[0].r,'The group you were waiting for did not fill up. Other groups are waiting for you.');
+  await assert.rejects(call(db,U[2],'join',{topic:key,language:'en'}),/unavailable/,'a closed topic takes nobody');
+  // Built-in topics are never closed this way.
+  await join(db,U[3]);
+  await db.exec("update private.week_groups set created_at=now()-interval '30 days' where topic='lonely'");
+  assert.equal((await state(db,U[3])).mine.status,'forming');
  } finally { await db.close(); }
 });

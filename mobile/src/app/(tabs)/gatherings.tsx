@@ -26,6 +26,7 @@ import { isPersonalSession, nextSessionPerSeries } from "../../lib/gathering-lis
 import { storyText } from "../../lib/discover";
 import { journalReturnId } from "../../lib/journal-navigation";
 import { weekLanguage } from "../../lib/week-together";
+import { weekCopy } from "../../lib/week-copy";
 export default function Gatherings() {
   const now = useClock();
   const { journalMatch, returnEntry } = useLocalSearchParams<{
@@ -179,6 +180,11 @@ export default function Gatherings() {
           title={c("createGathering")}
           onPress={() => router.push("/gathering/create")}
         />
+      )}
+      {/* Members suggest groups; a moderator approves them before anyone sees them. */}
+      {tab === "upcoming" && !!weekLanguage(profile.language) && (
+        <Button compact secondary icon="bulb-outline" title={weekCopy(weekLanguage(profile.language)!, "suggestGroup")}
+          onPress={() => router.push("/week-suggest")} />
       )}
       {groupStatus}
       <Notice text={error ? c(error) : ""} />

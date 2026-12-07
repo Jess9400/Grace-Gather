@@ -3,6 +3,7 @@ import { Body, Button, Card, Heading, Notice } from "./quiet-ui";
 import { requireUser } from "../lib/backend";
 import { useApp } from "../lib/state";
 import { refreshPrayerBadges } from "../lib/notification-counts";
+import GroupSuggestionsReview from "./GroupSuggestionsReview";
 
 type Pending = { id: string; body: string; created_at: string };
 type Report = { id: string; reason: string; body: string; created_at: string };
@@ -70,6 +71,7 @@ export default function ChatSafetyReports() {
     } catch { setError(t.error); } finally { setBusy(false); }
   }
   return <>
+    <GroupSuggestionsReview />
     <Heading>{t.title}</Heading><Body small>{t.intro}</Body><Notice text={error} />
     {error ? <Button secondary title={t.retry} disabled={busy} onPress={() => void load()} /> : null}
     {!!pending.length && <Heading>{review.pending}</Heading>}

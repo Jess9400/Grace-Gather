@@ -29,7 +29,9 @@ export default function WeekCard({ mine, seen }: { mine: WeekMine; seen: string 
   const openGroup = mine.status === "open";
   const day = openGroup ? weekDayNumber(mine.startsOn) : 1;
   const status = weekCopy(lang, "day", { n: day });
-  const question = mine.week > 1 ? weekCopy(lang, "openWeek") : topic.days[day - 1].question;
+  const question = mine.week > 1
+    ? weekCopy(lang, "openWeek")
+    : topic.days[day - 1]?.question ?? (topic.lead || topic.title);
   const groupUnread = unread ?? 0;
   const currentGroup = openGroup ? (
     <Pressable

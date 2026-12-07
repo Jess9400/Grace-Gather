@@ -134,6 +134,7 @@ function Routes() {
                 "advent",
                 "week",
                 "week-people",
+                "week-suggest",
                 "pro",
                 "library",
                 "community",

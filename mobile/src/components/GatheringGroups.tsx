@@ -8,7 +8,7 @@ import {
   weekCommand,
   weekLanguage,
   weekTopic,
-  weekTopicIds,
+  weekTopicIdsFor,
   type WeekGroupStage,
   type WeekState,
 } from "../lib/week-together";
@@ -54,7 +54,13 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
   const say = (copyKey: Parameters<typeof weekCopy>[1]) => weekCopy(language, copyKey);
   const searchText = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(language);
   const search = searchText(query.trim());
-  const topics = state ? weekTopicIds.flatMap((id) => {
+  // Upcoming: the groups closest to opening come first ("One more and it opens").
+  const ids = state ? weekTopicIdsFor(language).map((id, order) => ({ id, order }))
+    .sort((a, b) => stage === "upcoming"
+      ? (state.forming[b.id]?.count ?? 0) - (state.forming[a.id]?.count ?? 0) || a.order - b.order
+      : a.order - b.order)
+    .map(({ id }) => id) : [];
+  const topics = state ? ids.flatMap((id) => {
     const topic = weekTopic(id, language);
     if (!topic || !searchText(`${topic.title} ${topic.lead}`).includes(search)) return [];
     const mine = ownGroup?.topic === id && ownGroup.language === language ? ownGroup : null;
