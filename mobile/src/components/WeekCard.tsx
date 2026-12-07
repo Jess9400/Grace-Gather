@@ -74,7 +74,7 @@ export default function WeekCard({ mine, seen }: { mine: WeekMine; seen: string 
     <GatherPhotoCard
       tradition={profile.tradition}
       typeLabel={typeLabel}
-      eyebrow={`${weekCopy(lang, "eyebrow")} · ${weekCopy(lang, "opensMonday")}`}
+      eyebrow={`${weekCopy(lang, "eyebrow")} · ${weekCopy(lang, "opensAtFour")}`}
       title={topic.title}
       detail={`${weekCopy(lang, "youreIn")} ${weekFormingLine(lang, mine.count)}`}
       action={weekCopy(lang, "open")}

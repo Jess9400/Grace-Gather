@@ -3,12 +3,12 @@ import type { WeekLanguage } from "./week-together";
 // The words around "A week together", in the languages its questions are written in.
 const words = {
   eyebrow: ["A week together", "Uma semana juntos"],
-  opensMonday: ["Opens Monday", "Abre na segunda-feira"],
+  opensAtFour: ["Opens with 4", "Abre com 4"],
   first: ["Be the first. It opens with 4.", "Seja a primeira pessoa. Abre com 4."],
   waitingOne: ["1 person is in. It opens with 4.", "1 pessoa já entrou. Abre com 4."],
   waiting: ["{n} are in. It opens with 4.", "{n} já entraram. Abre com 4."],
   oneMore: ["{n} are in. One more and it opens.", "{n} já entraram. Falta só mais uma pessoa."],
-  enough: ["{n} are in. It opens Monday.", "{n} já entraram. Abre na segunda-feira."],
+  enough: ["{n} are in. It is opening now.", "{n} já entraram. Está abrindo agora."],
   join: ["Join them", "Entrar no grupo"],
   joinFirst: ["Join", "Entrar"],
   open: ["Open", "Abrir"],
@@ -23,12 +23,12 @@ const words = {
   ],
   youreIn: ["You’re in.", "Você entrou."],
   inEnough: [
-    "{n} people are here, so this group opens on Monday.",
-    "{n} pessoas já estão aqui, então este grupo abre na segunda-feira.",
+    "{n} people are here, so this group is opening now.",
+    "{n} pessoas já estão aqui, então este grupo está abrindo agora.",
   ],
   inWaiting: [
-    "{n} of 4 so far. The group opens on the first Monday with four people.",
-    "{n} de 4 até agora. O grupo abre na primeira segunda-feira com quatro pessoas.",
+    "{n} of 4 so far. The group opens as soon as four people are in, and lasts seven days from then.",
+    "{n} de 4 até agora. O grupo abre assim que quatro pessoas entrarem e dura sete dias a partir daí.",
   ],
   invite: ["Invite a friend to this group", "Convidar alguém para este grupo"],
   inviteText: [
@@ -46,8 +46,8 @@ const words = {
   empty: ["Be the first to answer.", "Seja a primeira pessoa a responder."],
   keepTitle: ["Keep meeting next week?", "Continuar na próxima semana?"],
   keepBody: [
-    "If at least three of you say yes, the group stays open another week for those who want to stay. Said yes so far: {n}.",
-    "Se pelo menos três disserem sim, o grupo fica aberto por mais uma semana para quem quiser ficar. Já disseram sim: {n}.",
+    "If at least four of you say yes, the group stays open another week for those who want to stay. Said yes so far: {n}.",
+    "Se pelo menos quatro disserem sim, o grupo fica aberto por mais uma semana para quem quiser ficar. Já disseram sim: {n}.",
   ],
   keepYes: ["Yes, I’ll stay", "Sim, eu fico"],
   keepNo: ["This was enough", "Para mim foi o bastante"],

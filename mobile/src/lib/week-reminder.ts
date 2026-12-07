@@ -3,9 +3,7 @@ import { weekCopy } from "./week-copy";
 import { weekLanguage, weekTopic, type WeekMine } from "./week-together";
 
 // Morning notifications for a one-week group, planned on the phone:
-// - while the group is waiting with enough people: one on its Monday,
-//   "Your group opens today", at 9 or, further east where the group is not
-//   open yet at 9, a few minutes after it opens (midnight UTC);
+// - while the group is waiting: nothing (it opens when four people are in);
 // - while it is open: each remaining day's question at 9 in the morning,
 //   by the person's own clock.
 // Nothing is planned for a finished group, or in a language without questions.
@@ -36,15 +34,9 @@ export function weekMorningPlan(mine: WeekMine | null, language: Language, now =
   const add = (at: Date, title: string, body: string) => {
     if (at > now) plan.push({ id: WEEK_REMINDER_PREFIX + stamp(at), at, title, body, data: { screen: "week" } });
   };
-  if (mine.status === "forming") {
-    if (mine.count >= 4) {
-      const [y, m, d] = mine.startsOn.split("-").map(Number);
-      const opens = new Date(Date.UTC(y, m - 1, d, 0, 10));
-      const nine = morning(mine.startsOn, 0);
-      add(opens > nine ? opens : nine, topic.title, weekCopy(lang, "opensToday"));
-    }
-    return plan;
-  }
+  // A waiting group opens when its fourth member joins, so there is no day to
+  // plan for; the mornings begin once it is open.
+  if (mine.status === "forming") return plan;
   if (mine.week > 1) {
     add(morning(mine.startsOn, 0), topic.title, weekCopy(lang, "openWeek"));
     return plan;

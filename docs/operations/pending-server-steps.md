@@ -645,6 +645,12 @@ shows that Chat groups could not load.
   `supabase/migrations/20261205120000_week_polish.sql`. Confirmed in production
   on 5 December 2026 that group state includes the latest visible activity and
   the group lifecycle keeps the group open when at least three members opt in.
+- [ ] **1c. Apply** `supabase/migrations/20261207120000_week_open_at_four.sql`
+  (after 1b; safe to run again). It replaces one function: a waiting group
+  opens the moment its fourth member joins (no more waiting for Monday), lasts
+  seven days from that moment, and needs four yes votes to keep meeting. Until
+  it is applied the app says "Opens with 4" but groups still open on Mondays.
+  After it, the `update … set starts_on` line in step 2 is no longer needed.
 - [ ] **2. Check with two or more accounts:** in Discover → Chat groups, join "Feeling
   lonely" (confirm 18+, choose a name). With four accounts in, run
   `update private.week_groups set starts_on = current_date where status='forming';`
