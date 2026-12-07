@@ -21,6 +21,7 @@ import { gathering, Gathering, speakerInviteLink } from "../../lib/gatherings";
 import { Share, StyleSheet, View } from "react-native";
 import { storyText } from "../../lib/discover";
 import { useApp } from "../../lib/state";
+import { formatTimeRange } from "../../lib/time-range";
 import { communityCopy } from "../../lib/community-copy";
 export default function GatheringPage() {
   const now = useClock();
@@ -93,14 +94,7 @@ export default function GatheringPage() {
     ? [item.hosting ? c("youAreHosting") : item.host_name, item.topic, item.language.toUpperCase()]
         .filter(Boolean).join(" · ")
     : "";
-  const when = start && end ? new Intl.DateTimeFormat(locale, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  }).formatRange(start, end) : "";
+  const when = start && end ? formatTimeRange(locale, start, end) : "";
   const status = cancelled ? "cancelled" : ended ? "ended" : item?.reserved && !item.hosting && upcoming ? "reservedPlace" : "";
 
   return (
