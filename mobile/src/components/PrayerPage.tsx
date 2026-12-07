@@ -36,6 +36,7 @@ import { prayerTime } from "../lib/prayer-time";
 import { useApp } from "../lib/state";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { track } from "../lib/analytics";
+import { mayWrite } from "../lib/community-write";
 export default function PrayerPage({
   mode = "requests",
 }: {
@@ -235,6 +236,8 @@ function PrayerRoom({
       setScheduleError(e instanceof Error ? e.message : "Please try again.");
       return;
     }
+    // A prayer request is checked by AI; the person agrees to that first.
+    if (!(await mayWrite(profile.language))) return;
     if (
       await act("create", null, {
         theme,
