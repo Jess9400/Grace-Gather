@@ -88,7 +88,7 @@ test("pending friend requests contribute only to Your people and duplicate notic
     { ...base, kind: "discussion_reply", target: "topic", id: "reply" },
   ];
   assert.equal(incomingFriendRequestCount(items), 2);
-  assert.deepEqual(items.filter((item) => showsInNotifications(item.kind)).map((item) => item.id), ["accepted"]);
+  assert.deepEqual(items.filter((item) => showsInNotifications(item.kind)).map((item) => item.id), ["accepted", "reply"]);
 });
 
 test("only a thank-you notification carries the marker that plays the private heart", () => {

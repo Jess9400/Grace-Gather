@@ -15,6 +15,7 @@ import { onNotificationRefresh, useUnreadCounts } from "../lib/notification-coun
 import {
   activityDestination,
   activitySnapshot,
+  discussionReplyText,
   friendNoticeLabel,
   friendNoticeText,
   studyNoticeText,
@@ -29,7 +30,6 @@ const words = {
     burdenLabel: "Unburden",
     discussionLabel: "Discussion",
     confession: "Someone responded to your confession",
-    discussion: "A discussion you joined has a new reply",
     moderation: "Items need moderation",
     admin: "Open moderation",
     unread: "Unread",
@@ -39,7 +39,6 @@ const words = {
     burdenLabel: "Desabafos",
     discussionLabel: "Discussão",
     confession: "Alguém respondeu à sua confissão",
-    discussion: "Uma conversa da qual você participa tem uma nova resposta",
     moderation: "Itens precisam de moderação",
     admin: "Abrir moderação",
     unread: "Não lida",
@@ -50,8 +49,6 @@ const words = {
     burdenLabel: "Desahogos",
     discussionLabel: "Debate",
     confession: "Alguien respondió a tu confesión",
-    discussion:
-      "Hay una nueva respuesta en una conversación en la que participas",
     moderation: "Hay elementos pendientes de moderación",
     admin: "Abrir moderación",
     unread: "Sin leer",
@@ -61,7 +58,6 @@ const words = {
     burdenLabel: "Поддержка",
     discussionLabel: "Обсуждение",
     confession: "Кто-то ответил на вашу исповедь",
-    discussion: "Новый ответ в обсуждении, в котором вы участвуете",
     moderation: "Материалы ожидают проверки",
     admin: "Открыть модерацию",
     unread: "Не прочитано",
@@ -208,7 +204,7 @@ export default function ActivityNotices({
               )
             : item.kind === "confession_thanks"
               ? tr("Someone sent you a private thank-you for the comfort you offered.")
-              : discussion ? t.discussion : unburden ? burdenReply : t.confession;
+              : discussion ? discussionReplyText(profile.language) : unburden ? burdenReply : t.confession;
         const updates = {
           en: `${ids.length} new updates`,
           pt: `${ids.length} novas atualizações`,

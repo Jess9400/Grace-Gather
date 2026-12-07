@@ -35,6 +35,7 @@ test("the notice names the newest item, opens it, and marks it read when opened"
   assert.match(notice, /rpc\("friend_unread_list"\)/);
   assert.match(notice, /params: \{ view: "friendChats", chat: chat\.link_id \}/);
   assert.match(notice, /href: activityDestination\(group\.item\)/);
+  assert.match(notice, /group\.item\.kind === "discussion_reply"\s*\? discussionReplyText\(language\)/);
   assert.match(notice, /activity_mark_read", \{ p_id: id \}/);
   assert.match(notice, /pathname: "\/gathering\/\[id\]", params: \{ id: item\.gathering_id \}/);
   assert.match(notice, /gathering_notifications", \{ p_read: item\.id \}/);
