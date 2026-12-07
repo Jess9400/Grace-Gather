@@ -477,16 +477,15 @@ export default function Home() {
       }),
     );
   };
-  // Short names under the round icons. In the Russian Orthodox church "Pray"
-  // already means praying before the icon, so the request is "Requests" there.
+  // Short names under the round icons.
   const roomWords = {
-    request: { en: "Pray", pt: "Orar", es: "Orar", ru: eastern ? "Просьбы" : "Молиться" }[profile.language],
+    request: { en: "Pray", pt: "Orar", es: "Orar", ru: "Молиться" }[profile.language],
     candle: { en: "Candle", pt: "Vela", es: "Vela", ru: "Свеча" }[profile.language],
   };
   const roomIcon = (
     place: "request" | "candles" | "pray",
     label: string,
-    icon: "hand-heart-outline" | "candle" | "image-frame",
+    icon: "hand-heart-outline" | "candle",
     hint: string,
   ) => (
     <Pressable
@@ -780,9 +779,12 @@ export default function Home() {
                       stays one line of text. */}
                   {candlesAllowed ? (
                     <View style={s.rooms}>
-                      {roomIcon("request", roomWords.request, "hand-heart-outline", tr("Request a prayer"))}
+                      {/* Russian Orthodox: "Молитвы" opens the prayers before the
+                          icon, which also has asking others to pray. */}
+                      {eastern
+                        ? roomIcon("pray", "Молитвы", "hand-heart-outline", t("praySub"))
+                        : roomIcon("request", roomWords.request, "hand-heart-outline", tr("Request a prayer"))}
                       {roomIcon("candles", roomWords.candle, "candle", t("candles"))}
-                      {eastern && roomIcon("pray", t("pray"), "image-frame", t("praySub"))}
                     </View>
                   ) : (
                     <Pressable

@@ -53,20 +53,23 @@ test("the welcome card shows Pray and Candle as round icons where candles are us
   const home = read("src/app/(tabs)/index.tsx");
   assert.match(home, /if \(entrance \|\| !focused \|\| dismissed \|\| tour\) return;/);
   assert.match(home, /invitation && !entrance && focused && \([\s\S]*?style=\{\[s\.glass/);
-  // With candles: one row of round icons, Pray then Candle (then the icon corner for Russian Orthodox).
+  // With candles: one row of two round icons. Russian Orthodox get "Молитвы" (prayers
+  // before the icon, which include asking others to pray) instead of the request.
   const row = home.indexOf("{candlesAllowed ? (");
-  const pray = home.indexOf('roomIcon("request", roomWords.request, "hand-heart-outline"', row);
+  const icon = home.indexOf('? roomIcon("pray", "Молитвы", "hand-heart-outline"', row);
+  const pray = home.indexOf(': roomIcon("request", roomWords.request, "hand-heart-outline"', row);
   const candle = home.indexOf('roomIcon("candles", roomWords.candle, "candle"', row);
-  const icon = home.indexOf('eastern && roomIcon("pray", t("pray"), "image-frame"', row);
   // Without candles (most Protestant churches): the prayer request stays one line of text.
   const textLine = home.indexOf('tr("Request a prayer")}</Text>', row);
   const explore = home.indexOf("{!hasExplored && !sceneFailed", row);
-  assert.ok(row > 0 && row < pray && pray < candle && candle < icon && icon < textLine && textLine < explore);
+  assert.ok(row > 0 && row < icon && icon < pray && pray < candle && candle < textLine && textLine < explore);
+  assert.match(read("src/app/pray.tsx"), /pathname: "\/prayers", params: \{ compose: "1" \}/);
   const button = home.slice(home.indexOf("const roomIcon"), home.indexOf("const toggleSound"));
   assert.match(button, /accessibilityLabel=\{label\}/);
   assert.match(button, /if \(place === "request"\) return requestPrayer\(\);/);
   assert.match(home, /roomCircle: \{ width: 48, height: 48, borderRadius: 24/);
-  assert.match(home, /request: \{ en: "Pray", pt: "Orar", es: "Orar", ru: eastern \? "Просьбы" : "Молиться" \}/);
+  assert.match(home, /request: \{ en: "Pray", pt: "Orar", es: "Orar", ru: "Молиться" \}/);
+  assert.doesNotMatch(home, /Просьбы/);
   assert.doesNotMatch(home, /secondaryActions|candleShort|placeButton/);
   assert.match(home, /glass: \{[\s\S]*?maxWidth: 360/);
 });
