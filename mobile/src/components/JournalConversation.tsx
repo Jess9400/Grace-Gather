@@ -135,7 +135,7 @@ export default function JournalConversation({
       {pending && m.id === messages.at(-1)?.id && (
         <View style={s.pendingReply}>
           {!busy && allowance?.followups === 0 && member ? (
-            <JournalResetNotice language={lang} resetsAt={member.resetsAt} />
+            <JournalResetNotice language={lang} resetsAt={member.resetsAt} offerUpgrade={member.plan === "free"} />
           ) : (
             <Text accessibilityLiveRegion="polite" style={s.meta}>
               {busy
@@ -480,7 +480,7 @@ export default function JournalConversation({
           </Text>
           {allowance && <Text style={s.allowance}>{allowance.summary}</Text>}
           {allowance?.followups === 0 && member && (
-            <JournalResetNotice language={lang} resetsAt={member.resetsAt} />
+            <JournalResetNotice language={lang} resetsAt={member.resetsAt} offerUpgrade={member.plan === "free"} />
           )}
           <View style={s.feedbackChoices}>
             <Pressable

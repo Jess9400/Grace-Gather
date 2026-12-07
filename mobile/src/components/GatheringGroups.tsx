@@ -6,7 +6,9 @@ import { communityCopy } from "../lib/community-copy";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
 import {
   weekCommand,
+  weekGroups,
   weekLanguage,
+  weekRoomParams,
   weekTopic,
   weekTopicIdsFor,
   type WeekGroupStage,
@@ -50,7 +52,8 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
   if (!language || !key || !stage) return { cards: [], status: null };
   const current = loaded?.key === key ? loaded : null;
   const state = current?.state;
-  const ownGroup = state?.mine && !state.mine.ended ? state.mine : null;
+  const activeGroups = weekGroups(state).filter((group) => !group.ended);
+  const blockedByMembership = !state?.multipleGroups && activeGroups.length > 0;
   const say = (copyKey: Parameters<typeof weekCopy>[1]) => weekCopy(language, copyKey);
   const searchText = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(language);
   const search = searchText(query.trim());
@@ -63,26 +66,26 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
   const topics = state ? ids.flatMap((id) => {
     const topic = weekTopic(id, language);
     if (!topic || !searchText(`${topic.title} ${topic.lead}`).includes(search)) return [];
-    const mine = ownGroup?.topic === id && ownGroup.language === language ? ownGroup : null;
+    const mine = activeGroups.find((group) => group.topic === id && group.language === language);
     const live = state.live?.[id] ?? (mine?.status === "open" ? { joinable: false } : undefined);
     const forming = state.forming[id];
     if (stage === "live" ? !live : live && !forming && mine?.status !== "forming") return [];
 
     const joined = stage === "live" ? mine?.status === "open" : mine?.status === "forming";
-    const canOpen = joined || (!ownGroup && (stage === "upcoming" || live?.joinable));
+    const canOpen = joined || (!mine && !blockedByMembership && (stage === "upcoming" || live?.joinable));
     // A waiting group has no date: it opens the moment four people are in.
     const status = stage === "live" ? c("liveNow") : weekCopy(language, "opensAtFour");
     const detail = stage === "upcoming"
       ? weekFormingLine(language, forming?.count ?? 0)
       : joined ? topic.lead : live?.joinable ? say("groupJoinable") : say("groupJoiningClosed");
     return [{
-      topic, status, joined, canOpen,
-      detail: ownGroup && !joined ? say("alreadyInGroup") : detail,
+      topic, status, joined, canOpen, groupId: mine?.id,
+      detail: blockedByMembership && !joined ? say("alreadyInGroup") : detail,
     }];
   }) : [];
 
-  const open = (topic: string, joined: boolean) => {
-    if (joined) router.push("/week");
+  const open = (topic: string, joined: boolean, groupId?: string) => {
+    if (joined) router.push({ pathname: "/week", params: weekRoomParams(groupId) });
     else router.push({ pathname: "/week", params: { topic, stage } });
   };
   const status = !current ? <Busy /> : !state
@@ -90,7 +93,7 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
     : !topics.length
       ? <Body small>{say(search ? "noMatchingGroups" : stage === "live" ? "noLiveGroups" : "noUpcomingGroups")}</Body>
       : null;
-  const cards = topics.map(({ topic, status, joined, canOpen, detail }) => (
+  const cards = topics.map(({ topic, status, joined, canOpen, detail, groupId }) => (
     <GatherPhotoCard
       key={topic.id}
       tradition={profile.tradition}
@@ -99,7 +102,7 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
       title={topic.title}
       detail={joined ? `${say("youreInShort")} · ${detail}` : detail}
       action={canOpen ? say(joined ? "open" : stage === "live" ? "joinLiveGroup" : "viewGroup") : undefined}
-      onPress={canOpen ? () => open(topic.id, joined) : undefined}
+      onPress={canOpen ? () => open(topic.id, joined, groupId) : undefined}
     />
   ));
   return { cards, status };

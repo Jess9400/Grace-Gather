@@ -104,7 +104,7 @@ test("joining the selected group still requires age confirmation and keeps peopl
   assert.match(read("src/app/_layout.tsx"), /"week",\s*"week-people",/);
   const screen = read("src/app/week.tsx");
   assert.match(screen, /weekTopic\(topicParam, lang\)/);
-  assert.match(screen, /weekCommand\("join", \{ topic: topic\.id, language: lang, \.\.\.\(stage \? \{ stage \} : \{\}\) \}\)/);
+  assert.match(screen, /weekCommand<\{ groupId\?: string \}>\("join", \{\s*topic: topic\.id, language: lang, stage, multipleGroups: true/);
   assert.match(screen, /const ready = isAdult && !!displayName && !liveClosed;/);
   assert.match(screen, /if \(needsSupport\(text\)\) setSupport\(true\);/);
   assert.match(screen, /\{support && <HelpLine gentle \/>\}/);
@@ -112,10 +112,22 @@ test("joining the selected group still requires age confirmation and keeps peopl
   assert.match(screen, /weekSafety\("block", m\.id\)/);
   // Friends are requested the ordinary way; nothing picks or matches people.
   const people = read("src/app/week-people.tsx");
-  assert.match(people, /weekCommand\("befriend", \{ member: m\.key \}\)/);
+  assert.match(people, /weekCommand\("befriend", \{ member: m\.key, \.\.\.weekRoomParams\(groupId\) \}\)/);
   assert.doesNotMatch(screen + people, /match|chose each other/i);
   // Nobody is tracked for what they write: only that they joined, and the topic.
   assert.match(screen, /track\("week_joined", \{ topic: topic\.id \}\);/);
+});
+
+test("group links select the requested membership and never fall back to another room", () => {
+  const first = { id: "first", topic: "lonely", language: "en", status: "open" };
+  const second = { id: "second", topic: "grief", language: "en", status: "forming" };
+  const state = { mine: first, groups: [first, second] };
+  assert.equal(week.selectWeekGroup(state), first);
+  assert.equal(week.selectWeekGroup(state, "second"), second);
+  assert.equal(week.selectWeekGroup(state, "missing"), undefined);
+  assert.equal(week.selectWeekGroup(state, undefined, "grief", "upcoming", "en"), second);
+  assert.equal(week.selectWeekGroup(state, undefined, "grief", "live", "en"), undefined);
+  assert.equal(week.selectWeekGroup({ mine: first }, undefined, "lonely"), first);
 });
 
 test("new answers are those written by others since the group was last opened", () => {
@@ -202,7 +214,7 @@ test("members suggest a group from Gather; moderators review ideas in Admin", ()
   assert.match(read("src/app/groups.tsx"), /title=\{say\("suggestGroup"\)\} onPress=\{\(\) => router\.push\("\/week-suggest"\)\}/);
   assert.match(read("src/app/_layout.tsx"), /"week-people",\s*"week-suggest",/);
   const form = read("src/app/week-suggest.tsx");
-  assert.match(form, /weekSuggest\("suggest", \{ title: title\.trim\(\), lead: lead\.trim\(\), language: lang \}\)/);
+  assert.match(form, /weekSuggest\("suggest", \{ title: title\.trim\(\), lead: lead\.trim\(\), language: lang, multipleGroups: true \}\)/);
   assert.match(form, /const ready = isAdult && !!name && title\.trim\(\)\.length >= 3 && !waiting && !busy;/);
   // Group ideas have their own line on the Admin dashboard, with a count.
   const admin = read("src/app/admin/index.tsx");

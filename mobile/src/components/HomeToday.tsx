@@ -3,7 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useApp } from "../lib/state";
 import AdventCard from "./AdventCard";
 import { refreshWeekMornings } from "../lib/notifications";
-import { weekMorningPlan } from "../lib/week-reminder";
+import { weekMorningsFor } from "../lib/week-reminder";
 import { weekLanguage, weekStateFor } from "../lib/week-together";
 
 export default function HomeToday({ onOpen }: { onOpen?: () => void }) {
@@ -16,7 +16,7 @@ export default function HomeToday({ onOpen }: { onOpen?: () => void }) {
       // Keep opted-in group reminders current when members return to Home.
       void weekStateFor(lang, 60000)
         .then((next) => {
-          if (active) return refreshWeekMornings(weekMorningPlan(next.mine, profile.language));
+          if (active) return refreshWeekMornings(weekMorningsFor(next, profile.language));
         })
         .catch(() => {});
       return () => {

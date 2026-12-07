@@ -3,6 +3,7 @@ import { refreshPrayerBadges } from "./notification-counts";
 
 export type PeopleActivity = {
   group: number;
+  groupUnread?: Record<string, number>;
   comments: number;
   groupReview: number;
   discussions: { id: string; title: string; count: number }[];

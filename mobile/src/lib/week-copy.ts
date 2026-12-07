@@ -104,6 +104,7 @@ const words = {
   groupJoiningClosed: ["In progress · joining closed", "Em andamento · inscrições encerradas"],
   joinLiveGroup: ["Join live group", "Entrar no grupo aberto"],
   groupClosed: ["This live group is no longer taking new members.", "Este grupo aberto não aceita mais novas pessoas."],
+  groupUnavailable: ["This group is no longer available.", "Este grupo não está mais disponível."],
   joinNextGroup: ["Join the next group", "Entrar no próximo grupo"],
   exploreGroups: ["Find a group", "Encontrar um grupo"],
   editProfile: ["Edit profile", "Editar perfil"],

@@ -37,8 +37,12 @@ export default function ModeratorPushListener() {
         if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) router.push({ pathname: "/advent", params: { date } });
         else router.push("/(tabs)/diary");
       }
-      // A morning question from the person's one-week group.
-      else if (response.notification.request.content.data?.screen === "week") router.push("/week");
+      else if (response.notification.request.content.data?.screen === "week") {
+        const { groupId } = response.notification.request.content.data;
+        if (typeof groupId === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(groupId))
+          router.push({ pathname: "/week", params: { groupId } });
+        else router.push("/week");
+      }
       // A suggested group that closed, or a declined idea: the list of groups.
       else if (response.notification.request.content.data?.screen === "groups") router.push("/groups");
       else if (response.notification.request.content.data?.screen === "story") {
