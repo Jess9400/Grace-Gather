@@ -266,3 +266,37 @@ test('the open-at-four and opening-alert migrations are safe to run a second tim
   assert.deepEqual((await db.query("select private.member_push_destination($1,'prayer',$1) as r",[U[0]])).rows[0].r,{screen:'notifications'});
  } finally { await db.close(); }
 });
+
+test('a new message in your group alerts the other members, at most once an hour',async()=>{
+ const db=await setup(); try {
+  for (const n of [0,1,2]) await db.query("insert into private.member_push_devices(user_id,token,language) values($1,$2,'en')",[U[n],'ExponentPushToken[g'+n+']']);
+  for (const n of [0,1,2,3]) await join(db,U[n]);
+  await state(db,U[0]);
+  await db.exec("delete from private.member_push_queue");
+  const alerts=async()=>(await db.query("select user_id,source_id,group_key from private.member_push_queue where kind='group_message' order by user_id")).rows;
+  const send=async(n,body)=>{ await call(db,U[n],'send',{body});
+   return (await db.query('select id,pending from private.group_messages where sender=$1 order by created_at desc limit 1',[U[n]])).rows[0]; };
+  // A message waiting for review alerts nobody; once it is approved the others are told.
+  const first=await send(0,'Hello everyone.');
+  if (first.pending) { assert.equal((await alerts()).length,0); await approve(db,first.id); }
+  let rows=await alerts();
+  assert.deepEqual(rows.map(r=>r.user_id),[U[1],U[2]],'the members with alerts on, never the writer');
+  assert.equal(rows[0].source_id,first.id);
+  const one=async(sql,args)=>(await db.query(sql,args)).rows[0].r;
+  assert.equal(await one("select private.member_push_still_relevant($1,'group_message',$2) as r",[U[1],first.id]),true);
+  assert.equal(await one("select private.member_push_still_relevant($1,'group_message',$2) as r",[U[0],first.id]),false,'not for the writer');
+  assert.deepEqual(await one("select private.member_push_destination($1,'group_message',$2) as r",[U[1],first.id]),{screen:'week'});
+  // Once the alert has gone out, more messages within the hour stay quiet.
+  await db.exec("update private.member_push_queue set state='sent'");
+  const second=await send(3,'Good to meet you.'); if (second.pending) await approve(db,second.id);
+  rows=await alerts();
+  assert.equal(rows.filter(r=>r.user_id===U[1]).length,1,'still one for a member alerted this hour');
+  // An hour later the next message alerts again.
+  await db.exec("update private.member_push_queue set created_at=created_at-interval '61 minutes'");
+  const third=await send(3,'How was your day?'); if (third.pending) await approve(db,third.id);
+  assert.equal((await alerts()).filter(r=>r.user_id===U[1]).length,2);
+  // Reading the message makes its alert not worth sending.
+  await as(db,U[1],"select public.people_mark_read('group',$1::uuid[],null)",[[third.id]]);
+  assert.equal(await one("select private.member_push_still_relevant($1,'group_message',$2) as r",[U[1],third.id]),false);
+ } finally { await db.close(); }
+});
