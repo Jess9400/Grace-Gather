@@ -1,11 +1,12 @@
 import { json } from './http.ts';
-export async function qwen(body: Record<string, unknown>) {
+// A caller that must answer quickly passes a shorter wait than the default 45 seconds.
+export async function qwen(body: Record<string, unknown>, options: { timeoutMs?: number } = {}) {
   const key = Deno.env.get('alibaba_api_key') || Deno.env.get('DASHSCOPE_API_KEY');
   if (!key) throw Error('service_not_configured');
   const base = Deno.env.get('QWEN_BASE_URL') || 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1';
   const url = new URL(base.replace(/\/$/,'')+'/chat/completions');
   if(url.protocol!=='https:' || !(url.hostname==='dashscope-intl.aliyuncs.com' || url.hostname.endsWith('.maas.aliyuncs.com'))) throw Error('service_not_configured');
-  const response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(45000),redirect:'error'});
+  const response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(options.timeoutMs??45000),redirect:'error'});
   // Never log provider response bodies: they may echo a private journal or audio.
   if(!response.ok) throw Error(response.status===429?'provider_busy':'provider_unavailable');
   const result=await response.json();
