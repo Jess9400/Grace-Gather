@@ -49,6 +49,7 @@ import {
 } from "../lib/week-together";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
 import { mayWrite } from "../lib/community-write";
+import { useWeekLive } from "../lib/week-live";
 
 // "A week together": one screen that is the invitation, the waiting room and
 // the group itself, depending on where the person is.
@@ -131,6 +132,9 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
   const mine = state ? selectWeekGroup(state, groupId, topicParam, stage, preferredLanguage) : undefined;
   const room = weekRoomParams(mine?.id);
   const lookingAtGroup = !!mine && mine.status === "open" && !again;
+  // Others' approved messages arrive within a second instead of at the next
+  // 20-second refresh, which stays as the fallback.
+  const announce = useWeekLive(lookingAtGroup ? mine.id : undefined, load);
   const readIds = lookingAtGroup ? messages.filter((message) => !message.mine).map((message) => message.id).join(",") : "";
   const latestAt = lookingAtGroup && readIds ? String(mine.latestAt ?? "") : "";
   useFocusEffect(useCallback(() => {
@@ -406,7 +410,7 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
     // Someone who writes something worrying sees where help is, privately.
     if (needsSupport(text)) setSupport(true);
     const groupId = mine.id;
-    void sendWeekMessage(text, groupId, () => { if (alive.current) void load(); })
+    void sendWeekMessage(text, groupId, () => { announce(); if (alive.current) void load(); })
       .then(() => { forgetWeekState(); return load(); })
       .catch((error) => {
         if (!alive.current) return;

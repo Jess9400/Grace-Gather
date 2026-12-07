@@ -299,3 +299,20 @@ test("the testimony form says what is missing before it can be shared", () => {
   // The hint matches the rule the form and the server use.
   assert.match(form, /body\.trim\(\)\.length >= 20 &&/);
 });
+
+test("an open group on screen hears about new messages at once, with nothing private on the line", () => {
+  const live = read("src/lib/week-live.ts");
+  // The signal carries no content, and each phone ignores its own.
+  assert.match(live, /client\.channel\(`week-room:\$\{groupId\}`, \{\s+config: \{ broadcast: \{ self: false \} \},/);
+  assert.match(live, /joined\.send\(\{ type: "broadcast", event: "new", payload: \{\} \}\)/);
+  const code = live.split("\n").filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).join("\n");
+  assert.doesNotMatch(code, /body|name|userId|profile/);
+  // It leaves the line when the app is in the background and catches up on return.
+  assert.match(live, /if \(state === "active"\) \{\s+join\(\);[\s\S]+?latest\.current\(\);\s+\} else leave\(\);/);
+  const screen = read("src/app/week.tsx");
+  assert.match(screen, /const announce = useWeekLive\(lookingAtGroup \? mine\.id : undefined, load\);/);
+  // Others are told only after the safety check has finished.
+  assert.match(screen, /sendWeekMessage\(text, groupId, \(\) => \{ announce\(\); if \(alive\.current\) void load\(\); \}\)/);
+  // The regular refresh stays as the fallback.
+  assert.match(screen, /setInterval\(\(\) => void load\(\), 20000\)/);
+});
