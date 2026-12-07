@@ -730,3 +730,23 @@ re-check each minute for messages whose check could not run. No app update.
   hold seven or eight keep everyone. No Edge Function deploy; the app needs
   no update (one sentence on the Suggest a group screen says "up to 6" from
   the next build).
+
+## Group messages show at once, checked right after (7 December 2026)
+
+Founders' decision: a message in a seven-day group appears for the others the
+moment it is sent; the safety check runs straight after and a message it does
+not pass is taken back out and goes to the moderators.
+
+- [ ] **1. Database migration.** Apply
+  `supabase/migrations/20261208140000_group_publish_first.sql` (after
+  `20261208120000_group_check_speed.sql`; safe to run again). It adds one
+  trigger on `private.group_messages` and replaces `group_auto_candidate`,
+  `group_auto_result`, `group_check_begin`, `group_sweep_claim` and
+  `dispatch_group_checks`. No Edge Function deploy: `community-moderate` v15
+  works unchanged. Takes effect for every app version as soon as it is in.
+- [ ] **2. Check with two accounts in one group:** a message appears on the
+  second phone without waiting for the check. With the next app build it
+  arrives within a second or two; on the current build, at the next
+  20-second refresh.
+- [ ] **3. To go back to check-first:** `drop trigger group_publish_first on
+  private.group_messages;` Nothing else needs undoing.

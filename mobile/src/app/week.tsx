@@ -59,7 +59,9 @@ function outgoing(body: string): WeekMessage {
   sentCount += 1;
   return {
     id: `local-${sentCount}`, body, name: "", mine: true,
-    created_at: new Date().toISOString(), pending: true, key: "me",
+    // No "waiting" label while it is being saved: it shows for the group at
+    // once. If the server holds it, the next refresh says so.
+    created_at: new Date().toISOString(), pending: false, key: "me",
   };
 }
 
@@ -393,9 +395,9 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
         onPress={() => router.push({ pathname: "/week-people", params: room })} />
     </>
   );
-  // Sending never waits for the safety check: the message appears at once as
-  // "waiting for a safety check", and the screen refreshes as soon as the
-  // check is done.
+  // Sending never waits for the safety check: the message shows for the
+  // group at once and is checked right after. One the check does not pass
+  // is taken back out and waits for a moderator.
   const send = async () => {
     const text = draft.trim();
     if (!text) return;
@@ -411,7 +413,9 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
     if (needsSupport(text)) setSupport(true);
     const groupId = mine.id;
     void sendWeekMessage(text, groupId, () => { announce(); if (alive.current) void load(); })
-      .then(() => { forgetWeekState(); return load(); })
+      // The message shows for the others as soon as it is saved, so they are
+      // told now, and again after the check in case it was taken back out.
+      .then(() => { announce(); forgetWeekState(); return load(); })
       .catch((error) => {
         if (!alive.current) return;
         setDraft((current) => current || text);
