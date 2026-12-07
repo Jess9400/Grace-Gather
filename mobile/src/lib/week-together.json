@@ -1,5 +1,5 @@
 {
- "note": "A week together: small groups of 4 to 8 people, one question a day for seven days. Each day has a question about the topic and a step toward someone else in the group. Verse text is the same for everyone in a group: World English Bible in English, Bíblia Livre in Portuguese (excerpts, marked with …). Approved in English on 4 December 2026; Portuguese written the same day.",
+ "note": "A week together: small groups of 4 to 8 people, one question a day for seven days. Each day has a question about the topic and a step toward someone else in the group. Verse text is the same for everyone in a group: World English Bible in English, Bíblia Livre in Portuguese (excerpts, marked with …). Approved in English on 4 December 2026; Portuguese written the same day. “New to faith” and “Friends in faith” added on 7 December 2026 (questions approved in English that day; steps, verses and Portuguese written with them).",
  "languages": [
   "en",
   "pt"
@@ -184,6 +184,366 @@
       "text": {
        "en": "The hearts of the saints have been refreshed through you.",
        "pt": "Nós temos grande alegria e consolo em teu amor."
+      }
+     }
+    }
+   ]
+  },
+  "new-to-faith": {
+   "title": {
+    "en": "New to faith",
+    "pt": "Começando na fé"
+   },
+   "lead": {
+    "en": "Seven days with a few people who are also just starting. No question is too simple.",
+    "pt": "Sete dias com algumas pessoas que também estão começando. Nenhuma pergunta é simples demais."
+   },
+   "days": [
+    {
+     "name": {
+      "en": "Hello",
+      "pt": "Olá"
+     },
+     "question": {
+      "en": "Where are you writing from, and what brought you here?",
+      "pt": "De onde você escreve, e o que trouxe você até aqui?"
+     },
+     "then": {
+      "en": "Welcome the person who wrote before you.",
+      "pt": "Dê as boas-vindas a quem escreveu antes de você."
+     },
+     "verse": {
+      "ref": {
+       "en": "John 1:39",
+       "pt": "João 1:39"
+      },
+      "text": {
+       "en": "He said to them, “Come and see.”",
+       "pt": "Disse-lhes ele: Vinde, e vede-o…"
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "The beginning",
+      "pt": "O começo"
+     },
+     "question": {
+      "en": "What first made you curious about God or about Christianity?",
+      "pt": "O que primeiro despertou a sua curiosidade sobre Deus ou sobre o cristianismo?"
+     },
+     "then": {
+      "en": "If someone’s story sounds like yours, tell them “me too”.",
+      "pt": "Se a história de alguém parece com a sua, diga “eu também”."
+     },
+     "verse": {
+      "ref": {
+       "en": "Jeremiah 29:13",
+       "pt": "Jeremias 29:13"
+      },
+      "text": {
+       "en": "You shall seek me and find me, when you search for me with all your heart.",
+       "pt": "E vós me buscareis e achareis, quando me buscardes de todo o vosso coração."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "What’s new",
+      "pt": "O que é novo"
+     },
+     "question": {
+      "en": "What still feels unfamiliar: church, the Bible, prayer, the words people use?",
+      "pt": "O que ainda parece estranho para você: a igreja, a Bíblia, a oração, as palavras que as pessoas usam?"
+     },
+     "then": {
+      "en": "Tell one person what helped you with the thing they named, or that it is strange to you too.",
+      "pt": "Diga a uma pessoa o que ajudou você naquilo que ela citou, ou que para você também é estranho."
+     },
+     "verse": {
+      "ref": {
+       "en": "Isaiah 42:16",
+       "pt": "Isaías 42:16"
+      },
+      "text": {
+       "en": "I will bring the blind by a way that they don’t know… I will make darkness light before them.",
+       "pt": "E guiarei aos cegos por um caminho que nunca conheceram… tornarei as trevas em luz perante eles."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "A question",
+      "pt": "Uma pergunta"
+     },
+     "question": {
+      "en": "What is one question you’ve been afraid sounds too basic to ask?",
+      "pt": "Qual é uma pergunta que você tem tido receio de fazer por parecer simples demais?"
+     },
+     "then": {
+      "en": "Answer someone’s question if you can, or tell them you wonder about it too.",
+      "pt": "Responda à pergunta de alguém, se puder, ou diga que você também se pergunta isso."
+     },
+     "verse": {
+      "ref": {
+       "en": "James 1:5",
+       "pt": "Tiago 1:5"
+      },
+      "text": {
+       "en": "But if any of you lacks wisdom, let him ask of God, who gives to all liberally and without reproach, and it will be given to him.",
+       "pt": "Se algum de vós tem falta de sabedoria, peça a Deus, que concede generosamente a todos sem repreender, e lhe será dada."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Praying",
+      "pt": "Orar"
+     },
+     "question": {
+      "en": "Have you tried to pray? What was it like?",
+      "pt": "Você já tentou orar? Como foi?"
+     },
+     "then": {
+      "en": "Share one thing that makes praying easier for you, or ask someone how they do it.",
+      "pt": "Conte uma coisa que torna a oração mais fácil para você, ou pergunte a alguém como faz."
+     },
+     "verse": {
+      "ref": {
+       "en": "Luke 11:1",
+       "pt": "Lucas 11:1"
+      },
+      "text": {
+       "en": "…one of his disciples said to him, “Lord, teach us to pray…”",
+       "pt": "…lhe disse um de seus discípulos: Senhor, ensina-nos a orar…"
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "People",
+      "pt": "Pessoas"
+     },
+     "question": {
+      "en": "Is there someone in your life who shares this with you, or are you finding your way on your own?",
+      "pt": "Há alguém na sua vida que vive isso com você, ou você está encontrando o caminho por conta própria?"
+     },
+     "then": {
+      "en": "Pray for the person who wrote before you, by name, and tell them you did.",
+      "pt": "Ore, pelo nome, por quem escreveu antes de você, e conte a essa pessoa que orou."
+     },
+     "verse": {
+      "ref": {
+       "en": "Romans 1:12",
+       "pt": "Romanos 1:12"
+      },
+      "text": {
+       "en": "…that I with you may be encouraged in you, each of us by the other’s faith, both yours and mine.",
+       "pt": "…para eu ser consolado juntamente convosco pela fé mútua, tanto a vossa, como a minha."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "The last evening",
+      "pt": "A última noite"
+     },
+     "question": {
+      "en": "What is one small thing you’d like to try next week?",
+      "pt": "Qual é uma coisa pequena que você gostaria de tentar na próxima semana?"
+     },
+     "then": {
+      "en": "Decide together whether the group keeps meeting.",
+      "pt": "Decidam juntos se o grupo continua se encontrando."
+     },
+     "verse": {
+      "ref": {
+       "en": "Philippians 1:6",
+       "pt": "Filipenses 1:6"
+      },
+      "text": {
+       "en": "…he who began a good work in you will complete it until the day of Jesus Christ.",
+       "pt": "…aquele que começou a boa obra em vós irá completá-la até o dia de Jesus Cristo."
+      }
+     }
+    }
+   ]
+  },
+  "friends": {
+   "title": {
+    "en": "Friends in faith",
+    "pt": "Amigos na fé"
+   },
+   "lead": {
+    "en": "Seven days of getting to know a few people. Ordinary life, shared.",
+    "pt": "Sete dias para conhecer algumas pessoas. A vida de todo dia, compartilhada."
+   },
+   "days": [
+    {
+     "name": {
+      "en": "Hello",
+      "pt": "Olá"
+     },
+     "question": {
+      "en": "Where are you writing from, and what does an ordinary day look like for you?",
+      "pt": "De onde você escreve, e como é um dia comum para você?"
+     },
+     "then": {
+      "en": "Welcome the person who wrote before you.",
+      "pt": "Dê as boas-vindas a quem escreveu antes de você."
+     },
+     "verse": {
+      "ref": {
+       "en": "Psalm 133:1",
+       "pt": "Salmos 133:1"
+      },
+      "text": {
+       "en": "See how good and how pleasant it is for brothers to live together in unity!",
+       "pt": "Vede como é bom e agradável que irmãos convivam em união!"
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Where you’re from",
+      "pt": "De onde você vem"
+     },
+     "question": {
+      "en": "What was the place you grew up like?",
+      "pt": "Como era o lugar onde você cresceu?"
+     },
+     "then": {
+      "en": "Ask one person something about the place they described.",
+      "pt": "Pergunte a uma pessoa algo sobre o lugar que ela descreveu."
+     },
+     "verse": {
+      "ref": {
+       "en": "Psalm 16:6",
+       "pt": "Salmos 16:6"
+      },
+      "text": {
+       "en": "The lines have fallen to me in pleasant places. Yes, I have a good inheritance.",
+       "pt": "Em lugares agradáveis foram postos os limites do meu terreno; sim, eu recebo uma bela propriedade."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Small joys",
+      "pt": "Pequenas alegrias"
+     },
+     "question": {
+      "en": "What is something small that made you smile this week?",
+      "pt": "O que foi uma coisa pequena que fez você sorrir esta semana?"
+     },
+     "then": {
+      "en": "Tell one person that their answer made you smile too.",
+      "pt": "Diga a uma pessoa que a resposta dela também fez você sorrir."
+     },
+     "verse": {
+      "ref": {
+       "en": "Proverbs 17:22",
+       "pt": "Provérbios 17:22"
+      },
+      "text": {
+       "en": "A cheerful heart makes good medicine…",
+       "pt": "O coração alegre é um bom remédio…"
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "A good friend",
+      "pt": "Um bom amigo"
+     },
+     "question": {
+      "en": "Think of a good friend you’ve had. What made them a good friend?",
+      "pt": "Pense em um bom amigo que você já teve. O que fazia dessa pessoa um bom amigo?"
+     },
+     "then": {
+      "en": "Tell one person which of those things you see in what they’ve written this week.",
+      "pt": "Diga a uma pessoa qual dessas coisas você vê no que ela escreveu esta semana."
+     },
+     "verse": {
+      "ref": {
+       "en": "Proverbs 17:17",
+       "pt": "Provérbios 17:17"
+      },
+      "text": {
+       "en": "A friend loves at all times; and a brother is born for adversity.",
+       "pt": "O amigo ama em todo tempo, e o irmão nasce para ajudar na angústia."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Faith in the week",
+      "pt": "A fé na semana"
+     },
+     "question": {
+      "en": "Where does faith show up in your normal week, outside of Sunday?",
+      "pt": "Onde a fé aparece na sua semana comum, fora do domingo?"
+     },
+     "then": {
+      "en": "Choose one idea from someone else to try this week, and tell them.",
+      "pt": "Escolha uma ideia de outra pessoa para experimentar esta semana, e conte a ela."
+     },
+     "verse": {
+      "ref": {
+       "en": "Colossians 3:17",
+       "pt": "Colossenses 3:17"
+      },
+      "text": {
+       "en": "Whatever you do, in word or in deed, do all in the name of the Lord Jesus…",
+       "pt": "E tudo quanto fizerdes, por palavras ou por obras, fazei tudo no nome do Senhor Jesus…"
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "Something learned",
+      "pt": "Algo que aprendi"
+     },
+     "question": {
+      "en": "What is something life has taught you that you’d pass on?",
+      "pt": "O que a vida ensinou a você que você passaria adiante?"
+     },
+     "then": {
+      "en": "Thank one person for something they wrote that you will remember.",
+      "pt": "Agradeça a uma pessoa por algo que ela escreveu e que você vai guardar."
+     },
+     "verse": {
+      "ref": {
+       "en": "Proverbs 27:17",
+       "pt": "Provérbios 27:17"
+      },
+      "text": {
+       "en": "Iron sharpens iron; so a man sharpens his friend’s countenance.",
+       "pt": "O ferro é afiado com ferro; assim também o homem afia o rosto de seu amigo."
+      }
+     }
+    },
+    {
+     "name": {
+      "en": "The last evening",
+      "pt": "A última noite"
+     },
+     "question": {
+      "en": "What will you remember from this week with these people?",
+      "pt": "O que você vai guardar desta semana com estas pessoas?"
+     },
+     "then": {
+      "en": "Add as a friend anyone you’d like to keep talking to, and decide together whether the group keeps meeting.",
+      "pt": "Adicione como amigo as pessoas com quem você quer continuar conversando, e decidam juntos se o grupo continua se encontrando."
+     },
+     "verse": {
+      "ref": {
+       "en": "3 John 1:14",
+       "pt": "3 João 1:14"
+      },
+      "text": {
+       "en": "…The friends greet you. Greet the friends by name.",
+       "pt": "…Os amigos daqui te saúdam. Saúda os amigos daí, cada um por nome."
       }
      }
     }
