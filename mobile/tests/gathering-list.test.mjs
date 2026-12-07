@@ -56,7 +56,7 @@ test("the personal calendar keeps individual dates and Your people opens the exi
   assert.match(sessions, /<GatheringSessionCard/);
   assert.match(sessions, /pathname: "\/gathering\/\[id\]", params: \{ id: item\.session\.id \}/);
   assert.match(sessions, /weekGroups\(week\)\.filter\(\(group\) => !group\.ended/);
-  assert.match(sessions, /Date\.parse\(mine\.endsAt\) > now/);
+  assert.match(sessions, /Date\.parse\(group\.endsAt\) > now/);
   assert.match(sessions, /const paging = usePagination\(rows\)/);
   const chat = read("components/WeekCard.tsx");
   assert.match(chat, /const typeLabel = weekCopy\(lang, "chatGroup"\)/);
