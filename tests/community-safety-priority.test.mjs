@@ -62,6 +62,8 @@ test('reports and safety flags across community sections count without exposing 
  const db=await setup(); try {
   const post='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', prayer='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
   await db.query("insert into public.community_posts(id,author,alias,title,body,status) values($1,$2,'Member','Topic','Test text','pending')",[post,author]);
+  // A post from someone who allowed AI checks now shows first; this one was held by its check.
+  await db.query("update public.community_posts set status='pending',reviewed_at=now() where id=$1",[post]);
   await db.query("insert into private.community_screening(post_id,flags,summary) values($1,array['threat'],'Review')",[post]);
   await db.query("insert into private.prayer_requests(id,user_id,theme,reason,starts_at,scheduled,status,screening_flags) values($1,$2,'Theme','Test',now(),false,'pending',array['self_harm'])",[prayer,author]);
   const counts=(await as(db,staff,'select public.moderation_safety_counts() as counts')).rows[0].counts;
