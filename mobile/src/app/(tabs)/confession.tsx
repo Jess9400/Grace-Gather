@@ -61,6 +61,7 @@ import { ConfessionLattice } from "../../components/ConfessionArrival";
 import { confessionColors as room } from "../../lib/confession-theme";
 import { communityCopy } from "../../lib/community-copy";
 import PreviewDialog from "../../components/PreviewDialog";
+import ComfortFriendRequest from "../../components/ComfortFriendRequest";
 import CommunityAIPermission from "../../components/CommunityAIPermission";
 import SafetyFooter from "../../components/SafetyFooter";
 import { needsPriorityReview } from "../../lib/urgent-review";
@@ -1389,6 +1390,7 @@ export default function ConfessionRoom() {
                         {detailCard(reply)}
                         {reply.status === "approved" && (
                           <>
+                            <ComfortFriendRequest key={reply.id} replyId={reply.id} language={language} />
                             {reply.thanked ? (
                               <Text style={s.note}>{t("cThanked")}</Text>
                             ) : reply.thankNoteStatus === "pending" ? (

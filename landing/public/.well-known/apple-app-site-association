@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["G33RFPTNBA.com.graceandgather.ios"],
+        "components": [{"/": "/gathering/"}, {"/": "/gathering/*"}]
+      }
+    ]
+  }
+}

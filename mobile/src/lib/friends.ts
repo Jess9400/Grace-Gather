@@ -8,6 +8,7 @@ export type Friend = {
   username?: string | null;
   status: "pending" | "accepted";
   outgoing: boolean;
+  hiddenPeer?: boolean;
 };
 export type Message = {
   id: string;

@@ -84,7 +84,7 @@ test("guest speakers can always speak, and the host controls who is one", () => 
   assert.match(room, /audio\.command\(\s*"guest",/);
   assert.match(room, /c\("inviteGuestSpeaker"\)/);
   assert.match(read("mobile/src/app/gathering/[id].tsx"), /audio\.join\(id, invite, speaker\)/);
-  assert.match(read("mobile/src/lib/gatherings.ts"), /speaker=" \+ encodeURIComponent\(speaker\)/);
+  assert.match(read("mobile/src/lib/gatherings.ts"), /gatheringLink\(id, invite, speakerToken\)/);
 });
 
 test("the create form explains its fields and says what is missing", () => {

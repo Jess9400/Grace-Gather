@@ -776,3 +776,20 @@ moderators.
   preferences change.
 - [ ] **2. Check:** in Preferences, a two-letter name cannot be saved; a
   three-letter one can.
+
+## App Review follow-up
+
+- [ ] Apply `20261208180000_confession_friend_requests.sql` after merge.
+  Test a private request from the owner of a shared confession with approved
+  comfort. Verify the comforter's profile is shown only after acceptance and
+  confirm a confession block prevents acceptance.
+- [ ] Verify both public Apple app association files serve JSON at
+  `/.well-known/apple-app-site-association` after the web deploy. With a new
+  iOS build, open an ordinary link and a private speaker link from Messages
+  on a signed-in iPhone. Both should open the exact gathering in the app.
+- [ ] On a fresh account, verify the first tour has the same arrows as
+  Explore the church, keeps room and tab navigation disabled, and ends by
+  returning to the welcome card.
+- [ ] Attach App Review screenshots to the monthly and annual Pro products.
+  App Store Connect reported prices in 175 territories for both products and
+  Missing Metadata on both. The 1.0.1 App Review version has to be prepared.

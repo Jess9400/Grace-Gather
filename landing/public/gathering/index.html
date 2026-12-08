@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="apple-itunes-app" content="app-id=6833897169">
+    <title>Gathering · Grace &amp; Gather</title>
+    <link rel="stylesheet" href="/support.css">
+  </head>
+  <body>
+    <main>
+      <h1>Gathering</h1>
+      <p id="open" hidden><a id="app">Open in Grace &amp; Gather</a></p>
+      <p><a href="https://apps.apple.com/app/id6833897169" rel="noreferrer">Get Grace &amp; Gather on the App Store</a></p>
+    </main>
+    <script>
+      const incoming = new URLSearchParams(window.location.search);
+      const gathering = incoming.get("id");
+      if (gathering && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(gathering)) {
+        const params = new URLSearchParams();
+        for (const field of ["invite", "speaker"]) {
+          const token = incoming.get(field);
+          if (token) params.set(field, token);
+        }
+        const query = params.toString();
+        document.getElementById("app").href = "awaychurch:///gathering/" + gathering + (query ? "?" + query : "");
+        document.getElementById("open").hidden = false;
+      }
+    </script>
+  </body>
+</html>

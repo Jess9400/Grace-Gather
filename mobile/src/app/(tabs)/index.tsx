@@ -47,7 +47,6 @@ import {
   markEntered,
   shouldShowEntrance,
   consumeChurchTour,
-  consumeFirstTour,
 } from "../../lib/church-entrance";
 import { loadSoundOn, saveSoundOn, holdAmbience } from "../../lib/church-audio";
 import {
@@ -148,10 +147,9 @@ export default function Home() {
   const [aboutAdvent, setAboutAdvent] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [tour, setTour] = useState(false);
+  const [firstTour, setFirstTour] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [hasExplored, setHasExplored] = useState(false);
-  // The first visit's tour plays to the end: no skip, no stepping out early.
-  const [firstTour, setFirstTour] = useState(false);
   const [tourPlace, setTourPlace] = useState<ChurchPlace | null>(null);
   const [soundOn, setSoundOn] = useState<boolean | null>(null);
   const [focused, setFocused] = useState(true);
@@ -195,6 +193,12 @@ export default function Home() {
       if (first) setToolsOpen(true);
     });
   }, []);
+  const startTour = useCallback((first: boolean) => {
+    setInvitation(false);
+    setDismissed(true);
+    setFirstTour(first);
+    setTour(true);
+  }, []);
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -202,12 +206,8 @@ export default function Home() {
       void loadSoundOn().then((on) => {
         if (active) setSoundOn(on);
       });
-      if (consumeChurchTour()) {
-        setInvitation(false);
-        setDismissed(true);
-        setTour(true);
-        if (consumeFirstTour()) setFirstTour(true);
-      }
+      const requestedTour = consumeChurchTour();
+      if (requestedTour) startTour(requestedTour === "first");
       atHome.current = true;
       walking.current = false;
       if (settle.current) clearTimeout(settle.current);
@@ -245,7 +245,7 @@ export default function Home() {
         if (settle.current) clearTimeout(settle.current);
         setFocused(false);
       };
-    }, [walk, chrome]),
+    }, [walk, chrome, startTour]),
   );
   // Start the walk once its target has been laid out.
   useEffect(() => {
@@ -339,10 +339,10 @@ export default function Home() {
     useCallback(() => {
       if (entrance) return;
       return setWalker((place, go) => {
-        enterRef.current(place, go);
+        if (!firstTour) enterRef.current(place, go);
         return true;
       });
-    }, [entrance]),
+    }, [entrance, firstTour]),
   );
   // Exploration is optional and never runs underneath the welcome invitation.
   const touring = tour && focused && !entrance && !invitation;
@@ -384,18 +384,18 @@ export default function Home() {
   }, [entrance, focused, soundOn]);
   const endTour = useCallback(() => {
     setTour(false);
-    setHasExplored(true);
     setFirstTour(false);
+    setHasExplored(true);
     // The welcome card follows every tour, the first one included.
     setInvitation(true);
   }, []);
   // A tour that cannot play (the drawing failed) or stalls never traps
   // anyone: it ends by itself.
   useEffect(() => {
-    if (!tour || (!sceneFailed && !firstTour)) return;
+    if (!touring) return;
     const timer = setTimeout(endTour, sceneFailed ? 0 : 60000);
     return () => clearTimeout(timer);
-  }, [tour, sceneFailed, firstTour, endTour]);
+  }, [touring, sceneFailed, endTour]);
 
   const week = adventWeekFor(profile, now, preview);
   const theme = week > 0 && plain ? ` · ${t(THEMES[week - 1])}` : "";
@@ -559,11 +559,11 @@ export default function Home() {
               paused={entrance || aboutAdvent || !focused || !!walkTo}
               deferAnimation={entrance}
               tour={touring}
+              allowPlaceNavigation={!firstTour}
               bottomInset={tabHeight}
               onTourDone={endTour}
               onTourPlace={setTourPlace}
               onPlace={(place, point) => {
-                if (touring && firstTour) return;
                 if (touring) {
                   setTour(false);
                   setHasExplored(true);
@@ -598,7 +598,9 @@ export default function Home() {
           style={[s.headerFade, { height: insets.top + 170 }]}
         />
         <View
-          pointerEvents="box-none"
+          pointerEvents={firstTour ? "none" : "box-none"}
+          accessibilityElementsHidden={firstTour}
+          importantForAccessibility={firstTour ? "no-hide-descendants" : "auto"}
           style={[
             s.header,
             compactChrome && s.compactHeader,
@@ -637,7 +639,7 @@ export default function Home() {
             </Text>
           </View>
           <View style={s.tools}>
-            {toolsOpen && (
+            {toolsOpen && !touring && (
               <>
                 <Pressable
                   accessibilityRole="switch"
@@ -806,10 +808,7 @@ export default function Home() {
                   {!hasExplored && !sceneFailed && (
                     <Pressable
                       accessibilityRole="button"
-                      onPress={() => {
-                        dismissInvitation();
-                        setTour(true);
-                      }}
+                      onPress={() => startTour(false)}
                       style={s.exploreLink}
                     >
                       <View style={s.invitationAction}>
@@ -826,7 +825,7 @@ export default function Home() {
             <View style={s.tourCaption}>
               {tourPlace && (
                 <Pressable
-                  accessibilityRole="button"
+                  accessibilityRole={firstTour ? undefined : "button"}
                   disabled={firstTour}
                   onPress={() => {
                     endTour();
@@ -841,15 +840,13 @@ export default function Home() {
                   </Text>
                 </Pressable>
               )}
-              {!firstTour && (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={endTour}
-                  style={s.stay}
-                >
-                  <Text style={s.stayText}>{t("finishExploring")}</Text>
-                </Pressable>
-              )}
+              {!firstTour && <Pressable
+                accessibilityRole="button"
+                onPress={endTour}
+                style={s.stay}
+              >
+                <Text style={s.stayText}>{t("finishExploring")}</Text>
+              </Pressable>}
             </View>
           )}
           {dismissed && !invitation && !entrance && !touring && (
@@ -975,8 +972,6 @@ export default function Home() {
             markEntered();
             setEntrance(false);
             track("church_entered");
-            // Only the first visit's tour waits behind the doors.
-            if (!firstTour) setTour(false);
           }}
         />
       )}

@@ -22,6 +22,7 @@ import { useApp } from "../lib/state";
 import { useCommunity } from "../lib/discussion-state";
 import { friends, markFriendMessagesRead, friendInvite, friendLinkUrl, type Friend, type Message, friendUsername } from "../lib/friends";
 import { friendCopy } from "../lib/friends-copy";
+import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { communityCopy } from "../lib/community-copy";
 import { usernameSeed } from "../lib/username";
 import { UsernameField, useUsernameCheck } from "../components/UsernameField";
@@ -70,6 +71,7 @@ function FriendsScreen({
 }) {
   const { profile } = useApp(),
     c = (key: string) => friendCopy(profile.language, key);
+  const tr = useInterfaceCopy();
   const counts = useUnreadCounts();
   const unreadFriendChats = counts?.messages ?? 0;
   const profileName = profile.name.trim();
@@ -750,7 +752,7 @@ function FriendsScreen({
               <View style={s.requestHeader}>
                 <CelestialAvatar variant={avatarVariant(l.peer)} size={44} />
                 <View style={s.rowWho}>
-                  <Text style={s.rowName}>{l.name}</Text>
+                  <Text style={s.rowName}>{l.hiddenPeer ? tr("Friend") : l.name}</Text>
                   {!!l.username && <Text style={s.rowHandle}>@{l.username}</Text>}
                   <View style={s.requestStatus}>
                     <Ionicons name={l.outgoing ? "time-outline" : "person-add-outline"} size={14} color={colors.muted} />
@@ -773,12 +775,12 @@ function FriendsScreen({
                   disabled={busy}
                   onPress={() => void run(() => act("decline", { id: l.id }))}
                 />
-                <TextAction
+                {!l.hiddenPeer && <TextAction
                   icon="ban-outline"
                   title={c("Block")}
                   disabled={busy}
                   onPress={() => void run(() => act("block", { peer: l.peer }))}
-                />
+                />}
               </View>
             </View>
           ))}

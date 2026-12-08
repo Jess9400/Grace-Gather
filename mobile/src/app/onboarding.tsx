@@ -37,7 +37,7 @@ import { backend } from "../lib/backend";
 import { useSignedIn } from "../lib/account";
 import { disableGatheringPush, disableMemberPush, disableModeratorPush } from "../lib/notifications";
 import { deviceIntroSeen, markIntroDue } from "../lib/intro-seen";
-import { requestFirstChurchTour, showEntranceAgain } from "../lib/church-entrance";
+import { requestChurchTour, showEntranceAgain } from "../lib/church-entrance";
 import { useFirstLanguage } from "../lib/first-language";
 import SignInForm from "../components/SignInForm";
 import CommunityAIPermission from "../components/CommunityAIPermission";
@@ -58,7 +58,12 @@ const chosen = (p: Profile) =>
 // including the Bible edition, starts from sensible defaults in Preferences.
 export default function Onboarding() {
   const { profile, saveProfile } = useApp();
-  const { discussion } = useLocalSearchParams<{ discussion?: string }>();
+  const { discussion, gathering, invite, speaker } = useLocalSearchParams<{
+    discussion?: string;
+    gathering?: string;
+    invite?: string;
+    speaker?: string;
+  }>();
   // A new person starts in their phone's language; they can change it here.
   const firstLanguage = useFirstLanguage(profile);
   const [p, setP] = useState(() =>
@@ -97,7 +102,7 @@ export default function Onboarding() {
       // before signing in goes straight to the doors and the first tour.
       if (await deviceIntroSeen()) {
         showEntranceAgain();
-        requestFirstChurchTour();
+        requestChurchTour(true);
       } else await markIntroDue();
       await saveProfile({
         ...p,
@@ -110,7 +115,9 @@ export default function Onboarding() {
       track("onboarding_completed", { tradition: p.tradition, language: p.language });
       router.replace(isDiscussionId(discussion)
         ? { pathname: "/discussion", params: { topic: discussion } }
-        : "/(tabs)");
+        : isDiscussionId(gathering)
+          ? { pathname: "/gathering/[id]", params: { id: gathering, invite, speaker } }
+          : "/(tabs)");
     } catch {
       setError(t("pSaveError"));
     } finally {

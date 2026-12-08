@@ -5,7 +5,7 @@ import { useApp } from "../lib/state";
 import { isOrthodox, isProtestant } from "../lib/church-calendar";
 import { markDeviceIntroSeen, markIntroSeen } from "../lib/intro-seen";
 import { useFirstLanguage } from "../lib/first-language";
-import { showEntranceAgain, requestFirstChurchTour } from "../lib/church-entrance";
+import { showEntranceAgain, requestChurchTour } from "../lib/church-entrance";
 import { useSignedIn } from "../lib/account";
 import { hasCompletedOnboarding } from "../lib/onboarding";
 import { beginIntroHandoff } from "../lib/intro-handoff";
@@ -60,7 +60,7 @@ export default function Intro() {
             return;
           }
           showEntranceAgain();
-          requestFirstChurchTour();
+          requestChurchTour(true);
           if (
             signedIn &&
             hasCompletedOnboarding(profile) &&

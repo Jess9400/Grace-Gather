@@ -112,6 +112,8 @@ function Routes() {
           <Stack.Screen name="help" />
           <Stack.Screen name="restore" />
           <Stack.Screen name="discussion" />
+          <Stack.Screen name="gathering/index" />
+          <Stack.Screen name="gathering/[id]" />
           {/* A preview page with nothing private on it: it opens without signing in. */}
           <Stack.Screen name="intro" />
           <Stack.Protected guard={signedIn} redirectTo="/sign-in">
@@ -157,7 +159,6 @@ function Routes() {
                 "organizations",
                 "course/[id]",
                 "story/[id]",
-                "gathering/[id]",
                 "gathering/create",
                 "testimonies/edit",
                 "testimonies/index",

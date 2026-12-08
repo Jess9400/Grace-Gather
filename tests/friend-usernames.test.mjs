@@ -123,10 +123,48 @@ test("a discussion post needs a name of three letters too", async () => {
   assert.ok((await post("Ana")).rows[0].id);
 });
 
+test("only the confession author can request friendship, and the listener remains private until accepting", async () => {
+  const author = "55555555-5555-4555-8555-555555555555";
+  const listener = "66666666-6666-4666-8666-666666666666";
+  await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'author@example.test',now()),($2,'listener@example.test',now())", [author, listener]);
+  await as(author, "insert into public.profiles(id,name) values($1,'Mara')", [author]);
+  await as(listener, "insert into public.profiles(id,name) values($1,'Rosa')", [listener]);
+  await db.query(`insert into public.confessions(id,kind,parent,author,body,theme,response_type,language,status,created)
+    values ('test-burden','confession',null,$1,'A feeling','grief','listen','en','approved',1),
+      ('test-comfort','reply','test-burden',$2,'A kind response','grief','listen','en','pending',2)`, [author, listener]);
+  const request = (member, send = false) => as(member,
+    "select public.confession_friend_request('test-comfort',$1) as status", [send]).then(row => row.status);
+  assert.equal(await request(author, true), "unavailable");
+  await db.query("update public.confessions set status='approved' where id='test-comfort'");
+  assert.equal(await request(stranger, true), "unavailable");
+  assert.equal(await request(listener, true), "unavailable");
+  assert.equal(await request(author), "available");
+  assert.equal(await request(author, true), "sent");
+  assert.equal(await request(author, true), "sent");
+  const [outgoing] = (await friends(author, "list")).links;
+  assert.equal(outgoing.hiddenPeer, true);
+  assert.equal(outgoing.peer, outgoing.id);
+  assert.equal(outgoing.username, null);
+  assert.equal(outgoing.name, "Friend");
+  const [incoming] = (await friends(listener, "list")).links;
+  assert.equal(incoming.name, "Mara");
+  assert.equal(incoming.id, outgoing.id);
+  await db.query("insert into public.confession_blocks(actor,target) values($1,$2)", [listener, author]);
+  assert.deepEqual((await friends(author, "list")).links, []);
+  await assert.rejects(friends(listener, "accept", { id: outgoing.id }), /unavailable/);
+  await db.query("delete from public.confession_blocks where actor=$1 and target=$2", [listener, author]);
+  await friends(listener, "accept", { id: outgoing.id });
+  const [accepted] = (await friends(author, "list")).links;
+  assert.equal(accepted.status, "accepted");
+  assert.equal(accepted.name, "Rosa");
+  assert.equal(accepted.peer, listener);
+});
+
 test("signed-out visitors cannot check or take usernames", async () => {
   await db.exec("reset role");
   await db.query("select set_config('request.jwt.claim.sub','',false)");
   await db.exec("set role anon");
   await assert.rejects(db.query("select public.friend_username_command('check','{\"username\":\"abc\"}')"), /permission denied/);
+  await assert.rejects(db.query("select public.confession_friend_request('test-comfort',true)"), /permission denied/);
   await db.exec("reset role");
 });

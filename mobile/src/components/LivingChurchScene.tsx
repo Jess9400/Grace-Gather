@@ -25,7 +25,7 @@ const TOUR_ORDER: ChurchPlace[] = ["pray", "confession", "gather", "bible", "can
 
 /** The sanctuary artwork, with accessible tap targets and a guided tour. */
 export default function LivingChurchScene({
-  art, places, night, paused, deferAnimation, tour, bottomInset,
+  art, places, night, paused, deferAnimation, tour, bottomInset, allowPlaceNavigation = true,
   onTourDone, onTourPlace, onPlace, onFailure, accessibilityLabel,
 }: {
   art: ChurchArt;
@@ -35,6 +35,7 @@ export default function LivingChurchScene({
   deferAnimation?: boolean;
   tour: boolean;
   bottomInset: number;
+  allowPlaceNavigation?: boolean;
   onTourDone: () => void;
   onTourPlace: (place: ChurchPlace | null) => void;
   onPlace: (place: ChurchPlace, point?: { x: number; y: number }) => void;
@@ -51,6 +52,7 @@ export default function LivingChurchScene({
   const artKey = `${art}:${night ? "night" : "day"}`;
   const source = night ? NIGHT_ART[art] : ART[art];
   const ready = readyArt === artKey;
+  const laidOut = size.width > 0 && size.height > 0;
   const stage = artworkStage(size.width, size.height);
   const keys = places.map((place) => place.key).join(",");
 
@@ -76,7 +78,7 @@ export default function LivingChurchScene({
   }, [art, night, ready, size, source]);
 
   useEffect(() => {
-    if (!ready || !tour) return;
+    if (!ready || !laidOut || !tour) return;
     const order = (keys.split(",") as ChurchPlace[]).filter(Boolean).sort((a, b) => TOUR_ORDER.indexOf(a) - TOUR_ORDER.indexOf(b));
     const fade = reduced ? 0 : 400;
     const stop = startChurchTour(order, {
@@ -89,7 +91,7 @@ export default function LivingChurchScene({
       onDone: () => { setTouring(null); onTourDone(); },
     });
     return () => { stop(); shown.stopAnimation(); setTouring(null); };
-  }, [keys, onTourDone, onTourPlace, ready, reduced, shown, tour]);
+  }, [keys, laidOut, onTourDone, onTourPlace, ready, reduced, shown, tour]);
 
   const current = touring ? visibleArtworkTourPoint(art, touring, size.width, size.height, bottomInset) : null;
   return (
@@ -100,7 +102,7 @@ export default function LivingChurchScene({
           onLoad={() => setReadyArt(artKey)} onError={onFailure} />
       </View>
       {ready && !deferAnimation && <LivingArtwork key={artKey} art={art} source={source} running={focused && active && !paused} night={night} still={reduced} />}
-      {ready && !paused && size.width > 0 && [...places]
+      {ready && !paused && laidOut && allowPlaceNavigation && [...places]
         .filter((place) => artworkHasTourTarget(art, place.key))
         .sort((a, b) => {
           const first = artworkBox(art, a.key, size.width, size.height);
