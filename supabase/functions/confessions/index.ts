@@ -30,6 +30,12 @@ serve(async req=>{
   else{if(size>16000)return json({error:'too_large'},413);b=await body.json();delete b.audioType;}
   const action=b.action;if(audio&&action!=='share'&&action!=='reply')return json({error:'invalid'},400);if(typeof action!=='string')return json({error:'invalid'},400);
   const store=Object.fromEntries(methods.map(op=>[op,async(...a:unknown[])=>{const {data,error}=await service.rpc('confession_store',{op,a});if(error)throw error;return data;}]));
+  store.receivedComfort=async(ids:unknown)=>{
+   const {data,error}=await service.from('confessions').select('parent')
+    .in('parent',ids as string[]).eq('kind','reply').eq('status','approved');
+   if(error)throw error;
+   return data.map(({parent})=>parent);
+  };
   store.thankYou=async(action:unknown,values:unknown)=>{
    const {data,error}=await service.rpc('confession_thank_you_command',{p_action:action,p_actor:user.id,p_data:values});
    if(error)throw error;

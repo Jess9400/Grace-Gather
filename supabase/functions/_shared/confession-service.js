@@ -18,12 +18,17 @@ export async function confessionService({store,user,moderator=false},action,b={}
   const parent=r.kind==='reply'?await get(r.parent):r;
   const reply=await store.replyFor(parent.id);
   if(parent.author===user)return r.kind!=='reply'||r.status==='approved'||r.status==='reported';
-  if(reply?.author===user)return r.kind==='confession'&&r.status==='approved'||r.author===user;
+  if(reply?.author===user)return r.kind==='confession'&&r.status==='approved'&&!await store.blocked(user,r.author);
   return r.kind==='confession'&&r.status==='approved'&&!r.closed&&!reply&&r.claimed_by===user&&r.claimed_until>Date.now()&&!await store.blocked(user,r.author);
  }
  if(action==='status')return {moderator,reviewRequired:true};
  if(action==='list'){if(!['en','pt','es','ru'].includes(b.language))fail('invalid');const [rows,reserved]=await Promise.all([store.list(user,b.language),store.reserved(user)]);return {reserved:reserved.map(expose),items:rows.map(({id,theme,response_type,language,audio_type})=>({id,theme,responseType:response_type,language,hasAudio:!!audio_type}))};}
- if(action==='mine')return {items:(await store.mine(user)).map(expose)};
+ if(action==='mine'){
+  const rows=await store.mine(user);
+  const shared=rows.filter(row=>row.kind==='confession').map(row=>row.id);
+  const received=new Set(shared.length ? await store.receivedComfort(shared) : []);
+  return {items:rows.map(row=>({...expose(row),...(received.has(row.id)?{hasApprovedComfort:true}:{})}))};
+ }
  if(action==='queue') {if(!moderator)fail('forbidden',403);await store.audit(user,'queue_view',null,'');return {items:(await store.queue()).map(expose),reports:await store.reports(),thanksNotes:await store.thankYou('queue',{})};}
  if(action==='moderate_thanks'){
   if(!moderator)fail('forbidden',403);
@@ -50,7 +55,13 @@ export async function confessionService({store,user,moderator=false},action,b={}
   if(moderator)await store.audit(user,action+'_view',row.id,'');
   if(action==='audio'){if(!row.audio_type||row.status==='reported'&&!moderator)fail('not_found',404);return {id:row.id,type:row.audio_type};}
   const reply=row.kind==='confession'?await store.replyFor(row.id):null;
-  return {item:await read(row),reply:reply&&await access(reply)?await read(reply):null};
+  // A comforter can revisit the approved original while the conversation
+  // remains accessible to them. Return the same anonymous representation.
+  const original=row.kind==='reply'&&row.author===user?await store.get(row.parent):null;
+  const visibleOriginal=original?.kind==='confession'&&original.status==='approved'&&
+    !await store.blocked(user,original.author);
+  return {item:await read(row),reply:reply&&await access(reply)?await read(reply):null,
+    original:visibleOriginal?publicConfession(original,user):null};
  }
  if(action==='close'||action==='delete'){
   if(row.author!==user||row.kind!=='confession')fail('forbidden',403);

@@ -779,17 +779,22 @@ moderators.
 
 ## App Review follow-up
 
-- [ ] Apply `20261208180000_confession_friend_requests.sql` after merge.
-  Test a private request from the owner of a shared confession with approved
-  comfort. Verify the comforter's profile is shown only after acceptance and
-  confirm a confession block prevents acceptance.
-- [ ] Verify both public Apple app association files serve JSON at
-  `/.well-known/apple-app-site-association` after the web deploy. With a new
-  iOS build, open an ordinary link and a private speaker link from Messages
-  on a signed-in iPhone. Both should open the exact gathering in the app.
+- [x] Applied `20261208180000_confession_friend_requests.sql` to production
+  on 8 December 2026 and reconciled its recorded version. A rolled-back test
+  verified that the confession author can send a request after approval, the
+  comforter's profile stays hidden until acceptance, and a block prevents
+  acceptance.
+- [x] Deployed both Apple app association files and the branded Gathering
+  fallback. Apple's CDN serves the Gathering routes for both domains.
+  Enabled Associated Domains on the production app identifier and verified
+  it is included in the App Store provisioning profile.
+- [ ] Open an ordinary link and a private speaker link from Messages on a
+  signed-in iPhone. Both should open the exact gathering in the app.
 - [ ] On a fresh account, verify the first tour has the same arrows as
   Explore the church, keeps room and tab navigation disabled, and ends by
   returning to the welcome card.
-- [ ] Attach App Review screenshots to the monthly and annual Pro products.
-  App Store Connect reported prices in 175 territories for both products and
-  Missing Metadata on both. The 1.0.1 App Review version has to be prepared.
+- [x] App Store Connect processed the iPhone upgrade screenshot for both
+  Pro subscriptions and marked both ready to submit. Created the 1.0.1
+  version draft, updated the listing and App Review notes, and verified
+  password sign-in for the existing review account. Public Pro enforcement
+  was verified off before starting the payments-enabled build.

@@ -40,6 +40,56 @@ test('a stranger cannot block via an unreserved confession', async () => {
   assert.equal(blocked,false);
 });
 
+test('my history keeps a single row for each confession and marks where approved comfort is available', async () => {
+  const rows = [
+    { id: 'shared-1', kind: 'confession', author: 'member' },
+    { id: 'shared-2', kind: 'confession', author: 'member' },
+    { id: 'offered-1', kind: 'reply', author: 'member', parent: 'another-confession' },
+  ];
+  const store = {
+    mine: async () => rows,
+    receivedComfort: async (ids) => {
+      assert.deepEqual(ids, ['shared-1', 'shared-2']);
+      return ['shared-2'];
+    },
+  };
+  const { items } = await confessionService({ store, user: 'member' }, 'mine');
+  assert.deepEqual(items.map(({ id, hasApprovedComfort }) => [id, !!hasApprovedComfort]), [
+    ['shared-1', false],
+    ['shared-2', true],
+    ['offered-1', false],
+  ]);
+});
+
+test('both participants see the approved confession and comfort, with anonymous and blocked context protected', async () => {
+  const original = { id: 'shared', kind: 'confession', author: 'writer', status: 'approved', body: 'A shared burden' };
+  const reply = { id: 'offered', kind: 'reply', author: 'listener', parent: original.id, status: 'approved', body: 'A kind response' };
+  let blocked = false;
+  const store = {
+    get: async (id) => [original, reply].find(row => row.id === id),
+    replyFor: async () => reply,
+    blocked: async () => blocked,
+    thankYou: async () => ({}),
+  };
+  const open = (user, id) => confessionService({ store, user }, 'read', { id });
+
+  const shared = await open('writer', original.id);
+  assert.equal(shared.item.body, original.body);
+  assert.equal(shared.reply.body, reply.body);
+  const offered = await open('listener', reply.id);
+  assert.equal(offered.original.body, original.body);
+  assert.equal(offered.item.body, reply.body);
+  assert.equal('author' in offered.original, false);
+  await assert.rejects(open('stranger', reply.id), /not_found/);
+
+  blocked = true;
+  assert.equal((await open('listener', reply.id)).original, null);
+  await assert.rejects(open('listener', original.id), /not_found/);
+  blocked = false;
+  original.status = 'reported';
+  assert.equal((await open('listener', reply.id)).original, null);
+});
+
 function comfortFixture(parentChanges = {}, blocked = false) {
   const parent = { id: 'case-1', kind: 'confession', author: 'writer', status: 'approved', closed: false, claimed_by: 'listener', claimed_until: Date.now() + 60000, theme: 'grief', response_type: 'listen', language: 'pt', ...parentChanges };
   let saved;
