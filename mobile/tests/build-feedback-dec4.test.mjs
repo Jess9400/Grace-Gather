@@ -33,7 +33,8 @@ test("Discover keeps creation actions and Profile owns the personal shortcuts", 
 test("discussion forms open directly using the profile name without a directory prompt", () => {
   const friends = read("app/friends.tsx");
   const discussions = read("components/Discussions.tsx");
-  assert.match(friends, /const displayName = profile\.name\.trim\(\)\.slice\(0, 40\)/);
+  // The profile name, when it has at least three letters; otherwise "Friend".
+  assert.match(friends, /const discussionName = usableName\(profile\.name\) \|\| tr\("Friend"\);/);
   assert.match(friends, /<StartDiscussion\s*myName=\{discussionName\}/);
   assert.match(friends, /<DiscussionComments\s*topicId=\{topic\}\s*myName=\{discussionName\}/);
   assert.doesNotMatch(discussions, /NamePrompt|onSaveName|ChatThread/);

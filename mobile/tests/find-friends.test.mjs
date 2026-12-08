@@ -53,3 +53,22 @@ test("one search field and the share link stay above the separate friend/request
   assert.doesNotMatch(page, /label=\{c\("Find friends"\)\}|setNotice\("Request sent"\)/);
   assert.match(page, /results\?\.filter\(\(person\) => !links\.some/);
 });
+
+test("a name others see needs at least three letters; an empty one stays allowed", () => {
+  const read = (path) => readFileSync(root + path, "utf8");
+  const rule = read("src/lib/profile-name.ts");
+  assert.match(rule, /export const MIN_NAME = 3;/);
+  assert.match(rule, /return n > 0 && n < MIN_NAME;/);
+  for (const language of ["en", "pt", "es", "ru"]) assert.match(rule, new RegExp(`\\n  ${language}: "[^"]*3[^"]*",`));
+  // Typed in onboarding or Preferences: one or two letters cannot be saved.
+  for (const screen of ["src/app/onboarding.tsx", "src/app/preferences.tsx"]) {
+    const text = read(screen);
+    assert.match(text, /if \(nameTooShort\(p\.name\)\) \{\s+setError\(NAME_HINT\[p\.language\]\);\s+return;/, screen);
+    assert.match(text, /\{nameTooShort\(p\.name\) && <Body small>\{NAME_HINT\[p\.language\]\}<\/Body>\}/, screen);
+  }
+  assert.match(read("src/app/onboarding.tsx"), /if \(nameTooShort\(p\.name\)\) return setError\(NAME_HINT\[p\.language\]\);\s+if \(askEmail\) setStep\(2\);/);
+  // A short name already saved is not shown to others.
+  assert.match(read("src/app/discussion.tsx"), /const name = usableName\(profile\.name\);/);
+  assert.match(page, /const discussionName = usableName\(profile\.name\) \|\| tr\("Friend"\);/);
+  assert.match(read("src/app/week.tsx"), /const displayName = usableName\(profile\.name, 60\) \|\| state\.name;/);
+});
