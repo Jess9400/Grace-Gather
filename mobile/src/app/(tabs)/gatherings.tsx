@@ -231,20 +231,25 @@ export default function Gatherings() {
                 <Pressable key={g.id} accessibilityRole="button"
                   onPress={() => router.push({ pathname: "/gathering/[id]", params: { id: g.id } })}
                   style={[s.row, i > 0 && s.rowLine]}>
-                  <View style={s.date}>
-                    <Text style={s.dateDay}>
-                      {(isToday ? say("today") : start.toLocaleDateString(profile.language, { weekday: "short" })).toUpperCase()}
+                  {/* A small calendar leaf: weekday and date, the same shape every
+                      day. Today's leaf is lit in cream instead of squeezing the
+                      word "today" into it; the word goes in the line beside it. */}
+                  <View style={[s.date, isToday && s.dateToday]}>
+                    <Text style={[s.dateDay, isToday && s.dateTodayText]} numberOfLines={1}>
+                      {start.toLocaleDateString(profile.language, { weekday: "short" }).replace(".", "").toUpperCase()}
                     </Text>
-                    <Text style={s.dateNum}>{start.getDate()}</Text>
+                    <Text style={[s.dateNum, isToday && s.dateTodayText]}>{start.getDate()}</Text>
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <View style={{ flexDirection: "row" }}>
                       <OneLine text={storyText(g.title, profile.language)} style={s.rowTitle}
                         size={16} spacing={0} smallest={12.5} letter={WORD_LETTERS} wrapIfCramped wrapSize={15} />
                     </View>
-                    <Text style={s.rowNote} numberOfLines={1}>
-                      {`${time} · ${mineToo ? say("youreGoing") : say("hostedBy", { name: g.host_name })}`}
-                    </Text>
+                    <View style={{ flexDirection: "row" }}>
+                      <OneLine
+                        text={`${isToday ? `${say("today")} · ` : ""}${time} · ${mineToo ? say("youreGoing") : say("hostedBy", { name: g.host_name })}`}
+                        style={s.rowNote} size={13} spacing={0} smallest={10.5} letter={WORD_LETTERS} />
+                    </View>
                   </View>
                   {live ? (
                     <View style={s.live}><Text style={s.liveText}>{say("live").toUpperCase()}</Text></View>
@@ -420,6 +425,8 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, paddingHorizontal: 15 },
   rowLine: { borderTopWidth: 1, borderColor: "#F4EBDA1A" },
   date: { width: 48, alignItems: "center", borderRadius: 12, backgroundColor: "#3A2817", paddingVertical: 5 },
+  dateToday: { backgroundColor: "#F1E4CB" },
+  dateTodayText: { color: "#1B1612" },
   dateDay: { color: colors.goldInk, fontSize: 10, letterSpacing: 1 },
   dateNum: { color: colors.ink, fontSize: 18, fontWeight: "600" },
   rowTitle: { color: colors.ink, fontSize: 16 },

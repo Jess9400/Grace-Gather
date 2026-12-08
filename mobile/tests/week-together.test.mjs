@@ -354,3 +354,13 @@ test("text shrinks to fit one line with every word kept; nothing is dropped or w
   assert.match(hubPage, /live: \["Live", "Ao vivo", "En vivo", "Идёт"\],/);
   assert.match(read("src/components/DevotionalSteps.tsx"), /size=\{14\} spacing=\{0\} smallest=\{9\.5\} letter=\{WORDS\}/);
 });
+
+test("a gathering's date leaf is the same shape every day; today's is lit, with the word beside it", () => {
+  const hub = read("src/app/(tabs)/gatherings.tsx");
+  // No language's word for "today" is squeezed into the small square.
+  assert.doesNotMatch(hub, /isToday \? say\("today"\) : start\.toLocaleDateString/);
+  assert.match(hub, /<View style=\{\[s\.date, isToday && s\.dateToday\]\}>/);
+  assert.match(hub, /dateToday: \{ backgroundColor: "#F1E4CB" \}/);
+  assert.match(hub, /dateTodayText: \{ color: "#1B1612" \}/);
+  assert.match(hub, /text=\{`\$\{isToday \? `\$\{say\("today"\)\} · ` : ""\}\$\{time\} · /);
+});
