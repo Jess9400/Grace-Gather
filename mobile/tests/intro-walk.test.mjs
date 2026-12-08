@@ -117,8 +117,8 @@ test("the walk first for someone new, then sign in, onboarding and the church's 
   // Before signing in no tour is promised: someone signing back in on a new
   // phone goes straight in. A new member gets the doors and the first tour
   // after onboarding, without walking the same road twice.
-  assert.ok(done.indexOf("if (signedIn === false)") < done.indexOf("requestFirstChurchTour()"));
-  assert.match(finish, /if \(await deviceIntroSeen\(\)\) \{\s*showEntranceAgain\(\);\s*requestFirstChurchTour\(\);\s*\} else await markIntroDue\(\);/);
+  assert.ok(done.indexOf("if (signedIn === false)") < done.indexOf("requestChurchTour(true)"));
+  assert.match(finish, /if \(await deviceIntroSeen\(\)\) \{\s*showEntranceAgain\(\);\s*requestChurchTour\(true\);\s*\} else await markIntroDue\(\);/);
   assert.match(seen, /deviceSeen = true;/);
 });
 

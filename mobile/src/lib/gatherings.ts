@@ -50,16 +50,10 @@ export async function audioCommand(
   return r.data;
 }
 export const gatheringLink = (id: string, invite?: string, speaker?: string) => {
-  const query = [
-    invite ? "invite=" + encodeURIComponent(invite) : "",
-    // A private speaker link makes whoever joins with it a guest speaker.
-    speaker ? "speaker=" + encodeURIComponent(speaker) : "",
-  ].filter(Boolean);
-  return (
-    "https://grace-gather.findflockie.workers.dev/gathering/" +
-    encodeURIComponent(id) +
-    (query.length ? "?" + query.join("&") : "")
-  );
+  const query = new URLSearchParams({ id });
+  if (invite) query.set("invite", invite);
+  if (speaker) query.set("speaker", speaker);
+  return "https://www.graceandgather.online/gathering/?" + query.toString();
 };
 
 /** The host's private link that makes whoever joins with it a guest speaker. */

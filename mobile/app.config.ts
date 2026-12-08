@@ -28,6 +28,12 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
     ...config.ios,
     bundleIdentifier,
     appleTeamId: process.env.APPLE_TEAM_ID || "G33RFPTNBA",
+    ...(bundleIdentifier === "com.graceandgather.ios" ? {
+      associatedDomains: [
+        "applinks:www.graceandgather.online",
+        "applinks:grace-gather.findflockie.workers.dev",
+      ],
+    } : {}),
     entitlements: {
       ...config.ios?.entitlements,
       "com.apple.security.application-groups": [`group.${bundleIdentifier}.dailyverse`],

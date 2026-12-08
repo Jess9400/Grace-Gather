@@ -1,6 +1,6 @@
 import { useClock } from "../../lib/use-clock";
 import { useEffect, useState } from "react";
-import { useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import {
   Screen,
   Heading,
@@ -23,7 +23,26 @@ import { storyText } from "../../lib/discover";
 import { useApp } from "../../lib/state";
 import { formatTimeRange } from "../../lib/time-range";
 import { communityCopy } from "../../lib/community-copy";
+import { useSignedIn } from "../../lib/account";
+import { hasCompletedOnboarding } from "../../lib/onboarding";
+import { isDiscussionId } from "../../lib/discussion-link";
+
 export default function GatheringPage() {
+  const params = useLocalSearchParams<{ id?: string; invite?: string; speaker?: string }>();
+  const { profile } = useApp();
+  const signedIn = useSignedIn();
+  const c = (key: string) => communityCopy(profile.language, key);
+  if (!isDiscussionId(params.id)) return <Screen back home><Body>{c("gatheringUnavailable")}</Body></Screen>;
+  if (signedIn === null) return <Screen back home><Busy /></Screen>;
+  if (!signedIn) return <Screen back home><Button title={c("signInGatherings")} onPress={() => router.push("/sign-in")} /></Screen>;
+  if (!hasCompletedOnboarding(profile)) {
+    const { id, invite, speaker } = params;
+    return <Redirect href={{ pathname: "/onboarding", params: { gathering: id, invite, speaker } }} />;
+  }
+  return <GatheringDetails key={params.id} />;
+}
+
+function GatheringDetails() {
   const now = useClock();
   const { id, invite, speaker } = useLocalSearchParams<{
       id: string;
