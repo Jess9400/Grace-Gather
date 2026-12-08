@@ -750,3 +750,21 @@ not pass is taken back out and goes to the moderators.
   20-second refresh.
 - [ ] **3. To go back to check-first:** `drop trigger group_publish_first on
   private.group_messages;` Nothing else needs undoing.
+
+## Discussions show at once, checked right after (8 December 2026)
+
+Founders' decision, the same order the seven-day groups got: a discussion
+post or reply appears the moment it is sent; the safety check runs straight
+after and a post it does not pass is taken back out and goes to the
+moderators.
+
+- [ ] **1. Database migration.** Apply
+  `supabase/migrations/20261208150000_discussions_publish_first.sql` (safe to
+  run again). It adds one trigger on `public.community_posts` and replaces
+  `community_auto_candidate` and `community_auto_result`. No Edge Function
+  deploy and no app update.
+- [ ] **2. Check with two accounts:** a reply appears for the second account
+  without waiting; a post from an account that has not allowed AI checks
+  still waits in Admin.
+- [ ] **3. To go back to check-first:** `drop trigger community_publish_first
+  on public.community_posts;`
