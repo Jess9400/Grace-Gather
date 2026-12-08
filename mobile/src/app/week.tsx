@@ -48,7 +48,7 @@ import {
   type WeekState,
 } from "../lib/week-together";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
-import { mayWrite } from "../lib/community-write";
+import { WRITE_WORDS, mayWrite } from "../lib/community-write";
 import { useWeekLive } from "../lib/week-live";
 
 // "A week together": one screen that is the invitation, the waiting room and
@@ -403,7 +403,11 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
     if (!text) return;
     // Group messages are checked by AI; the person agrees to that first.
     // "Not now" leaves what they wrote in the box.
-    if (!(await mayWrite(profile.language))) return;
+    if (!(await mayWrite(profile.language))) {
+      // Never silent: say why nothing was sent and how to send it.
+      if (alive.current) setNotice(WRITE_WORDS[profile.language].declined);
+      return;
+    }
     if (!alive.current) return;
     setDraft("");
     setNotice("");

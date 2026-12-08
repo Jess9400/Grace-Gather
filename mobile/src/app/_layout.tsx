@@ -138,6 +138,7 @@ function Routes() {
                 "gather-calendar",
                 "groups",
                 "discussions",
+                "all-discussions",
                 "pro",
                 "library",
                 "community",

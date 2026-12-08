@@ -1,3 +1,4 @@
+import OneLine from "./OneLine";
 import MemberAvatar from "./MemberAvatar";
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import {
@@ -157,8 +158,8 @@ export function Screen({
               {!quiet && !strip && !back && (
                 <View style={s.brand}>
                   <BrandMark />
-                  <Text style={s.brandText}>GRACE & GATHER</Text>
-                  <View style={{ marginLeft: "auto" }}>{headerAction}</View>
+                  <OneLine text="GRACE & GATHER" style={s.brandText} size={12} spacing={2.1} smallest={9.5} hideIfCramped />
+                  <View>{headerAction}</View>
                   <Pressable
                     accessibilityLabel={label(
                       profile.language,

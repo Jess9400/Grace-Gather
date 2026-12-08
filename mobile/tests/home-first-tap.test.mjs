@@ -55,7 +55,9 @@ test("the welcome card shows Pray and Candle as round icons where candles are us
   assert.match(home, /invitation && !entrance && focused && \([\s\S]*?style=\{\[s\.glass/);
   // With candles: one row of two round icons. Russian Orthodox get "Молитвы" (prayers
   // before the icon, which include asking others to pray) instead of the request.
-  const row = home.indexOf("{candlesAllowed ? (");
+  // The icons follow the church chosen, not the "Candle recommendations" switch.
+  assert.match(home, /const iconRow = candlesAllowed \|\| !isProtestant\(profile\);/);
+  const row = home.indexOf("{iconRow ? (");
   const icon = home.indexOf('? roomIcon("pray", "Молитвы", "hand-heart-outline"', row);
   const pray = home.indexOf(': roomIcon("request", roomWords.request, "hand-heart-outline"', row);
   const candle = home.indexOf('roomIcon("candles", roomWords.candle, "candle"', row);

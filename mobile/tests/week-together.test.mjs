@@ -251,7 +251,15 @@ test("the Gather tab shows your people, a group, the next gatherings and a discu
   assert.match(hub, /onLink=\{\(\) => router\.push\("\/gather-calendar"\)\}/);
   // A featured discussion opens its thread. The section link opens the personal list.
   assert.match(hub, /<Image source=\{scene\} style=\{s\.thumb\}/);
-  assert.match(hub, /link=\{tr\("My discussions"\)\}\s*onLink=\{\(\) => router\.push\("\/discussions"\)\}/);
+  // "All" opens every discussion; My discussions is one tap from there.
+  assert.match(hub, /link=\{say\("all"\)\}\s*onLink=\{\(\) => router\.push\("\/all-discussions"\)\}/);
+  const everyone = read("src/app/all-discussions.tsx");
+  assert.match(everyone, /<PublicDiscussions\s+back/);
+  assert.match(everyone, /router\.push\("\/discussions"\)/);
+  assert.match(read("src/app/_layout.tsx"), /"all-discussions",/);
+  // Group cards are a little shorter than gathering cards.
+  assert.match(read("src/components/GatheringGroups.tsx"), /view=\{weekArtView\(topic\.id\)\}\s+compact/);
+  assert.match(read("src/components/GatherPhotoCard.tsx"), /artCompact: \{ minHeight: 216 \}/);
   assert.match(hub, /router\.push\(\{ pathname: "\/discussion", params: \{ topic: topic\.id \} \}\)/);
   assert.match(read("src/app/_layout.tsx"), /"groups",\s*"discussions",/);
   assert.doesNotMatch(read("src/lib/week-copy.ts") + hub, /by writing|por escrito|No questions each day/);
@@ -317,4 +325,27 @@ test("an open group on screen hears about new messages at once, with nothing pri
   assert.match(screen, /\.then\(\(\) => \{ announce\(\); forgetWeekState\(\); return load\(\); \}\)/);
   // The regular refresh stays as the fallback.
   assert.match(screen, /setInterval\(\(\) => void load\(\), 20000\)/);
+});
+
+test("a capital-letter label is sized to stay on one line, never cut off", () => {
+  const { fitOneLine } = load("src/lib/one-line.ts");
+  const label = "BEFORE CHRISTMAS · DAY 8";
+  assert.equal(JSON.stringify(fitOneLine(label, 0)), JSON.stringify({ size: 11, spacing: 1.2, fits: true }), "before the width is known, the normal size");
+  assert.equal(fitOneLine(label, 400).size, 11, "never larger than normal");
+  // The room this label has on the narrowest and the widest iPhone.
+  for (const room of [162, 175, 190, 203]) {
+    const fit = fitOneLine(label, room);
+    assert.ok(fit.fits && fit.size >= 8.5 && fit.size <= 11, `${room}: ${fit.size}`);
+    assert.ok(label.length * (fit.size * 0.68 + fit.spacing) <= room, `${room} fits`);
+  }
+  const cramped = fitOneLine(label, 60);
+  assert.equal(cramped.size, 8.5); assert.equal(cramped.fits, false, "says so when it cannot fit");
+  assert.equal(fitOneLine("ADVENT · DAY 8", 150).size, 11);
+  const card = read("src/components/AdventCard.tsx");
+  assert.match(card, /<OneLine text=\{eyebrow\.toUpperCase\(\)\} style=\{s\.eyebrow\} size=\{11\} spacing=\{1\.2\} \/>/);
+  // The top bar leaves the name out rather than cutting it when icons crowd it.
+  assert.match(read("src/components/quiet-ui.tsx"), /<OneLine text="GRACE & GATHER" style=\{s\.brandText\} size=\{12\} spacing=\{2\.1\} smallest=\{9\.5\} hideIfCramped \/>/);
+  const one = read("src/components/OneLine.tsx");
+  assert.match(one, /numberOfLines=\{1\}/);
+  assert.match(one, /\(fit\.fits \|\| !hideIfCramped\) &&/);
 });

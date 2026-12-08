@@ -99,6 +99,7 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
       key={topic.id}
       tradition={profile.tradition}
       view={weekArtView(topic.id)}
+      compact
       typeLabel={say("chatGroup")}
       eyebrow={status}
       title={topic.title}

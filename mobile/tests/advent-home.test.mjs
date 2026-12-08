@@ -28,7 +28,7 @@ test("Western Advent weeks only: Orthodox churches keep the Nativity Fast, and n
 test("the Advent line on Home carries the wreath with this week's candles; Orthodox readers get the tree", () => {
   const card = read("src/components/AdventCard.tsx");
   assert.match(card, /const week = orthodox \? 0 : adventWeekFor\(profile, now\);/);
-  assert.match(card, /week > 0 \? \(\s*<AdventWreath week=\{week\} rose=\{adventFraming\(profile\) === "catholic" && week >= 3\} width=\{slim \? 44 : 64\} \/>/);
+  assert.match(card, /week > 0 \? \(\s*<AdventWreath week=\{week\} rose=\{adventFraming\(profile\) === "catholic" && week >= 3\} width=\{slim \? 44 : 52\} \/>/);
   assert.doesNotMatch(card, /name="flame"/);
   // Home itself is unchanged: the line sits above the prompt, nothing is added
   // near the people count or the notice.

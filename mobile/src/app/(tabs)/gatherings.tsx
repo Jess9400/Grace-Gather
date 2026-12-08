@@ -9,7 +9,6 @@ import SafetyFooter from "../../components/SafetyFooter";
 import WeekArt, { weekArtView } from "../../components/WeekArt";
 import { useApp } from "../../lib/state";
 import { useClock } from "../../lib/use-clock";
-import { useInterfaceCopy } from "../../lib/use-interface-copy";
 import { useCommunity } from "../../lib/discussion-state";
 import { useUnreadCounts } from "../../lib/notification-counts";
 import { avatarVariant } from "../../lib/avatar";
@@ -109,7 +108,6 @@ const INDEX: Record<Language, number> = { en: 0, pt: 1, es: 2, ru: 3 };
 // and full lists are one tap away.
 export default function Gatherings() {
   const now = useClock();
-  const tr = useInterfaceCopy();
   const { journalMatch, returnEntry } = useLocalSearchParams<{ journalMatch?: string; returnEntry?: string }>();
   const { profile, entries } = useApp();
   const say = (key: keyof typeof WORDS, values: Record<string, string | number> = {}) => {
@@ -261,8 +259,8 @@ export default function Gatherings() {
         )}
       </Section>
 
-      <Section label={say("discussions")} hint={say("discussionsHint")} link={tr("My discussions")}
-        onLink={() => router.push("/discussions")}>
+      <Section label={say("discussions")} hint={say("discussionsHint")} link={say("all")}
+        onLink={() => router.push("/all-discussions")}>
         <Pressable accessibilityRole="button"
           onPress={() => topic
             ? router.push({ pathname: "/discussion", params: { topic: topic.id } })

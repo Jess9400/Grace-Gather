@@ -9,7 +9,7 @@ const lib = read("src/lib/community-write.ts");
 
 test("everything written for others asks for the AI check first", () => {
   const places = {
-    "src/app/week.tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) return;\s+if \(!alive\.current\) return;\s+setDraft\(""\)/,
+    "src/app/week.tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) \{[\s\S]{0,160}setNotice\(WRITE_WORDS\[profile\.language\]\.declined\);\s+return;\s+\}\s+if \(!alive\.current\) return;\s+setDraft\(""\)/,
     "src/lib/discussion-state.tsx": /\(action\.type === "topic" \|\| action\.type === "reply"\) && !\(await mayWrite\(language\)\)/,
     "src/components/PrayerPage.tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) return;\s+if \(\s+await act\("create"/,
     "src/app/testimonies/edit.tsx": /if \(publish && !\(await mayWrite\(profile\.language\)\)\) return;/,
@@ -22,7 +22,7 @@ test("everything written for others asks for the AI check first", () => {
 test("the question says what Not now means, in every language", () => {
   for (const language of ["en", "pt", "es", "ru"]) {
     const block = lib.slice(lib.indexOf(`  ${language}: {`), lib.indexOf("  },", lib.indexOf(`  ${language}: {`)));
-    for (const key of ["title", "body", "without", "card", "agree", "later", "failed"])
+    for (const key of ["title", "body", "without", "card", "declined", "agree", "later", "failed"])
       assert.match(block, new RegExp(`\\n    ${key}: "[^"]{4,}"`), `${language}.${key}`);
     assert.match(block, /Alibaba Cloud/, "names where the text goes");
   }

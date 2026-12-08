@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { backend } from "./backend";
-import { mayWrite } from "./community-write";
+import { WRITE_WORDS, mayWrite } from "./community-write";
 import { useApp } from "./state";
 import {
   communityError,
@@ -232,7 +232,10 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         return false;
       }
       // A new post or reply is checked by AI; the person agrees to that first.
-      if ((action.type === "topic" || action.type === "reply") && !(await mayWrite(language))) return false;
+      if ((action.type === "topic" || action.type === "reply") && !(await mayWrite(language))) {
+        setError(WRITE_WORDS[language].declined);
+        return false;
+      }
       if (working.current) return false;
       const uid = identity.current,
         ticket = generation.current;

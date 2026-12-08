@@ -64,6 +64,7 @@ import { firstChurchVisit } from "../../lib/church-tools";
 import { StepCheckIn } from "../../components/SmallStep";
 import { useChurchPresence } from "../../lib/church-presence";
 import BrandMark from "../../components/BrandMark";
+import OneLine from "../../components/OneLine";
 import { track } from "../../lib/analytics";
 import { offerOnHome } from "../../lib/first-entry-offer";
 
@@ -117,6 +118,10 @@ export default function Home() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [invitationOpacity] = useState(() => new Animated.Value(0));
   const candlesAllowed = welcomesCandles(profile);
+  // The Pray and Candle icons follow the church the person chose (every one
+  // but Protestant), not the "Candle recommendations" switch, which is about
+  // what the journal suggests. Someone who turned candles on gets them too.
+  const iconRow = candlesAllowed || !isProtestant(profile);
   const t = (key: ChurchWord) => churchCopy(profile.language, key);
   const params = useLocalSearchParams<{ advent?: string; present?: string }>();
   const preview =
@@ -602,7 +607,7 @@ export default function Home() {
         >
           <View style={s.brandRow}>
             <BrandMark size={42} />
-            <Text style={s.brand} numberOfLines={1}>GRACE &amp; GATHER</Text>
+            <OneLine text="GRACE & GATHER" style={s.brand} size={12} spacing={2.2} smallest={9.5} hideIfCramped />
             <NotificationBell elevated onPeoplePress={(open) => { dismissInvitation(); open(); }} onPress={() => { dismissInvitation(); router.push("/notifications"); }} />
             <Pressable
               accessibilityRole="button"
@@ -777,7 +782,7 @@ export default function Home() {
                       of round icons. Without them (most Protestant churches),
                       a single icon would look odd, so the prayer request
                       stays one line of text. */}
-                  {candlesAllowed ? (
+                  {iconRow ? (
                     <View style={s.rooms}>
                       {/* Russian Orthodox: "Молитвы" opens the prayers before the
                           icon, which also has asking others to pray. */}
@@ -1005,7 +1010,6 @@ const s = StyleSheet.create({
     letterSpacing: 2.2,
     color: "#FFF8E9",
     fontWeight: "700",
-    flex: 1,
     textShadowColor: "rgba(0,0,0,0.45)",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 6,

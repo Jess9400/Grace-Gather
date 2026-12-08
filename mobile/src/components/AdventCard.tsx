@@ -14,6 +14,7 @@ import { adventCopy, daysToChristmas } from "../lib/advent-copy";
 import { christmasMoment } from "../lib/christmas-season";
 import { serif } from "./quiet-ui";
 import AdventWreath from "./AdventWreath";
+import OneLine from "./OneLine";
 import { adventWeekFor } from "../lib/church-calendar";
 import advent from "../lib/advent-2026.json";
 
@@ -26,7 +27,7 @@ function Tree({ slim = false }: { slim?: boolean }) {
   return (
     <Image
       source={TREE}
-      style={slim ? { width: 44, height: 33 } : { width: 64, height: 48 }}
+      style={slim ? { width: 44, height: 33 } : { width: 52, height: 39 }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     />
@@ -65,7 +66,11 @@ export default function AdventCard({ onOpen, slim = false }: { onOpen?: () => vo
       </Text>
     ) : (
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text>
+        {/* One line, always: "BEFORE CHRISTMAS · DAY 8" must not leave the 8
+            alone underneath. The size steps down just enough to fit. */}
+        <View style={{ flexDirection: "row" }}>
+          <OneLine text={eyebrow.toUpperCase()} style={s.eyebrow} size={11} spacing={1.2} />
+        </View>
         <Text style={s.title}>{title}</Text>
       </View>
     );
@@ -149,7 +154,7 @@ export default function AdventCard({ onOpen, slim = false }: { onOpen?: () => vo
       style={({ pressed }) => [frame, pressed && { opacity: 0.8 }]}
     >
       {week > 0 ? (
-        <AdventWreath week={week} rose={adventFraming(profile) === "catholic" && week >= 3} width={slim ? 44 : 64} />
+        <AdventWreath week={week} rose={adventFraming(profile) === "catholic" && week >= 3} width={slim ? 44 : 52} />
       ) : (
         <Tree slim={slim} />
       )}
@@ -174,6 +179,6 @@ const s = StyleSheet.create({
     borderColor: "#C9A45C66",
     backgroundColor: "#FFF8E914",
   },
-  eyebrow: { color: "#D9B974", fontSize: 11, letterSpacing: 1.4, fontWeight: "600" },
+  eyebrow: { color: "#D9B974", fontSize: 11, letterSpacing: 1.2, fontWeight: "600" },
   title: { color: "#FFF8E9", fontSize: 17, lineHeight: 22, fontFamily: serif },
 });
