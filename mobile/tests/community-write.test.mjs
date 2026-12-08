@@ -51,3 +51,13 @@ test("on the web the question is a dialog in the page, not the browser's confirm
   assert.match(host, /onClose=\{\(\) => answer\(false\)\}/);
   assert.match(read("src/app/_layout.tsx"), /\{Platform\.OS === "web" && <WriteAskHost \/>\}/);
 });
+
+test("a discussion post or reply shows as soon as it is saved; the safety check runs behind it", () => {
+  const state = read("src/lib/discussion-state.tsx");
+  // Only a report waits for the check's answer.
+  assert.match(state, /if \(action\.type === "report"\) \{[\s\S]{0,120}await check;\s+\} else \{/);
+  assert.match(state, /void check\.then\(\(\) => \{\s+if \(ticket === generation\.current && active\.current\)\s+void reload\(selectedTopic\.current\);\s+\}\);/);
+  // The list is refreshed straight after saving, without waiting.
+  assert.match(state, /if \(ticket !== generation\.current \|\| !active\.current\) return false;\s+await reload\(selectedTopic\.current\);\s+return true;/);
+  assert.doesNotMatch(state, /await backend\.functions\s+\.invoke\("community-moderate", \{ body: \{ postId \} \}\)/);
+});
