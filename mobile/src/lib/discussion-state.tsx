@@ -10,7 +10,7 @@ import {
 import { backend } from "./backend";
 import { WRITE_WORDS, mayWrite } from "./community-write";
 import { useApp } from "./state";
-import { NAME_NEEDED, usableName } from "./profile-name";
+import { NAME_NEEDED, isNameNeeded, usableName } from "./profile-name";
 import {
   communityError,
   loadCommunity,
@@ -357,7 +357,9 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
         userId,
         moderator,
         busy,
-        error,
+        // Once the name has been added, its reminder goes without waiting
+        // for the next attempt to post.
+        error: usableName(profile.name) && isNameNeeded(error) ? "" : error,
         limits,
         reload,
         loadMore,

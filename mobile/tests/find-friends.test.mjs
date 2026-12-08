@@ -59,7 +59,7 @@ test("everyone has a name of at least three letters, and nothing is posted under
   const rule = read("src/lib/profile-name.ts");
   assert.match(rule, /export const MIN_NAME = 3;/);
   assert.match(rule, /return length\(name\) < MIN_NAME;/, "a missing name counts as too short");
-  for (const language of ["en", "pt", "es", "ru"]) assert.equal(rule.split(`\n  ${language}: "`).length, 3, language);
+  for (const language of ["en", "pt", "es", "ru"]) assert.ok(rule.split(`\n  ${language}: "`).length >= 3, language);
   // Onboarding and Preferences cannot be finished or saved without one.
   for (const screen of ["src/app/onboarding.tsx", "src/app/preferences.tsx"]) {
     const text = read(screen);
@@ -73,4 +73,19 @@ test("everyone has a name of at least three letters, and nothing is posted under
   assert.match(page, /const discussionName = usableName\(profile\.name\);/);
   assert.match(read("src/lib/discussion-state.tsx"), /!usableName\(alias\)\) \{\s+setError\(NAME_NEEDED\[language\]\);\s+return false;/);
   assert.match(read("src/app/week.tsx"), /const displayName = usableName\(profile\.name, 60\) \|\| state\.name;/);
+});
+
+test("the add-your-name message comes with a button that opens the profile settings", () => {
+  const read = (path) => readFileSync(root + path, "utf8");
+  const button = read("src/components/NameNeededButton.tsx");
+  assert.match(button, /if \(!isNameNeeded\(message\)\) return null;/);
+  assert.match(button, /onPress=\{\(\) => router\.push\("\/preferences"\)\}/);
+  for (const language of ["en", "pt", "es", "ru"]) assert.equal(read("src/lib/profile-name.ts").split(`\n  ${language}: "`).length, 4, language);
+  // It sits under the message wherever a discussion post can be refused for it.
+  assert.equal(read("src/components/Discussions.tsx").split("<NameNeededButton message={error} />").length, 4);
+  assert.equal(read("src/components/CommunityBoard.tsx").split("<NameNeededButton message={error} />").length, 3);
+  // Saving the settings goes back to where the person was.
+  assert.match(read("src/app/preferences.tsx"), /if \(router\.canGoBack\(\)\) router\.back\(\);/);
+  // And the reminder clears itself once the name is there.
+  assert.match(read("src/lib/discussion-state.tsx"), /error: usableName\(profile\.name\) && isNameNeeded\(error\) \? "" : error,/);
 });
