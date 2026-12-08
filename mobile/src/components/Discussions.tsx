@@ -47,6 +47,7 @@ import {
   translationCopy,
   useConversationTranslations,
 } from "../lib/conversation-translations";
+import NameNeededButton from "./NameNeededButton";
 
 // Public discussion posts and their moderated comments.
 
@@ -115,6 +116,7 @@ export default function Discussions({
         <Chip title={`${verse.reference} ×`} selected onPress={onClearVerse} />
       )}
       <Notice text={error ? tr(error) : c(saved.error)} />
+      <NameNeededButton message={error} />
       <Pagination {...paging} />
       {paging.items.map((row) => {
         if (row.kind === "unread") {
@@ -431,6 +433,7 @@ export function DiscussionComments({
         </>
       ) : <Body>{loaded ? c("This discussion is no longer available.") : c("Loading discussions…")}</Body>}
       <Notice text={error ? tr(error) : notice ? c(notice) : ""} />
+      <NameNeededButton message={error} />
       {support && <Body small>{copy(lang, "supportDesc")} {helplineText(helpPlace)}</Body>}
     </Screen>
   );
@@ -502,6 +505,7 @@ export function StartDiscussion({
         </Text>
       )}
       <Notice text={error ? tr(error) : ""} />
+      <NameNeededButton message={error} />
       <Field
         label={c("Title")}
         value={title}

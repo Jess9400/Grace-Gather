@@ -31,3 +31,15 @@ export const NAME_NEEDED: Record<Language, string> = {
   es: "Añade tu nombre en tu perfil (al menos 3 letras) para publicar aquí.",
   ru: "Укажите имя в профиле (не меньше 3 букв), чтобы писать здесь.",
 };
+
+/** The button under that message; it opens the profile settings. */
+export const NAME_ADD: Record<Language, string> = {
+  en: "Add my name",
+  pt: "Adicionar meu nome",
+  es: "Añadir mi nombre",
+  ru: "Указать имя",
+};
+
+export function isNameNeeded(message?: string | null) {
+  return !!message && Object.values(NAME_NEEDED).includes(message);
+}
