@@ -754,11 +754,11 @@ post or reply appears the moment it is sent; the safety check runs straight
 after and a post it does not pass is taken back out and goes to the
 moderators.
 
-- [ ] **1. Database migration.** Apply
-  `supabase/migrations/20261208150000_discussions_publish_first.sql` (safe to
-  run again). It adds one trigger on `public.community_posts` and replaces
-  `community_auto_candidate` and `community_auto_result`. No Edge Function
-  deploy and no app update.
+- [x] **1. Database migration.** Verified the active production trigger and
+  both screening functions in
+  `supabase/migrations/20261208150000_discussions_publish_first.sql`.
+  Recorded the migration in the ledger on 8 December 2026 without replaying
+  the SQL.
 - [ ] **2. Check with two accounts:** a reply appears for the second account
   without waiting; a post from an account that has not allowed AI checks
   still waits in Admin.
@@ -767,10 +767,12 @@ moderators.
 
 ## Names need three letters (8 December 2026)
 
-- [ ] **1. Database migration.** Apply
-  `supabase/migrations/20261208170000_names_need_three_letters.sql` (safe to
-  run again). Two small triggers: a profile name of one or two letters is
-  refused when it is set or changed, and so is a discussion post under such a
-  name. Names saved before keep working. No Edge Function deploy.
+- [x] **1. Database migration.** Applied
+  `supabase/migrations/20261208170000_names_need_three_letters.sql` to
+  production on 8 December 2026 and reconciled the server-assigned version
+  to the repository timestamp. Verified both active trigger definitions and
+  their permissions. Automated database tests cover saving a valid name,
+  declining a short name, and keeping an existing short name when other
+  preferences change.
 - [ ] **2. Check:** in Preferences, a two-letter name cannot be saved; a
   three-letter one can.
