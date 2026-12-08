@@ -696,11 +696,12 @@ Group messages get their own AI allowance, a memory for short texts already
 approved, a verdict-only check with a short wait and one retry, and a server
 re-check each minute for messages whose check could not run. No app update.
 
-- [x] **1. Database migration.** Applied by 7 December 2026 (the deployed
-  function's re-check path answers, which needs `group_sweep_claim`). Was: apply
-  `supabase/migrations/20261208120000_group_check_speed.sql` (safe to run
-  again). It can go in before step 2: the deployed function keeps working with
-  it. It replaces `reserve_ai_request` (adds the `group_message` kind: 20 a
+- [x] **1. Database migration.** Verified
+  `supabase/migrations/20261208120000_group_check_speed.sql` in production
+  and recorded it in the migration ledger on 7 December 2026 without replaying
+  the SQL. Later changes to screening functions are in
+  `20261208140000_group_publish_first.sql`. It replaces `reserve_ai_request`
+  (adds the `group_message` kind: 20 a
   minute and 300 a day per person, 20,000 a day app-wide, counted apart from
   the shared 500) and `group_auto_result`, adds three small private tables and
   schedules `grace-group-checks` each minute. The scheduler calls
@@ -711,25 +712,21 @@ re-check each minute for messages whose check could not run. No app update.
   a made-up re-check ticket opens nothing. Was: deploy the function (it also picks up the
   changed `_shared/qwen.ts` and new `_shared/group-check.js`). Before step 1
   it falls back to the earlier database calls, so either order is safe.
-- [ ] **3. Check:** send "Amen" twice in a group from two accounts. The first
-  is published after the AI check, the second at once. In the function logs,
-  each check writes one `group_check` line with timings per step and the
-  outcome (no text, no account). In `cron.job_run_details`, confirm
-  `grace-group-checks` runs each minute.
+- [ ] **3. Check:** send "Amen" twice in a group from two accounts. Check
+  the `group_check` outcomes for the initial AI check and reuse of the prior
+  approval on the second send. Recent successful one-minute runs of
+  `grace-group-checks` were verified in production.
 - [ ] **4. Budget:** review the chat allowance numbers against the Alibaba
   bill after the first busy week. Staff get one phone alert when chat passes
   70% of its daily allowance.
 
 ## Groups of six (7 December 2026)
 
-- [ ] **1. Database migration.** Apply
-  `supabase/migrations/20261208130000_week_groups_of_six.sql` (after
-  `20261207170000_week_multiple_pro_groups.sql`; safe to run again). It
-  replaces `week_tick` and `week_together` with the same text and one number
-  changed: a group takes six people instead of eight. Groups that already
-  hold seven or eight keep everyone. No Edge Function deploy; the app needs
-  no update (one sentence on the Suggest a group screen says "up to 6" from
-  the next build).
+- [x] **1. Database migration.** Verified both production functions against
+  `supabase/migrations/20261208130000_week_groups_of_six.sql` and recorded it
+  in the migration ledger on 7 December 2026 without replaying the SQL.
+  Groups admit up to six people, and existing groups of seven or eight retain
+  their members. The Suggest a group screen says "up to 6" from the next build.
 
 ## Group messages show at once, checked right after (7 December 2026)
 
@@ -737,13 +734,12 @@ Founders' decision: a message in a seven-day group appears for the others the
 moment it is sent; the safety check runs straight after and a message it does
 not pass is taken back out and goes to the moderators.
 
-- [ ] **1. Database migration.** Apply
-  `supabase/migrations/20261208140000_group_publish_first.sql` (after
-  `20261208120000_group_check_speed.sql`; safe to run again). It adds one
-  trigger on `private.group_messages` and replaces `group_auto_candidate`,
-  `group_auto_result`, `group_check_begin`, `group_sweep_claim` and
-  `dispatch_group_checks`. No Edge Function deploy: `community-moderate` v15
-  works unchanged. Takes effect for every app version as soon as it is in.
+- [x] **1. Database migration.** Verified the active production trigger and
+  all six function definitions against
+  `supabase/migrations/20261208140000_group_publish_first.sql`. Recorded it
+  in the migration ledger on 7 December 2026 without replaying the SQL.
+  The policy applies to current app versions with `community-moderate` v15.
+  Public Pro enforcement remains off.
 - [ ] **2. Check with two accounts in one group:** a message appears on the
   second phone without waiting for the check. With the next app build it
   arrives within a second or two; on the current build, at the next
@@ -758,11 +754,11 @@ post or reply appears the moment it is sent; the safety check runs straight
 after and a post it does not pass is taken back out and goes to the
 moderators.
 
-- [ ] **1. Database migration.** Apply
-  `supabase/migrations/20261208150000_discussions_publish_first.sql` (safe to
-  run again). It adds one trigger on `public.community_posts` and replaces
-  `community_auto_candidate` and `community_auto_result`. No Edge Function
-  deploy and no app update.
+- [x] **1. Database migration.** Verified the active production trigger and
+  both screening functions in
+  `supabase/migrations/20261208150000_discussions_publish_first.sql`.
+  Recorded the migration in the ledger on 8 December 2026 without replaying
+  the SQL.
 - [ ] **2. Check with two accounts:** a reply appears for the second account
   without waiting; a post from an account that has not allowed AI checks
   still waits in Admin.
@@ -771,10 +767,12 @@ moderators.
 
 ## Names need three letters (8 December 2026)
 
-- [ ] **1. Database migration.** Apply
-  `supabase/migrations/20261208170000_names_need_three_letters.sql` (safe to
-  run again). Two small triggers: a profile name of one or two letters is
-  refused when it is set or changed, and so is a discussion post under such a
-  name. Names saved before keep working. No Edge Function deploy.
+- [x] **1. Database migration.** Applied
+  `supabase/migrations/20261208170000_names_need_three_letters.sql` to
+  production on 8 December 2026 and reconciled the server-assigned version
+  to the repository timestamp. Verified both active trigger definitions and
+  their permissions. Automated database tests cover saving a valid name,
+  declining a short name, and keeping an existing short name when other
+  preferences change.
 - [ ] **2. Check:** in Preferences, a two-letter name cannot be saved; a
   three-letter one can.
