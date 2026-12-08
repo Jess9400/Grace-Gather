@@ -21,6 +21,7 @@ export default function Discussion() {
   if (!hasCompletedOnboarding(profile))
     return <Redirect href={{ pathname: "/onboarding", params: { discussion: topic } }} />;
   return <DiscussionComments key={topic} topicId={topic}
-    myName={name || tr("Friend")}
+    // No placeholder name: posting asks for a real one (see discussion-state).
+    myName={name}
     onBack={() => router.canGoBack() ? router.back() : router.replace({ pathname: "/(tabs)/explore", params: { category: "discussions" } })} />;
 }

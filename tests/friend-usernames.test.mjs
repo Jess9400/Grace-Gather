@@ -92,8 +92,15 @@ test("search shows usernames and finds an exact @username first", async () => {
   assert.ok((await friends(stranger, "list")).links.some((link) => link.peer === fourth));
 });
 
-test("only the profile edits the public name, including one-letter names and a cleared name", async () => {
+test("only the profile edits the public name, including a short name from before and a cleared name", async () => {
+  // A name needs three letters now; one saved before the rule keeps working.
+  await assert.rejects(as(guest, "update public.profiles set name='J' where id=$1", [guest]), /name_too_short/);
+  await assert.rejects(as(guest, "update public.profiles set name=' Jo ' where id=$1", [guest]), /name_too_short/);
+  await db.exec("alter table public.profiles disable trigger name_needs_three_letters");
   await as(guest, "update public.profiles set name='J' where id=$1", [guest]);
+  await db.exec("alter table public.profiles enable trigger name_needs_three_letters");
+  // Saving other settings does not disturb the old short name.
+  await as(guest, "update public.profiles set city='Lisbon', name='J' where id=$1", [guest]);
   await friends(guest, "directory", { name: "Legacy override", discoverable: false });
   assert.equal((await friends(guest, "list")).me.name, "J");
   assert.equal((await friends(fourth, "search", { query: "@jess.lisbon" }))[0].name, "J");
@@ -104,6 +111,16 @@ test("only the profile edits the public name, including one-letter names and a c
   assert.equal(preview.name, "J");
   await as(guest, "update public.profiles set name='' where id=$1", [guest]);
   assert.equal((await friends(fourth, "search", { query: "@jess.lisbon" }))[0].name, "@jess.lisbon");
+  await as(guest, "update public.profiles set name='Jess' where id=$1", [guest]);
+  assert.equal((await friends(fourth, "search", { query: "@jess.lisbon" }))[0].name, "Jess");
+});
+
+test("a discussion post needs a name of three letters too", async () => {
+  await db.exec("reset role");
+  const post = (alias) => db.query("insert into public.community_posts(author,alias,title,body) values($1,$2,'Topic','Body text') returning id", [guest, alias]);
+  await assert.rejects(post("T"), /name_too_short/);
+  await assert.rejects(post(" Jo "), /name_too_short/);
+  assert.ok((await post("Ana")).rows[0].id);
 });
 
 test("signed-out visitors cannot check or take usernames", async () => {
