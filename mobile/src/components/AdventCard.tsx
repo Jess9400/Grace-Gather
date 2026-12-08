@@ -69,9 +69,12 @@ export default function AdventCard({ onOpen, slim = false }: { onOpen?: () => vo
         {/* One line, always: "BEFORE CHRISTMAS · DAY 8" must not leave the 8
             alone underneath. The size steps down just enough to fit. */}
         <View style={{ flexDirection: "row" }}>
-          <OneLine text={eyebrow.toUpperCase()} style={s.eyebrow} size={11} spacing={1.2} />
+          <OneLine text={eyebrow.toUpperCase()} fallback={short.toUpperCase()} style={s.eyebrow} size={11} spacing={1.2} />
         </View>
-        <Text style={s.title}>{title}</Text>
+        {/* A short title steps down a little before it would wrap. */}
+        <View style={{ flexDirection: "row" }}>
+          <OneLine text={title} style={s.title} size={17} spacing={0} smallest={14.5} letter={0.5} wrapIfCramped />
+        </View>
       </View>
     );
   const frame = slim ? s.slim : s.card;

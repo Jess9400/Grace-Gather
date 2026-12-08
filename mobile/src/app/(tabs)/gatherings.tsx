@@ -7,6 +7,8 @@ import { serif } from "../../components/quiet-ui";
 import { CelestialAvatar } from "../../components/MemberAvatar";
 import SafetyFooter from "../../components/SafetyFooter";
 import WeekArt, { weekArtView } from "../../components/WeekArt";
+import OneLine from "../../components/OneLine";
+import { WORDS as WORD_LETTERS } from "../../lib/one-line";
 import { useApp } from "../../lib/state";
 import { useClock } from "../../lib/use-clock";
 import { useCommunity } from "../../lib/discussion-state";
@@ -79,7 +81,8 @@ const WORDS = {
   going: ["I’m going", "Eu vou", "Voy", "Я приду"],
   youreGoing: ["you’re going", "você vai", "vas a ir", "вы придёте"],
   hostedBy: ["hosted by {name}", "com {name}", "con {name}", "ведёт {name}"],
-  live: ["Live · Join", "Ao vivo · Entrar", "En directo · Entrar", "Идёт · Войти"],
+  // Short, so the gathering's own name and time are never cut to make room.
+  live: ["Live", "Ao vivo", "En vivo", "Идёт"],
   discussions: ["Discussions", "Discussões", "Conversaciones", "Обсуждения"],
   discussionsHint: ["open to everyone", "abertas a todos", "abiertas a todos", "открыты для всех"],
   startDiscussion: ["Start a discussion", "Começar uma discussão", "Empezar una conversación", "Начать обсуждение"],
@@ -268,7 +271,7 @@ export default function Gatherings() {
           style={s.discussion}>
           <Image source={scene} style={s.thumb} resizeMode="cover" accessible={false} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={s.rowTitle} numberOfLines={1}>{topic ? topic.title : say("startDiscussion")}</Text>
+            <Text style={s.rowTitle} numberOfLines={2}>{topic ? topic.title : say("startDiscussion")}</Text>
             <Text style={s.rowNote} numberOfLines={1}>
               {topic
                 ? replies === 0 ? say("noReplies") : replies === 1 ? say("oneReply") : say("replies", { n: replies })
@@ -347,10 +350,12 @@ function Section({ label, hint, link, onLink, children }: {
   return (
     <View style={{ gap: 14, marginTop: 14 }}>
       <View style={s.head}>
-        <Text style={s.headText} numberOfLines={1}>
-          <Text style={s.label}>{label.toUpperCase()}</Text>
-          {hint ? <Text style={s.hint}>{`  ·  ${hint}`}</Text> : null}
-        </Text>
+        <Text style={s.label} numberOfLines={1}>{label.toUpperCase()}</Text>
+        {/* The explanation is left out, never cut off, where a language's
+            words are too long for the row. */}
+        {hint
+          ? <OneLine text={`·  ${hint}`} style={s.hint} size={13} spacing={0} smallest={12} letter={WORD_LETTERS} hideIfCramped />
+          : <View style={{ flex: 1 }} />}
         <Pressable accessibilityRole="link" onPress={onLink} hitSlop={10}>
           <Text style={s.link}>{`${link} ›`}</Text>
         </Pressable>
@@ -375,8 +380,7 @@ function Bubble({ label, dot = false, dashed = false, onPress, children }: {
 }
 
 const s = StyleSheet.create({
-  head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 },
-  headText: { flex: 1 },
+  head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
   label: { color: colors.goldInk, fontSize: 12, letterSpacing: 1.8, fontWeight: "600" },
   hint: { color: colors.muted, fontSize: 13 },
   link: { color: "#E6CE99", fontSize: 14 },

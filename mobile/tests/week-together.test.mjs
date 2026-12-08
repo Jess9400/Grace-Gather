@@ -342,7 +342,19 @@ test("a capital-letter label is sized to stay on one line, never cut off", () =>
   assert.equal(cramped.size, 8.5); assert.equal(cramped.fits, false, "says so when it cannot fit");
   assert.equal(fitOneLine("ADVENT · DAY 8", 150).size, 11);
   const card = read("src/components/AdventCard.tsx");
-  assert.match(card, /<OneLine text=\{eyebrow\.toUpperCase\(\)\} style=\{s\.eyebrow\} size=\{11\} spacing=\{1\.2\} \/>/);
+  // Where even the smallest size is too wide (Russian on a small phone), the short form shows.
+  assert.match(card, /<OneLine text=\{eyebrow\.toUpperCase\(\)\} fallback=\{short\.toUpperCase\(\)\} style=\{s\.eyebrow\} size=\{11\} spacing=\{1\.2\} \/>/);
+  const ru = fitOneLine("ПЕРЕД РОЖДЕСТВОМ · ДЕНЬ 8", 170);
+  assert.equal(ru.fits, false, "Cyrillic capitals are wider");
+  assert.equal(fitOneLine("ДЕНЬ 8", 170).fits, true);
+  // Ordinary words are narrower than capitals.
+  assert.equal(fitOneLine("Размышляйте", 72, 14, 0, 9.5, 0.56).fits, true);
+  assert.ok(fitOneLine("Размышляйте", 72, 14, 0, 9.5, 0.56).size < 14);
+  // Gather: a section's explanation is left out, not cut off, and the live badge is short.
+  const hubPage = read("src/app/(tabs)/gatherings.tsx");
+  assert.match(hubPage, /<OneLine text=\{`·  \$\{hint\}`\} style=\{s\.hint\} size=\{13\} spacing=\{0\} smallest=\{12\} letter=\{WORD_LETTERS\} hideIfCramped \/>/);
+  assert.match(hubPage, /live: \["Live", "Ao vivo", "En vivo", "Идёт"\],/);
+  assert.match(read("src/components/DevotionalSteps.tsx"), /size=\{14\} spacing=\{0\} smallest=\{9\.5\} letter=\{WORDS\}/);
   // The top bar leaves the name out rather than cutting it when icons crowd it.
   assert.match(read("src/components/quiet-ui.tsx"), /<OneLine text="GRACE & GATHER" style=\{s\.brandText\} size=\{12\} spacing=\{2\.1\} smallest=\{9\.5\} hideIfCramped \/>/);
   const one = read("src/components/OneLine.tsx");

@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors } from "./quiet-ui";
+import OneLine from "./OneLine";
+import { WORDS } from "../lib/one-line";
 
 /** A quiet progress line; the reading itself gets the prominent stage title. */
 export default function DevotionalSteps({
@@ -13,6 +15,8 @@ export default function DevotionalSteps({
   completed?: number[];
   onChoose?: (index: number) => void;
 }) {
+  // All four words are set at the size the longest one needs.
+  const longest = labels.reduce((a, b) => (b.length > a.length ? b : a), "");
   return (
     <View
       style={s.steps}
@@ -31,15 +35,19 @@ export default function DevotionalSteps({
             onPress={() => onChoose(index)}
             style={s.link}
           >
-            <Text
-              style={[
-                s.label,
-                (current === index || completed.includes(index)) && s.active,
-              ]}
-            >
-              {label}
-              {completed.includes(index) ? " ✓" : ""}
-            </Text>
+            {/* Four words share one row; a long one ("Размышляйте") is set a
+                little smaller instead of breaking in the middle. */}
+            <View style={{ flexDirection: "row" }}>
+              <OneLine
+                text={`${label}${completed.includes(index) ? " ✓" : ""}`}
+                sizeFor={`${longest} ✓`}
+                size={14} spacing={0} smallest={9.5} letter={WORDS}
+                style={[
+                  s.label,
+                  (current === index || completed.includes(index)) && s.active,
+                ]}
+              />
+            </View>
             <View
               style={[
                 s.segment,

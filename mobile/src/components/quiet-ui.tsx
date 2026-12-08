@@ -394,7 +394,7 @@ export function External({ title, url, compact }: { title: string; url: string; 
     <Button
       compact={compact}
       secondary
-      title={title + " ↗"}
+      title={title + "\u00A0↗"}
       onPress={() => {
         if (/^https:\/\//.test(url) || url.startsWith("mailto:"))
           void Linking.openURL(url);

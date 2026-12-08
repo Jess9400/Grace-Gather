@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "./quiet-ui";
+import OneLine from "./OneLine";
 
 export function ActivityRow({
   icon, title, eyebrow, detail, progress, accessory, disabled = false, onPress,
@@ -24,7 +25,10 @@ export function ActivityRow({
       </View>
       <View style={styles.text}>
         {!!eyebrow && <Text style={styles.eyebrow}>{eyebrow}</Text>}
-        <Text style={styles.title}>{title}</Text>
+        {/* "My confessions & comfort" fits its row instead of leaving one word below. */}
+        <View style={{ flexDirection: "row" }}>
+          <OneLine text={title} style={styles.title} size={17} spacing={0} smallest={14} letter={0.58} wrapIfCramped />
+        </View>
         {!!detail && <Text style={styles.detail}>{detail}</Text>}
         {readingPlan && (
           <View style={styles.track} accessible={false}>
