@@ -25,6 +25,13 @@ test("past gatherings and chat groups appear in a private history view", () => {
   assert.match(read("lib/audio-room.tsx"), /await room\.connect[\s\S]*?audioCommand\("attendance"/);
 });
 
+test("My activity includes the existing personal discussions with unread tags", () => {
+  const activity = read("app/my-activity.tsx");
+  assert.match(activity, /value: "discussions", label: tr\("My discussions"\)/);
+  assert.match(activity, /useUnreadCounts\(\)\?\.people\.discussions/);
+  assert.match(activity, /view === "discussions" \? \(\s*<Discussions\s+unread=\{unread\}\s+onOpen=\{\(topic\) => router\.push\(\{ pathname: "\/discussion", params: \{ topic \} \}\)\}/);
+});
+
 test("the Prayer Request lists use compact rows while opening the full request actions", () => {
   const prayers = read("components/PrayerPage.tsx");
   assert.match(prayers, /usePagination\(mode === "requests" \? requestRows : \[\], 6\)/);
