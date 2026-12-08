@@ -25,6 +25,7 @@ import type { Session } from "@supabase/supabase-js";
 import { backend } from "../lib/backend";
 import { identifyAccount, startAnalytics } from "../lib/analytics";
 import { refreshReminder } from "../lib/notifications";
+import WriteAskHost from "../components/WriteAskHost";
 
 function Routes() {
   const {
@@ -138,6 +139,7 @@ function Routes() {
                 "gather-calendar",
                 "groups",
                 "discussions",
+                "all-discussions",
                 "pro",
                 "library",
                 "community",
@@ -216,6 +218,7 @@ export default function Layout() {
           <NotificationCountsProvider>
             <AudioRoomProvider>
               <Routes />
+              {Platform.OS === "web" && <WriteAskHost />}
             </AudioRoomProvider>
           </NotificationCountsProvider>
         </CommunityProvider>

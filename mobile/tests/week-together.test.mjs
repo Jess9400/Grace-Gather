@@ -251,7 +251,15 @@ test("the Gather tab shows your people, a group, the next gatherings and a discu
   assert.match(hub, /onLink=\{\(\) => router\.push\("\/gather-calendar"\)\}/);
   // A featured discussion opens its thread. The section link opens the personal list.
   assert.match(hub, /<Image source=\{scene\} style=\{s\.thumb\}/);
-  assert.match(hub, /link=\{tr\("My discussions"\)\}\s*onLink=\{\(\) => router\.push\("\/discussions"\)\}/);
+  // "All" opens every discussion; My discussions is one tap from there.
+  assert.match(hub, /link=\{say\("all"\)\}\s*onLink=\{\(\) => router\.push\("\/all-discussions"\)\}/);
+  const everyone = read("src/app/all-discussions.tsx");
+  assert.match(everyone, /<PublicDiscussions\s+back/);
+  assert.match(everyone, /router\.push\("\/discussions"\)/);
+  assert.match(read("src/app/_layout.tsx"), /"all-discussions",/);
+  // Group cards are a little shorter than gathering cards.
+  assert.match(read("src/components/GatheringGroups.tsx"), /view=\{weekArtView\(topic\.id\)\}\s+compact/);
+  assert.match(read("src/components/GatherPhotoCard.tsx"), /artCompact: \{ minHeight: 216 \}/);
   assert.match(hub, /router\.push\(\{ pathname: "\/discussion", params: \{ topic: topic\.id \} \}\)/);
   assert.match(read("src/app/_layout.tsx"), /"groups",\s*"discussions",/);
   assert.doesNotMatch(read("src/lib/week-copy.ts") + hub, /by writing|por escrito|No questions each day/);
@@ -317,4 +325,42 @@ test("an open group on screen hears about new messages at once, with nothing pri
   assert.match(screen, /\.then\(\(\) => \{ announce\(\); forgetWeekState\(\); return load\(\); \}\)/);
   // The regular refresh stays as the fallback.
   assert.match(screen, /setInterval\(\(\) => void load\(\), 20000\)/);
+});
+
+test("text shrinks to fit one line with every word kept; nothing is dropped or wrapped to make it fit", () => {
+  const { fitOneLine } = load("src/lib/one-line.ts");
+  const label = "BEFORE CHRISTMAS · DAY 8";
+  assert.equal(JSON.stringify(fitOneLine(label, 0)), JSON.stringify({ size: 11, spacing: 1.2, fits: true }), "before the width is known, the normal size");
+  assert.equal(fitOneLine(label, 400).size, 11, "never larger than normal");
+  for (const room of [162, 175, 190, 203]) {
+    const fit = fitOneLine(label, room);
+    assert.ok(fit.fits && fit.size >= 8.5 && fit.size <= 11, `${room}: ${fit.size}`);
+    assert.ok(label.length * (fit.size * 0.68 + fit.spacing) <= room, `${room} fits`);
+  }
+  const one = read("src/components/OneLine.tsx");
+  // The real width is measured out of sight, so the size is exact in any language.
+  assert.match(one, /position: "absolute", width: 4000, flexDirection: "row", opacity: 0/);
+  assert.match(one, /const exact = Math\.floor\(\(\(size \* room\) \/ natural\.width\) \* 10 - 1\) \/ 10;/);
+  assert.match(one, /numberOfLines=\{1\}/);
+  assert.doesNotMatch(one, /fallback/, "no shorter wording is ever swapped in");
+  const card = read("src/components/AdventCard.tsx");
+  // The whole label, in every language, down to a small size before anything else.
+  assert.match(card, /<OneLine text=\{eyebrow\.toUpperCase\(\)\} style=\{s\.eyebrow\} size=\{11\} spacing=\{1\} smallest=\{7\} \/>/);
+  // The title shrinks first; only one too long even at its smallest takes a second line.
+  assert.match(card, /<OneLine text=\{title\} style=\{s\.title\} size=\{17\} spacing=\{0\} smallest=\{12\.5\} letter=\{0\.5\} wrapIfCramped wrapSize=\{15\} \/>/);
+  assert.match(read("src/components/quiet-ui.tsx"), /<OneLine text="GRACE & GATHER" style=\{s\.brandText\} size=\{12\} spacing=\{2\.1\} smallest=\{8\} hideIfCramped \/>/);
+  const hubPage = read("src/app/(tabs)/gatherings.tsx");
+  assert.match(hubPage, /<OneLine text=\{`·  \$\{hint\}`\} style=\{s\.hint\} size=\{13\} spacing=\{0\} smallest=\{9\.5\} letter=\{WORD_LETTERS\} hideIfCramped \/>/);
+  assert.match(hubPage, /live: \["Live", "Ao vivo", "En vivo", "Идёт"\],/);
+  assert.match(read("src/components/DevotionalSteps.tsx"), /size=\{14\} spacing=\{0\} smallest=\{9\.5\} letter=\{WORDS\}/);
+});
+
+test("a gathering's date leaf is the same shape every day; today's is lit, with the word beside it", () => {
+  const hub = read("src/app/(tabs)/gatherings.tsx");
+  // No language's word for "today" is squeezed into the small square.
+  assert.doesNotMatch(hub, /isToday \? say\("today"\) : start\.toLocaleDateString/);
+  assert.match(hub, /<View style=\{\[s\.date, isToday && s\.dateToday\]\}>/);
+  assert.match(hub, /dateToday: \{ backgroundColor: "#F1E4CB" \}/);
+  assert.match(hub, /dateTodayText: \{ color: "#1B1612" \}/);
+  assert.match(hub, /text=\{`\$\{isToday \? `\$\{say\("today"\)\} · ` : ""\}\$\{time\} · /);
 });

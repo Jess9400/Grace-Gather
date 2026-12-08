@@ -14,6 +14,7 @@ import { adventCopy, daysToChristmas } from "../lib/advent-copy";
 import { christmasMoment } from "../lib/christmas-season";
 import { serif } from "./quiet-ui";
 import AdventWreath from "./AdventWreath";
+import OneLine from "./OneLine";
 import { adventWeekFor } from "../lib/church-calendar";
 import advent from "../lib/advent-2026.json";
 
@@ -26,7 +27,7 @@ function Tree({ slim = false }: { slim?: boolean }) {
   return (
     <Image
       source={TREE}
-      style={slim ? { width: 44, height: 33 } : { width: 64, height: 48 }}
+      style={slim ? { width: 44, height: 33 } : { width: 52, height: 39 }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     />
@@ -65,8 +66,16 @@ export default function AdventCard({ onOpen, slim = false }: { onOpen?: () => vo
       </Text>
     ) : (
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text>
-        <Text style={s.title}>{title}</Text>
+        {/* One line each, with every word kept: "BEFORE CHRISTMAS · DAY 8"
+            and the title are set a little smaller on a narrow phone or in a
+            longer language rather than wrapped or shortened. Only a title
+            too long for one line even at its smallest takes a second. */}
+        <View style={{ flexDirection: "row" }}>
+          <OneLine text={eyebrow.toUpperCase()} style={s.eyebrow} size={11} spacing={1} smallest={7} />
+        </View>
+        <View style={{ flexDirection: "row" }}>
+          <OneLine text={title} style={s.title} size={17} spacing={0} smallest={12.5} letter={0.5} wrapIfCramped wrapSize={15} />
+        </View>
       </View>
     );
   const frame = slim ? s.slim : s.card;
@@ -149,7 +158,7 @@ export default function AdventCard({ onOpen, slim = false }: { onOpen?: () => vo
       style={({ pressed }) => [frame, pressed && { opacity: 0.8 }]}
     >
       {week > 0 ? (
-        <AdventWreath week={week} rose={adventFraming(profile) === "catholic" && week >= 3} width={slim ? 44 : 64} />
+        <AdventWreath week={week} rose={adventFraming(profile) === "catholic" && week >= 3} width={slim ? 44 : 52} />
       ) : (
         <Tree slim={slim} />
       )}
@@ -174,6 +183,6 @@ const s = StyleSheet.create({
     borderColor: "#C9A45C66",
     backgroundColor: "#FFF8E914",
   },
-  eyebrow: { color: "#D9B974", fontSize: 11, letterSpacing: 1.4, fontWeight: "600" },
+  eyebrow: { color: "#D9B974", fontSize: 11, letterSpacing: 1, fontWeight: "600" },
   title: { color: "#FFF8E9", fontSize: 17, lineHeight: 22, fontFamily: serif },
 });

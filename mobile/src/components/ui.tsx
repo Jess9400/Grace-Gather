@@ -257,7 +257,7 @@ export function External({ title, url }: { title: string; url: string }) {
   return (
     <Button
       secondary
-      title={title + " ↗"}
+      title={title + "\u00A0↗"}
       onPress={() => {
         if (/^https:\/\//.test(url) || url.startsWith("mailto:"))
           void Linking.openURL(url);

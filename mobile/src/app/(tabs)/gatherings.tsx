@@ -7,9 +7,10 @@ import { serif } from "../../components/quiet-ui";
 import { CelestialAvatar } from "../../components/MemberAvatar";
 import SafetyFooter from "../../components/SafetyFooter";
 import WeekArt, { weekArtView } from "../../components/WeekArt";
+import OneLine from "../../components/OneLine";
+import { WORDS as WORD_LETTERS } from "../../lib/one-line";
 import { useApp } from "../../lib/state";
 import { useClock } from "../../lib/use-clock";
-import { useInterfaceCopy } from "../../lib/use-interface-copy";
 import { useCommunity } from "../../lib/discussion-state";
 import { useUnreadCounts } from "../../lib/notification-counts";
 import { avatarVariant } from "../../lib/avatar";
@@ -80,7 +81,8 @@ const WORDS = {
   going: ["I’m going", "Eu vou", "Voy", "Я приду"],
   youreGoing: ["you’re going", "você vai", "vas a ir", "вы придёте"],
   hostedBy: ["hosted by {name}", "com {name}", "con {name}", "ведёт {name}"],
-  live: ["Live · Join", "Ao vivo · Entrar", "En directo · Entrar", "Идёт · Войти"],
+  // Short, so the gathering's own name and time are never cut to make room.
+  live: ["Live", "Ao vivo", "En vivo", "Идёт"],
   discussions: ["Discussions", "Discussões", "Conversaciones", "Обсуждения"],
   discussionsHint: ["open to everyone", "abertas a todos", "abiertas a todos", "открыты для всех"],
   startDiscussion: ["Start a discussion", "Começar uma discussão", "Empezar una conversación", "Начать обсуждение"],
@@ -109,7 +111,6 @@ const INDEX: Record<Language, number> = { en: 0, pt: 1, es: 2, ru: 3 };
 // and full lists are one tap away.
 export default function Gatherings() {
   const now = useClock();
-  const tr = useInterfaceCopy();
   const { journalMatch, returnEntry } = useLocalSearchParams<{ journalMatch?: string; returnEntry?: string }>();
   const { profile, entries } = useApp();
   const say = (key: keyof typeof WORDS, values: Record<string, string | number> = {}) => {
@@ -230,17 +231,25 @@ export default function Gatherings() {
                 <Pressable key={g.id} accessibilityRole="button"
                   onPress={() => router.push({ pathname: "/gathering/[id]", params: { id: g.id } })}
                   style={[s.row, i > 0 && s.rowLine]}>
-                  <View style={s.date}>
-                    <Text style={s.dateDay}>
-                      {(isToday ? say("today") : start.toLocaleDateString(profile.language, { weekday: "short" })).toUpperCase()}
+                  {/* A small calendar leaf: weekday and date, the same shape every
+                      day. Today's leaf is lit in cream instead of squeezing the
+                      word "today" into it; the word goes in the line beside it. */}
+                  <View style={[s.date, isToday && s.dateToday]}>
+                    <Text style={[s.dateDay, isToday && s.dateTodayText]} numberOfLines={1}>
+                      {start.toLocaleDateString(profile.language, { weekday: "short" }).replace(".", "").toUpperCase()}
                     </Text>
-                    <Text style={s.dateNum}>{start.getDate()}</Text>
+                    <Text style={[s.dateNum, isToday && s.dateTodayText]}>{start.getDate()}</Text>
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={s.rowTitle} numberOfLines={1}>{storyText(g.title, profile.language)}</Text>
-                    <Text style={s.rowNote} numberOfLines={1}>
-                      {`${time} · ${mineToo ? say("youreGoing") : say("hostedBy", { name: g.host_name })}`}
-                    </Text>
+                    <View style={{ flexDirection: "row" }}>
+                      <OneLine text={storyText(g.title, profile.language)} style={s.rowTitle}
+                        size={16} spacing={0} smallest={12.5} letter={WORD_LETTERS} wrapIfCramped wrapSize={15} />
+                    </View>
+                    <View style={{ flexDirection: "row" }}>
+                      <OneLine
+                        text={`${isToday ? `${say("today")} · ` : ""}${time} · ${mineToo ? say("youreGoing") : say("hostedBy", { name: g.host_name })}`}
+                        style={s.rowNote} size={13} spacing={0} smallest={10.5} letter={WORD_LETTERS} />
+                    </View>
                   </View>
                   {live ? (
                     <View style={s.live}><Text style={s.liveText}>{say("live").toUpperCase()}</Text></View>
@@ -261,8 +270,8 @@ export default function Gatherings() {
         )}
       </Section>
 
-      <Section label={say("discussions")} hint={say("discussionsHint")} link={tr("My discussions")}
-        onLink={() => router.push("/discussions")}>
+      <Section label={say("discussions")} hint={say("discussionsHint")} link={say("all")}
+        onLink={() => router.push("/all-discussions")}>
         <Pressable accessibilityRole="button"
           onPress={() => topic
             ? router.push({ pathname: "/discussion", params: { topic: topic.id } })
@@ -270,7 +279,12 @@ export default function Gatherings() {
           style={s.discussion}>
           <Image source={scene} style={s.thumb} resizeMode="cover" accessible={false} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={s.rowTitle} numberOfLines={1}>{topic ? topic.title : say("startDiscussion")}</Text>
+            {/* Set smaller before it wraps, so "…you feel nothing" does not
+                leave one word on a second line. */}
+            <View style={{ flexDirection: "row" }}>
+              <OneLine text={topic ? topic.title : say("startDiscussion")} style={s.rowTitle}
+                size={16} spacing={0} smallest={12.5} letter={WORD_LETTERS} wrapIfCramped wrapSize={15} />
+            </View>
             <Text style={s.rowNote} numberOfLines={1}>
               {topic
                 ? replies === 0 ? say("noReplies") : replies === 1 ? say("oneReply") : say("replies", { n: replies })
@@ -349,10 +363,12 @@ function Section({ label, hint, link, onLink, children }: {
   return (
     <View style={{ gap: 14, marginTop: 14 }}>
       <View style={s.head}>
-        <Text style={s.headText} numberOfLines={1}>
-          <Text style={s.label}>{label.toUpperCase()}</Text>
-          {hint ? <Text style={s.hint}>{`  ·  ${hint}`}</Text> : null}
-        </Text>
+        <Text style={s.label} numberOfLines={1}>{label.toUpperCase()}</Text>
+        {/* The explanation is set smaller where a language's words are long;
+            it is never cut off. */}
+        {hint
+          ? <OneLine text={`·  ${hint}`} style={s.hint} size={13} spacing={0} smallest={9.5} letter={WORD_LETTERS} hideIfCramped />
+          : <View style={{ flex: 1 }} />}
         <Pressable accessibilityRole="link" onPress={onLink} hitSlop={10}>
           <Text style={s.link}>{`${link} ›`}</Text>
         </Pressable>
@@ -377,8 +393,7 @@ function Bubble({ label, dot = false, dashed = false, onPress, children }: {
 }
 
 const s = StyleSheet.create({
-  head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 },
-  headText: { flex: 1 },
+  head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
   label: { color: colors.goldInk, fontSize: 12, letterSpacing: 1.8, fontWeight: "600" },
   hint: { color: colors.muted, fontSize: 13 },
   link: { color: "#E6CE99", fontSize: 14 },
@@ -410,6 +425,8 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, paddingHorizontal: 15 },
   rowLine: { borderTopWidth: 1, borderColor: "#F4EBDA1A" },
   date: { width: 48, alignItems: "center", borderRadius: 12, backgroundColor: "#3A2817", paddingVertical: 5 },
+  dateToday: { backgroundColor: "#F1E4CB" },
+  dateTodayText: { color: "#1B1612" },
   dateDay: { color: colors.goldInk, fontSize: 10, letterSpacing: 1 },
   dateNum: { color: colors.ink, fontSize: 18, fontWeight: "600" },
   rowTitle: { color: colors.ink, fontSize: 16 },

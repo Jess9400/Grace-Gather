@@ -9,7 +9,7 @@ const lib = read("src/lib/community-write.ts");
 
 test("everything written for others asks for the AI check first", () => {
   const places = {
-    "src/app/week.tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) return;\s+if \(!alive\.current\) return;\s+setDraft\(""\)/,
+    "src/app/week.tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) \{[\s\S]{0,160}setNotice\(WRITE_WORDS\[profile\.language\]\.declined\);\s+return;\s+\}\s+if \(!alive\.current\) return;\s+setDraft\(""\)/,
     "src/lib/discussion-state.tsx": /\(action\.type === "topic" \|\| action\.type === "reply"\) && !\(await mayWrite\(language\)\)/,
     "src/components/PrayerPage.tsx": /if \(!\(await mayWrite\(profile\.language\)\)\) return;\s+if \(\s+await act\("create"/,
     "src/app/testimonies/edit.tsx": /if \(publish && !\(await mayWrite\(profile\.language\)\)\) return;/,
@@ -22,7 +22,7 @@ test("everything written for others asks for the AI check first", () => {
 test("the question says what Not now means, in every language", () => {
   for (const language of ["en", "pt", "es", "ru"]) {
     const block = lib.slice(lib.indexOf(`  ${language}: {`), lib.indexOf("  },", lib.indexOf(`  ${language}: {`)));
-    for (const key of ["title", "body", "without", "card", "agree", "later", "failed"])
+    for (const key of ["title", "body", "without", "card", "declined", "agree", "later", "failed"])
       assert.match(block, new RegExp(`\\n    ${key}: "[^"]{4,}"`), `${language}.${key}`);
     assert.match(block, /Alibaba Cloud/, "names where the text goes");
   }
@@ -41,4 +41,13 @@ test("only a yes is remembered; a no is asked again; trouble never blocks writin
   const card = read("src/components/CommunityAIPermission.tsx");
   assert.match(card, /forgetWriteChoice\(\);\s+setAllowed\(next\);/);
   assert.match(card, /WRITE_WORDS\[language\]\.card/);
+});
+
+test("on the web the question is a dialog in the page, not the browser's confirm box", () => {
+  assert.match(lib, /if \(Platform\.OS === "web" && pageDialog\) return pageDialog\(language\);/);
+  const host = read("src/components/WriteAskHost.tsx");
+  assert.match(host, /registerWriteAsk\(\(language\) => new Promise<boolean>/);
+  assert.match(host, /<Button title=\{t\.agree\} onPress=\{\(\) => answer\(true\)\} \/>/);
+  assert.match(host, /onClose=\{\(\) => answer\(false\)\}/);
+  assert.match(read("src/app/_layout.tsx"), /\{Platform\.OS === "web" && <WriteAskHost \/>\}/);
 });
