@@ -337,6 +337,7 @@ export default function ConfessionRoom() {
     [reserved, setReserved] = useState<Confession[]>([]),
     [detail, setDetail] = useState<Confession | null>(null),
     [reply, setReply] = useState<Confession | null>(null),
+    [original, setOriginal] = useState<Confession | null>(null),
     [thanksDraft, setThanksDraft] = useState(""),
     [thanksOpen, setThanksOpen] = useState(false),
     [thanksNotes, setThanksNotes] = useState<ThankYouReview[]>([]),
@@ -361,6 +362,18 @@ export default function ConfessionRoom() {
     pt: "Conforto que ofereci",
     es: "Consuelo que ofrecí",
     ru: "Мои слова поддержки",
+  }[language];
+  const comfortReceived = {
+    en: "Comfort received",
+    pt: "Conforto recebido",
+    es: "Consuelo recibido",
+    ru: "Полученная поддержка",
+  }[language];
+  const whatTheyShared = {
+    en: "What they shared",
+    pt: "O que a pessoa compartilhou",
+    es: "Lo que compartió la persona",
+    ru: "Чем поделился собеседник",
   }[language];
   const successId = successItem?.id;
   const { ids: priorityIds, failed: priorityFailed } = useSafetyReviewIds(
@@ -619,6 +632,7 @@ export default function ConfessionRoom() {
     setThanksOpen(false);
     setDetail(r.item);
     setReply(r.reply);
+    setOriginal(r.original ?? null);
     const thankYou = r.item?.mine && r.item.kind === "reply" && r.item.thanked && typeof thanksNotice === "string"
       ? thanksNotice : undefined;
     setThankYouHeart(thankYou);
@@ -1325,6 +1339,7 @@ export default function ConfessionRoom() {
                             eyebrow={x.status === "pending" ? t("cInReview") : statusLabel(x)}
                             detail={[
                               t("c_" + x.responseType),
+                              x.hasApprovedComfort ? comfortReceived : "",
                               new Date(x.created).toLocaleDateString(language, { month: "short", day: "numeric", year: "numeric" }),
                               x.thanked ? t("cReceivedThanks") : "",
                             ].filter(Boolean).join(" · ")}
@@ -1360,7 +1375,15 @@ export default function ConfessionRoom() {
                   </>
                 )}
                 {detail.mine && detail.kind === "reply" && (
-                  <Text accessibilityRole="header" style={s.sectionTitle}>{comfortIOffered}</Text>
+                  <>
+                    {original && (
+                      <>
+                        <Text accessibilityRole="header" style={s.sectionTitle}>{whatTheyShared}</Text>
+                        {detailCard(original)}
+                      </>
+                    )}
+                    <Text accessibilityRole="header" style={s.sectionTitle}>{comfortIOffered}</Text>
+                  </>
                 )}
                 {detailCard(detail)}
                 {detail.mine && detail.kind === "reply" && detail.thanked && (
@@ -1378,14 +1401,7 @@ export default function ConfessionRoom() {
                     {reply && (
                       <>
                         <Text accessibilityRole="header" style={s.sectionTitle}>
-                          {
-                            {
-                              en: "Comfort received",
-                              pt: "Conforto recebido",
-                              es: "Consuelo recibido",
-                              ru: "Ответ слушателя",
-                            }[language]
-                          }
+                          {comfortReceived}
                         </Text>
                         {detailCard(reply)}
                         {reply.status === "approved" && (

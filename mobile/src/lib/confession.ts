@@ -15,6 +15,7 @@ export interface Confession {
   supportsThankNote?: boolean;
   thankNote?: string;
   thankNoteStatus?: "pending" | "rejected";
+  hasApprovedComfort?: boolean;
   hasAudio: boolean;
   mine: boolean;
   reservedUntil: number | null;
@@ -26,6 +27,7 @@ export type ThankYouReview = { id: string; body: string; revision: string };
 export interface ConfessionResult {
   item: Confession;
   reply: Confession | null;
+  original?: Confession | null;
   items: Confession[];
   reports?: { id: string; target: string; reason: string; created: number }[];
   reserved: Confession[];
