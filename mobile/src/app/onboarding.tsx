@@ -46,6 +46,7 @@ import CountryPicker from "../components/CountryPicker";
 import { Disclosure } from "../components/QuietControls";
 import { track } from "../lib/analytics";
 import { isDiscussionId } from "../lib/discussion-link";
+import { NAME_HINT, nameTooShort } from "../lib/profile-name";
 
 const TRADITIONS: Tradition[] = ["catholic", "protestant", "orthodox"];
 const chosen = (p: Profile) =>
@@ -84,6 +85,10 @@ export default function Onboarding() {
   const steps = askEmail || step === 2 ? 3 : 2;
 
   async function finish() {
+    if (nameTooShort(p.name)) {
+      setError(NAME_HINT[p.language]);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -262,6 +267,7 @@ export default function Onboarding() {
             autoComplete="given-name"
             onChangeText={(name) => update({ name })}
           />
+          {nameTooShort(p.name) && <Body small>{NAME_HINT[p.language]}</Body>}
           {/* The profile name is the name friends and groups see; the unique
               @username is chosen later, the first time they look for friends. */}
           <Body small>{tr("Friends and groups will see this name. You’ll choose an @username when you look for friends.")}</Body>
@@ -305,7 +311,11 @@ export default function Onboarding() {
           <Button
             title={askEmail ? t("pContinue") : tr("Enter the church")}
             disabled={busy}
-            onPress={() => (askEmail ? setStep(2) : void finish())}
+            onPress={() => {
+              if (nameTooShort(p.name)) return setError(NAME_HINT[p.language]);
+              if (askEmail) setStep(2);
+              else void finish();
+            }}
           />
           <Button
             secondary

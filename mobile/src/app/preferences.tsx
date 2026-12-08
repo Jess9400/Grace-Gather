@@ -37,6 +37,7 @@ import {
   useCommunityAIPreference,
 } from "../components/CommunityAIPermission";
 import CountryPicker from "../components/CountryPicker";
+import { NAME_HINT, nameTooShort } from "../lib/profile-name";
 
 const TRADITIONS: Tradition[] = ["catholic", "protestant", "orthodox"];
 const validEmail = (email: string) =>
@@ -66,6 +67,10 @@ export default function Preferences() {
   const editions = editionsFor(p);
 
   async function save() {
+    if (nameTooShort(p.name)) {
+      setError(NAME_HINT[p.language]);
+      return;
+    }
     if (p.emailConsent && !validEmail(p.email)) {
       setError(t("pEmailConsent"));
       return;
@@ -106,6 +111,7 @@ export default function Preferences() {
           autoComplete="given-name"
           onChangeText={(name) => update({ name })}
         />
+        {nameTooShort(p.name) && <Body small>{NAME_HINT[p.language]}</Body>}
         <Body small>{tr("Friends see this name on your profile and in chats.")}</Body>
       </Card>
 

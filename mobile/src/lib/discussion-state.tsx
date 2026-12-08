@@ -10,6 +10,7 @@ import {
 import { backend } from "./backend";
 import { WRITE_WORDS, mayWrite } from "./community-write";
 import { useApp } from "./state";
+import { NAME_NEEDED, usableName } from "./profile-name";
 import {
   communityError,
   loadCommunity,
@@ -229,6 +230,11 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       }
       if (!backend || !identity.current) {
         setError("Sign in to take part in Community.");
+        return false;
+      }
+      // A post or reply carries the writer's name; there is no placeholder.
+      if ((action.type === "topic" || action.type === "reply") && !usableName(alias)) {
+        setError(NAME_NEEDED[language]);
         return false;
       }
       // A new post or reply is checked by AI; the person agrees to that first.

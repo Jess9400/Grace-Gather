@@ -768,3 +768,13 @@ moderators.
   still waits in Admin.
 - [ ] **3. To go back to check-first:** `drop trigger community_publish_first
   on public.community_posts;`
+
+## Names need three letters (8 December 2026)
+
+- [ ] **1. Database migration.** Apply
+  `supabase/migrations/20261208170000_names_need_three_letters.sql` (safe to
+  run again). Two small triggers: a profile name of one or two letters is
+  refused when it is set or changed, and so is a discussion post under such a
+  name. Names saved before keep working. No Edge Function deploy.
+- [ ] **2. Check:** in Preferences, a two-letter name cannot be saved; a
+  three-letter one can.
