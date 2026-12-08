@@ -263,10 +263,21 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
               ? savedId
               : null;
         if (automatic && postId && ticket === generation.current) {
-          // A saved post remains pending if screening fails or the client closes.
-          await backend.functions
+          const check = backend.functions
             .invoke("community-moderate", { body: { postId } })
             .catch(() => undefined);
+          if (action.type === "report") {
+            // A report waits for its answer: the screen shows the outcome.
+            await check;
+          } else {
+            // A new post or reply never waits for its safety check. It shows
+            // as soon as it is saved, and the list refreshes once more when
+            // the check has finished, in case it was held.
+            void check.then(() => {
+              if (ticket === generation.current && active.current)
+                void reload(selectedTopic.current);
+            });
+          }
         }
         if (ticket !== generation.current || !active.current) return false;
         await reload(selectedTopic.current);
