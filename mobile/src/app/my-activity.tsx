@@ -3,12 +3,14 @@ import { router, useFocusEffect } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { ActivityRow } from "../components/ActivityRow";
 import { FilterStrip, TextAction } from "../components/CommunityControls";
+import Discussions from "../components/Discussions";
 import MyTestimoniesList from "../components/MyTestimoniesList";
 import { Body, Busy, Heading, Notice, Screen, colors } from "../components/quiet-ui";
 import { backend } from "../lib/backend";
 import { communityCopy } from "../lib/community-copy";
 import { storyText } from "../lib/discover";
 import { useCommunity } from "../lib/discussion-state";
+import { useUnreadCounts } from "../lib/notification-counts";
 import { useApp } from "../lib/state";
 import { testimonyCopy } from "../lib/testimony-copy";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
@@ -31,6 +33,8 @@ export default function MyActivity() {
 
 function ActivityForAccount() {
   const { profile: { language } } = useApp();
+  const tr = useInterfaceCopy();
+  const unread = useUnreadCounts()?.people.discussions;
   const c = (key: string) => communityCopy(language, key);
   const [view, setView] = useState("testimonies");
   return (
@@ -41,13 +45,19 @@ function ActivityForAccount() {
         value={view}
         options={[
           { value: "testimonies", label: testimonyCopy(language, "mine") },
+          { value: "discussions", label: tr("My discussions") },
           { value: "like", label: c("activityLikes") },
           { value: "save", label: c("saved") },
           { value: "gathering", label: c("myGatherings") },
         ]}
         onChange={setView}
       />
-      {view === "testimonies" ? <MyTestimoniesList /> : (
+      {view === "testimonies" ? <MyTestimoniesList /> : view === "discussions" ? (
+        <Discussions
+          unread={unread}
+          onOpen={(topic) => router.push({ pathname: "/discussion", params: { topic } })}
+        />
+      ) : (
         <ActivityFeed key={view} kind={view === "like" || view === "gathering" ? view : "save"} />
       )}
     </Screen>
