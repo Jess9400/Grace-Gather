@@ -8,6 +8,7 @@ import { useInterfaceCopy } from "../lib/use-interface-copy";
 import MemberAvatar from "./MemberAvatar";
 import NotificationBell from "./NotificationBell";
 import BrandMark from "./BrandMark";
+import OneLine from "./OneLine";
 
 /** Persistent navigation for pages opened on top of the main tabs. */
 export default function ScreenNav({ home = false, dirty = false, onBack }: { home?: boolean; dirty?: boolean; onBack?: () => void }) {
@@ -34,7 +35,10 @@ export default function ScreenNav({ home = false, dirty = false, onBack }: { hom
         <Ionicons name="chevron-back" size={24} color="#F4EBDA" />
       </Pressable>
       <BrandMark size={30} />
-      <Text style={styles.brand} numberOfLines={1}>GRACE &amp; GATHER</Text>
+      {/* Left out, not cut off, when the icons leave too little room. */}
+      <View style={styles.brandRoom}>
+        <OneLine text="GRACE & GATHER" style={styles.brand} size={12} spacing={1.6} smallest={8} hideIfCramped />
+      </View>
       {showHome && <Pressable accessibilityRole="button"
         accessibilityLabel={churchCopy(profile.language, "home")}
         // Select Home even when this screen is the hidden diary tab. A stack
@@ -71,7 +75,8 @@ export default function ScreenNav({ home = false, dirty = false, onBack }: { hom
 }
 const styles = StyleSheet.create({
   bar: { width: "100%", maxWidth: 620, alignSelf: "center", flexDirection: "row", alignItems: "center", paddingHorizontal: 12, minHeight: 52 },
-  brand: { color: "#F4EBDA", fontWeight: "600", fontSize: 12, letterSpacing: 1.6, flex: 1, minWidth: 0, marginLeft: 10 },
+  brandRoom: { flex: 1, minWidth: 0, marginLeft: 10, flexDirection: "row" },
+  brand: { color: "#F4EBDA", fontWeight: "600", fontSize: 12, letterSpacing: 1.6 },
   control: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.7, backgroundColor: "#F4EBDA14" },
   scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.62)", alignItems: "center", justifyContent: "center", padding: 24 },

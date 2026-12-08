@@ -27,6 +27,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { FormField, type FormFieldProps } from "./FormField";
 import { ActionButton, type ActionButtonProps } from "./ActionButton";
 import BrandMark from "./BrandMark";
+import OneLine from "./OneLine";
 import ScreenNav from "./ScreenNav";
 // Candlelight: dark espresso rooms, ivory words and antique gold details.
 // `green` fills primary buttons and selected items (cream, with `white` text);
@@ -273,8 +274,8 @@ export function Screen({
               ) : (
                 <BrandMark />
               )}
-              <Text style={s.brandText} numberOfLines={1}>GRACE & GATHER</Text>
-              <View style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}>
+              <OneLine text="GRACE & GATHER" style={s.brandText} size={12} spacing={2.1} smallest={8} hideIfCramped />
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <NotificationBell />
                 <Pressable
                   accessibilityLabel={tr("Account and settings")}
@@ -393,7 +394,7 @@ export function External({ title, url, compact }: { title: string; url: string; 
     <Button
       compact={compact}
       secondary
-      title={title + " ↗"}
+      title={title + "\u00A0↗"}
       onPress={() => {
         if (/^https:\/\//.test(url) || url.startsWith("mailto:"))
           void Linking.openURL(url);
@@ -481,8 +482,8 @@ export function Brand() {
   return (
     <View style={s.brand}>
       <BrandMark />
-      <Text style={s.brandText} numberOfLines={1}>GRACE & GATHER</Text>
-      <View style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}>
+      <OneLine text="GRACE & GATHER" style={s.brandText} size={12} spacing={2.1} smallest={8} hideIfCramped />
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
         <NotificationBell />
         <Pressable
           accessibilityRole="button"

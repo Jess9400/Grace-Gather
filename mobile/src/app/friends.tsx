@@ -38,9 +38,9 @@ import { track } from "../lib/analytics";
 import PersonalGroups from "../components/PersonalGroups";
 import { Pagination, usePagination } from "../components/Pagination";
 import UnreadBadge, { unreadLabel } from "../components/UnreadBadge";
-import { useInterfaceCopy } from "../lib/use-interface-copy";
 import { refreshPrayerBadges, useUnreadCounts } from "../lib/notification-counts";
 import FriendOptions, { friendManagementActions } from "../components/FriendOptions";
+import { usableName } from "../lib/profile-name";
 
 // Your people brings together chat groups, friends, and discussions. Direct
 // links can open a conversation or start on one of those tabs.
@@ -70,7 +70,6 @@ function FriendsScreen({
 }) {
   const { profile } = useApp(),
     c = (key: string) => friendCopy(profile.language, key);
-  const tr = useInterfaceCopy();
   const counts = useUnreadCounts();
   const unreadFriendChats = counts?.messages ?? 0;
   const profileName = profile.name.trim();
@@ -405,8 +404,7 @@ function FriendsScreen({
         <Button title={c("Sign in")} onPress={() => router.push("/sign-in")} />
       </Screen>
     );
-  const displayName = profile.name.trim().slice(0, 40);
-  const discussionName = displayName.length >= 2 ? displayName : tr("Friend");
+  const discussionName = usableName(profile.name);
   if (starting)
     return (
       <StartDiscussion

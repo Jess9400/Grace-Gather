@@ -53,3 +53,39 @@ test("one search field and the share link stay above the separate friend/request
   assert.doesNotMatch(page, /label=\{c\("Find friends"\)\}|setNotice\("Request sent"\)/);
   assert.match(page, /results\?\.filter\(\(person\) => !links\.some/);
 });
+
+test("everyone has a name of at least three letters, and nothing is posted under a placeholder", () => {
+  const read = (path) => readFileSync(root + path, "utf8");
+  const rule = read("src/lib/profile-name.ts");
+  assert.match(rule, /export const MIN_NAME = 3;/);
+  assert.match(rule, /return length\(name\) < MIN_NAME;/, "a missing name counts as too short");
+  for (const language of ["en", "pt", "es", "ru"]) assert.ok(rule.split(`\n  ${language}: "`).length >= 3, language);
+  // Onboarding and Preferences cannot be finished or saved without one.
+  for (const screen of ["src/app/onboarding.tsx", "src/app/preferences.tsx"]) {
+    const text = read(screen);
+    assert.match(text, /if \(nameTooShort\(p\.name\)\) \{\s+setError\(NAME_HINT\[p\.language\]\);\s+return;/, screen);
+    assert.match(text, /\{nameTooShort\(p\.name\) && <Body small>\{NAME_HINT\[p\.language\]\}<\/Body>\}/, screen);
+  }
+  assert.match(read("src/app/onboarding.tsx"), /if \(nameTooShort\(p\.name\)\) return setError\(NAME_HINT\[p\.language\]\);\s+if \(askEmail\) setStep\(2\);/);
+  // Discussions: no "Friend" stand-in; posting without a name says what to do.
+  assert.match(read("src/app/discussion.tsx"), /myName=\{name\}/);
+  assert.doesNotMatch(read("src/app/discussion.tsx"), /tr\("Friend"\)/);
+  assert.match(page, /const discussionName = usableName\(profile\.name\);/);
+  assert.match(read("src/lib/discussion-state.tsx"), /!usableName\(alias\)\) \{\s+setError\(NAME_NEEDED\[language\]\);\s+return false;/);
+  assert.match(read("src/app/week.tsx"), /const displayName = usableName\(profile\.name, 60\) \|\| state\.name;/);
+});
+
+test("the add-your-name message comes with a button that opens the profile settings", () => {
+  const read = (path) => readFileSync(root + path, "utf8");
+  const button = read("src/components/NameNeededButton.tsx");
+  assert.match(button, /if \(!isNameNeeded\(message\)\) return null;/);
+  assert.match(button, /onPress=\{\(\) => router\.push\("\/preferences"\)\}/);
+  for (const language of ["en", "pt", "es", "ru"]) assert.equal(read("src/lib/profile-name.ts").split(`\n  ${language}: "`).length, 4, language);
+  // It sits under the message wherever a discussion post can be refused for it.
+  assert.equal(read("src/components/Discussions.tsx").split("<NameNeededButton message={error} />").length, 4);
+  assert.equal(read("src/components/CommunityBoard.tsx").split("<NameNeededButton message={error} />").length, 3);
+  // Saving the settings goes back to where the person was.
+  assert.match(read("src/app/preferences.tsx"), /if \(router\.canGoBack\(\)\) router\.back\(\);/);
+  // And the reminder clears itself once the name is there.
+  assert.match(read("src/lib/discussion-state.tsx"), /error: usableName\(profile\.name\) && isNameNeeded\(error\) \? "" : error,/);
+});

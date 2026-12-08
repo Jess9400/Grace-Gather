@@ -40,6 +40,7 @@ import { getReadingVerse, discussionVerseId } from "../lib/bible";
 import { useBibleFor } from "../lib/use-bible";
 import BrandMark from "./BrandMark";
 import PreviewDialog from "./PreviewDialog";
+import NameNeededButton from "./NameNeededButton";
 
 type ViewMode = "list" | "thread" | "compose" | "review";
 type CommunityProps = {
@@ -435,6 +436,7 @@ function CommunityScreen({
           </View>
         )}
         <Notice text={error || notice} />
+        <NameNeededButton message={error} />
         {!demo && (!connected || !userId) && (
           <Card>
             <Body>
@@ -958,6 +960,7 @@ function CommunityScreen({
             <PreviewDialog visible={previewKey === currentPreviewKey} busy={busy} onClose={() => setPreviewKey(null)} closeLabel={tr("Close preview")}>
               <Heading>{tr("Preview discussion")}</Heading>
               <Notice text={error} />
+              <NameNeededButton message={error} />
               <Card>
                 <Body>{demo ? tr("You") : alias.trim()}</Body>
                 <Body small>{tr(perspective)}</Body>

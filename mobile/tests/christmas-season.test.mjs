@@ -55,7 +55,7 @@ test("the countdown reads naturally in every language, with Russian plurals", ()
 
 test("Orthodox readers and Christmas Day get the tree; the wreath stays Western", () => {
   const card = read("src/components/AdventCard.tsx");
-  assert.match(card, /week > 0 \? \(\s*<AdventWreath week=\{week\} rose=\{adventFraming\(profile\) === "catholic" && week >= 3\} width=\{slim \? 44 : 64\} \/>\s*\) : \(\s*<Tree slim=\{slim\} \/>/);
+  assert.match(card, /week > 0 \? \(\s*<AdventWreath week=\{week\} rose=\{adventFraming\(profile\) === "catholic" && week >= 3\} width=\{slim \? 44 : 52\} \/>\s*\) : \(\s*<Tree slim=\{slim\} \/>/);
   assert.match(card, /const week = orthodox \? 0 : adventWeekFor\(profile, now\);/);
   assert.match(card, /christmasMoment\(orthodox, now\)/);
   assert.ok(existsSync(root + "assets/season/christmas-tree.png"));

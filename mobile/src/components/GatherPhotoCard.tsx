@@ -28,6 +28,7 @@ export function GatheringCover({ title }: { title: string }) {
 export default function GatherPhotoCard({
   tradition,
   view,
+  compact,
   banner,
   eyebrow,
   typeLabel,
@@ -39,6 +40,7 @@ export default function GatherPhotoCard({
 }: {
   tradition: string;
   view?: WeekArtView;
+  compact?: boolean;
   banner?: ImageSourcePropType;
   eyebrow: string;
   typeLabel?: string;
@@ -50,7 +52,7 @@ export default function GatherPhotoCard({
 }) {
   const content = (
     <>
-      <View style={s.space} />
+      <View style={[s.space, compact && s.spaceCompact]} />
       <View style={s.veil}>
         <View style={s.metadata}>
           {typeLabel && <CategoryTag label={typeLabel} />}
@@ -86,7 +88,7 @@ export default function GatherPhotoCard({
       {content}
     </View>
   ) : (
-    <WeekArt tradition={tradition} view={view} crossAt={70} style={s.art}>
+    <WeekArt tradition={tradition} view={view} crossAt={compact ? 50 : 70} style={[s.art, compact && s.artCompact]}>
       {content}
     </WeekArt>
   );
@@ -114,6 +116,9 @@ const s = StyleSheet.create({
   pressed: { opacity: 0.85 },
   cover: { width: "100%", height: 160, borderRadius: 16 },
   art: { flexGrow: 1, minHeight: 270, justifyContent: "flex-end" },
+  // Group cards sit three to a page, so they are a little shorter.
+  artCompact: { minHeight: 216 },
+  spaceCompact: { minHeight: 60 },
   banner: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
   space: { flex: 1, minHeight: 80 },
   veil: { padding: 18, gap: 8, backgroundColor: "#1B1612D4" },

@@ -48,8 +48,9 @@ import {
   type WeekState,
 } from "../lib/week-together";
 import { weekCopy, weekFormingLine } from "../lib/week-copy";
-import { mayWrite } from "../lib/community-write";
+import { WRITE_WORDS, mayWrite } from "../lib/community-write";
 import { useWeekLive } from "../lib/week-live";
+import { usableName } from "../lib/profile-name";
 
 // "A week together": one screen that is the invitation, the waiting room and
 // the group itself, depending on where the person is.
@@ -228,7 +229,7 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
   // 1. The invitation for the selected topic.
   if (!mine || showingInvitation) {
     const count = state.forming[topic.id]?.count ?? 0;
-    const displayName = profile.name.trim() || state.name;
+    const displayName = usableName(profile.name, 60) || state.name;
     const liveClosed = stage === "live" && !state.live?.[topic.id]?.joinable;
     // Someone who confirmed their age before does not need to again.
     const isAdult = adult || state.adult;
@@ -403,7 +404,11 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
     if (!text) return;
     // Group messages are checked by AI; the person agrees to that first.
     // "Not now" leaves what they wrote in the box.
-    if (!(await mayWrite(profile.language))) return;
+    if (!(await mayWrite(profile.language))) {
+      // Never silent: say why nothing was sent and how to send it.
+      if (alive.current) setNotice(WRITE_WORDS[profile.language].declined);
+      return;
+    }
     if (!alive.current) return;
     setDraft("");
     setNotice("");
