@@ -57,20 +57,19 @@ test("the welcome card shows Pray and Candle as round icons where candles are us
   // before the icon, which include asking others to pray) instead of the request.
   // The icons follow the church chosen, not the "Candle recommendations" switch.
   assert.match(home, /const iconRow = candlesAllowed \|\| !isProtestant\(profile\);/);
-  const row = home.indexOf("{iconRow ? (");
-  const icon = home.indexOf('? roomIcon("pray", "Молитвы", "hand-heart-outline"', row);
-  const pray = home.indexOf(': roomIcon("request", roomWords.request, "hand-heart-outline"', row);
-  const candle = home.indexOf('roomIcon("candles", roomWords.candle, "candle"', row);
-  // Without candles (most Protestant churches): the prayer request stays one line of text.
-  const textLine = home.indexOf('tr("Request a prayer")}</Text>', row);
-  const explore = home.indexOf("{!hasExplored && !sceneFailed", row);
-  assert.ok(row > 0 && row < icon && icon < pray && pray < candle && candle < textLine && textLine < explore);
+  // EXPLORATION (branch explore/adaptive): the card's shortcuts are the person's
+  // own choice, and the light is set by sliding a finger on the church.
+  assert.match(home, /<HomeShortcuts\s+shortcuts=\{mine\.shortcuts\.filter/);
+  assert.match(home, /if \(key === "pray"\) return eastern \? \(setInvitation\(false\), open\("pray"\)\) : requestPrayer\(\);/);
+  assert.match(home, /\{mine\.seasonLine && <HomeToday/);
+  assert.match(home, /onLongPress=\{\(\) => setEditingCard\(true\)\}/);
+  assert.match(home, /const night = ownLight === null \? autoNight : ownLight >= 0\.5;/);
+  assert.match(home, /light=\{ownLight\}/);
   assert.match(read("src/app/pray.tsx"), /pathname: "\/prayers", params: \{ compose: "1" \}/);
-  const button = home.slice(home.indexOf("const roomIcon"), home.indexOf("const toggleSound"));
-  assert.match(button, /accessibilityLabel=\{label\}/);
-  assert.match(button, /if \(place === "request"\) return requestPrayer\(\);/);
-  assert.match(home, /roomCircle: \{ width: 48, height: 48, borderRadius: 24/);
-  assert.match(home, /request: \{ en: "Pray", pt: "Orar", es: "Orar", ru: "Молиться" \}/);
+  const store = read("src/lib/adaptive.ts");
+  assert.match(store, /const KEY = "explore\.adaptive\.v1";/);
+  assert.doesNotMatch(store, /backend|rpc\(|supabase/i, "choices stay on the device");
+  assert.match(read("src/components/LivingChurchScene.tsx"), /opacity: night \? 1 - light : light/);
   assert.doesNotMatch(home, /Просьбы/);
   assert.doesNotMatch(home, /secondaryActions|candleShort|placeButton/);
   assert.match(home, /glass: \{[\s\S]*?maxWidth: 360/);

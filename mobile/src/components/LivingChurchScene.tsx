@@ -25,12 +25,18 @@ const TOUR_ORDER: ChurchPlace[] = ["pray", "confession", "gather", "bible", "can
 
 /** The sanctuary artwork, with accessible tap targets and a guided tour. */
 export default function LivingChurchScene({
-  art, places, night, paused, deferAnimation, tour, bottomInset, allowPlaceNavigation = true,
+  art, places, night, light, paused, deferAnimation, tour, bottomInset, allowPlaceNavigation = true,
   onTourDone, onTourPlace, onPlace, onFailure, accessibilityLabel,
 }: {
   art: ChurchArt;
   places: PlaceLabel[];
   night: boolean;
+  /**
+   * EXPLORATION: the person's own light, 0 (day) to 1 (candlelight). The
+   * scene is drawn as before for `night`, and the other picture is laid over
+   * it so the two blend smoothly as a finger slides.
+   */
+  light?: number | null;
   paused: boolean;
   deferAnimation?: boolean;
   tour: boolean;
@@ -102,6 +108,12 @@ export default function LivingChurchScene({
           onLoad={() => setReadyArt(artKey)} onError={onFailure} />
       </View>
       {ready && !deferAnimation && <LivingArtwork key={artKey} art={art} source={source} running={focused && active && !paused} night={night} still={reduced} />}
+      {ready && typeof light === "number" && (
+        <View style={[styles.artStage, { left: stage.left, width: stage.width }]} pointerEvents="none">
+          <Image source={night ? ART[art] : NIGHT_ART[art]} resizeMode="cover" accessible={false}
+            style={[styles.artwork, { opacity: night ? 1 - light : light }]} />
+        </View>
+      )}
       {ready && !paused && laidOut && allowPlaceNavigation && [...places]
         .filter((place) => artworkHasTourTarget(art, place.key))
         .sort((a, b) => {

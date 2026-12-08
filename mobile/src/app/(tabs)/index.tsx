@@ -30,6 +30,9 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Button, Body, colors, serif } from "../../components/quiet-ui";
 import type { PlaceLabel } from "../../components/ChurchScene";
 import LivingChurchScene from "../../components/LivingChurchScene";
+import { useLightTouch } from "../../components/LightTouch";
+import HomeCardEditor, { HomeShortcuts, holdHint } from "../../components/HomeCardEditor";
+import { useAdaptive } from "../../lib/adaptive";
 import ChurchEntrance from "../../components/ChurchEntrance";
 import OrthodoxEntrance from "../../components/OrthodoxEntrance";
 import HomeNotice from "../../components/HomeNotice";
@@ -140,9 +143,25 @@ export default function Home() {
     const clock = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(clock);
   }, []);
-  const night =
+  const autoNight =
     profile.churchLighting === "night" ||
     (profile.churchLighting !== "day" && isEvening(now));
+  // EXPLORATION: the person's own light, set by sliding a finger on the
+  // church. While the finger moves it is held here; on release it is saved.
+  const [mine, changeMine] = useAdaptive();
+  const [slidingLight, setSlidingLight] = useState<number | null>(null);
+  const ownLight = slidingLight ?? mine.light;
+  const lightLevel = ownLight ?? (autoNight ? 1 : 0);
+  const night = ownLight === null ? autoNight : ownLight >= 0.5;
+  const lightTouch = useLightTouch({
+    level: lightLevel,
+    onChange: setSlidingLight,
+    onRelease: (level) => {
+      changeMine({ light: level });
+      setSlidingLight(null);
+    },
+  });
+  const [editingCard, setEditingCard] = useState(false);
   const [entrance, setEntrance] = useState(shouldShowEntrance);
   const [aboutAdvent, setAboutAdvent] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
@@ -483,34 +502,6 @@ export default function Home() {
     );
   };
   // Short names under the round icons.
-  const roomWords = {
-    request: { en: "Pray", pt: "Orar", es: "Orar", ru: "Молиться" }[profile.language],
-    candle: { en: "Candle", pt: "Vela", es: "Vela", ru: "Свеча" }[profile.language],
-  };
-  const roomIcon = (
-    place: "request" | "candles" | "pray",
-    label: string,
-    icon: "hand-heart-outline" | "candle",
-    hint: string,
-  ) => (
-    <Pressable
-      key={place}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityHint={hint}
-      onPress={() => {
-        if (place === "request") return requestPrayer();
-        setInvitation(false);
-        open(place);
-      }}
-      style={({ pressed }) => [s.room, pressed && { opacity: 0.75 }]}
-    >
-      <View style={s.roomCircle}>
-        <MaterialCommunityIcons name={icon} size={21} color="#F2DDB3" />
-      </View>
-      <Text style={s.roomText} numberOfLines={1}>{label}</Text>
-    </Pressable>
-  );
   const toggleSound = () => {
     const next = !(soundOn ?? false);
     setSoundOn(next);
@@ -549,10 +540,12 @@ export default function Home() {
               },
             ]}
           >
+            <View style={StyleSheet.absoluteFill} {...lightTouch.panHandlers}>
             <LivingChurchScene
               art={churchArt}
               places={scenePlaces}
               night={night}
+              light={ownLight}
               accessibilityLabel={t("church")}
               // Paused during the walk into a place, so the animation and
               // the next screen never compete for the phone.
@@ -564,6 +557,7 @@ export default function Home() {
               onTourDone={endTour}
               onTourPlace={setTourPlace}
               onPlace={(place, point) => {
+                if (lightTouch.justSlid()) return;
                 if (touring) {
                   setTour(false);
                   setHasExplored(true);
@@ -572,6 +566,7 @@ export default function Home() {
               }}
               onFailure={() => setSceneFailed(true)}
             />
+            </View>
           </Animated.View>
         )}
       </BlurTargetView>
@@ -584,12 +579,16 @@ export default function Home() {
           the header, so the avatar and the church controls answer the first
           tap even while the card is showing. */}
         {invitation && !entrance && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("dismissWelcome")}
-            onPress={dismissInvitation}
-            style={StyleSheet.absoluteFill}
-          />
+          <View style={StyleSheet.absoluteFill} {...lightTouch.panHandlers}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("dismissWelcome")}
+              onPress={() => {
+                if (!lightTouch.justSlid()) dismissInvitation();
+              }}
+              style={StyleSheet.absoluteFill}
+            />
+          </View>
         )}
         {/* A soft fade behind the name and date so they stay readable over
           the lighter rooms; it has no edge of its own. */}
@@ -645,12 +644,13 @@ export default function Home() {
                   accessibilityRole="switch"
                   accessibilityState={{ checked: night }}
                   accessibilityLabel={t("evening")}
-                  onPress={() =>
+                  onPress={() => {
+                    changeMine({ light: null });
                     void saveProfile({
                       ...profile,
                       churchLighting: night ? "day" : "night",
-                    }).catch(() => {})
-                  }
+                    }).catch(() => {});
+                  }}
                   style={s.tool}
                 >
                   <Ionicons
@@ -766,10 +766,24 @@ export default function Home() {
                   }}
                 >
                   <View accessibilityElementsHidden importantForAccessibility="no" style={s.grabHandle} />
-                  <HomeToday onOpen={() => setInvitation(false)} />
-                  <Text accessibilityRole="header" style={s.promptTitle}>
-                    {tr("What would you like to tell God today?")}
-                  </Text>
+                  {editingCard ? (
+                    <HomeCardEditor
+                      value={mine}
+                      language={profile.language}
+                      allowed={iconRow ? ["pray", "candle", "stories", "unburden", "bible", "gather"] : ["pray", "stories", "bible", "gather"]}
+                      onChange={changeMine}
+                      onDone={() => setEditingCard(false)}
+                    />
+                  ) : (
+                  <>
+                  {mine.seasonLine && <HomeToday onOpen={() => setInvitation(false)} />}
+                  {/* EXPLORATION: press and hold the question to arrange the card. */}
+                  <Pressable onLongPress={() => setEditingCard(true)} delayLongPress={350}
+                    accessibilityHint={holdHint(profile.language)}>
+                    <Text accessibilityRole="header" style={s.promptTitle}>
+                      {tr("What would you like to tell God today?")}
+                    </Text>
+                  </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     onPress={journal}
@@ -784,28 +798,20 @@ export default function Home() {
                       of round icons. Without them (most Protestant churches),
                       a single icon would look odd, so the prayer request
                       stays one line of text. */}
-                  {iconRow ? (
-                    <View style={s.rooms}>
-                      {/* Russian Orthodox: "Молитвы" opens the prayers before the
-                          icon, which also has asking others to pray. */}
-                      {eastern
-                        ? roomIcon("pray", "Молитвы", "hand-heart-outline", t("praySub"))
-                        : roomIcon("request", roomWords.request, "hand-heart-outline", tr("Request a prayer"))}
-                      {roomIcon("candles", roomWords.candle, "candle", t("candles"))}
-                    </View>
-                  ) : (
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={requestPrayer}
-                      style={s.prayerAction}
-                    >
-                      <View style={s.invitationAction}>
-                        <View style={s.actionIcon}><Ionicons name="document-text-outline" size={18} color="#FFF1DC" /></View>
-                        <Text style={s.invitationText}>{tr("Request a prayer")}</Text>
-                      </View>
-                    </Pressable>
-                  )}
-                  {!hasExplored && !sceneFailed && (
+                  <HomeShortcuts
+                    shortcuts={mine.shortcuts.filter((key) => iconRow || (key !== "candle" && key !== "unburden"))}
+                    language={profile.language}
+                    onOpen={(key) => {
+                      if (key === "pray") return eastern ? (setInvitation(false), open("pray")) : requestPrayer();
+                      setInvitation(false);
+                      if (key === "candle") return open("candles");
+                      if (key === "stories") return router.push("/testimonies");
+                      if (key === "unburden") return router.navigate("/(tabs)/confession");
+                      if (key === "bible") return router.navigate("/(tabs)/bible");
+                      router.navigate("/(tabs)/gatherings");
+                    }}
+                  />
+                  {mine.exploreLine && !hasExplored && !sceneFailed && (
                     <Pressable
                       accessibilityRole="button"
                       onPress={() => startTour(false)}
@@ -816,6 +822,11 @@ export default function Home() {
                         <Ionicons name="arrow-forward" size={16} color="#E6CE99" />
                       </View>
                     </Pressable>
+                  )}
+                  <Pressable accessibilityRole="button" onPress={() => setEditingCard(true)} style={{ minHeight: 28, justifyContent: "center" }}>
+                    <Text style={{ fontSize: 11.5, color: "#E6CE99B0", textAlign: "center" }}>{holdHint(profile.language)}</Text>
+                  </Pressable>
+                  </>
                   )}
                 </StepCheckIn>
               </ScrollView>
@@ -975,6 +986,7 @@ export default function Home() {
           }}
         />
       )}
+      {lightTouch.slider}
     </View>
   );
 }
