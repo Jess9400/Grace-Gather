@@ -57,9 +57,18 @@ export function forgetWriteChoice() {
   agreed = null;
 }
 
+// On the web the question is a dialog inside the page (WriteAskHost). The
+// browser's own confirm box is only a last resort: in-app browsers often
+// block it and answer "no" at once, which made sending fail silently.
+let pageDialog: ((language: Language) => Promise<boolean>) | null = null;
+export function registerWriteAsk(ask: ((language: Language) => Promise<boolean>) | null) {
+  pageDialog = ask;
+}
+
 function ask(language: Language): Promise<boolean> {
   const t = WRITE_WORDS[language] ?? WRITE_WORDS.en;
   const message = t.body + "\n\n" + t.without;
+  if (Platform.OS === "web" && pageDialog) return pageDialog(language);
   if (Platform.OS === "web") {
     const confirm = (globalThis as { confirm?: (text: string) => boolean }).confirm;
     return Promise.resolve(confirm ? confirm(t.title + "\n\n" + message) : false);

@@ -274,7 +274,7 @@ export function Screen({
               ) : (
                 <BrandMark />
               )}
-              <OneLine text="GRACE & GATHER" style={s.brandText} size={12} spacing={2.1} smallest={9.5} hideIfCramped />
+              <OneLine text="GRACE & GATHER" style={s.brandText} size={12} spacing={2.1} smallest={8} hideIfCramped />
               <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <NotificationBell />
                 <Pressable
@@ -482,7 +482,7 @@ export function Brand() {
   return (
     <View style={s.brand}>
       <BrandMark />
-      <OneLine text="GRACE & GATHER" style={s.brandText} size={12} spacing={2.1} smallest={9.5} hideIfCramped />
+      <OneLine text="GRACE & GATHER" style={s.brandText} size={12} spacing={2.1} smallest={8} hideIfCramped />
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <NotificationBell />
         <Pressable

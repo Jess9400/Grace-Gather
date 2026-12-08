@@ -607,7 +607,7 @@ export default function Home() {
         >
           <View style={s.brandRow}>
             <BrandMark size={42} />
-            <OneLine text="GRACE & GATHER" style={s.brand} size={12} spacing={2.2} smallest={9.5} hideIfCramped />
+            <OneLine text="GRACE & GATHER" style={s.brand} size={12} spacing={2.2} smallest={8} hideIfCramped />
             <NotificationBell elevated onPeoplePress={(open) => { dismissInvitation(); open(); }} onPress={() => { dismissInvitation(); router.push("/notifications"); }} />
             <Pressable
               accessibilityRole="button"

@@ -327,37 +327,30 @@ test("an open group on screen hears about new messages at once, with nothing pri
   assert.match(screen, /setInterval\(\(\) => void load\(\), 20000\)/);
 });
 
-test("a capital-letter label is sized to stay on one line, never cut off", () => {
+test("text shrinks to fit one line with every word kept; nothing is dropped or wrapped to make it fit", () => {
   const { fitOneLine } = load("src/lib/one-line.ts");
   const label = "BEFORE CHRISTMAS · DAY 8";
   assert.equal(JSON.stringify(fitOneLine(label, 0)), JSON.stringify({ size: 11, spacing: 1.2, fits: true }), "before the width is known, the normal size");
   assert.equal(fitOneLine(label, 400).size, 11, "never larger than normal");
-  // The room this label has on the narrowest and the widest iPhone.
   for (const room of [162, 175, 190, 203]) {
     const fit = fitOneLine(label, room);
     assert.ok(fit.fits && fit.size >= 8.5 && fit.size <= 11, `${room}: ${fit.size}`);
     assert.ok(label.length * (fit.size * 0.68 + fit.spacing) <= room, `${room} fits`);
   }
-  const cramped = fitOneLine(label, 60);
-  assert.equal(cramped.size, 8.5); assert.equal(cramped.fits, false, "says so when it cannot fit");
-  assert.equal(fitOneLine("ADVENT · DAY 8", 150).size, 11);
+  const one = read("src/components/OneLine.tsx");
+  // The real width is measured out of sight, so the size is exact in any language.
+  assert.match(one, /position: "absolute", width: 4000, flexDirection: "row", opacity: 0/);
+  assert.match(one, /const exact = Math\.floor\(\(\(size \* room\) \/ natural\.width\) \* 10 - 1\) \/ 10;/);
+  assert.match(one, /numberOfLines=\{1\}/);
+  assert.doesNotMatch(one, /fallback/, "no shorter wording is ever swapped in");
   const card = read("src/components/AdventCard.tsx");
-  // Where even the smallest size is too wide (Russian on a small phone), the short form shows.
-  assert.match(card, /<OneLine text=\{eyebrow\.toUpperCase\(\)\} fallback=\{short\.toUpperCase\(\)\} style=\{s\.eyebrow\} size=\{11\} spacing=\{1\.2\} \/>/);
-  const ru = fitOneLine("ПЕРЕД РОЖДЕСТВОМ · ДЕНЬ 8", 170);
-  assert.equal(ru.fits, false, "Cyrillic capitals are wider");
-  assert.equal(fitOneLine("ДЕНЬ 8", 170).fits, true);
-  // Ordinary words are narrower than capitals.
-  assert.equal(fitOneLine("Размышляйте", 72, 14, 0, 9.5, 0.56).fits, true);
-  assert.ok(fitOneLine("Размышляйте", 72, 14, 0, 9.5, 0.56).size < 14);
-  // Gather: a section's explanation is left out, not cut off, and the live badge is short.
+  // The whole label, in every language, down to a small size before anything else.
+  assert.match(card, /<OneLine text=\{eyebrow\.toUpperCase\(\)\} style=\{s\.eyebrow\} size=\{11\} spacing=\{1\} smallest=\{7\} \/>/);
+  // The title shrinks first; only one too long even at its smallest takes a second line.
+  assert.match(card, /<OneLine text=\{title\} style=\{s\.title\} size=\{17\} spacing=\{0\} smallest=\{12\.5\} letter=\{0\.5\} wrapIfCramped wrapSize=\{15\} \/>/);
+  assert.match(read("src/components/quiet-ui.tsx"), /<OneLine text="GRACE & GATHER" style=\{s\.brandText\} size=\{12\} spacing=\{2\.1\} smallest=\{8\} hideIfCramped \/>/);
   const hubPage = read("src/app/(tabs)/gatherings.tsx");
-  assert.match(hubPage, /<OneLine text=\{`·  \$\{hint\}`\} style=\{s\.hint\} size=\{13\} spacing=\{0\} smallest=\{12\} letter=\{WORD_LETTERS\} hideIfCramped \/>/);
+  assert.match(hubPage, /<OneLine text=\{`·  \$\{hint\}`\} style=\{s\.hint\} size=\{13\} spacing=\{0\} smallest=\{9\.5\} letter=\{WORD_LETTERS\} hideIfCramped \/>/);
   assert.match(hubPage, /live: \["Live", "Ao vivo", "En vivo", "Идёт"\],/);
   assert.match(read("src/components/DevotionalSteps.tsx"), /size=\{14\} spacing=\{0\} smallest=\{9\.5\} letter=\{WORDS\}/);
-  // The top bar leaves the name out rather than cutting it when icons crowd it.
-  assert.match(read("src/components/quiet-ui.tsx"), /<OneLine text="GRACE & GATHER" style=\{s\.brandText\} size=\{12\} spacing=\{2\.1\} smallest=\{9\.5\} hideIfCramped \/>/);
-  const one = read("src/components/OneLine.tsx");
-  assert.match(one, /numberOfLines=\{1\}/);
-  assert.match(one, /\(fit\.fits \|\| !hideIfCramped\) &&/);
 });

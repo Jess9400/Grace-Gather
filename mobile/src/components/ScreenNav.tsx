@@ -37,7 +37,7 @@ export default function ScreenNav({ home = false, dirty = false, onBack }: { hom
       <BrandMark size={30} />
       {/* Left out, not cut off, when the icons leave too little room. */}
       <View style={styles.brandRoom}>
-        <OneLine text="GRACE & GATHER" style={styles.brand} size={12} spacing={1.6} smallest={9.5} hideIfCramped />
+        <OneLine text="GRACE & GATHER" style={styles.brand} size={12} spacing={1.6} smallest={8} hideIfCramped />
       </View>
       {showHome && <Pressable accessibilityRole="button"
         accessibilityLabel={churchCopy(profile.language, "home")}

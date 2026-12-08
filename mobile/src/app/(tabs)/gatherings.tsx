@@ -238,7 +238,10 @@ export default function Gatherings() {
                     <Text style={s.dateNum}>{start.getDate()}</Text>
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={s.rowTitle} numberOfLines={1}>{storyText(g.title, profile.language)}</Text>
+                    <View style={{ flexDirection: "row" }}>
+                      <OneLine text={storyText(g.title, profile.language)} style={s.rowTitle}
+                        size={16} spacing={0} smallest={12.5} letter={WORD_LETTERS} wrapIfCramped wrapSize={15} />
+                    </View>
                     <Text style={s.rowNote} numberOfLines={1}>
                       {`${time} · ${mineToo ? say("youreGoing") : say("hostedBy", { name: g.host_name })}`}
                     </Text>
@@ -271,7 +274,12 @@ export default function Gatherings() {
           style={s.discussion}>
           <Image source={scene} style={s.thumb} resizeMode="cover" accessible={false} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={s.rowTitle} numberOfLines={2}>{topic ? topic.title : say("startDiscussion")}</Text>
+            {/* Set smaller before it wraps, so "…you feel nothing" does not
+                leave one word on a second line. */}
+            <View style={{ flexDirection: "row" }}>
+              <OneLine text={topic ? topic.title : say("startDiscussion")} style={s.rowTitle}
+                size={16} spacing={0} smallest={12.5} letter={WORD_LETTERS} wrapIfCramped wrapSize={15} />
+            </View>
             <Text style={s.rowNote} numberOfLines={1}>
               {topic
                 ? replies === 0 ? say("noReplies") : replies === 1 ? say("oneReply") : say("replies", { n: replies })
@@ -351,10 +359,10 @@ function Section({ label, hint, link, onLink, children }: {
     <View style={{ gap: 14, marginTop: 14 }}>
       <View style={s.head}>
         <Text style={s.label} numberOfLines={1}>{label.toUpperCase()}</Text>
-        {/* The explanation is left out, never cut off, where a language's
-            words are too long for the row. */}
+        {/* The explanation is set smaller where a language's words are long;
+            it is never cut off. */}
         {hint
-          ? <OneLine text={`·  ${hint}`} style={s.hint} size={13} spacing={0} smallest={12} letter={WORD_LETTERS} hideIfCramped />
+          ? <OneLine text={`·  ${hint}`} style={s.hint} size={13} spacing={0} smallest={9.5} letter={WORD_LETTERS} hideIfCramped />
           : <View style={{ flex: 1 }} />}
         <Pressable accessibilityRole="link" onPress={onLink} hitSlop={10}>
           <Text style={s.link}>{`${link} ›`}</Text>

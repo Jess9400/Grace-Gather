@@ -42,3 +42,12 @@ test("only a yes is remembered; a no is asked again; trouble never blocks writin
   assert.match(card, /forgetWriteChoice\(\);\s+setAllowed\(next\);/);
   assert.match(card, /WRITE_WORDS\[language\]\.card/);
 });
+
+test("on the web the question is a dialog in the page, not the browser's confirm box", () => {
+  assert.match(lib, /if \(Platform\.OS === "web" && pageDialog\) return pageDialog\(language\);/);
+  const host = read("src/components/WriteAskHost.tsx");
+  assert.match(host, /registerWriteAsk\(\(language\) => new Promise<boolean>/);
+  assert.match(host, /<Button title=\{t\.agree\} onPress=\{\(\) => answer\(true\)\} \/>/);
+  assert.match(host, /onClose=\{\(\) => answer\(false\)\}/);
+  assert.match(read("src/app/_layout.tsx"), /\{Platform\.OS === "web" && <WriteAskHost \/>\}/);
+});

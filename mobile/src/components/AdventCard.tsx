@@ -66,14 +66,15 @@ export default function AdventCard({ onOpen, slim = false }: { onOpen?: () => vo
       </Text>
     ) : (
       <View style={{ flex: 1, gap: 2 }}>
-        {/* One line, always: "BEFORE CHRISTMAS · DAY 8" must not leave the 8
-            alone underneath. The size steps down just enough to fit. */}
+        {/* One line each, with every word kept: "BEFORE CHRISTMAS · DAY 8"
+            and the title are set a little smaller on a narrow phone or in a
+            longer language rather than wrapped or shortened. Only a title
+            too long for one line even at its smallest takes a second. */}
         <View style={{ flexDirection: "row" }}>
-          <OneLine text={eyebrow.toUpperCase()} fallback={short.toUpperCase()} style={s.eyebrow} size={11} spacing={1.2} />
+          <OneLine text={eyebrow.toUpperCase()} style={s.eyebrow} size={11} spacing={1} smallest={7} />
         </View>
-        {/* A short title steps down a little before it would wrap. */}
         <View style={{ flexDirection: "row" }}>
-          <OneLine text={title} style={s.title} size={17} spacing={0} smallest={14.5} letter={0.5} wrapIfCramped />
+          <OneLine text={title} style={s.title} size={17} spacing={0} smallest={12.5} letter={0.5} wrapIfCramped wrapSize={15} />
         </View>
       </View>
     );
@@ -182,6 +183,6 @@ const s = StyleSheet.create({
     borderColor: "#C9A45C66",
     backgroundColor: "#FFF8E914",
   },
-  eyebrow: { color: "#D9B974", fontSize: 11, letterSpacing: 1.2, fontWeight: "600" },
+  eyebrow: { color: "#D9B974", fontSize: 11, letterSpacing: 1, fontWeight: "600" },
   title: { color: "#FFF8E9", fontSize: 17, lineHeight: 22, fontFamily: serif },
 });

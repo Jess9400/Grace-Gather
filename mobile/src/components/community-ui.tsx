@@ -158,7 +158,7 @@ export function Screen({
               {!quiet && !strip && !back && (
                 <View style={s.brand}>
                   <BrandMark />
-                  <OneLine text="GRACE & GATHER" style={s.brandText} size={12} spacing={2.1} smallest={9.5} hideIfCramped />
+                  <OneLine text="GRACE & GATHER" style={s.brandText} size={12} spacing={2.1} smallest={8} hideIfCramped />
                   <View>{headerAction}</View>
                   <Pressable
                     accessibilityLabel={label(
