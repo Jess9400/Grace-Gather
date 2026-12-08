@@ -406,7 +406,7 @@ function FriendsScreen({
       </Screen>
     );
   const displayName = profile.name.trim().slice(0, 40);
-  const discussionName = displayName.length >= 2 ? displayName : tr("Friend");
+  const discussionName = displayName || tr("Friend");
   if (starting)
     return (
       <StartDiscussion

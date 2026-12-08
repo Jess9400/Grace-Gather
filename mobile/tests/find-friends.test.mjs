@@ -53,3 +53,10 @@ test("one search field and the share link stay above the separate friend/request
   assert.doesNotMatch(page, /label=\{c\("Find friends"\)\}|setNotice\("Request sent"\)/);
   assert.match(page, /results\?\.filter\(\(person\) => !links\.some/);
 });
+
+test("a one-letter profile name is used in discussions, not replaced by Friend", () => {
+  const thread = readFileSync(root + "src/app/discussion.tsx", "utf8");
+  assert.match(thread, /myName=\{name \|\| tr\("Friend"\)\}/);
+  assert.match(page, /const discussionName = displayName \|\| tr\("Friend"\);/);
+  assert.doesNotMatch(thread + page, /length >= 2 \? (name|displayName)/);
+});

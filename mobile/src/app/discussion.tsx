@@ -19,6 +19,7 @@ export default function Discussion() {
   if (!hasCompletedOnboarding(profile))
     return <Redirect href={{ pathname: "/onboarding", params: { discussion: topic } }} />;
   return <DiscussionComments key={topic} topicId={topic}
-    myName={name.length >= 2 ? name : tr("Friend")}
+    // The name in the profile, whatever its length: "T" is a name too.
+    myName={name || tr("Friend")}
     onBack={() => router.canGoBack() ? router.back() : router.replace({ pathname: "/(tabs)/explore", params: { category: "discussions" } })} />;
 }
