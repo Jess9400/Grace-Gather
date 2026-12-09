@@ -258,3 +258,11 @@ test("unfinished billing never locks existing Pro tools, even before the migrati
   );
 });
 
+
+test("the web version follows the server's Pro switch without a build setting", () => {
+  const source = readFileSync(new URL("../src/lib/membership.ts", import.meta.url), "utf8");
+  assert.match(source, /const onWeb = typeof document !== "undefined";/);
+  assert.match(source, /return process\.env\.EXPO_PUBLIC_PRO_BILLING_ENABLED === "true" \|\| onWeb;/);
+  // With the server's switch off, nobody is held back, on the web or anywhere.
+  assert.match(source, /return value\.enforced === false \|\| value\.admin \|\| value\.plan === "pro";/);
+});
