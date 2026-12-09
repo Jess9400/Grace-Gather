@@ -21,10 +21,16 @@ export function requireBackend() {
     );
   return backend;
 }
+// Who is signed in is read from the session kept on the phone. It used to be
+// asked of the server before every action, which put a second trip in front
+// of each tap that saves or loads something. Nothing is trusted by reading it
+// locally: the server checks the session itself on every request, and an
+// expired session is renewed here before it is returned.
 export async function requireUser() {
   const client = requireBackend();
-  const { data, error } = await client.auth.getUser();
-  if (error || !data.user)
+  const { data, error } = await client.auth.getSession();
+  const user = data.session?.user;
+  if (error || !user)
     throw new Error("Sign in to take part in the community.");
-  return { client, user: data.user };
+  return { client, user };
 }

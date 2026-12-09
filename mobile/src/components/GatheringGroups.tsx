@@ -17,6 +17,8 @@ import {
 import { Body, Busy, Notice } from "./community-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
 import { weekArtView } from "./WeekArt";
+import { proBillingUIEnabled } from "../lib/membership";
+import { recall, remember } from "../lib/remember";
 
 export function useGatheringGroups(stage: WeekGroupStage | null, query: string) {
   const { profile } = useApp();
@@ -35,6 +37,7 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
       fetching = true;
       try {
         const state = await weekCommand<WeekState>("state", { language });
+        remember(`groups:${key}`, state);
         if (focused) setLoaded({ key, state });
       } catch {
         if (focused) setLoaded((old) => old?.key === key && old.state ? old : { key, state: null });
@@ -51,7 +54,9 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
   }, [key, language, browsing]));
 
   if (!language || !key || !stage) return { cards: [], status: null };
-  const current = loaded?.key === key ? loaded : null;
+  // Until the fresh answer arrives, what was shown last time.
+  const lastState = recall<WeekState>(`groups:${key}`);
+  const current = loaded?.key === key ? loaded : lastState ? { key, state: lastState } : null;
   const state = current?.state;
   const activeGroups = weekGroups(state).filter((group) => !group.ended);
   const blockedByMembership = !state?.multipleGroups && activeGroups.length > 0;
@@ -73,7 +78,11 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
     if (stage === "live" ? !live : live && !forming && mine?.status !== "forming") return [];
 
     const joined = stage === "live" ? mine?.status === "open" : mine?.status === "forming";
-    const canOpen = joined || (!mine && !blockedByMembership && (stage === "upcoming" || live?.joinable));
+    // Every group can be opened and looked at. Someone on Free who is
+    // already in a group meets the Pro offer when they tap Join there, not a
+    // closed door here. (An app version without checkout keeps the old note.)
+    const closedToFree = blockedByMembership && !proBillingUIEnabled();
+    const canOpen = joined || (!mine && !closedToFree && (stage === "upcoming" || live?.joinable));
     // A waiting group has no date: it opens the moment four people are in.
     const status = stage === "live" ? c("liveNow") : weekCopy(language, "opensAtFour");
     const detail = stage === "upcoming"
@@ -81,7 +90,7 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
       : joined ? topic.lead : live?.joinable ? say("groupJoinable") : say("groupJoiningClosed");
     return [{
       topic, status, joined, canOpen, groupId: mine?.id,
-      detail: blockedByMembership && !joined ? say("alreadyInGroup") : detail,
+      detail: closedToFree && !joined ? say("alreadyInGroup") : detail,
     }];
   }) : [];
 

@@ -61,3 +61,29 @@ test("a discussion post or reply shows as soon as it is saved; the safety check 
   assert.match(state, /if \(ticket !== generation\.current \|\| !active\.current\) return false;\s+await reload\(selectedTopic\.current\);\s+return true;/);
   assert.doesNotMatch(state, /await backend\.functions\s+\.invoke\("community-moderate", \{ body: \{ postId \} \}\)/);
 });
+
+test("busy screens open with what they showed last, kept in memory only", () => {
+  const store = read("src/lib/remember.ts");
+  assert.match(store, /const kept = new Map<string, unknown>\(\);/);
+  // A different person, or nobody, signed in: everything remembered is dropped.
+  assert.match(store, /if \(owner !== undefined && owner !== user\) kept\.clear\(\);/);
+  const code = store.split("\n").filter((line) => !line.trim().startsWith("//")).join("\n");
+  assert.doesNotMatch(code, /storage|AsyncStorage|localStorage/i, "never written to the phone");
+  assert.match(read("src/app/(tabs)/gatherings.tsx"), /const sessions = freshSessions \?\? last\?\.sessions \?\? \[\];/);
+  assert.match(read("src/components/GatheringGroups.tsx"), /const current = loaded\?\.key === key \? loaded : lastState \? \{ key, state: lastState \} : null;/);
+  assert.match(read("src/lib/prayers.ts"), /const shown = data \?\? \(userId \? recall<PrayerSnapshot>\(`prayers:\$\{userId\}`\) : null\);/);
+  assert.match(read("src/app/week.tsx"), /useState<WeekMessage\[\]>\(\(\) => recall<Room>\(roomKey\)\?\.messages \?\? \[\]\);/);
+});
+
+test("your own comment shows at once; a prayer request does not wait for its check", () => {
+  const state = read("src/lib/discussion-state.tsx");
+  assert.match(state, /setError\(""\);\s+onSaving\?\.\(\);\s+try \{\s+const savedId = await saveCommunityAction\(/);
+  const thread = read("src/components/Discussions.tsx");
+  assert.match(thread, /myName, \(\) => \{\s+setSending\(text\);\s+setDraft\(""\);\s+\}\);/);
+  // If it could not be saved, the words go back into the box.
+  assert.match(thread, /\} else setDraft\(\(current\) => current \|\| text\);/);
+  assert.match(thread, /\{sending !== null && !before && \(/);
+  const prayers = read("src/lib/prayers.ts");
+  assert.doesNotMatch(prayers, /await client\.functions\.invoke\("prayer-moderate"/);
+  assert.match(prayers, /\.invoke\("prayer-moderate", \{ body: \{ postId: result\.id \} \}\)\s+\.then\(\(\) => load\(\)/);
+});
