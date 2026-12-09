@@ -87,8 +87,15 @@ export async function syncPurchases(): Promise<Membership> {
 }
 // Build-time release guard: unfinished billing must not lock an existing app.
 // This never bypasses the server's entitlement checks on protected resources.
+//
+// The web version always follows the server's switch. It has no checkout (its
+// paywall points to the iPhone app), so there is nothing unfinished to guard,
+// and it should not depend on a setting in the hosting dashboard: with limits
+// on and this off, a Free member on the web would get bare errors instead of
+// the paywall. While the server's switch is off, nothing changes for anyone.
+const onWeb = typeof document !== "undefined";
 export function proBillingUIEnabled() {
-  return process.env.EXPO_PUBLIC_PRO_BILLING_ENABLED === "true";
+  return process.env.EXPO_PUBLIC_PRO_BILLING_ENABLED === "true" || onWeb;
 }
 async function proUnlocked() {
   if (!proBillingUIEnabled()) return true;
