@@ -49,6 +49,17 @@ import {
 import copy from "../lib/membership-copy.json";
 import markCopy from "../lib/study-marks-copy.json";
 import { Button, colors, serif } from "./quiet-ui";
+import WeekArt from "./WeekArt";
+
+// The church picture fades into the page through a few soft bands.
+const FADE = [0.06, 0.13, 0.21, 0.3, 0.4, 0.5, 0.6, 0.7, 0.79, 0.87, 0.94, 1];
+const FADE_STEP = 9;
+const EVERYTHING = {
+  en: "Everything in Pro",
+  pt: "Tudo o que o Pro inclui",
+  es: "Todo lo que incluye Pro",
+  ru: "Всё, что входит в Pro",
+};
 export default function ProPaywall() {
   const reason = useSyncExternalStore(onUpgrade, upgradeSnapshot, () => null);
 
@@ -87,6 +98,7 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
     [notice, setNotice] = useState(""),
     [refreshing, setRefreshing] = useState(false);
   const [purchaseHelp, setPurchaseHelp] = useState(false);
+  const [everything, setEverything] = useState(false);
   const sequence = useRef(0);
   const trigger = reason;
   const trackView = useCallback(() => track("paywall_viewed", { trigger }), [trigger]);
@@ -209,10 +221,16 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
             <Ionicons name="close" size={23} color={colors.ink} />
           </Pressable>
           <ScrollView style={s.scroll} contentContainerStyle={s.content}>
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
-            >
-              <BrandMark size={32} />
+            {/* The offer opens inside the person's own church at candlelight,
+                not on a blank sheet: the picture fades down into the page. */}
+            <WeekArt tradition={profile.tradition} crossAt={104} style={s.art}>
+              {FADE.map((opacity, i) => (
+                <View key={i} pointerEvents="none"
+                  style={[s.fade, { bottom: (FADE.length - 1 - i) * FADE_STEP, opacity }]} />
+              ))}
+            </WeekArt>
+            <View style={s.brandRow}>
+              <BrandMark size={28} />
               <Text style={s.eyebrow}>GRACE &amp; GATHER · PRO</Text>
             </View>
             <Text style={s.title} accessibilityRole="header">
@@ -225,7 +243,6 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
             {billingEnabled && reason === "week_group_limit" && (
               <Text style={s.description}>{communityCopy(profile.language, "unlimitedProGroups")}</Text>
             )}
-            {member && !paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
             {view.paused && reset && (
               <Text style={s.description}>
                 {(reason === "journal_entry_limit" ? allowanceCopy[profile.language].entryReset
@@ -277,7 +294,7 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
                 <View style={s.benefits}>
                   {/* What people come for (a daily devotional, reading with a
                       friend), then the allowances. Only what Pro includes. */}
-                  {[c.devotional, c.together, c.journal, c.study, c.context, markCopy[profile.language].benefit].map((text, i) => (
+                  {[c.devotional, c.together, c.journal, c.study, c.context, markCopy[profile.language].benefit].map((text, i) => (i < 3 || everything) && (
                     <View key={text} style={s.benefit}>
                       <Ionicons
                         name={
@@ -298,6 +315,13 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
                       <Text style={s.benefitText}>{text}</Text>
                     </View>
                   ))}
+                  {!everything && (
+                    <Pressable accessibilityRole="button" accessibilityState={{ expanded: false }}
+                      onPress={() => setEverything(true)} style={s.moreToggle}>
+                      <Text style={s.moreText}>{EVERYTHING[profile.language]}</Text>
+                      <Ionicons name="chevron-down" size={16} color={colors.goldInk} />
+                    </Pressable>
+                  )}
                 </View>
                 {view.showOffers && selected && (
                   <>
@@ -357,6 +381,8 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
                 {notice}
               </Text>
             )}
+            {/* Said plainly, but after the offer rather than before it. */}
+            {member && !paid && <Text style={s.freeChoice}>{c.freeChoice}</Text>}
             {billingEnabled && !view.paused && (
               <Text style={s.legal}>
                 {c.alwaysFree} {c.keep}
@@ -455,41 +481,37 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
 }
 const s = StyleSheet.create({
   scroll: { flexShrink: 1 },
-  freeChoice: { color: colors.ink, fontSize: 15, lineHeight: 23 },
+  freeChoice: { color: colors.muted, fontSize: 14, lineHeight: 22 },
   freeFooter: { paddingHorizontal: 26, paddingTop: 4, paddingBottom: 16 },
   freeAction: { alignSelf: "center", minHeight: 44, justifyContent: "center", paddingHorizontal: 16 },
   freeLabel: { color: colors.ink, fontSize: 16, fontWeight: "600" },
   textAction: { alignSelf: "flex-start", paddingVertical: 4 },
-  scrim: {
-    flex: 1,
-    backgroundColor: "#0009",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 16,
-  },
-  sheet: {
-    width: "100%",
-    maxWidth: 480,
-    maxHeight: "92%",
-    borderRadius: 28,
-    backgroundColor: colors.paper,
-    overflow: "hidden",
-  },
-  content: { padding: 26, paddingTop: 55, gap: 20 },
+  // The whole screen, so the person stays inside the church.
+  scrim: { flex: 1, backgroundColor: colors.paper, alignItems: "center" },
+  sheet: { flex: 1, width: "100%", maxWidth: 480, backgroundColor: colors.paper, overflow: "hidden" },
+  content: { paddingHorizontal: 24, paddingBottom: 18, gap: 16 },
+  art: { height: 204, marginHorizontal: -24, justifyContent: "flex-end" },
+  // Bands meet edge to edge; any overlap would show as a darker line.
+  fade: { position: "absolute", left: 0, right: 0, height: FADE_STEP, backgroundColor: colors.paper },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: -34 },
+  moreToggle: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
+  moreText: { color: colors.goldInk, fontSize: 14, fontWeight: "600" },
   close: {
     position: "absolute",
-    top: 8,
-    right: 8,
-    width: 44,
-    height: 44,
+    top: 44,
+    right: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#1B1612AA",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 2,
   },
   eyebrow: { color: colors.goldInk, fontSize: 11, letterSpacing: 2 },
-  title: { fontFamily: serif, color: colors.ink, fontSize: 32, lineHeight: 39 },
-  description: { color: colors.muted, fontSize: 15, lineHeight: 23 },
-  benefits: { gap: 18 },
+  title: { fontFamily: serif, color: colors.ink, fontSize: 30, lineHeight: 36 },
+  description: { color: colors.muted, fontSize: 15, lineHeight: 22 },
+  benefits: { gap: 12 },
   benefit: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
   benefitText: { color: colors.ink, fontSize: 15, lineHeight: 22, flex: 1 },
   plans: { flexDirection: "row", gap: 12 },
@@ -497,14 +519,15 @@ const s = StyleSheet.create({
   plan: {
     flex: 1,
     minWidth: 0,
-    padding: 16,
+    padding: 14,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: "#B7A99344",
-    gap: 7,
+    gap: 5,
     backgroundColor: colors.pale,
   },
-  selected: { borderColor: colors.goldInk },
+  // The chosen plan glows like the thing lit in the room.
+  selected: { borderColor: "#D9B974", borderWidth: 1.5, backgroundColor: "#C9A45C26" },
   planLabel: { color: colors.ink, fontSize: 14 },
   saving: {
     alignSelf: "flex-start",
