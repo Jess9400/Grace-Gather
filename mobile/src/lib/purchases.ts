@@ -1,4 +1,5 @@
 import type { Trial } from "./membership-trial";
+import type { Membership } from "./membership";
 export type StorePlan = {
   id: string;
   kind: "monthly" | "yearly";
@@ -14,10 +15,10 @@ export type StorePlan = {
 export async function storePlans(): Promise<StorePlan[]> {
   return [];
 }
-export async function purchasePlan(_id: string): Promise<void> {
+export async function purchasePlan(_id: string): Promise<Membership> {
   throw Error("purchases_unavailable");
 }
-export async function restorePurchases(): Promise<void> {
+export async function restorePurchases(): Promise<Membership> {
   throw Error("purchases_unavailable");
 }
 export async function managePurchases(): Promise<void> {

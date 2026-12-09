@@ -7,6 +7,7 @@ import { requireUser } from "./backend";
 import { syncPurchases } from "./membership";
 import type { StorePlan } from "./purchases";
 import { freeTrial, annualIntroOffer } from "./membership-trial";
+import { PurchaseProblem } from "./purchase-problem";
 let configured = false;
 let packages: PurchasesPackage[] = [];
 let queue: Promise<unknown> = Promise.resolve();
@@ -64,22 +65,65 @@ export async function storePlans(): Promise<StorePlan[]> {
     });
   });
 }
+function purchaseError(error: unknown) {
+  if (error && typeof error === "object" && "userCancelled" in error && error.userCancelled === true) {
+    return new PurchaseProblem("purchaseCancelled");
+  }
+  const code = error && typeof error === "object" && "code" in error
+    ? String(error.code)
+    : undefined;
+  const codes = Purchases.PURCHASES_ERROR_CODE;
+  const reference = code && Object.values(codes).some((value) => value === code) ? code : undefined;
+  switch (reference) {
+    case codes.PURCHASE_CANCELLED_ERROR:
+      return new PurchaseProblem("purchaseCancelled");
+    case codes.PAYMENT_PENDING_ERROR:
+      return new PurchaseProblem("purchasePending", reference);
+    case codes.NETWORK_ERROR:
+    case codes.OFFLINE_CONNECTION_ERROR:
+    case codes.STORE_PROBLEM_ERROR:
+      return new PurchaseProblem("purchaseConnection", reference);
+    case codes.PRODUCT_ALREADY_PURCHASED_ERROR:
+    case codes.RECEIPT_ALREADY_IN_USE_ERROR:
+    case codes.RECEIPT_IN_USE_BY_OTHER_SUBSCRIBER_ERROR:
+    case codes.PURCHASE_BELONGS_TO_OTHER_USER:
+      return new PurchaseProblem("purchaseExisting", reference);
+    default:
+      return new PurchaseProblem("purchaseStore", reference);
+  }
+}
+
+async function verifyMembership(owner: string) {
+  try {
+    if ((await requireUser()).user.id !== owner) throw Error("account_changed");
+    return await syncPurchases();
+  } catch {
+    throw new PurchaseProblem("purchaseVerification");
+  }
+}
+
 export async function purchasePlan(id: string) {
   return serialized(async () => {
     const owner = await account();
     const chosen = packages.find((p) => p.identifier === id);
     if (!chosen) throw Error("purchases_unavailable");
-    await Purchases.purchasePackage(chosen);
-    if ((await requireUser()).user.id !== owner) throw Error("account_changed");
-    await syncPurchases();
+    try {
+      await Purchases.purchasePackage(chosen);
+    } catch (error) {
+      throw purchaseError(error);
+    }
+    return verifyMembership(owner);
   });
 }
 export async function restorePurchases() {
   return serialized(async () => {
     const owner = await account();
-    await Purchases.restorePurchases();
-    if ((await requireUser()).user.id !== owner) throw Error("account_changed");
-    await syncPurchases();
+    try {
+      await Purchases.restorePurchases();
+    } catch (error) {
+      throw purchaseError(error);
+    }
+    return verifyMembership(owner);
   });
 }
 export async function managePurchases() {

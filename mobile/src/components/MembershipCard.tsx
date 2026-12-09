@@ -4,7 +4,9 @@ import { useFocusEffect } from "expo-router";
 import { Body, Button, Card, Subheading, colors, serif } from "./quiet-ui";
 import {
   membershipStatus,
+  onUpgrade,
   showUpgrade,
+  upgradeSnapshot,
   type Membership,
 } from "../lib/membership";
 import membershipCopy from "../lib/membership-copy.json";
@@ -18,11 +20,18 @@ export default function MembershipCard({ language }: { language: Language }) {
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      membershipStatus()
-        .then((value) => alive && setMember(value))
-        .catch(() => {});
+      const refresh = () => {
+        void membershipStatus()
+          .then((value) => alive && setMember(value))
+          .catch(() => {});
+      };
+      refresh();
+      const unsubscribe = onUpgrade(() => {
+        if (upgradeSnapshot() === null) refresh();
+      });
       return () => {
         alive = false;
+        unsubscribe();
       };
     }, []),
   );

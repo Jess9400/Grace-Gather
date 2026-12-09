@@ -46,6 +46,7 @@ import {
   managePurchases,
   type StorePlan,
 } from "../lib/purchases";
+import { blocksAnotherPurchase, PurchaseProblem } from "../lib/purchase-problem";
 import copy from "../lib/membership-copy.json";
 import markCopy from "../lib/study-marks-copy.json";
 import { Button, colors, serif } from "./quiet-ui";
@@ -87,10 +88,14 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
     [notice, setNotice] = useState(""),
     [refreshing, setRefreshing] = useState(false);
   const [purchaseHelp, setPurchaseHelp] = useState(false);
+  const [problem, setProblem] = useState<PurchaseProblem | null>(null);
+  const [restoreNotice, setRestoreNotice] = useState("");
+  const purchasing = useRef(false);
   const sequence = useRef(0);
   const trigger = reason;
   const trackView = useCallback(() => track("paywall_viewed", { trigger }), [trigger]);
   const load = useCallback(async () => {
+    if (purchasing.current) return;
     const ticket = ++sequence.current;
     setRefreshing(true);
     let member: Membership | null = null;
@@ -159,34 +164,43 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
     billingEnabled,
   );
   const paid = view.paid;
+  const purchaseBlocked = blocksAnotherPurchase(problem);
   const journalNotice = journalLimitNotice(reason, member, profile.language);
   async function purchase(restore = false) {
-    if (busy) return;
+    if (purchasing.current || (!restore && purchaseBlocked)) return;
+    purchasing.current = true;
     setBusy(true);
     setNotice("");
+    setRestoreNotice("");
+    if (!purchaseBlocked) setProblem(null);
     // Only the plan's length, never a price, account or receipt.
     const plan = selected?.kind ?? "unknown";
     if (!restore) track("purchase_started", { plan });
     try {
-      if (restore) await restorePurchases();
-      else await purchasePlan(chosen);
-      const value = await membershipStatus();
+      const value = await (restore ? restorePurchases() : purchasePlan(chosen));
       const pro = value.plan === "pro";
       track(restore ? "restore_completed" : "purchase_completed", { plan, pro });
       if (pro || value.admin) {
         if (upgradeSnapshot() === reason) closeUpgrade();
+      } else if (!restore) {
+        setProblem(new PurchaseProblem("purchaseVerification"));
+      } else if (purchaseBlocked) {
+        setRestoreNotice(c.none);
+      } else {
+        setNotice(c.none);
       }
-      else setNotice(c.none);
     } catch (error) {
-      const cancelled = !!(
-        error &&
-        typeof error === "object" &&
-        "userCancelled" in error &&
-        error.userCancelled
-      );
+      const issue = error instanceof PurchaseProblem ? error : new PurchaseProblem("purchaseStore");
+      const cancelled = issue.kind === "purchaseCancelled";
       if (!restore) track("purchase_failed", { plan, cancelled });
-      if (!cancelled) setNotice(c.failed);
+      if (!cancelled) {
+        // A failed restore must not allow a second purchase while Apple or
+        // our membership service is still checking the first one.
+        if (!purchaseBlocked || blocksAnotherPurchase(issue)) setProblem(issue);
+        else setRestoreNotice(c[issue.kind]);
+      }
     } finally {
+      purchasing.current = false;
       setBusy(false);
     }
   }
@@ -409,7 +423,7 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
                 <Text style={s.link}>{c.privacy}</Text>
               </Pressable>
             </View>
-            {view.showRestore && (
+            {view.showRestore && !problem && (
               <View style={s.recovery}>
                 <Pressable accessibilityRole="button" accessibilityState={{ expanded: purchaseHelp }}
                   onPress={() => setPurchaseHelp((open) => !open)} style={s.recoveryToggle}>
@@ -430,7 +444,21 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
           </ScrollView>
           {!paid && (
             <View style={s.freeFooter}>
-              {view.showOffers && selected && (
+              {problem && problem.kind !== "purchaseCancelled" && (
+                <>
+                  <Text style={s.purchaseNotice} accessibilityRole="alert">
+                    {c[problem.kind]}{problem.reference ? ` (RC-${problem.reference})` : ""}
+                  </Text>
+                  {!!restoreNotice && (
+                    <Text style={s.purchaseNotice} accessibilityRole="alert">{restoreNotice}</Text>
+                  )}
+                  <Pressable disabled={busy} onPress={() => void purchase(true)}
+                    style={s.linkControl} accessibilityRole="button">
+                    <Text style={s.link}>{c.restore}</Text>
+                  </Pressable>
+                </>
+              )}
+              {view.showOffers && selected && !purchaseBlocked && (
                 <Button
                   loading={busy}
                   onPress={() => void purchase()}
@@ -457,6 +485,7 @@ const s = StyleSheet.create({
   scroll: { flexShrink: 1 },
   freeChoice: { color: colors.ink, fontSize: 15, lineHeight: 23 },
   freeFooter: { paddingHorizontal: 26, paddingTop: 4, paddingBottom: 16 },
+  purchaseNotice: { color: colors.ink, fontSize: 14, lineHeight: 20, paddingVertical: 8 },
   freeAction: { alignSelf: "center", minHeight: 44, justifyContent: "center", paddingHorizontal: 16 },
   freeLabel: { color: colors.ink, fontSize: 16, fontWeight: "600" },
   textAction: { alignSelf: "flex-start", paddingVertical: 4 },
