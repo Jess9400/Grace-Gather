@@ -27,6 +27,29 @@
       "favicon": "./assets/favicon.png",
       "output": "single"
     },
+    "locales": {
+      "pt-BR": {
+        "ios": {
+          "NSMicrophoneUsageDescription": "Grave áudio para seu diário privado ou uma confissão, ou fale em um encontro, quando quiser.",
+          "NSCameraUsageDescription": "O Grace & Gather não usa a câmera. Os encontros são somente em áudio.",
+          "NSLocalNetworkUsageDescription": "O áudio ao vivo dos encontros pode usar a sua rede local."
+        }
+      },
+      "es": {
+        "ios": {
+          "NSMicrophoneUsageDescription": "Graba audio para tu diario privado o una confesión, o habla en un encuentro, cuando tú lo decidas.",
+          "NSCameraUsageDescription": "Grace & Gather no usa la cámara. Los encuentros son solo de audio.",
+          "NSLocalNetworkUsageDescription": "El audio en directo de los encuentros puede usar tu red local."
+        }
+      },
+      "ru": {
+        "ios": {
+          "NSMicrophoneUsageDescription": "Записывайте аудио для личного дневника или исповеди и говорите на встречах, когда захотите.",
+          "NSCameraUsageDescription": "Grace & Gather не использует камеру. Встречи проходят только в аудиоформате.",
+          "NSLocalNetworkUsageDescription": "Для передачи звука во время встреч может использоваться локальная сеть."
+        }
+      }
+    },
     "plugins": [
       "expo-router",
       "expo-font",
@@ -51,7 +74,14 @@
           "useSQLCipher": true
         }
       ],
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": ["en", "pt-BR", "es", "ru"]
+          }
+        }
+      ],
       "expo-apple-authentication",
       "expo-notifications",
       "@livekit/react-native-expo-plugin",
