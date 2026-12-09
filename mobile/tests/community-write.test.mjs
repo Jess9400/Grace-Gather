@@ -67,7 +67,8 @@ test("busy screens open with what they showed last, kept in memory only", () => 
   assert.match(store, /const kept = new Map<string, unknown>\(\);/);
   // A different person, or nobody, signed in: everything remembered is dropped.
   assert.match(store, /if \(owner !== undefined && owner !== user\) kept\.clear\(\);/);
-  assert.doesNotMatch(store, /storage|AsyncStorage|localStorage/, "never written to the phone");
+  const code = store.split("\n").filter((line) => !line.trim().startsWith("//")).join("\n");
+  assert.doesNotMatch(code, /storage|AsyncStorage|localStorage/i, "never written to the phone");
   assert.match(read("src/app/(tabs)/gatherings.tsx"), /const sessions = freshSessions \?\? last\?\.sessions \?\? \[\];/);
   assert.match(read("src/components/GatheringGroups.tsx"), /const current = loaded\?\.key === key \? loaded : lastState \? \{ key, state: lastState \} : null;/);
   assert.match(read("src/lib/prayers.ts"), /const shown = data \?\? \(userId \? recall<PrayerSnapshot>\(`prayers:\$\{userId\}`\) : null\);/);
