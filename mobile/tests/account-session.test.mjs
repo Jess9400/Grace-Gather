@@ -108,3 +108,13 @@ test("the app and calendar offer retry before their sign-in fallback", () => {
   assert.match(calendar, /result\?\.error && !isAuthSessionMissingError\(result.error\)/);
   assert.ok(calendar.indexOf('tr("Could not load your calendar.")') < calendar.indexOf('tr("Sign in to see your calendar.")'));
 });
+
+test("an action does not ask the server who is signed in before it runs", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../src/lib/backend.ts", import.meta.url), "utf8");
+  const fn = source.slice(source.indexOf("export async function requireUser"));
+  assert.match(fn, /await client\.auth\.getSession\(\);/);
+  assert.match(fn, /const user = data\.session\?\.user;/);
+  assert.doesNotMatch(fn, /auth\.getUser\(/, "no extra network trip in front of every tap");
+  assert.match(fn, /if \(error \|\| !user\)\s+throw new Error\("Sign in to take part in the community\."\);/);
+});
