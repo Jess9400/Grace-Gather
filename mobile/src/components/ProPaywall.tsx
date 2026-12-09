@@ -134,6 +134,29 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
     };
   }, [billingEnabled, load]);
 
+  useEffect(() => {
+    if (!blocksAnotherPurchase(problem)) return;
+    let active = true;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    // Apple can finish before its verified entitlement reaches our server.
+    // Watch the membership record briefly without opening checkout again.
+    const refresh = async () => {
+      const value = await membershipStatus().catch(() => null);
+      if (!active) return;
+      if (value?.plan === "pro" || value?.admin) {
+        if (upgradeSnapshot() === reason) closeUpgrade();
+        return;
+      }
+      if (++attempts < 6) timer = setTimeout(() => void refresh(), 4000);
+    };
+    timer = setTimeout(() => void refresh(), 4000);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [problem, reason]);
+
   // Present the complete sheet in its first frame. Refreshes keep the last
   // loaded content visible while membership and StoreKit are checked again.
   if (billingEnabled && !offer) return null;
