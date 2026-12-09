@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { AppState, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Body, Button, Card, Subheading, colors, serif } from "./quiet-ui";
 import {
   membershipStatus,
+  onUpgrade,
   showUpgrade,
+  upgradeSnapshot,
   type Membership,
 } from "../lib/membership";
 import membershipCopy from "../lib/membership-copy.json";
@@ -18,11 +20,26 @@ export default function MembershipCard({ language }: { language: Language }) {
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      membershipStatus()
-        .then((value) => alive && setMember(value))
-        .catch(() => {});
+      let latest = 0;
+      const refresh = () => {
+        const request = ++latest;
+        void membershipStatus()
+          .then((value) => {
+            if (alive && request === latest) setMember(value);
+          })
+          .catch(() => {});
+      };
+      refresh();
+      const unsubscribe = onUpgrade(() => {
+        if (upgradeSnapshot() === null) refresh();
+      });
+      const subscription = AppState.addEventListener("change", (state) => {
+        if (state === "active") refresh();
+      });
       return () => {
         alive = false;
+        unsubscribe();
+        subscription.remove();
       };
     }, []),
   );
