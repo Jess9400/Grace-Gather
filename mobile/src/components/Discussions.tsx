@@ -312,16 +312,24 @@ export function DiscussionComments({
     })),
   ] : [];
   const { translations, unavailable } = useConversationTranslations(translationItems, lang);
+  // A comment just sent, shown until the list has it.
+  const [sending, setSending] = useState<string | null>(null);
   async function submitComment() {
     const text = draft.trim();
     if (!text || busy) return;
     setNotice("");
-    if (await perform({ type: "reply", topicId, body: text, perspective: OPEN }, myName)) {
+    // The comment shows the moment it is on its way, and the box empties.
+    // If it could not be saved, the words go back into the box.
+    const ok = await perform({ type: "reply", topicId, body: text, perspective: OPEN }, myName, () => {
+      setSending(text);
       setDraft("");
+    });
+    setSending(null);
+    if (ok) {
       setBefore(null);
       setArchiveError(false);
       setSupport(needsSupport(text));
-    }
+    } else setDraft((current) => current || text);
   }
   function actions(post: Post, opening = false) {
     const options: ActionOption[] = [];
@@ -422,6 +430,12 @@ export function DiscussionComments({
               {actions(post)}
             </View>
           ))}
+          {sending !== null && !before && (
+            <View style={[s.comment, { opacity: 0.7 }]}>
+              <Text style={s.commentAuthor}>{myName}</Text>
+              <Text style={s.commentBody}>{sending}</Text>
+            </View>
+          )}
           {topic.status === "approved" && (
             <>
               <Field label={c("Write a comment")} value={draft} onChangeText={setDraft}

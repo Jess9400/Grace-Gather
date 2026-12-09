@@ -51,6 +51,9 @@ import { weekCopy, weekFormingLine } from "../lib/week-copy";
 import { WRITE_WORDS, mayWrite } from "../lib/community-write";
 import { useWeekLive } from "../lib/week-live";
 import { usableName } from "../lib/profile-name";
+import { recall, remember } from "../lib/remember";
+
+type Room = { state: WeekState; messages: WeekMessage[] };
 
 // "A week together": one screen that is the invitation, the waiting room and
 // the group itself, depending on where the person is.
@@ -77,8 +80,10 @@ export default function Week() {
 function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam?: string; stage?: WeekGroupStage }) {
   const { profile } = useApp();
   const preferredLanguage = weekLanguage(profile.language);
-  const [state, setState] = useState<WeekState | null>(null);
-  const [messages, setMessages] = useState<WeekMessage[]>([]);
+  // The room opens with what it showed last time, then refreshes.
+  const roomKey = `room:${groupId ?? ""}:${topicParam ?? ""}:${stage ?? ""}`;
+  const [state, setState] = useState<WeekState | null>(() => recall<Room>(roomKey)?.state ?? null);
+  const [messages, setMessages] = useState<WeekMessage[]>(() => recall<Room>(roomKey)?.messages ?? []);
   // Messages just sent, shown until the server has them.
   const [outbox, setOutbox] = useState<WeekMessage[]>([]);
   const [failed, setFailed] = useState(false);
@@ -108,6 +113,7 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
         ? await weekCommand<WeekMessage[]>("messages", weekRoomParams(selected.id))
         : [];
       if (!alive.current) return;
+      remember<Room>(roomKey, { state: next, messages: list });
       setState(next);
       setMessages(list);
       setFailed(false);
@@ -118,7 +124,7 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
     } catch {
       if (alive.current) setFailed(true);
     }
-  }, [groupId, topicParam, stage, preferredLanguage, profile.language]);
+  }, [groupId, topicParam, stage, preferredLanguage, profile.language, roomKey]);
 
   useFocusEffect(
     useCallback(() => {

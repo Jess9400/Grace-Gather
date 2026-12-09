@@ -34,6 +34,9 @@ import {
 } from "../../lib/week-together";
 import { weekCopy, weekFormingLine } from "../../lib/week-copy";
 import type { Language } from "../../lib/content";
+import { recall, rememberPart } from "../../lib/remember";
+
+type Hub = { people: Friend[]; week: WeekState | null; sessions: Gathering[] };
 
 const SCENES = {
   catholic: require("../../../assets/church/scenes/catholic-night.jpg"),
@@ -121,27 +124,43 @@ export default function Gatherings() {
   const { userId, state: community, reload } = useCommunity();
   const counts = useUnreadCounts();
   const groupLang = weekLanguage(profile.language);
-  const [people, setPeople] = useState<Friend[]>([]);
-  const [week, setWeek] = useState<WeekState | null>(null);
+  // What this page showed last is shown at once and refreshed behind it.
+  const hubKey = `hub:${groupLang ?? ""}`;
+  const last = recall<Hub>(hubKey);
+  const [freshPeople, setFreshPeople] = useState<Friend[] | null>(null);
+  const [freshWeek, setFreshWeek] = useState<WeekState | null>(null);
   const [seen, setSeen] = useState("");
-  const [sessions, setSessions] = useState<Gathering[]>([]);
+  const [freshSessions, setFreshSessions] = useState<Gathering[] | null>(null);
+  const people = freshPeople ?? last?.people ?? [];
+  const week = freshWeek ?? last?.week ?? null;
+  const sessions = freshSessions ?? last?.sessions ?? [];
+
   const [busy, setBusy] = useState("");
 
   const load = useCallback(async () => {
     const jobs: Promise<unknown>[] = [
-      gathering("list").then((list: Gathering[]) => setSessions(list)).catch(() => {}),
+      gathering("list").then((list: Gathering[]) => {
+        setFreshSessions(list);
+        rememberPart<Hub>(hubKey, { sessions: list });
+      }).catch(() => {}),
     ];
     if (userId) {
-      jobs.push(friendsCommand("list").then((data: { links: Friend[] }) =>
-        setPeople(data.links.filter((link) => link.status === "accepted"))).catch(() => {}));
+      jobs.push(friendsCommand("list").then((data: { links: Friend[] }) => {
+        const accepted = data.links.filter((link) => link.status === "accepted");
+        setFreshPeople(accepted);
+        rememberPart<Hub>(hubKey, { people: accepted });
+      }).catch(() => {}));
       jobs.push(reload(undefined, true, "").catch(() => {}));
     }
     if (userId && groupLang) {
-      jobs.push(weekStateFor(groupLang).then(setWeek).catch(() => {}));
+      jobs.push(weekStateFor(groupLang).then((value) => {
+        setFreshWeek(value);
+        rememberPart<Hub>(hubKey, { week: value });
+      }).catch(() => {}));
       jobs.push(weekSeenAt().then(setSeen).catch(() => {}));
     }
     await Promise.all(jobs);
-  }, [userId, groupLang, reload]);
+  }, [userId, groupLang, reload, hubKey]);
   useFocusEffect(useCallback(() => {
     void load();
     const timer = setInterval(() => void load(), 30000);
@@ -163,7 +182,9 @@ export default function Gatherings() {
     setBusy(id);
     try {
       await gathering("reserve", { id });
-      setSessions(await gathering("list"));
+      const list: Gathering[] = await gathering("list");
+      setFreshSessions(list);
+      rememberPart<Hub>(hubKey, { sessions: list });
     } catch {
       router.push({ pathname: "/gathering/[id]", params: { id } });
     } finally {
