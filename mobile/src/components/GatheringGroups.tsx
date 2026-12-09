@@ -18,6 +18,7 @@ import { Body, Busy, Notice } from "./community-ui";
 import GatherPhotoCard from "./GatherPhotoCard";
 import { weekArtView } from "./WeekArt";
 import { proBillingUIEnabled } from "../lib/membership";
+import { recall, remember } from "../lib/remember";
 
 export function useGatheringGroups(stage: WeekGroupStage | null, query: string) {
   const { profile } = useApp();
@@ -36,6 +37,7 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
       fetching = true;
       try {
         const state = await weekCommand<WeekState>("state", { language });
+        remember(`groups:${key}`, state);
         if (focused) setLoaded({ key, state });
       } catch {
         if (focused) setLoaded((old) => old?.key === key && old.state ? old : { key, state: null });
@@ -52,7 +54,9 @@ export function useGatheringGroups(stage: WeekGroupStage | null, query: string) 
   }, [key, language, browsing]));
 
   if (!language || !key || !stage) return { cards: [], status: null };
-  const current = loaded?.key === key ? loaded : null;
+  // Until the fresh answer arrives, what was shown last time.
+  const lastState = recall<WeekState>(`groups:${key}`);
+  const current = loaded?.key === key ? loaded : lastState ? { key, state: lastState } : null;
   const state = current?.state;
   const activeGroups = weekGroups(state).filter((group) => !group.ended);
   const blockedByMembership = !state?.multipleGroups && activeGroups.length > 0;

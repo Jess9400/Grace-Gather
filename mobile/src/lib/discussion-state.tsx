@@ -46,7 +46,7 @@ const CommunityContext = createContext<{
   loadMore: () => Promise<void>;
   hasMore: boolean;
   loadingMore: boolean;
-  perform: (action: DiscussionAction, alias?: string) => Promise<boolean>;
+  perform: (action: DiscussionAction, alias?: string, onSaving?: () => void) => Promise<boolean>;
   screen: (postId: string) => Promise<string>;
   moderate: (postId: string) => Promise<void>;
 } | null>(null);
@@ -222,7 +222,9 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     };
   }, [invalidate]);
   const perform = useCallback(
-    async (action: DiscussionAction, alias = "You") => {
+    // `onSaving` is called once nothing stands in the way (name, consent) and
+    // the post is on its way, so a screen can show it at once.
+    async (action: DiscussionAction, alias = "You", onSaving?: () => void) => {
       if (working.current) return false;
       if (demo) {
         setState((s) => discussionReducer(s, action));
@@ -248,6 +250,7 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       working.current = true;
       setBusy(true);
       setError("");
+      onSaving?.();
       try {
         const savedId = await saveCommunityAction(
           backend as unknown as CommunityClient,

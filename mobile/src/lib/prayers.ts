@@ -4,6 +4,7 @@ import { useFocusEffect } from "expo-router";
 import { requireUser } from "./backend";
 import { useCommunity } from "./discussion-state";
 import { refreshPrayerBadges, useUnreadCounts } from "./notification-counts";
+import { recall, remember } from "./remember";
 export { refreshPrayerBadges, useUnreadCounts, type UnreadCounts } from "./notification-counts";
 export type Prayer = {
   id: string;
@@ -57,6 +58,7 @@ export function usePrayers() {
       const { client } = await requireUser();
       const { data, error } = await client.rpc("prayer_snapshot");
       if (error) throw error;
+      remember(`prayers:${userId}`, data);
       if (ticket === generation.current) {
         setData(data);
         setError("");
@@ -98,13 +100,11 @@ export function usePrayers() {
       if (action === "create" && result?.id) {
         // The request is already saved. A failed screen leaves it in manual review;
         // never treat a screening outage as a failed creation and invite duplicates.
-        try {
-          await client.functions.invoke("prayer-moderate", {
-            body: { postId: result.id },
-          });
-        } catch {
-          /* Pending review remains the safe default. */
-        }
+        // The check runs behind the screen: the request shows as soon as it
+        // is saved, and the list refreshes again when the check has finished.
+        void client.functions
+          .invoke("prayer-moderate", { body: { postId: result.id } })
+          .then(() => load(), () => { /* Pending review remains the safe default. */ });
       }
       await load();
       refreshPrayerBadges();
@@ -121,5 +121,7 @@ export function usePrayers() {
       setBusy(false);
     }
   }
-  return { data, error, busy, userId, load, act };
+  // Until the fresh answer arrives, what was shown last time.
+  const shown = data ?? (userId ? recall<PrayerSnapshot>(`prayers:${userId}`) : null);
+  return { data: shown, error, busy, userId, load, act };
 }
