@@ -193,6 +193,8 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
   const requestedTopic = topicParam ? weekTopic(topicParam, lang) : null;
   const activeGroup = weekGroups(state).find((group) => !group.ended);
   const viewingAnother = !mine && !!activeGroup && !state.multipleGroups;
+  // Where the app can sell Pro, a second group leads to the offer.
+  const offerPro = proBillingUIEnabled();
   const showingInvitation = !mine || (mine.ended && again);
   const topic = !mine || showingInvitation
     ? requestedTopic ?? weekTopic(weekTopicIds[0], lang)
@@ -247,7 +249,7 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
           <Text style={s.muted}>{communityCopy(profile.language, "oneFreeGroup")}</Text>
         )}
         <Text style={s.muted}>
-          {viewingAnother
+          {viewingAnother && !offerPro
             ? say("alreadyInGroup")
             : stage === "live"
               ? say(liveClosed ? "groupClosed" : "groupJoinable")
@@ -255,7 +257,18 @@ function WeekRoom({ groupId, topicParam, stage }: { groupId?: string; topicParam
                 ? say("joinAvailability")
                 : weekFormingLine(lang, count)}
         </Text>
-        {viewingAnother ? (
+        {viewingAnother && offerPro && !liveClosed ? (
+          // Already in a group on Free: Join is offered like anywhere else,
+          // and tapping it opens the Pro offer, which is what a second group needs.
+          <>
+            <Button
+              title={say(stage === "live" ? "joinLiveGroup" : count > 0 ? "join" : "joinFirst")}
+              onPress={() => showUpgrade("week_group_limit")}
+            />
+            <Button secondary title={say("openYourGroup")}
+              onPress={() => router.replace({ pathname: "/week", params: weekRoomParams(activeGroup?.id) })} />
+          </>
+        ) : viewingAnother ? (
           <Button title={say("openYourGroup")}
             onPress={() => router.replace({ pathname: "/week", params: weekRoomParams(activeGroup?.id) })} />
         ) : liveClosed ? (

@@ -364,3 +364,16 @@ test("a gathering's date leaf is the same shape every day; today's is lit, with 
   assert.match(hub, /dateTodayText: \{ color: "#1B1612" \}/);
   assert.match(hub, /text=\{`\$\{isToday \? `\$\{say\("today"\)\} · ` : ""\}\$\{time\} · /);
 });
+
+test("a second group is offered to everyone; tapping Join on Free opens the Pro offer", () => {
+  const list = read("src/components/GatheringGroups.tsx");
+  // The list never closes a group to someone just because they are on Free.
+  assert.match(list, /const closedToFree = blockedByMembership && !proBillingUIEnabled\(\);/);
+  assert.match(list, /const canOpen = joined \|\| \(!mine && !closedToFree && \(stage === "upcoming" \|\| live\?\.joinable\)\);/);
+  assert.match(list, /detail: closedToFree && !joined \? say\("alreadyInGroup"\) : detail,/);
+  const screen = read("src/app/week.tsx");
+  assert.match(screen, /\{viewingAnother && offerPro && !liveClosed \? \(/);
+  assert.match(screen, /onPress=\{\(\) => showUpgrade\("week_group_limit"\)\}/);
+  // Their own group stays one tap away.
+  assert.match(screen, /<Button secondary title=\{say\("openYourGroup"\)\}/);
+});
