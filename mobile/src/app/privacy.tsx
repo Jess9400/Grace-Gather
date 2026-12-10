@@ -56,6 +56,10 @@ const policy = {
       "Usage analytics",
       "We use PostHog on EU servers to understand app usage, including app opens, onboarding, feature use and purchase attempts. Events can include language, Christian tradition and an account identifier; they do not include your journal text, messages, recordings, name or email. Because the identifier is linked to your account, these events are pseudonymous, not fully anonymous. We do not record your screen or use this data for advertising. You can turn off usage analytics in Profile.",
     ],
+    [
+      "Ad campaign measurement on iPhone",
+      "On supported versions, the app uses Apple's install attribution to measure whether an ad led to an installation. The app gives Apple a fixed signal at first launch. Apple can report attributed installs to the advertising network without sharing your identity or device identifier. The app does not include your account, purchases, religious preferences, or personal content in this signal.",
+    ],
   ],
   pt: [
     [
@@ -93,6 +97,10 @@ const policy = {
     [
       "Estatísticas de uso",
       "Usamos o PostHog, com servidores na União Europeia, para entender o uso do aplicativo, como aberturas, cadastro, uso dos recursos e tentativas de compra. Os eventos podem incluir idioma, tradição cristã e um identificador da conta; não incluem textos do diário, mensagens, gravações, nome ou email. Como o identificador está vinculado à conta, esses dados são pseudonimizados, não totalmente anônimos. Não gravamos sua tela nem usamos esses dados para publicidade. Você pode desativar os dados de uso no Perfil.",
+    ],
+    [
+      "Medição de campanhas no iPhone",
+      "Nas versões compatíveis, o app usa a atribuição de instalações da Apple para medir se um anúncio levou à instalação. O app fornece à Apple um sinal fixo na primeira abertura. A Apple pode informar à rede de anúncios quais instalações foram atribuídas a campanhas sem compartilhar sua identidade ou o identificador do aparelho. O app não inclui sua conta, suas compras, preferências religiosas ou conteúdo pessoal nesse sinal.",
     ],
     [
       "Cuidado e moderação",
@@ -142,6 +150,10 @@ const policy = {
       "Usamos PostHog, con servidores en la Unión Europea, para entender el uso de la aplicación, como aperturas, registro, uso de funciones e intentos de compra. Los eventos pueden incluir idioma, tradición cristiana y un identificador de cuenta; no incluyen textos del diario, mensajes, grabaciones, nombre ni correo electrónico. Como el identificador está vinculado a la cuenta, estos datos son seudonimizados, no totalmente anónimos. No grabamos la pantalla ni usamos estos datos para publicidad. Puedes desactivar los datos de uso en Perfil.",
     ],
     [
+      "Medición de campañas en iPhone",
+      "En las versiones compatibles, la app usa la atribución de instalaciones de Apple para medir si un anuncio dio lugar a una instalación. La app envía a Apple una señal fija la primera vez que se abre. Apple puede informar a la red publicitaria de las instalaciones atribuidas sin compartir tu identidad ni el identificador de tu dispositivo. La app no incluye tu cuenta, tus compras, tus preferencias religiosas ni contenido personal en esa señal.",
+    ],
+    [
       "Cuidado y moderación",
       "Grace & Gather es una app de bienestar espiritual, no terapia ni atención de emergencia. No se supervisa el diario. Se prohíben acoso, odio, spam, consejos médicos peligrosos y datos privados ajenos. Usa Denunciar o Bloquear, o contacta con ayuda. Los recursos y libros no prometen recuperación.",
     ],
@@ -187,6 +199,10 @@ const policy = {
     [
       "Статистика использования",
       "Мы используем PostHog на серверах в ЕС, чтобы понимать, как используется приложение: открытия, регистрация, использование функций и попытки покупок. События могут включать язык, христианскую традицию и идентификатор аккаунта, но не содержат текст дневника, сообщения, записи, имя или email. Идентификатор связан с аккаунтом, поэтому данные псевдонимизированы, а не полностью анонимны. Мы не записываем экран и не используем эти данные для рекламы. Сбор данных об использовании можно отключить в профиле.",
+    ],
+    [
+      "Измерение рекламных кампаний на iPhone",
+      "В поддерживаемых версиях приложение использует атрибуцию установок Apple, чтобы определить, привела ли реклама к установке. При первом запуске приложение передаёт Apple фиксированный сигнал. Apple может сообщить рекламной сети об установках без раскрытия вашей личности или идентификатора устройства. В сигнал не входят данные аккаунта, покупки, религиозные предпочтения и личные материалы.",
     ],
     [
       "Забота и модерация",
