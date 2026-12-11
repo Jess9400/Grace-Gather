@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Bible Study Pro Redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday: a working product prototype shown to the team
+   IDEA the Grace & Gather app itself, Candlelight room, on a phone you can tap through
+   PICTURE the phone prototype, large, opening on the Bible tab
+   COLOUR espresso room, ivory ink, antique gold, cream for buttons and letters
+   TYPE Georgia for headings and Scripture + system sans, as in the app
+   LAYOUT laptop: journeys left, phone right; phone: phone first, journeys under it */
+:root{color-scheme:dark;--room:#1B1612;--card:#2A221B;--card2:#231C16;--ink:#F4EBDA;--muted:#B7A993;--line:#F4EBDA24;--gold:#C9A45C;--goldt:#D9B974;--cream:#F1E4CB;--esp:#302C28;--letter:#F8F0DE;--tab:#120E0B;--serif:Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;background-image:radial-gradient(80% 420px at 50% 0%,rgba(224,160,82,.16),rgba(224,160,82,0))}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.lede{color:var(--muted);max-width:66ch;margin:0}
+.views{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.views a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:600;font-size:15px}
+.views a.on{background:var(--cream);color:var(--esp);border-color:var(--cream)}
+.views a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.proto{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.proto{grid-template-columns:minmax(0,1fr)}.proto .side{order:2}.proto .stage{order:1;justify-self:center}}
+.side h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 6px}
+.side p{color:var(--muted);margin:0 0 14px;font-size:15px}
+.member{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 18px}
+.member button{border:0;background:none;color:var(--muted);font:600 14px var(--sans);padding:8px 16px;border-radius:999px;cursor:pointer}
+.member button.on{background:var(--cream);color:var(--esp)}
+.journeys{display:grid;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.journeys button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:12px 14px;cursor:pointer;font:15px/1.35 var(--sans);display:grid;gap:2px}
+.journeys button b{font-family:var(--serif);font-weight:400;font-size:18px}
+.journeys button span{color:var(--muted);font-size:13.5px}
+.journeys button:hover{border-color:#C9A45C88}
+.why{background:var(--card2);border-radius:16px;padding:14px 16px;font-size:14.5px;color:var(--ink)}
+.why h3{margin:0 0 6px;font-size:13px;color:var(--goldt);font-weight:600}
+.why ul{margin:0;padding-left:18px;display:grid;gap:4px}
+/* ---------- phone ---------- */
+.phone{width:390px;max-width:100%;height:812px;border-radius:46px;background:#000;padding:10px;box-shadow:0 0 0 1px #ffffff1a,0 30px 80px #0008;position:relative}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--room);background-image:radial-gradient(90% 320px at 50% 0%,rgba(224,160,82,.22),rgba(224,160,82,0));display:flex;flex-direction:column;font-size:15px}
+.sbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;font:600 15px var(--sans)}
+.sbar i{display:flex;gap:5px;align-items:center}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 18px 24px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.tabbar{flex:none;height:76px;background:var(--tab);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px 18px;border-top:1px solid #ffffff10}
+.tabbar span{display:grid;justify-items:center;gap:3px;font-size:10.5px;color:#CFC3B1}
+.tabbar span.on{color:#FFF8E9}
+.app{display:flex;align-items:center;gap:9px;padding:4px 0 10px}
+.app .logo{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#5a4630,#2a1f15);border:1px solid #C9A45C77;display:grid;place-items:center}
+.app b{font:600 11.5px var(--sans);letter-spacing:.16em;flex:1}
+.app .av{width:34px;height:34px;border-radius:50%;background:#e8e2d6;display:grid;place-items:center;color:#302C28;font-weight:700;font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card2);border-radius:999px;padding:4px;margin:4px 0 16px}
+.seg button{border:0;background:none;color:var(--muted);font:600 14px var(--sans);padding:9px 4px;border-radius:999px;display:flex;gap:5px;align-items:center;justify-content:center;cursor:pointer}
+.seg button.on{background:var(--cream);color:var(--esp)}
+.nav{display:flex;align-items:center;gap:8px;padding:2px 0 8px;min-height:44px}
+.nav .bk{border:0;background:none;color:var(--ink);display:flex;align-items:center;gap:4px;font:15px var(--sans);padding:8px 8px 8px 0;cursor:pointer}
+.nav .t{flex:1;text-align:center;font:600 11px var(--sans);letter-spacing:.14em;color:var(--goldt);padding-right:48px}
+.x{width:38px;height:38px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.h1{font:400 30px/1.12 var(--serif);margin:2px 0 6px;letter-spacing:-.01em}
+.h2{font:400 22px/1.2 var(--serif);margin:0}
+.sm{font-size:13px;color:var(--muted)}
+.lbl{font:600 12px var(--sans);color:var(--goldt);margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:10px;margin:0 0 12px}
+.scr{font:400 20px/1.5 var(--serif);margin:0}
+.quote{border-left:2px solid var(--gold);padding-left:12px}
+.btn{border:0;border-radius:999px;background:var(--cream);color:var(--esp);font:600 15px var(--sans);padding:13px 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px}
+.btn.wide{width:100%}
+.btn.ghost{background:none;color:var(--ink);border:1px solid #C9A45C8C}
+.btn.text{background:none;color:var(--goldt);padding:10px 0;min-height:0}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--ink);width:100%;text-align:left;font:15px var(--sans)}
+.row:first-child{border-top:0}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--goldt)}
+.row .tx{flex:1;display:grid;gap:1px}
+.row .tx b{font-weight:500;font-size:16px}
+.row .tx span{font-size:13px;color:var(--muted)}
+.pro{font:700 10px var(--sans);letter-spacing:.1em;color:var(--goldt);border:1px solid #C9A45C88;border-radius:999px;padding:3px 7px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--muted);display:inline-flex;gap:5px;align-items:center}
+.step.ok{color:var(--goldt)}
+.bar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.week{display:flex;gap:8px}
+.week span{width:26px;height:26px;border-radius:50%;border:1px solid #C9A45C66;display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.week span.f{background:var(--gold);border-color:var(--gold);color:var(--esp)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 12px;padding:2px 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:8px 14px;font:14px var(--sans);cursor:pointer;min-height:40px}
+.chip.on{background:var(--cream);color:var(--esp);border-color:var(--cream)}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.feat button{border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;cursor:pointer;color:var(--ink);display:grid;gap:6px;font:14px var(--sans)}
+.feat b{font:400 18px/1.2 var(--serif)}
+.letter{background:var(--letter);color:var(--esp);border-radius:16px;padding:14px 16px;font:16px/1.5 var(--serif);min-height:86px}
+.letter .ph{color:#8a7f72}
+.greek{display:flex;flex-wrap:wrap;gap:6px 4px;margin:6px 0 4px}
+.greek button{border:0;background:none;color:var(--ink);font:400 25px/1.3 var(--serif);padding:4px 6px;border-radius:10px;cursor:pointer}
+.greek button.sel{background:#C9A45C33;color:var(--goldt)}
+.word{background:var(--card2);border-radius:18px;padding:16px;display:grid;gap:6px}
+.word .w{font:400 28px var(--serif)}
+.vnum{font:600 11px var(--sans);color:var(--goldt);vertical-align:super;margin-right:3px}
+.read p{font:400 19px/1.65 var(--serif);margin:0 0 6px}
+.read span.v{cursor:pointer;border-radius:6px}
+.read span.v:hover{background:#C9A45C22}
+.dev{position:absolute;inset:0;background:var(--room);display:flex;flex-direction:column;z-index:5}
+.dev .top{padding:4px 18px 10px;display:grid;gap:10px}
+.dev .mid{flex:1;overflow-y:auto;padding:6px 18px}
+.dev .foot{padding:12px 18px 30px;display:flex;gap:10px}
+.dev .foot .btn{flex:1}
+.sheet{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:6}
+.sheet .pan{background:var(--card);width:100%;border-radius:28px 28px 0 0;padding:10px 18px 30px;max-height:88%;overflow-y:auto;display:grid;gap:12px}
+.handle{width:40px;height:5px;border-radius:5px;background:#ffffff30;justify-self:center}
+.plan{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.price button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:16px;padding:12px;text-align:left;font:14px var(--sans);cursor:pointer}
+.price button.on{border-color:var(--gold)}
+.toast{position:absolute;left:18px;right:18px;bottom:92px;background:var(--cream);color:var(--esp);border-radius:16px;padding:12px 14px;font-size:14px;z-index:7;box-shadow:0 10px 30px #0007}
+.done{display:grid;justify-items:center;text-align:center;gap:10px;padding:40px 10px}
+.done .ck{width:64px;height:64px;border-radius:50%;background:var(--gold);display:grid;place-items:center;color:var(--esp)}
+.lock{display:inline-flex}
+.inv{background:linear-gradient(180deg,#3a2c1f,#2A221B);border-color:#C9A45C66}
+@media(prefers-reduced-motion:no-preference){.sheet .pan{animation:up .25s ease}.dev{animation:fade .2s ease}}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:.6}to{opacity:1}}
+</style>
+
+<div class="band">
+  <h1>Bible Study Pro, redesigned</h1>
+  <p class="lede">A tap-through prototype of the Pro study area with the journeys rebuilt around what people come to do: today's devotional, a reading plan, studying a verse, finding a note, reading with a friend. Sample content is from the app.</p>
+</div>
+
+<div class="band proto" style="padding-top:0">
+  <div class="side">
+    <div class="member" role="group" aria-label="Show the app as">
+      <button id="m-pro" class="on">Pro member</button><button id="m-free">Free member</button>
+    </div>
+    <div class="why" id="why"></div>
+    <h2 style="margin-top:22px">Try a journey</h2>
+    <p>Each one starts where a person would. Tap anything in the phone; Back works as in the app.</p>
+    <ul class="journeys" id="journeys"></ul>
+  </div>
+  <div class="stage"><div class="phone"><div class="screen" id="screen"></div></div></div>
+</div>
+
+<script>
+{
+const IC={
+back:'<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+chev:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+x:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+search:'<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+layers:'<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+alpha:'<text x="12" y="17" text-anchor="middle" font-family="Georgia" font-size="15" fill="currentColor">αβ</text>',
+church:'<path d="M12 3v4M10 5h4M6 21V11l6-4 6 4v10M10 21v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+chat:'<path d="M5 6h14v9H10l-4 3v-3H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+people:'<circle cx="9" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M16 6.5a3 3 0 010 5.5M17.5 14.5c1.6.5 2.7 2 3 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+note:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+sun:'<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+book:'<path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z M12 5.5V19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+compass:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 9l-2 4.5L9 15l2-4.5z" fill="currentColor"/>',
+heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+cal:'<rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'
+};
+const i=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSE='So, then, my beloved brothers, let every man be swift to hear, slow to speak, and slow to anger;';
+const GREEK=[['Ἴστε,','iste','know','G1492'],['ἀδελφοί','adelphoi','brothers','G0080'],['μου','mou','my','G1473'],['ἀγαπητοί·','agapētoi','beloved','G0027'],['ἔστω','estō','let … be','G1510'],['πᾶς','pas','every','G3956'],['ἄνθρωπος','anthrōpos','person','G0444'],['ταχὺς','tachus','quick','G5036'],['εἰς','eis','to, toward','G1519'],['τὸ','to','the','G3588'],['ἀκοῦσαι,','akousai','to hear','G0191'],['βραδὺς','bradus','slow','G1021'],['εἰς','eis','to, toward','G1519'],['τὸ','to','the','G3588'],['λαλῆσαι,','lalēsai','to speak','G2980'],['βραδὺς','bradus','slow','G1021'],['εἰς','eis','to, toward','G1519'],['ὀργήν.','orgēn','anger','G3709']];
+const MARK3=['He entered again into the synagogue, and there was a man there whose hand was withered.','They watched him, whether he would heal him on the Sabbath day, that they might accuse him.','He said to the man whose hand was withered, “Stand up.”','He said to them, “Is it lawful on the Sabbath day to do good or to do harm? To save a life or to kill?” But they were silent.','When he had looked around at them with anger, being grieved at the hardening of their hearts, he said to the man, “Stretch out your hand.” He stretched it out, and his hand was restored as healthy as the other.'];
+const PLANS=[['Begin with Mark',16,'Gospels','leaf'],['Psalms for quiet days',7,'Prayer & themes','sun'],['The Sermon on the Mount',3,'Gospels','spark'],['Walk through John',21,'Gospels','heart'],['Joy with Philippians',4,'Letters','sun'],['The story of Ruth',4,'Stories','leaf'],['Faith in action',5,'Letters','layers'],['Jonah: mercy beyond ourselves',4,'Stories','heart'],['Learning forgiveness',5,'Prayer & themes','people'],['The Gospel of Luke',24,'Gospels','book'],['The early Church',28,'Stories','church'],['Joseph: hope through hardship',14,'Stories','spark']];
+const EXTRA={year:['Bible in a Year',365,'','book','From Genesis to Revelation in a year, about four chapters a day.'],week:['Seven days with God',7,'','sun','A week of short devotionals: a verse, a reflection, a prayer and one small step each day.']};
+const planOf=k=>EXTRA[k]||PLANS[k];
+const DEV=['Listen before answering','James puts listening before speaking. Someone’s first words may not tell their whole story; patient attention leaves room for what is harder to say.','Ask a follow-up question and let the other person finish without interruption.'];
+const S={member:'pro',stack:['read'],dev:null,devDone:false,plan:{active:true,day:3,read:false},word:7,filter:'All',pf:'All',sheet:null,pending:null,toast:'',note:'',planIdx:0,asked:null};
+const root=document.getElementById('screen');
+const top=()=>S.stack[S.stack.length-1];
+const go=n=>{S.stack.push(n);S.toast='';draw()};
+const back=()=>{if(S.stack.length>1)S.stack.pop();draw()};
+const tab=n=>{S.stack=[n];draw()};
+const isPro=()=>S.member==='pro';
+const pro=fn=>{if(isPro())fn();else{S.pending=fn;S.sheet='pay';draw()}};
+const lockTag=()=>isPro()?'':`<span class="pro">${i('lock',11)}PRO</span>`;
+const sbar='<div class="sbar"><span>9:41</span><i>'+'<svg width="17" height="11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#F4EBDA"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#F4EBDA"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#F4EBDA"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#F4EBDA"/></svg><svg width="25" height="12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#F4EBDA88"/><rect x="2" y="2" width="16" height="8" rx="1.8" fill="#F4EBDA"/></svg></i></div>';
+const head=`<div class="app"><span class="logo">${i('church',16)}</span><b>GRACE &amp; GATHER</b>${i('bell',22)}<span class="av">${i('people',18)}</span></div>`;
+const seg=()=>`<div class="seg" role="tablist">${[['read','Read'],['today','Today'],['plans','Plans']].map(([k,l])=>`<button role="tab" data-tab="${k}" class="${S.stack[0]===k?'on':''}">${k==='read'?'':i('spark',12)}${l}</button>`).join('')}</div>`;
+const tabbar=`<div class="tabbar">${[['home','Home'],['compass','Discover'],['book','Bible Study'],['heart','Confession'],['people','Gather']].map(([k,l])=>`<span class="${k==='book'?'on':''}">${i(k,22)}${l}</span>`).join('')}</div>`;
+const navbar=(title,x)=>`<div class="nav">${x?`<span style="flex:1"></span><button class="x" data-act="back" aria-label="Close">${i('x',18)}</button>`:`<button class="bk" data-act="back">${i('back',20)}Back</button><span class="t">${esc(title||'')}</span>`}</div>`;
+const row=(ic,t,s,act,extra='')=>`<button class="row" data-act="${act}"><span class="ico">${i(ic,20)}</span><span class="tx"><b>${t}</b>${s?`<span>${s}</span>`:''}</span>${extra}<span style="color:var(--muted)">${i('chev',18)}</span></button>`;
+const V={
+read:()=>`${head}${seg()}
+ <div style="display:flex;align-items:center;gap:10px;margin:0 0 6px"><button class="chip" data-act="picker" style="font:400 22px var(--serif);border:0;padding:4px 0">James 1 ▾</button><span style="flex:1"></span><span class="sm">WEB</span><span class="chip" style="padding:6px 12px">Aa</span></div>
+ <p class="sm" style="margin:0 0 14px">Tap a verse to study it.</p>
+ <div class="read">${[['17','Every good gift and every perfect gift is from above, coming down from the Father of lights.'],['18','Of his own will he gave birth to us by the word of truth, that we should be a kind of first fruits of his creatures.'],['19',VERSE],['20','for the anger of man doesn’t produce the righteousness of God.']].map(([n,t])=>`<p><span class="v" data-act="${n==='19'?'verse':'verse'}"><span class="vnum">${n}</span>${t}</span></p>`).join('')}</div>`,
+today:()=>{const free=!isPro();return `${head}${seg()}
+ <p class="sm" style="margin:0">Monday, 30 November</p><div class="h1" style="margin-bottom:12px">Today</div>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="sm">Today’s devotional · 5 min</span>${lockTag()}</div>
+  <div class="h2">${DEV[0]}</div>
+  <p class="scr quote" style="font-size:17px">“…swift to hear, slow to speak, and slow to anger.” <span class="sm" style="display:block;font-family:var(--sans)">James 1:19</span></p>
+  <div class="steps">${['Read','Reflect','Pray','Act'].map((s,k)=>`<span class="step ${S.devDone||k<(S.devStep||0)?'ok':''}">${S.devDone||k<(S.devStep||0)?i('check',12):''}${s}</span>`).join('')}</div>
+  <button class="btn wide" data-act="${S.devDone?'devagain':'devbegin'}">${S.devDone?'Done for today · read again':'Begin'}${free?' '+i('lock',15):''}</button>
+ </div>
+ ${S.plan.active&&isPro()?`<div class="card">
+  <div style="display:flex;justify-content:space-between"><span class="sm">Continue reading</span><span class="sm">Day ${S.plan.day} of 16</span></div>
+  <div class="h2">Begin with Mark</div>
+  <div class="bar"><i style="width:${(S.plan.day-1)/16*100}%"></i></div>
+  <button class="btn wide" data-act="reading">${S.plan.read?'Day '+S.plan.day+' done · read ahead':'Read Mark '+S.plan.day}</button>
+ </div>`:`<div class="card"><span class="sm">Start a reading plan</span>${row('leaf','Begin with Mark','16 days · 5–10 min','plan0')}${row('sun','Psalms for quiet days','7 days · 5–10 min','plan1')}<button class="btn text" data-tab="plans">See all plans</button></div>`}
+ ${isPro()?`<div style="display:flex;align-items:center;gap:12px;margin:6px 2px 14px"><span class="sm" style="flex:1">Your week</span><span class="week">${['T','W','T','F','S','S','M'].map((d,k)=>`<span class="${k===4||k===5||(k===6&&S.devDone)?'f':''}">${d}</span>`).join('')}</span></div>`:''}
+ <div class="card inv" style="gap:6px"><span class="sm">Read together</span><b style="font-weight:500">Anna invited you to read “Walk through John”</b><div style="display:flex;gap:8px;margin-top:4px"><button class="btn" data-act="together" style="flex:1">See invitation</button></div></div>
+ <div class="card" style="padding:4px 18px">${row('note','My notes','12 notes · last today','notes')}${row('people','Read together','1 invitation','together')}${row('cal','Past devotionals','November','library')}</div>`},
+plans:()=>`${head}${seg()}
+ <div class="h1" style="margin-bottom:4px">Reading plans</div><p class="sm" style="margin:0 0 12px">Short daily readings in your Bible. You can follow more than one.</p>
+ ${S.plan.active&&isPro()?`<button class="card" data-act="reading" style="text-align:left;color:var(--ink);cursor:pointer;width:100%;font:inherit"><div class="plan"><span class="ico">${i('leaf',20)}</span><span><b style="font-weight:500">Begin with Mark</b><br><span class="sm">Day ${S.plan.day} of 16 · today: Mark ${S.plan.day}</span></span><span class="pro" style="border-color:var(--gold)">Current</span></div><div class="bar"><i style="width:${(S.plan.day-1)/16*100}%"></i></div></button>`:''}
+ <div class="feat"><button data-act="planYear" style="background:linear-gradient(160deg,#4a3720,#2A221B)">${i('book',22)}<b>Bible in a Year</b><span class="sm">365 days · about 15–20 min</span></button><button data-act="planWeek" style="background:linear-gradient(160deg,#3c2f22,#2A221B)">${i('sun',22)}<b>Seven days with God</b><span class="sm">7 days · verse, reflection, action</span></button></div>
+ <div class="chips">${['All','A week or less','Gospels','Letters','Stories','Prayer & themes'].map(c=>`<button class="chip ${S.pf===c?'on':''}" data-pf="${c}">${c}</button>`).join('')}</div>
+ <div class="card" style="padding:4px 18px">${PLANS.map((p,k)=>[p,k]).filter(([p])=>S.pf==='All'||(S.pf==='A week or less'?p[1]<=7:p[2]===S.pf)).map(([p,k])=>row(p[3],p[0],`${p[1]} days · 5–10 min`,'plan'+k)).join('')}</div>`,
+plan:()=>{const p=planOf(S.planIdx),mark=S.planIdx===0;return `${navbar('READING PLAN')}
+ <div style="height:120px;border-radius:22px;background:radial-gradient(60% 90% at 30% 40%,#5a4228,#2A221B);display:grid;place-items:center;color:var(--goldt);margin-bottom:14px">${i(p[3],46)}</div>
+ <div class="h1">${p[0]}</div><p class="sm" style="margin:0 0 12px">${p[1]} days · 5–10 minutes a day</p>
+ <p style="margin:0 0 6px">${p[4]||(mark?'The shortest Gospel: follow Jesus through vivid encounters, one chapter a day.':'Short daily readings, each with a question to carry through the day.')}</p>
+ ${mark?`<div class="lbl">What you’ll read</div>
+ <div class="card" style="padding:4px 18px">${[1,2,3,4].map(d=>`<div class="row" style="cursor:default"><span class="sm" style="width:46px">Day ${d}</span><span class="tx"><b style="font-size:15px">Mark ${d}</b></span></div>`).join('')}<div class="row" style="cursor:default"><span class="sm">…and 12 more days, to Mark 16</span></div></div>`:''}
+ <button class="btn wide" data-act="startPlan">${S.plan.active&&mark?'Continue · day '+S.plan.day:'Start today'}${isPro()?'':' '+i('lock',15)}</button>
+ <div class="card" style="margin-top:12px;gap:6px">${i('people',20)}<b style="font-weight:500">Read it with a friend</b><span class="sm">Invite someone from your friends. You each read on your own phone and can share the notes you choose.</span><button class="btn ghost" data-act="together">Invite a friend</button></div>`},
+reading:()=>S.plan.read?`${navbar('BEGIN WITH MARK')}<div class="done"><span class="ck">${i('check',34)}</span><div class="h1">Day ${S.plan.day} done</div><p class="sm" style="margin:0">Day ${S.plan.day+1}, Mark ${S.plan.day+1}, will be ready tomorrow.</p><button class="btn wide" data-tab="today">Back to Today</button><button class="btn text" data-act="readAhead">Read day ${S.plan.day+1} now</button></div>`:`${navbar('BEGIN WITH MARK')}
+ <p class="sm" style="margin:0">Day ${S.plan.day} of 16</p><div class="h1">Mark ${S.plan.day}</div>
+ <div class="read" style="margin-top:8px">${MARK3.map((t,k)=>`<p><span class="v" data-act="verse"><span class="vnum">${k+1}</span>${t}</span></p>`).join('')}</div><p class="sm" style="margin:2px 0 0">Tap any verse to study it · World English Bible</p>
+ <div class="lbl">What stays with you?</div>
+ <div class="letter" contenteditable="true" data-note="1">${S.note?esc(S.note):'<span class="ph">A few words, only for you…</span>'}</div>
+ <p class="sm" style="margin:6px 0 14px">Saved to My notes. Not shared unless you choose.</p>
+ <button class="btn wide" data-act="markRead">${i('check',18)} Mark day ${S.plan.day} as read</button>`,
+verse:()=>`${navbar('JAMES 1:19')}
+ <div class="card" style="padding:20px"><p class="scr">${VERSE}</p><span class="sm">World English Bible · <button class="btn text" data-act="picker" style="padding:0;font-size:13px">Change verse</button></span></div>
+ <div class="lbl">Understand</div>
+ <div class="card" style="padding:4px 18px">${row('leaf','Simple','A gentle place to begin','free:Simple')}${row('layers','Deeper','The story around it, meaning, daily life','free:Deeper')}</div>
+ <div class="lbl" style="display:flex;justify-content:space-between">Study deeper ${isPro()?'':'<span class="pro">PRO</span>'}</div>
+ <div class="card" style="padding:4px 18px">${row('alpha','Original words','The Greek behind this verse, word by word','p:words',lockTag())}${row('church','What Christians teach','How the Church has read it, and where traditions differ','p:theology',lockTag())}${row('chat','Ask about this verse','Words, history or meaning · answers by AI','p:ask',lockTag())}</div>
+ <div class="lbl">My note</div>
+ <div class="letter" data-act="${isPro()?'':'p:note'}" ${isPro()?'contenteditable="true" data-note="1"':''}>${S.note?esc(S.note):'<span class="ph">Write what stays with you…</span>'}</div>
+ <p class="sm" style="margin:6px 0 16px">Private to you.</p>
+ <div class="card" style="padding:4px 18px">${row('people','Talk about it','Start a public discussion on this verse','free:Discussion')}</div>
+ <button class="btn text" style="font-size:13px">Sources and editions</button>`,
+words:()=>{const w=GREEK[S.word];return `${navbar('ORIGINAL WORDS')}
+ <div class="h1">James 1:19</div><p class="sm" style="margin:0 0 8px">Greek New Testament · tap a word</p>
+ <div class="greek">${GREEK.map((g,k)=>`<button class="${k===S.word?'sel':''}" data-word="${k}">${g[0]}</button>`).join('')}</div>
+ <div class="word"><span class="w">${w[0].replace(/[,·.]/g,'')}</span><span class="sm">${w[1]} · ${w[3]}</span><b style="font-weight:500;font-size:18px">“${w[2]}”</b>${S.word===7?'<span class="sm">Adjective. Here: quick to hear. The same word is used for something done without delay.</span>':''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn ghost" data-act="askWord">Ask about this word</button><button class="btn text">Where else it appears</button></div></div>
+ <p class="sm" style="margin:14px 0 4px">In your Bible</p><p class="scr quote" style="font-size:17px">${VERSE.replace('swift','<b style="color:var(--goldt);font-weight:400">swift</b>')}</p>
+ <div class="lbl">Look up any word</div><div class="chip" style="display:flex;gap:8px;align-items:center;color:var(--muted)">${i('search',18)}Search Greek or Hebrew, e.g. peace</div>`},
+theology:()=>`${navbar('WHAT CHRISTIANS TEACH')}
+ <div class="h1">James 1:19</div><p class="sm" style="margin:0 0 10px">Short readings from the Church’s teachers, with sources.</p>
+ ${[['Anger is a feeling, not a verdict','Feelings such as anger are part of being human. What counts is what they lead us to do.','Catechism of the Catholic Church 1763–1766'],['A door on the lips, not a wall','There is a time for silence and a time for speech. Wisdom lies in weighing which moment this is.','Gregory the Great, Pastoral Rule III.14'],['God is heard in a quiet heart','Slowing anger also makes room to hear God.','']].map(([t,b,s])=>`<div class="card"><div class="h2" style="font-size:19px">${t}</div><p style="margin:0">${b}</p>${s?`<span class="sm">${s}</span>`:''}</div>`).join('')}
+ <div class="card" style="gap:4px"><span class="sm">Where Christians differ</span><p style="margin:0">Traditions agree on the call to listen; they explain righteous anger differently.</p></div>`,
+ask:()=>`${navbar('ASK ABOUT THIS VERSE')}
+ <div class="card" style="padding:14px 16px"><span class="sm">James 1:19${S.asked==='word'?' · ταχύς (tachus)':''}</span><p class="scr" style="font-size:16px">${VERSE}</p></div>
+ ${S.askA?`<div class="card" style="background:var(--card2)"><span class="sm">You asked</span><p style="margin:0">${esc(S.askA)}</p></div><div class="card quote" style="border-radius:16px"><p style="margin:0">James is writing to believers under pressure, and he has just spoken of God giving new life “by the word of truth”. So “swift to hear” begins with hearing God, then each other. The Greek ταχύς simply means quick, without delay.</p><span class="sm">AI answer · may be mistaken · check the study notes</span></div>`:`<p class="sm" style="margin:8px 0">Try one of these, or ask your own:</p><div style="display:grid;gap:8px">${['What does “slow to anger” mean here?','Who was James writing to?','Is this about how I pray, or how I talk to people?'].map(q=>`<button class="chip" style="text-align:left;border-radius:16px" data-q="${esc(q)}">${q}</button>`).join('')}</div>`}
+ <div style="display:flex;gap:8px;margin-top:14px"><div class="chip" style="flex:1;border-radius:16px;color:var(--muted)">Ask a question…</div><button class="btn">Send</button></div>
+ <p class="sm" style="margin:8px 0 0">58 questions left this month.</p>`,
+notes:()=>`${navbar('MY NOTES')}
+ <div class="h1">My notes</div>
+ <div class="chip" style="display:flex;gap:8px;align-items:center;color:var(--muted);border-radius:16px;margin:6px 0 10px">${i('search',18)}Search notes or a verse</div>
+ <div class="chips">${['All','Verses','Devotionals','Plans','Shared'].map(c=>`<button class="chip ${S.filter===c?'on':''}" data-filter="${c}">${c}</button>`).join('')}</div>
+ ${[['Today','James 1:19','Verses','I talk first when I’m tired. Tomorrow: ask one more question before answering.'],['Today','Mark 3 · Begin with Mark','Plans','He asked them a question and they were silent.'],['Sat, 28 Nov','The neighbour you notice','Devotionals','Mrs. Lima at the bus stop.'],['Thu, 26 Nov','John 1 · with Anna','Shared','Light that remains. Anna: “this is my favourite line”.']].filter(n=>S.filter==='All'||n[2]===S.filter).map(([d,r,k,t])=>`<div class="card" style="gap:6px"><div style="display:flex;justify-content:space-between"><span class="sm">${r}</span><span class="sm">${d}</span></div><div class="letter" style="min-height:0">${t}</div></div>`).join('')}
+ <button class="btn ghost wide">Show more</button>`,
+together:()=>`${navbar('READ TOGETHER')}
+ <div class="h1">Read together</div><p style="margin:0 0 12px;color:var(--muted)">Follow a plan with a friend. You each read on your own phone. Notes stay private until you share one.</p>
+ <div class="card inv"><span class="sm">Invitation</span><b style="font-weight:500;font-size:17px">Anna invited you to read “Walk through John”</b><span class="sm">21 days · 5–10 min a day</span><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-act="acceptInv">Accept</button><button class="btn ghost" style="flex:1" data-act="declineInv">Not now</button></div></div>
+ <div class="lbl">Your shared plans</div><div class="card"><p class="sm" style="margin:0">None yet. Open any plan and tap “Invite a friend”.</p><button class="btn ghost" data-tab="plans">Choose a plan</button></div>`,
+library:()=>`${navbar('PAST DEVOTIONALS')}<div class="h1">November</div>${[['Today','Listen before answering',S.devDone],['Yesterday','A gentler response',true],['Sat, 28 Nov','The neighbour you notice',true],['Fri, 27 Nov','Making room for peace',false],['Thu, 26 Nov','Before the day begins',false]].map(([d,t,ok])=>`<button class="row"><span class="tx"><span>${d}</span><b>${t}</b></span>${ok?`<span style="color:var(--goldt)">${i('check',18)}</span>`:''}</button>`).join('')}`,
+free:()=>`${navbar(S.freeTitle.toUpperCase())}<div class="h1">${S.freeTitle}</div><p class="sm">This page stays as it is today and stays free.</p>`
+};
+function devView(){const k=S.dev,names=['Read','Reflect','Pray','Act'];if(k===4)return `<div class="dev">${sbar}<div class="mid"><div class="done"><span class="ck">${i('check',34)}</span><div class="h1">Today’s devotional is done</div><p class="sm" style="margin:0">A new one will be here tomorrow morning.</p><button class="btn wide" data-act="devClose">Back to Today</button><button class="btn text" data-act="toJournal">Write in my journal</button></div></div></div>`;
+ const body=[`<p class="sm" style="margin:0 0 8px">James 1:19</p><p class="scr" style="font-size:24px">${VERSE}</p><p class="sm" style="margin-top:12px">World English Bible</p>`,`<div class="h2" style="margin-bottom:10px">${DEV[0]}</div><p>${DEV[1]}</p><div class="lbl">What stays with you?</div><div class="letter" contenteditable="true" data-note="1">${S.note?esc(S.note):'<span class="ph">A few words, only for you…</span>'}</div><p class="sm">Saved to My notes.</p>`,`<div class="lbl" style="margin-top:0">A prayer</div><p class="scr" style="font-style:italic">Lord, make me quick to listen and slow to answer. Give me patience to hear what is hard to say, and peace when I want to speak in anger. Amen.</p>`,`<div class="lbl" style="margin-top:0">One small step today</div><div class="card"><p style="margin:0;font-size:17px">${DEV[2]}</p></div>`][k];
+ return `<div class="dev">${sbar}<div class="top"><div style="display:flex;align-items:center;gap:10px"><span style="flex:1;font:600 13px var(--sans);color:var(--goldt)">Step ${k+1} of 4 · ${names[k]}</span><button class="x" data-act="devClose" aria-label="Close">${i('x',18)}</button></div><div class="bar"><i style="width:${(k+1)/4*100}%"></i></div></div><div class="mid">${body}</div><div class="foot">${k>0?'<button class="btn ghost" data-act="devPrev">Back</button>':''}<button class="btn" data-act="devNext">${k===3?'Finish':'Next'}</button></div></div>`}
+function sheetView(){if(S.sheet==='pay')return `<div class="sheet" data-act="sheetBg"><div class="pan" data-stop="1"><span class="handle"></span><div style="display:flex;align-items:center"><span class="pro" style="flex:none">${i('spark',11)}PRO</span><span style="flex:1"></span><button class="x" data-act="sheetClose" aria-label="Not now">${i('x',18)}</button></div><div class="h2" style="font-size:25px">Grow closer to God, a little each day</div>${['A short devotional every morning','Reading plans, with a friend if you like','Original Greek and Hebrew words, teaching and sources','Ask about any passage: 60 answers a month'].map(t=>`<div style="display:flex;gap:10px;align-items:flex-start"><span style="color:var(--goldt)">${i('check',18)}</span><span>${t}</span></div>`).join('')}<div class="price"><button class="on"><b>Yearly</b><br><span class="sm">US$ 61.20 · save 15%</span></button><button><b>Monthly</b><br><span class="sm">US$ 6.00</span></button></div><span class="sm" style="margin-top:-4px">Example prices; the App Store shows the real price and any free trial.</span><button class="btn wide" data-act="buy">Try Pro free for 3 days</button><button class="btn text" data-act="sheetClose">Not now</button><span class="sm">Reading the Bible, Simple, Deeper and discussions stay free.</span></div></div>`;
+ if(S.sheet==='picker')return `<div class="sheet" data-act="sheetBg"><div class="pan" data-stop="1"><span class="handle"></span><div style="display:flex;align-items:center"><div class="h2" style="flex:1">Choose a passage</div><button class="x" data-act="sheetClose" aria-label="Close">${i('x',18)}</button></div><div class="chip" style="display:flex;gap:8px;align-items:center;color:var(--muted);border-radius:16px">${i('search',18)}Book or verse, e.g. John 3:16</div><span class="sm">Recent</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-act="sheetClose">James 1:19</button><button class="chip" data-act="sheetClose">Mark 3</button><button class="chip" data-act="sheetClose">Psalm 23</button></div><div class="chips" style="margin:0"><button class="chip">Old Testament</button><button class="chip on">New Testament</button></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${['Matthew','Mark','Luke','John','Acts','Romans','1 Cor','2 Cor','Galatians','Ephesians','Philippians','James'].map(b=>`<button class="chip" style="border-radius:12px;padding:10px 4px" data-act="sheetClose">${b}</button>`).join('')}</div></div></div>`;
+ return ''}
+function draw(){const n=top();const topLevel=['read','today','plans'].includes(n);
+ root.innerHTML=sbar+`<div class="body" id="body">${V[n]()}</div>`+(topLevel?tabbar:'')+(S.dev!==null?devView():'')+sheetView()+(S.toast?`<div class="toast">${S.toast}</div>`:'');
+ why();}
+const WHY={read:['The Bible tab has one switch: Read, Today, Plans. Pro is a place you can see, not a small badge.','Tapping any verse opens the same study page.'],today:['One clear next step on each card: Begin, Read Mark 3.','Read · Reflect · Pray · Act show progress; they are not hidden buttons.','Invitations from friends show on Today instead of a row at the bottom.','Free members see the same page with a small lock on Pro actions.'],plans:['A short list you can scan; Bible in a Year and Seven days with God first.','Filters scroll sideways instead of running off the screen.','The plan you are reading stays at the top.'],plan:['Titled with the plan, not “Reading plans”.','Shows what you will read and how long it takes before you start.','Read together is explained where you would use it.'],reading:['Day and passage at the top; Scripture as running text.','Your note sits under the reading; one button marks the day.'],verse:['One page for every verse: free tools first, Pro tools after, each with a line that says what it does.','“Context” and “Deeper” are no longer two names for one page.','Your note is on the page, not behind a tool.'],words:['“Words” and “Parallel reading” become one tool: the Greek of this verse, tap a word, see its meaning.','Searching the whole dictionary is still there, at the bottom.'],theology:['Opens like every other tool: a page with Back.'],ask:['Opens on the verse you are on, with example questions, as a page, not a floating box.','How many questions are left is shown under the box, once.'],notes:['One list with filters instead of four tabs and Previous/Next pages.','Dates read “Today”, “Sat, 28 Nov”.'],together:['Says what reading together is before asking you to accept.','Shows how to invite someone.'],library:['Plain dates and a tick for what you read, no “Not read” labels.'],free:['Free study pages stay as they are.']};
+function why(){const n=S.dev!==null?'dev':S.sheet==='pay'?'pay':top();const w=n==='dev'?['Step 2 of 4 tells you where you are; Back and Next sit in the same place on every step.','Close with ×; your note is kept.']:n==='pay'?['Pro offers appear only when you tap something marked with a lock.','“Not now” returns you to exactly where you were.']:WHY[n]||[];document.getElementById('why').innerHTML=w.length?`<h3>What changed on this screen</h3><ul>${w.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+root.addEventListener('input',e=>{if(e.target.dataset.note)S.note=e.target.innerText});
+root.addEventListener('focusin',e=>{if(e.target.dataset.note&&!S.note)e.target.innerHTML=''});
+root.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-tab],[data-pf],[data-filter],[data-word],[data-q]');if(!t)return;
+ if(t.dataset.stop&&!e.target.closest('[data-act]'))return;
+ if(t.dataset.tab){S.sheet=null;S.dev=null;return tab(t.dataset.tab)}
+ if(t.dataset.pf){S.pf=t.dataset.pf;return draw()}
+ if(t.dataset.filter){S.filter=t.dataset.filter;return draw()}
+ if(t.dataset.word){S.word=+t.dataset.word;return draw()}
+ if(t.dataset.q){S.askA=t.dataset.q;return draw()}
+ const a=t.dataset.act;if(!a)return;
+ if(a==='sheetBg'&&e.target!==t)return;
+ if(a.startsWith('plan')&&/^plan\d+$/.test(a)){S.planIdx=+a.slice(4);return go('plan')}
+ if(a.startsWith('p:')){const k=a.slice(2);return pro(()=>{if(k==='note'){S.sheet=null;draw()}else{S.sheet=null;S.askA=null;S.asked=null;go(k)}})}
+ if(a.startsWith('free:')){S.freeTitle=a.slice(5);return go('free')}
+ ({back,verse:()=>go('verse'),reading:()=>pro(()=>{S.sheet=null;go('reading')}),notes:()=>pro(()=>{S.sheet=null;go('notes')}),together:()=>pro(()=>{S.sheet=null;go('together')}),library:()=>pro(()=>{S.sheet=null;go('library')}),
+  planYear:()=>{S.planIdx='year';go('plan')},planWeek:()=>{S.planIdx='week';go('plan')},picker:()=>{S.sheet='picker';draw()},sheetClose:()=>{S.sheet=null;S.pending=null;draw()},sheetBg:()=>{S.sheet=null;S.pending=null;draw()},
+  buy:()=>{S.member='pro';syncMember();S.sheet=null;const f=S.pending;S.pending=null;S.toast='Welcome to Pro. You can cancel anytime in Settings.';draw();if(f)f()},
+  devbegin:()=>pro(()=>{S.sheet=null;S.dev=0;draw()}),devagain:()=>{S.dev=0;draw()},devNext:()=>{S.dev=Math.min(4,S.dev+1);S.devStep=S.dev;if(S.dev===4)S.devDone=true;draw()},devPrev:()=>{S.dev=Math.max(0,S.dev-1);draw()},devClose:()=>{S.dev=null;draw()},toJournal:()=>{S.dev=null;S.toast='Opens the journal with today’s verse.';draw()},
+  startPlan:()=>pro(()=>{S.sheet=null;if(S.planIdx===0){S.plan.active=true}S.stack.pop();go('reading')}),markRead:()=>{S.plan.read=true;draw()},readAhead:()=>{S.plan.day++;S.plan.read=false;S.note='';draw()},
+  askWord:()=>{S.asked='word';S.askA=null;go('ask')},acceptInv:()=>{S.toast='You joined “Walk through John” with Anna.';draw()},declineInv:()=>{S.toast='Invitation kept for later.';draw()}}[a]||(()=>{}))();
+});
+const J=[['Today’s devotional','Read, reflect, pray and one small step',()=>{reset();tab('today')}],['Follow a reading plan','Continue Mark, mark a day as read',()=>{reset();tab('plans')}],['Study a verse','From the Bible reader to the Greek and Ask',()=>{reset();tab('read')}],['Find a note','Everything you wrote, in one list',()=>{reset();S.stack=['today','notes'];draw()}],['Read with a friend','An invitation, explained',()=>{reset();S.stack=['today','together'];draw()}],['As a free member','Locks show before you tap; one offer, Not now returns',()=>{reset();S.member='free';syncMember();S.stack=['read','verse'];draw()}]];
+function reset(){S.dev=null;S.sheet=null;S.toast='';S.pending=null}
+document.getElementById('journeys').innerHTML=J.map((j,k)=>`<li><button data-j="${k}"><b>${j[0]}</b><span>${j[1]}</span></button></li>`).join('');
+document.getElementById('journeys').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)J[+b.dataset.j][2]()});
+function syncMember(){document.getElementById('m-pro').classList.toggle('on',isPro());document.getElementById('m-free').classList.toggle('on',!isPro())}
+document.getElementById('m-pro').onclick=()=>{S.member='pro';syncMember();draw()};
+document.getElementById('m-free').onclick=()=>{S.member='free';syncMember();draw()};
+window.__proto={S,draw,go,tab,syncMember,reset};
+draw();
+}
+</script>
+
+</body>
+</html>
