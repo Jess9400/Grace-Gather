@@ -1,5 +1,5 @@
 import { ExpoConfig, ConfigContext } from "expo/config";
-import { withInfoPlist, type ConfigPlugin } from "expo/config-plugins";
+import { withInfoPlist, withPodfile, type ConfigPlugin } from "expo/config-plugins";
 
 // The WebRTC library references camera APIs even though gatherings use audio
 // only. Apple requires this purpose string for any binary referencing them.
@@ -13,6 +13,24 @@ const describeCameraUsage: ConfigPlugin = (config) =>
       "Live audio in gatherings may connect through your local network.";
     return mod;
   });
+// CocoaPods trunk stops at 19.0.0. Resolve all three matching binary specs
+// directly from Meta's immutable v19.1.0 release until trunk catches up.
+const withMetaPods: ConfigPlugin = (config) =>
+  withPodfile(config, (mod) => {
+    const file = mod.modResults;
+    const revision = "204602c3512e1e96876f955868010e598af542eb";
+    const url = "https://raw.githubusercontent.com/meta/facebook-ios-sdk/" + revision;
+    const specs = ["FBSDKCoreKit_Basics", "FBAEMKit", "FBSDKCoreKit"]
+      .map((name) => `  pod '${name}', :podspec => '${url}/${name}.podspec'`)
+      .join("\n");
+    if (!file.contents.includes(specs)) {
+      const anchor = /^ *use_expo_modules! *$/m;
+      if (!anchor.test(file.contents)) throw Error("Missing Expo Podfile target");
+      file.contents = file.contents.replace(anchor, "$&\n" + specs);
+    }
+    return mod;
+  });
+
 const bundleIdentifier = process.env.APPLE_BUNDLE_ID || "com.awaychurch.preview";
 const metaToken = process.env.META_IOS_CLIENT_TOKEN;
 const measureAds = bundleIdentifier === "com.graceandgather.ios" && !!metaToken;
@@ -90,4 +108,4 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
 // Applied before the listed plugins are registered, so this clear description
 // replaces the WebRTC plugin's generic text in the final Info.plist.
 export default (context: ConfigContext): ExpoConfig =>
-  describeCameraUsage(appConfig(context));
+  withMetaPods(describeCameraUsage(appConfig(context)));

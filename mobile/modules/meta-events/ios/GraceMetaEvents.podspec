@@ -11,5 +11,5 @@ Pod::Spec.new do |s|
   s.static_framework = true
   s.source_files = '*.swift'
   s.dependency 'ExpoModulesCore'
-  s.dependency 'FBSDKCoreKit', '19.0.0'
+  s.dependency 'FBSDKCoreKit', '19.1.0'
 end
