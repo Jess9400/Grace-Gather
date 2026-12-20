@@ -1,7 +1,7 @@
 import { serve, admin, apiKey, json } from '../_shared/http.ts';
 import { readBounded } from '../_shared/journey-policy.js';
 import { qwen, aiError } from '../_shared/qwen.ts';
-import { translationInput, translationOutput, likelyLanguage, languageNames, translationSystemPrompt } from '../_shared/translation-policy.js';
+import { translationInput, translationOutput, likelyLanguage, translationMessages } from '../_shared/translation-policy.js';
 
 // Text is processed only for this response. Never log or store message content.
 serve(async req => {
@@ -35,10 +35,7 @@ serve(async req => {
         model: Deno.env.get('QWEN_MODEL') || 'qwen-flash',
         enable_thinking: false, temperature: 0, max_tokens: 6000,
         response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: translationSystemPrompt },
-          { role: 'user', content: JSON.stringify({language:request.language === "pt" ? "Brazilian Portuguese" : languageNames[request.language as keyof typeof languageNames],texts:input.texts}) },
-        ],
+        messages: translationMessages(input),
       });
       translationOutput(raw, input).forEach((text: string, n: number) => { result[pending[n]] = text; });
     }

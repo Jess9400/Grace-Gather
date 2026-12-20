@@ -76,3 +76,24 @@ test("text already in the reader's language is shown as written, never re-transl
   assert.match(translationSystemPrompt, /exactly unchanged/);
   assert.match(translationSystemPrompt, /languages array/);
 });
+
+test("a wrong source label cannot hide a translated story or its comments", async () => {
+  const { translationMessages } = await import("../../supabase/functions/_shared/translation-policy.js");
+  const input = { language: "pt", texts: [
+    "Can you forgive someone and never speak to them again?",
+    "I lost my job and she kept her job.\n\nI miss her but I cannot trust her.",
+    "You can forgive her and still take your time.",
+    "Eu também acho que você pode perdoar.",
+    "Hi",
+  ] };
+  const translations = [
+    "Você pode perdoar alguém e nunca mais falar com essa pessoa?",
+    "Perdi meu emprego e ela ficou com o dela.\n\nSinto falta dela, mas não confio nela.",
+    "Você pode perdoar e também ir no seu tempo.",
+    "Você também pode perdoar.",
+    "Olá",
+  ];
+  const raw = JSON.stringify({ languages: ["en", "pt", "pt-BR", "en", "pt"], translations });
+  assert.deepEqual(translationOutput(raw, input), [...translations.slice(0, 3), ...input.texts.slice(3)]);
+  assert.match(translationMessages(input)[0].content, /Brazilian Portuguese/);
+});
