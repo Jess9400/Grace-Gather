@@ -18,6 +18,7 @@ export function TranslatedText({
   lines,
   heading = false,
   fill = false,
+  onPress,
 }: {
   original: string;
   translation?: string;
@@ -26,18 +27,27 @@ export function TranslatedText({
   lines?: number;
   heading?: boolean;
   fill?: boolean;
+  onPress?: () => void;
 }) {
   const [showOriginal, setShowOriginal] = useState(false);
   const different = !!translation && translation.trim() !== original.trim();
+  const content = (
+    <Text
+      accessibilityRole={heading ? "header" : undefined}
+      numberOfLines={lines}
+      style={style}
+    >
+      {different && !showOriginal ? translation : original}
+    </Text>
+  );
   return (
     <View style={[{ minWidth: 0 }, fill && { flex: 1 }]}>
-      <Text
-        accessibilityRole={heading ? "header" : undefined}
-        numberOfLines={lines}
-        style={style}
-      >
-        {different && !showOriginal ? translation : original}
-      </Text>
+      {onPress ? (
+        <Pressable accessibilityRole="link" onPress={onPress}
+          style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+          {content}
+        </Pressable>
+      ) : content}
       {different && (
         <TranslationToggle title={translationCopy(language, showOriginal ? "translated" : "original")}
           onPress={() => setShowOriginal(!showOriginal)} />
