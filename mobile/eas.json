@@ -29,6 +29,7 @@
       }
     },
     "testflight": {
+      "channel": "ios-testflight",
       "distribution": "store",
       "environment": "preview",
       "autoIncrement": true,
@@ -49,6 +50,7 @@
       }
     },
     "production": {
+      "channel": "ios-production",
       "environment": "production",
       "autoIncrement": true,
       "node": "24.22.2",
