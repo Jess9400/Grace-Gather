@@ -5,11 +5,14 @@ import { getTrackingPermissionsAsync, requestTrackingPermissionsAsync } from "ex
 
 type Events = {
   configured: boolean;
+  appleLaunch(): Promise<void>;
+  appleRegistration(): Promise<void>;
   activate(): Promise<void>;
   registered(): Promise<boolean>;
   refreshPurchases(): Promise<void>;
 };
 const events = Platform.OS === "ios" ? requireOptionalNativeModule<Events>("GraceMetaEvents") : null;
+const appleReported = new Set<string>();
 const reported = new Set<string>();
 let checking: Promise<void> | undefined;
 let requested = false;
@@ -17,6 +20,8 @@ let allowed = false;
 
 function checkPermission() {
   if (!events?.configured || checking || AppState.currentState !== "active") return;
+  // StoreKit needs no advertising identifier or Meta authorization.
+  void events.appleLaunch().catch(() => {});
   checking = refreshPermission(events).finally(() => { checking = undefined; });
 }
 
@@ -48,11 +53,16 @@ export function observeAdPermission() {
 // Supabase writes the first confirmation and first successful sign-in together.
 // Only called by successful OTP/Apple exchanges, never session rehydration.
 export function completedRegistration(user: User | null) {
-  if (!events || !allowed || !user || user.is_anonymous) return;
+  if (!events?.configured || !user || user.is_anonymous) return;
   const confirmed = user.email_confirmed_at ?? user.confirmed_at;
   if (!confirmed || !user.last_sign_in_at) return;
   const delta = Date.parse(user.last_sign_in_at) - Date.parse(confirmed);
-  if (Math.abs(delta) <= 1000 && !reported.has(user.id)) {
+  if (!Number.isFinite(delta) || Math.abs(delta) > 1000) return;
+  if (!appleReported.has(user.id)) {
+    appleReported.add(user.id);
+    void events.appleRegistration().catch(() => appleReported.delete(user.id));
+  }
+  if (allowed && !reported.has(user.id)) {
     reported.add(user.id);
     // Apple Sign In can resolve during the foreground permission refresh.
     // Wait for that check, but never replay a pre-consent registration.
@@ -67,11 +77,12 @@ export function completedRegistration(user: User | null) {
 }
 
 export function refreshAdPurchases() {
-  if (!allowed || !events) return;
+  if (!events?.configured) return;
   const native = events;
   const refresh = async () => {
     if (checking) await checking;
-    if (allowed) await native.refreshPurchases();
+    // Swift checks ATT again before any Meta SDK call.
+    await native.refreshPurchases();
   };
   void refresh().catch(() => {});
 }

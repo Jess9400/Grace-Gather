@@ -78,18 +78,18 @@ class Release extends Status {
     check(prior, "Missing 1.0.4");
     const builds = await Build.getAsync(app.context, {
       query: {
-        filter: { app: app.id, version: "33" },
+        filter: { app: app.id, version: "34" },
         limit: 3,
         includes: ["preReleaseVersion"],
       },
       autoPaginate: false,
     });
     const matches = builds.filter(
-      (b) => b.attributes.version === "33" &&
+      (b) => b.attributes.version === "34" &&
         b.getAppVersion() === version &&
         b.getPlatform() === ios,
     );
-    check(matches.length === 1 && matches[0].id, "Expected exactly one iOS 1.0.5 build 33");
+    check(matches.length === 1 && matches[0].id, "Expected exactly one iOS 1.0.5 build 34");
     const [build] = matches;
     const target = build.id;
     if (draft && terminal.includes(draft.attributes.appStoreState)) {
@@ -97,7 +97,7 @@ class Release extends Status {
         (await draft.getBuildAsync())?.id === target,
         "Different build submitted",
       );
-      console.log("Already submitted 1.0.5 (33)");
+      console.log("Already submitted 1.0.5 (34)");
       return;
     }
     check(
@@ -105,9 +105,9 @@ class Release extends Status {
         build.attributes.processingState === "VALID" &&
         !build.attributes.expired &&
         build.attributes.usesNonExemptEncryption === false,
-      "Build 33 unavailable",
+      "Build 34 unavailable",
     );
-    console.log("Verified Apple access and 1.0.5 build 33");
+    console.log("Verified Apple access and 1.0.5 build 34");
     if (!liveStates.includes(prior.attributes.appStoreState)) {
       check(
         [
@@ -122,7 +122,7 @@ class Release extends Status {
       console.log("Waiting for 1.0.4 to go live");
       return;
     }
-    if (process.argv[2] !== "--submit-33") return;
+    if (process.argv[2] !== "--submit-34") return;
     check(versions[0].id === (draft || prior).id, "Newer version exists");
     const open = async () =>
       (await app.getReviewSubmissionsAsync()).filter(

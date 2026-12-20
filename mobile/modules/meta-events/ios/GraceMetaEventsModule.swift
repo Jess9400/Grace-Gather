@@ -10,6 +10,12 @@ public class GraceMetaEventsModule: Module {
   public func definition() -> ModuleDefinition {
     Name("GraceMetaEvents")
     Constant("configured") { Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") != nil }
+    AsyncFunction("appleLaunch") {
+      MainActor.assumeIsolated { Measurement.shared.startApple() }
+    }.runOnQueue(.main)
+    AsyncFunction("appleRegistration") {
+      MainActor.assumeIsolated { AppleAttribution.shared.register() }
+    }.runOnQueue(.main)
     AsyncFunction("activate") {
       MainActor.assumeIsolated { Measurement.shared.activate() }
     }.runOnQueue(.main)
@@ -34,13 +40,24 @@ private final class Measurement {
       Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") != nil
   }
 
+  private var metaActive = false
+
+  func startApple() {
+    AppleAttribution.shared.launch()
+    if observing == nil {
+      observing = Task {
+        for await result in StoreKit.Transaction.updates { record(result) }
+      }
+    }
+    Task { await refresh() }
+  }
+
   func activate() {
     guard authorized else {
-      if observing != nil {
+      if metaActive {
         Settings.shared.isAdvertiserIDCollectionEnabled = false
         if #unavailable(iOS 17) { Settings.shared.isAdvertiserTrackingEnabled = false }
-        observing?.cancel()
-        observing = nil
+        metaActive = false
       }
       defaults.removeObject(forKey: consentKey)
       return
@@ -48,17 +65,13 @@ private final class Measurement {
     if defaults.object(forKey: consentKey) == nil {
       defaults.set(Date(), forKey: consentKey)
     }
-    if observing == nil {
+    if !metaActive {
       ApplicationDelegate.shared.initializeSDK()
       Settings.shared.isAutoLogAppEventsEnabled = false
       Settings.shared.isAdvertiserIDCollectionEnabled = true
       // On iOS 17+ Meta reads the ATT state directly.
       if #unavailable(iOS 17) { Settings.shared.isAdvertiserTrackingEnabled = true }
-      observing = Task {
-        for await result in StoreKit.Transaction.updates {
-          record(result)
-        }
-      }
+      metaActive = true
     }
     // The SDK owns install deduplication, retries and session boundaries.
     // A documents directory timestamp cannot identify a new installation.
@@ -68,7 +81,7 @@ private final class Measurement {
   }
 
   func registered() -> Bool {
-    guard authorized, observing != nil else { return false }
+    guard authorized, metaActive else { return false }
     AppEvents.shared.logEvent(.completedRegistration)
     AppEvents.shared.flush()
     logger.info("Queued registration and requested flush")
@@ -76,7 +89,6 @@ private final class Measurement {
   }
 
   func refresh() async {
-    guard authorized, observing != nil else { return }
     for await result in StoreKit.Transaction.currentEntitlements {
       record(result)
     }
@@ -85,7 +97,7 @@ private final class Measurement {
   // StoreKit delivers an immediate checkout to the purchaser, and delayed
   // approvals or trial conversions through updates or on the next foreground.
   private func record(_ result: VerificationResult<StoreKit.Transaction>) {
-    guard authorized, case .verified(let tx) = result else { return }
+    guard case .verified(let tx) = result else { return }
     let key = "gg.meta.subscription.\(tx.originalID)"
     let subscription = SubscriptionMeasurement(
       production: tx.environment == .production, purchased: tx.ownershipType == .purchased,
@@ -94,6 +106,8 @@ private final class Measurement {
       initial: tx.id == tx.originalID, introductory: tx.offerType == .introductory,
       price: tx.price, currency: tx.currency?.identifier
     )
+    AppleAttribution.shared.purchase(subscription, originalID: tx.originalID)
+    guard authorized, metaActive else { return }
     let event = subscription.event(
       since: defaults.object(forKey: consentKey) as? Date,
       previous: defaults.string(forKey: key), now: Date()

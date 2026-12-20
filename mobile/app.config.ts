@@ -79,6 +79,7 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
         FacebookClientToken: metaToken,
         FacebookDisplayName: "Grace & Gather",
         FacebookAutoLogAppEventsEnabled: false,
+        FacebookSKAdNetworkReportEnabled: false,
         FBSDKAutoLogMetaDataEnabled: false,
         FacebookAdvertiserIDCollectionEnabled: false,
         NSUserTrackingUsageDescription: "With permission, Meta uses your device ID and install, registration and subscription events to measure ads. We never share your journal or prayers with Meta.",
