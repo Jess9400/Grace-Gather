@@ -27,6 +27,7 @@ import {
   createChurchDoorRenderer,
   entranceFrame,
   ENTRANCE_MS,
+  FADE_MS,
 } from "../lib/church-door-scene";
 import { churchCopy } from "../lib/church-copy";
 import IntroHandoff from "./IntroHandoff";
@@ -111,6 +112,23 @@ export default function ChurchEntrance({
     frame.current = null;
     entered.current();
   }, []);
+
+  // Slow GL frames can leave the camera mid-walk when the safety timer
+  // fires. Finish through the same ivory overlay even if GL stops drawing.
+  const finishThroughLight = useCallback(() => {
+    if (!mounted.current || finished.current) return;
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    if (entranceTimeout.current) clearTimeout(entranceTimeout.current);
+    entranceTimeout.current = setTimeout(finish, FADE_MS + 500);
+    Animated.timing(fade, {
+      toValue: 1,
+      duration: FADE_MS,
+      useNativeDriver: true,
+    }).start(({ finished: completed }) => {
+      if (completed && mounted.current) finish();
+    });
+  }, [fade, finish]);
 
   const draw = useCallback((open: number, approach: number, time: number) => {
     latest.current = { open, approach };
@@ -197,7 +215,7 @@ export default function ChurchEntrance({
         try {
           draw(next.open, next.approach, time);
         } catch {
-          finish();
+          finishThroughLight();
           return;
         }
         fade.setValue(next.fade);
@@ -213,7 +231,7 @@ export default function ChurchEntrance({
       if (frame.current !== null) cancelAnimationFrame(frame.current);
       frame.current = null;
     };
-  }, [draw, entering, failed, fade, finish, ready, reduced]);
+  }, [draw, entering, failed, fade, finish, finishThroughLight, ready, reduced]);
 
   const enter = useCallback(() => {
     if (entering || finished.current) return;
@@ -242,8 +260,8 @@ export default function ChurchEntrance({
       duration: 450,
       useNativeDriver: true,
     }).start();
-    entranceTimeout.current = setTimeout(finish, ENTRANCE_MS + 2500);
-  }, [entering, failed, finish, ready, reduced, words]);
+    entranceTimeout.current = setTimeout(finishThroughLight, ENTRANCE_MS + 2500);
+  }, [entering, failed, finishThroughLight, ready, reduced, words]);
 
   useEffect(() => {
     if (!entering || reduced || !failed || started.current !== null) return;
