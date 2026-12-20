@@ -3,6 +3,7 @@ import ExpoModulesCore
 import FBSDKCoreKit
 import StoreKit
 import UIKit
+import OSLog
 
 // Only these fixed events cross the boundary. No general event or parameter API.
 public class GraceMetaEventsModule: Module {
@@ -10,10 +11,10 @@ public class GraceMetaEventsModule: Module {
     Name("GraceMetaEvents")
     Constant("configured") { Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") != nil }
     AsyncFunction("activate") {
-      Task { @MainActor in Measurement.shared.activate() }
+      MainActor.assumeIsolated { Measurement.shared.activate() }
     }.runOnQueue(.main)
     AsyncFunction("registered") {
-      Task { @MainActor in Measurement.shared.registered() }
+      MainActor.assumeIsolated { Measurement.shared.registered() }
     }.runOnQueue(.main)
     AsyncFunction("refreshPurchases") {
       Task { @MainActor in await Measurement.shared.refresh() }
@@ -24,6 +25,7 @@ public class GraceMetaEventsModule: Module {
 @MainActor
 private final class Measurement {
   static let shared = Measurement()
+  private let logger = Logger(subsystem: "com.graceandgather.ios", category: "AdMeasurement")
   private let defaults = UserDefaults.standard
   private let consentKey = "gg.meta.authorizedSince"
   private var observing: Task<Void, Never>?
@@ -34,6 +36,12 @@ private final class Measurement {
 
   func activate() {
     guard authorized else {
+      if observing != nil {
+        Settings.shared.isAdvertiserIDCollectionEnabled = false
+        if #unavailable(iOS 17) { Settings.shared.isAdvertiserTrackingEnabled = false }
+        observing?.cancel()
+        observing = nil
+      }
       defaults.removeObject(forKey: consentKey)
       return
     }
@@ -44,25 +52,27 @@ private final class Measurement {
       ApplicationDelegate.shared.initializeSDK()
       Settings.shared.isAutoLogAppEventsEnabled = false
       Settings.shared.isAdvertiserIDCollectionEnabled = true
+      // On iOS 17+ Meta reads the ATT state directly.
+      if #unavailable(iOS 17) { Settings.shared.isAdvertiserTrackingEnabled = true }
       observing = Task {
         for await result in StoreKit.Transaction.updates {
           record(result)
         }
       }
     }
-    // The SDK persists its own install ping. Do not treat a pre-SDK upgrade
-    // as a new install when this version first runs on an existing device.
-    if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-       let installed = try? documents.resourceValues(forKeys: [.creationDateKey]).creationDate,
-       Date().timeIntervalSince(installed) < 86400 {
-      AppEvents.shared.activateApp()
-    }
+    // The SDK owns install deduplication, retries and session boundaries.
+    // A documents directory timestamp cannot identify a new installation.
+    AppEvents.shared.activateApp()
+    logger.info("Requested SDK activation")
     Task { await refresh() }
   }
 
-  func registered() {
-    guard authorized, observing != nil else { return }
-    AppEvents.shared.logEvent(AppEvents.Name("fb_mobile_complete_registration"))
+  func registered() -> Bool {
+    guard authorized, observing != nil else { return false }
+    AppEvents.shared.logEvent(.completedRegistration)
+    AppEvents.shared.flush()
+    logger.info("Queued registration and requested flush")
+    return true
   }
 
   func refresh() async {
@@ -75,28 +85,36 @@ private final class Measurement {
   // StoreKit delivers an immediate checkout to the purchaser, and delayed
   // approvals or trial conversions through updates or on the next foreground.
   private func record(_ result: VerificationResult<StoreKit.Transaction>) {
-    guard authorized, case .verified(let tx) = result,
-          tx.environment == .production, tx.ownershipType == .purchased,
-          ["gracegather_pro_monthly", "gracegather_pro_yearly"].contains(tx.productID),
-          tx.revocationDate == nil, !tx.isUpgraded,
-          let expiration = tx.expirationDate, expiration > Date(),
-          let since = defaults.object(forKey: consentKey) as? Date,
-          tx.originalPurchaseDate >= since,
-          let price = tx.price, price >= 0 else { return }
+    guard authorized, case .verified(let tx) = result else { return }
     let key = "gg.meta.subscription.\(tx.originalID)"
-    let previous = defaults.string(forKey: key)
-    let initial = tx.id == tx.originalID
-    if price == 0 {
-      guard initial, tx.offerType == .introductory, previous == nil else { return }
-      AppEvents.shared.logEvent(AppEvents.Name("StartTrial"))
+    let subscription = SubscriptionMeasurement(
+      production: tx.environment == .production, purchased: tx.ownershipType == .purchased,
+      product: tx.productID, revoked: tx.revocationDate != nil, upgraded: tx.isUpgraded,
+      expires: tx.expirationDate, originalPurchase: tx.originalPurchaseDate,
+      initial: tx.id == tx.originalID, introductory: tx.offerType == .introductory,
+      price: tx.price, currency: tx.currency?.identifier
+    )
+    let event = subscription.event(
+      since: defaults.object(forKey: consentKey) as? Date,
+      previous: defaults.string(forKey: key), now: Date()
+    )
+    switch event {
+    case .trial:
+      AppEvents.shared.logEvent(.startTrial)
       defaults.set("trial", forKey: key)
-    } else {
-      guard (initial && previous == nil) || previous == "trial",
-            let currency = tx.currency?.identifier else { return }
-      AppEvents.shared.logEvent(AppEvents.Name("Subscribe"),
-        valueToSum: NSDecimalNumber(decimal: price).doubleValue,
-        parameters: [AppEvents.ParameterName("fb_currency"): currency])
+      logger.info("Queued trial")
+    case .paid(let amount, let currency):
+      AppEvents.shared.logEvent(.subscribe,
+        valueToSum: NSDecimalNumber(decimal: amount).doubleValue,
+        parameters: [.currency: currency])
       defaults.set("paid", forKey: key)
+      logger.info("Queued paid subscription")
+    case nil:
+      if tx.environment == .sandbox {
+        logger.info("Excluded sandbox transaction from ad measurement")
+      }
+      return
     }
+    AppEvents.shared.flush()
   }
 }
