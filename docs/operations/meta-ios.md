@@ -5,7 +5,7 @@ Production builds use FBSDKCoreKit and Expo's sensitive META_IOS_CLIENT_TOKEN va
 ## Release checks
 
 - Review the App Store Connect privacy answers for Device ID, Product Interaction and Purchase History used for developer advertising and tracking before submitting 1.0.5.
-- With a fresh iPhone install, decline tracking and check that no Meta initialization occurs. Repeat on a consenting device. Confirm the install and activation in Meta Events Manager for app 29805444162385457. A new SDK install on an existing device is excluded when the app documents folder predates the last day.
+- With a fresh iPhone install, decline tracking and check that no Meta initialization occurs. Repeat on a consenting device. Confirm the install and activation in Meta Events Manager for app 29805444162385457. Apple aggregate reporting remains independent of Meta SDK consent. See meta-ios-verification.md.
 - Verify a new email code registration and a new Apple registration. Supabase confirmation and successful login timestamps within one second indicate first verification. Confirm one CompletedRegistration each and none on a later sign-in.
 - Check a verified free introductory transaction for StartTrial, then the first paid transaction for Subscribe with actual price and currency. Repeat with a paid first purchase. A StoreKit sandbox transaction is intentionally excluded from production analytics. Do not create real charges for testing.
 - The SDK reports on device. Delayed transactions, including conversions, require the app to run again with permission and a current entitlement. Expired subscriptions and renewals are not backfilled. Deduplication uses the original transaction ID on device. No account identifier or transaction ID is passed as an event parameter.

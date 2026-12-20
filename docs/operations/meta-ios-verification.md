@@ -17,3 +17,9 @@ Run `npm test` in mobile on macOS with Swift installed. The Meta tests cover per
 Subscription measurement runs on the device. A conversion that occurs while the app is closed requires a subsequent launch with an active entitlement and the original local consent and trial history. A device change, uninstall or expiration can prevent recovery. Do not rely on this for billing or comprehensive revenue reporting.
 
 If the SDK queues an event and Meta remains empty, review Diagnostics, app event restrictions and SDK errors. Have the account owner review any Meta Business Tools acknowledgment before proceeding. Avoid synthetic production conversions.
+
+## Build 34
+
+The app calls StoreKit directly for aggregate attribution. Keep the Meta SDK's own SKAdNetwork writer disabled in the app. A device declining ATT must still show no Meta SDK activation or individual events. Check the AppleAttribution category for an attempted StoreKit update on launch and on a first registration. TestFlight can verify these code paths. Validate actual postbacks with attributed App Store installs.
+
+Use custom integration in Events Manager. Assign fine priorities of 1 for registration, 2 for a verified trial and 3 for the first paid subscription. Open alone is 0. Only the highest priority reached in a window is reported. Coarse values are low for opening, medium for registering and high for either subscription milestone. Avoid mapping a coarse high value to paid revenue alone. The app leaves windows unlocked. Apple determines actual windows, delays and suppression. Check the dashboard schema against these values before optimizing ads.

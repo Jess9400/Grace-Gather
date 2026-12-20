@@ -22,4 +22,4 @@ jobs:
           echo '{"submit":{"testflight-payments":{"ios":{"ascAppId":"6833897169","appleTeamId":"G33RFPTNBA"}}}}' > eas.json
           npm install --ignore-scripts --no-audit --no-fund eas-cli@28.5.0
           cp /tmp/verify-apple.cjs release.cjs
-          node release.cjs --submit-33
+          node release.cjs --submit-34
