@@ -4,7 +4,7 @@ do $$begin if current_database() not like 'gg_membership%' then raise exception 
 insert into auth.users values('10000000-0000-4000-8000-000000000001'),('10000000-0000-4000-8000-000000000002'),('10000000-0000-4000-8000-000000000003'),('10000000-0000-4000-8000-000000000004');
 insert into private.staff values('10000000-0000-4000-8000-000000000003','admin'),('10000000-0000-4000-8000-000000000004','moderator');
 update private.pro_rollout set enforced=true;
-do $$declare r jsonb; id uuid; u uuid:='10000000-0000-4000-8000-000000000001'; p uuid:='10000000-0000-4000-8000-000000000002';begin
+do $$declare r jsonb; id uuid; u uuid:='10000000-0000-4000-8000-000000000001'; p uuid:='10000000-0000-4000-8000-000000000002'; m uuid:='10000000-0000-4000-8000-000000000004';begin
  r:=public.reserve_journal_allowance(u,'entry',repeat('a',64));id:=(r->>'id')::uuid;
  if not (r->>'allowed')::boolean then raise exception 'first_entry';end if;
  if (public.reserve_journal_allowance(u,'entry',repeat('b',64))->>'error')<>'journal_entry_limit' then raise exception 'entry_cap';end if;
@@ -24,8 +24,16 @@ do $$declare r jsonb; id uuid; u uuid:='10000000-0000-4000-8000-000000000001'; p
  if public.reserve_journal_allowance(p,'followup',repeat('f',64))->>'error'<>'journal_followup_limit' then raise exception 'pro_fourth_follow';end if;
  for i in 1..60 loop r:=public.reserve_journal_allowance(p,'study',md5(i::text)||md5(i::text));if r->>'allowed'<>'true' then raise exception 'study_%',i;end if;end loop;
  if public.reserve_journal_allowance(p,'study',repeat('f',64))->>'error'<>'study_monthly_limit' then raise exception 'study_61';end if;
- -- Moderators do not accidentally become subscription administrators.
- if private.has_pro('10000000-0000-4000-8000-000000000004') then raise exception 'moderator_bypass';end if;
+ -- Moderator access follows the role, independently of billing and admin privileges.
+ if not private.has_pro(m) or private.pro_admin(m) then raise exception 'moderator_role'; end if;
+ for i in 1..3 loop
+   r:=public.reserve_journal_allowance(m,'entry',repeat(i::text,64));
+   if r->>'allowed' is distinct from 'true' then raise exception 'moderator_entry'; end if;
+ end loop;
+ if public.reserve_journal_allowance(m,'entry',repeat('4',64))->>'error' is distinct from 'journal_entry_limit' then raise exception 'moderator_cap'; end if;
+ delete from private.staff where user_id=m;
+ if private.has_pro(m) then raise exception 'moderator_removal'; end if;
+ insert into private.staff values(m,'moderator');
  for i in 1..5 loop r:=public.reserve_journal_allowance('10000000-0000-4000-8000-000000000003','entry',md5(i::text)||md5(i::text));if r->>'allowed'<>'true' then raise exception 'admin_bypass';end if;end loop;
  -- Expiry/revocation and out-of-order renewal/refund snapshots.
  perform public.sync_pro_entitlement(p,false,now(),'production',now()+interval '1 second');
