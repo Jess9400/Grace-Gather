@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Redirect, router } from "expo-router";
+import { isDiscussionId } from "../lib/discussion-link";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { Screen, Body, Button, Notice, colors, serif } from "../components/quiet-ui";
 import SignInForm from "../components/SignInForm";
 import { useApp } from "../lib/state";
@@ -18,7 +19,9 @@ import { track } from "../lib/analytics";
 // One clear place to sign in. Every "Sign in" button leads here, and signing
 // in returns the person to the screen they came from.
 export default function SignIn() {
-  const { profile } = useApp();
+  const { discussion } = useLocalSearchParams<{ discussion?: string }>();
+  const returning = isDiscussionId(discussion);
+  const { profile, profileReady } = useApp();
   // Before onboarding, the phone's language; afterwards, the chosen one.
   const language = useFirstLanguage(profile),
     l = (k: string) => label(language, k);
@@ -40,21 +43,24 @@ export default function SignIn() {
       if (isMemberSession(session) && wasSignedOut.current) {
         wasSignedOut.current = false;
         track("signed_in");
-        leave();
+        if (!returning) leave();
       }
     });
     return () => listener?.data.subscription.unsubscribe();
-  }, []);
+  }, [returning]);
   // Counted once each time someone signed out sees this screen; not when a
   // new person is first sent on to the walk (they come back here after it).
   useEffect(() => {
-    if (signedIn === false && introSeen !== null && (introSeen || router.canGoBack()))
+    if (signedIn === false && introSeen !== null && (returning || introSeen || router.canGoBack()))
       track("sign_in_viewed");
-  }, [signedIn, introSeen]);
+  }, [signedIn, introSeen, returning]);
   // A new person's very first screen is the walk to the church, which says
   // what the app is and then leads back here. Not when they came from
   // another screen (that screen is where signing in returns them).
-  if (signedIn === false && introSeen === false && !router.canGoBack())
+  if (signedIn && returning && !profileReady) return null;
+  if (signedIn && returning)
+    return <Redirect href={{ pathname: "/discussion", params: { topic: discussion } }} />;
+  if (!returning && signedIn === false && introSeen === false && !router.canGoBack())
     return <Redirect href="/intro" />;
   return (
     <Screen header={false} centered keyboard>

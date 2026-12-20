@@ -82,7 +82,7 @@ test("your own comment shows at once; a prayer request does not wait for its che
   assert.match(thread, /myName, \(\) => \{\s+setSending\(text\);\s+setDraft\(""\);\s+\}\);/);
   // If it could not be saved, the words go back into the box.
   assert.match(thread, /\} else setDraft\(\(current\) => current \|\| text\);/);
-  assert.match(thread, /\{sending !== null && !before && \(/);
+  assert.match(thread, /\{sending !== null && \(/);
   const prayers = read("src/lib/prayers.ts");
   assert.doesNotMatch(prayers, /await client\.functions\.invoke\("prayer-moderate"/);
   assert.match(prayers, /\.invoke\("prayer-moderate", \{ body: \{ postId: result\.id \} \}\)\s+\.then\(\(\) => load\(\)/);

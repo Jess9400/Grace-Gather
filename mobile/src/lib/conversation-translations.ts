@@ -13,6 +13,7 @@ export type TranslationItem = {
 export function useConversationTranslations(
   items: TranslationItem[],
   language: Language,
+  sharedTopic?: string,
 ) {
   const [result, setResult] = useState<{
     scope: string;
@@ -59,8 +60,8 @@ export function useConversationTranslations(
         try {
           const responses = await Promise.all(
             chunks.map((chunk) =>
-              client.functions.invoke("translate-conversation", {
-                body: { language, items: chunk.map((item) => ({source:item.source,id:item.reference ?? item.id})) },
+              client.functions.invoke(sharedTopic ? "translate-discussion" : "translate-conversation", {
+                body: { language, topic: sharedTopic, items: chunk.map((item) => ({source:item.source,id:item.reference ?? item.id})) },
               }),
             ),
           );
@@ -92,7 +93,7 @@ export function useConversationTranslations(
     return () => {
       active = false;
     };
-  }, [signature, language, scope]);
+  }, [signature, language, scope, sharedTopic]);
   return {
     translations: result.scope === scope ? result.translations : {},
     unavailable,

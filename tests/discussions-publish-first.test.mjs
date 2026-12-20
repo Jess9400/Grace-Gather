@@ -121,3 +121,44 @@ test('a member’s report of a showing post is still checked and resolved as bef
   assert.deepEqual((await db.query("select action from private.community_audit where post_id=$1 and action like 'auto%' order by created_at",[topic])).rows.map(r=>r.action),['auto_publish','auto_keep']);
  } finally { await db.close(); }
 });
+
+test('shared links reveal only reviewed public text from one thread, without write access', async () => {
+ const db = await setup();
+ try {
+  const guest = async (id, before = null) =>
+    (await as(db, '', 'select public.shared_discussion($1,$2) as page', [id,before], 'anon')).rows[0].page;
+  await agree(db,U[0]);
+  const topic = await submit(db,U[0],'A question','How do you pray?');
+  assert.equal(await guest(topic),null);
+  await result(db,topic,U[0],true);
+  const sources = async (items) => (await service(db,'select public.shared_translation_sources($1,$2::jsonb) as result',[topic,JSON.stringify(items)])).result;
+  const fields=[{id:topic,source:'community_title'},{id:topic,source:'friend_message'}];
+  assert.deepEqual(await sources(fields),[{id:topic,source:'community_title',text:'A question'}]);
+  await as(db,U[0],'select public.set_ai_community_permission(false,$1)',[U[0]]);
+  assert.deepEqual(await sources(fields),[]);
+  await assert.rejects(as(db,'',"select public.shared_translation_sources($1,'[]')",[topic],'anon'),/permission denied/);
+  assert.equal((await service(db,"select public.reserve_shared_translation() as ok")).ok,true);
+  await db.exec("update private.shared_translation_usage set requests=2000");
+  assert.equal((await service(db,"select public.reserve_shared_translation() as ok")).ok,false);
+  const held = await submit(db,U[2],'','Waiting for review.',topic);
+  assert.equal(await guest(held),null);
+  assert.deepEqual(await guest(topic),{title:'A question',body:'How do you pray?',verseId:null,reference:null,comments:[],nextCursor:null});
+  await db.query(`insert into public.community_posts(parent,author,alias,body,status,reviewed_at)
+    select $1,$2,'Hidden name','Reply '||n,'approved',now() from generate_series(1,42) n`,[topic,U[1]]);
+  const first = await guest(topic);
+  assert.equal(first.comments.length,40);
+  assert.deepEqual(Object.keys(first.comments[0]).sort(),['body','id']);
+  const last = await guest(topic,first.nextCursor);
+  assert.equal(last.comments.length,2);
+  assert.equal(last.nextCursor,null);
+  assert.equal(new Set([...first.comments,...last.comments].map(c=>c.id)).size,42);
+  assert.deepEqual((await guest(topic,held)).comments,[]);
+  await assert.rejects(as(db,'','select * from public.community_posts',[],'anon'),/permission denied/);
+  await assert.rejects(as(db,'',"select public.community_submit('','Hello','Member','Open discussion',null,null,$1)",[topic],'anon'),/permission denied|unauthorized/);
+  await assert.rejects(as(db,U[3],'select public.shared_discussion($1)',[topic]),/permission denied/);
+  await db.query("insert into private.suspensions(user_id,reason) values($1,'test')",[U[1]]);
+  assert.deepEqual((await guest(topic)).comments,[]);
+  await db.query("update public.community_posts set status='removed' where id=$1",[topic]);
+  assert.equal(await guest(topic),null);
+ } finally { await db.close(); }
+});
