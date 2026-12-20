@@ -10,22 +10,24 @@ App Store Connect reports 1.0.4 (29) ready for sale and 1.0.5 (34) valid in inte
 - Successful production journal and discussion requests verified provider connectivity. Response quality and safety require separate review.
 - Mobile npm audit --omit=dev reported eight moderate findings, zero high or critical. The affected chains include glob and minimatch in build tooling and uuid under @bacons/xcode. No direct imports of these packages were found in mobile/src. Keep filenames and glob inputs trusted. Recheck patched dependency versions before the next native build. Some automatic fixes propose a major Expo downgrade. This review records residual findings.
 
-## Eight open owner checks
+## Final eight checks, 20 December
 
-| Flag | Evidence still needed |
+The release review covers the features and copy shipped in 1.0.5. It records engineering checks and owner confirmations. It does not certify every user translation, grant new licenses or independently audit provider infrastructure.
+
+| Check | Evidence |
 | --- | --- |
-| privacyPolicyReviewed | Compare public and in-app policies with the current processors, analytics, consent and deletion flows. |
-| dataRetentionReviewed | Confirm actual deletion and backup windows with the service operators, including logs and AI processing. |
-| applePrivacyLabelsReviewed | Compare published App Privacy answers with actual tracking, identifiers, user content and billing data flows. |
-| appStoreAgeRatingReviewed | Verify the questionnaire against public discussions, private messaging, gatherings and moderation. |
-| contentRightsReviewed | Confirm redistribution and attribution for each Bible edition, commentary, audio and image. |
-| fourLanguageReviewComplete | Approve English, Brazilian Portuguese, Spanish and Russian copy including permissions and billing. |
-| moderationStaffAssigned | Confirm named coverage and escalation ownership for reports and live gatherings. |
-| llmPrivacyConsentSafetyReviewed | Verify refusal, withdrawal, sensitive writing and safety responses using synthetic prompts. |
+| Privacy policy | Both Apple listing privacy URLs resolved to the [public policy](https://www.graceandgather.online/privacy) with HTTP 200. Support returned 200. Compared the public and in-app notices with optional Meta tracking, Apple and RevenueCat, Supabase, LiveKit, AI processing and deletion. |
+| Retention | Checked 30-day recoverable deletion with client cleanup, optional conversation cleanup, separate exports and backups, and daily/monthly reply expiry. Verified 24 successful hourly cache cleanup jobs in the previous day. [Alibaba Cloud's standard policy](https://www.alibabacloud.com/help/en/model-studio/data-retention-policy) allows up to 30 days with security and legal exceptions. The private backup plan is guidance only. No independent recovery schedule was assumed. |
+| Apple privacy | App Store Connect shows published labels. Device ID, purchases and product interaction are marked for tracking. Linked data includes contact, coarse location, sensitive info, account identifiers, messages, audio and other user content. Reviewed against [Apple's definitions](https://developer.apple.com/app-store/app-privacy-details/). |
+| Age rating | Verified the live questionnaire via Apple API and App Information. It includes messaging, social media, user-generated content and wellness. No unrestricted web access or in-app ads. Check the new location sharing and dating fields by January 15, 2027 or when editing that section. No dating or peer location-sharing feature was identified. |
+| Content rights | Owner confirmed licensed assets and writing. Reviewed SCRIPTURE_SOURCES.md, BIBLE_COLLECTIONS.md, multilingual edition records, Bíblia Livre credits, and the CC BY-SA notices in mobile/public/study-notes/README.md. The release excludes Matos Soares and Lopukhin. |
+| Languages | Reviewed release notes in five locales, covering English, Brazilian Portuguese, Spanish and Russian. Verified 62 nonempty membership keys per language, restoration feedback, tracking, AI permission and original-text controls. The tester confirmed the automatic feed and journal changes on iPhone. |
+| Moderation | Owner identified the on-duty contact for reports and escalations. Verified their moderator role privately and active moderator notifications and screening jobs. |
+| AI consent and safety | Reviewed permission gates for journal guidance and transcription, same-entry context, author and reader translation consent, and withdrawal. The 534 passing tests include failed consent saves, revocation, sensitive audio review and synthetic danger language in all four languages. |
 
-## Retest the delivered update
+## Delivery boundary
 
-On an online relaunch, save a first journal entry on a free account, return Home and wait beyond the former timer. Check that no offer appears. Ask a follow-up referring to the opening passage. Check Portuguese feed titles, bodies and replies, toggle Ver original, then compare the open thread. Check Restore Purchases progress, result and access on an eligible tester. Confirm the entrance animation on immediate tap. The embedded build predates the client changes. Test a clean first launch separately.
+The tester confirmed the updated feed and journal. Build 34's embedded bundle predates the OTA client changes, including restore feedback. A fresh install may need an online relaunch. Continue to monitor fresh installations after rollout. The version inherits automatic release after Apple approval.
 
 ## Attribution
 
