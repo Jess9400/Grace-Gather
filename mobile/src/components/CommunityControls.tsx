@@ -14,6 +14,7 @@ export function TextAction({
   disabled = false,
   selected = false,
   iconOnly = false,
+  shortLabel,
   destructive = false,
 }: {
   title: string;
@@ -22,6 +23,7 @@ export function TextAction({
   disabled?: boolean;
   selected?: boolean;
   iconOnly?: boolean;
+  shortLabel?: string;
   destructive?: boolean;
 }) {
   const surface = useSurfaceColors();
@@ -47,7 +49,13 @@ export function TextAction({
         />
       )}
       {!iconOnly && (
-        <Text style={[styles.actionText, styles.actionLabel, { color: ink }]}>{title}</Text>
+        <Text
+          numberOfLines={shortLabel === undefined ? undefined : 1}
+          adjustsFontSizeToFit={shortLabel !== undefined}
+          style={[styles.actionText, styles.actionLabel, { color: ink }]}
+        >
+          {shortLabel ?? title}
+        </Text>
       )}
     </Pressable>
   );
