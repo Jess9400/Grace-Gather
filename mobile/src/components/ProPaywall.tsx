@@ -12,6 +12,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
+  Alert,
   Platform,
   Modal,
   ScrollView,
@@ -95,9 +96,11 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
     plans: StorePlan[];
   } | null>(null);
   const [choice, setChoice] = useState(""),
-    [busy, setBusy] = useState(false),
+    [action, setAction] = useState<"purchase" | "restore" | null>(null),
     [notice, setNotice] = useState(""),
     [refreshing, setRefreshing] = useState(false);
+  const busy = action !== null;
+  const restoring = action === "restore";
   const [purchaseHelp, setPurchaseHelp] = useState(false);
   const [problem, setProblem] = useState<PurchaseProblem | null>(null);
   const [restoreNotice, setRestoreNotice] = useState("");
@@ -204,7 +207,7 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
   async function purchase(restore = false) {
     if (purchasing.current || (!restore && purchaseBlocked)) return;
     purchasing.current = true;
-    setBusy(true);
+    setAction(restore ? "restore" : "purchase");
     setNotice("");
     setRestoreNotice("");
     if (!purchaseBlocked) setProblem(null);
@@ -216,19 +219,22 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
       const pro = value.plan === "pro";
       track(restore ? "restore_completed" : "purchase_completed", { plan, pro });
       if (pro || value.admin) {
-        if (upgradeSnapshot() === reason) closeUpgrade();
+        if (upgradeSnapshot() === reason) {
+          closeUpgrade();
+          if (restore) Alert.alert(c.membership, c.active);
+        }
       } else if (!restore) {
         setProblem(new PurchaseProblem("purchaseVerification"));
-      } else if (purchaseBlocked) {
-        setRestoreNotice(c.none);
       } else {
-        setNotice(c.none);
+        setRestoreNotice(c.none);
       }
     } catch (error) {
       const issue = error instanceof PurchaseProblem ? error : new PurchaseProblem("purchaseStore");
       const cancelled = issue.kind === "purchaseCancelled";
       if (!restore) track("purchase_failed", { plan, cancelled });
-      if (!cancelled) {
+      if (cancelled && restore) {
+        setRestoreNotice(c.restoreCancelled);
+      } else if (!cancelled) {
         // A failed restore must not allow a second purchase while Apple or
         // our membership service is still checking the first one.
         if (!purchaseBlocked || blocksAnotherPurchase(issue)) setProblem(issue);
@@ -236,9 +242,21 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
       }
     } finally {
       purchasing.current = false;
-      setBusy(false);
+      setAction(null);
     }
   }
+  const restoreControl = (
+    <>
+      {!!restoreNotice && (
+        <Text style={s.purchaseNotice} accessibilityRole="alert">{restoreNotice}</Text>
+      )}
+      <Pressable disabled={busy} onPress={() => void purchase(true)}
+        accessibilityState={{ disabled: busy, busy: restoring }}
+        style={s.linkControl} accessibilityRole="button">
+        <Text style={s.link}>{restoring ? c.restoring : c.restore}</Text>
+      </Pressable>
+    </>
+  );
   return (
     <Modal
       transparent
@@ -475,17 +493,14 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
             {view.showRestore && !problem && (
               <View style={s.recovery}>
                 <Pressable accessibilityRole="button" accessibilityState={{ expanded: purchaseHelp }}
-                  onPress={() => setPurchaseHelp((open) => !open)} style={s.recoveryToggle}>
+                  disabled={busy} onPress={() => setPurchaseHelp((open) => !open)} style={s.recoveryToggle}>
                   <Text style={s.link}>{c.purchaseHelp}</Text>
                   <Ionicons name={purchaseHelp ? "chevron-up" : "chevron-down"} size={17} color={colors.goldInk} />
                 </Pressable>
                 {purchaseHelp && (
                   <>
                     <Text style={s.legal}>{c.restoreHelp}</Text>
-                    <Pressable disabled={busy} onPress={() => void purchase(true)}
-                      style={s.linkControl} accessibilityRole="button">
-                      <Text style={s.link}>{c.restore}</Text>
-                    </Pressable>
+                    {restoreControl}
                   </>
                 )}
               </View>
@@ -498,18 +513,13 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
                   <Text style={s.purchaseNotice} accessibilityRole="alert">
                     {c[problem.kind]}{problem.reference ? ` (RC-${problem.reference})` : ""}
                   </Text>
-                  {!!restoreNotice && (
-                    <Text style={s.purchaseNotice} accessibilityRole="alert">{restoreNotice}</Text>
-                  )}
-                  <Pressable disabled={busy} onPress={() => void purchase(true)}
-                    style={s.linkControl} accessibilityRole="button">
-                    <Text style={s.link}>{c.restore}</Text>
-                  </Pressable>
+                  {restoreControl}
                 </>
               )}
               {view.showOffers && selected && !purchaseBlocked && (
                 <Button
-                  loading={busy}
+                  disabled={restoring}
+                  loading={action === "purchase"}
                   onPress={() => void purchase()}
                   title={selected.trial && selected.trialEligible
                     ? trialButton(profile.language, selected.trial)

@@ -15,7 +15,7 @@ function loadModule(file, context = {}) {
 const purchaseProblems = loadModule("../src/lib/purchase-problem.ts");
 const { blocksAnotherPurchase } = purchaseProblems;
 
-function checkout({ empty = false, eligibilityFails = false, storeError, syncError } = {}) {
+function checkout({ empty = false, eligibilityFails = false, storeError, syncError, plan = "pro" } = {}) {
   let eligibilityCalls = 0;
   let purchaseCalls = 0;
   let syncCalls = 0;
@@ -33,6 +33,7 @@ function checkout({ empty = false, eligibilityFails = false, storeError, syncErr
     },
     configure() {},
     getAppUserID: async () => "A",
+    restorePurchases: async () => { if (storeError) throw storeError; },
     purchasePackage: async () => {
       purchaseCalls++;
       if (storeError) throw storeError;
@@ -58,7 +59,7 @@ function checkout({ empty = false, eligibilityFails = false, storeError, syncErr
         syncPurchases: async () => {
           syncCalls++;
           if (syncError) throw syncError;
-          return { plan: "pro" };
+          return { plan };
         },
       };
       if (name === "./membership-trial") return { freeTrial: () => ({ days: 3 }), annualIntroOffer: () => null };
@@ -111,4 +112,19 @@ test("successful checkout returns the verified membership and a later sync failu
     error.kind === "purchaseVerification" && blocksAnotherPurchase(error));
   assert.equal(failedSync.purchaseCalls(), 1);
   assert.equal(failedSync.syncCalls(), 1);
+});
+
+test("restore uses only verified access and never opens checkout", async () => {
+  for (const plan of ["free", "pro"]) {
+    const client = checkout({ plan });
+    assert.equal((await client.restorePurchases()).plan, plan);
+    assert.equal(client.syncCalls(), 1);
+    assert.equal(client.purchaseCalls(), 0);
+  }
+  const failed = checkout({ syncError: Error("unavailable") });
+  await assert.rejects(failed.restorePurchases(), { kind: "purchaseVerification" });
+  assert.equal(failed.purchaseCalls(), 0);
+  const cancelled = checkout({ storeError: { userCancelled: true } });
+  await assert.rejects(cancelled.restorePurchases(), { kind: "purchaseCancelled" });
+  assert.equal(cancelled.syncCalls(), 0);
 });
