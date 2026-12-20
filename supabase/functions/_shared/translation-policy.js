@@ -73,3 +73,14 @@ export function translationMessages(input) {
     { role: 'user', content: JSON.stringify({ target, texts: input.texts }) },
   ];
 }
+
+// One bounded retry for malformed JSON or a missing item in a batch.
+// Authentication, quota and provider errors must propagate immediately.
+export async function translateBatch(input, generate) {
+  try {
+    return translationOutput(await generate(0), input);
+  } catch (error) {
+    if (error?.message !== 'invalid_model_response') throw error;
+    return translationOutput(await generate(0.2), input);
+  }
+}

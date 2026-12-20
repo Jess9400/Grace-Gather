@@ -1,7 +1,7 @@
 import { serve, identity, json } from '../_shared/http.ts';
 import { readBounded } from '../_shared/journey-policy.js';
 import { qwen, aiError } from '../_shared/qwen.ts';
-import { translationInput, translationOutput, likelyLanguage, translationMessages } from '../_shared/translation-policy.js';
+import { translationInput, translateBatch, likelyLanguage, translationMessages } from '../_shared/translation-policy.js';
 
 // Text is processed only for this response. Never log or store message content.
 serve(async req => {
@@ -24,13 +24,13 @@ serve(async req => {
       if (reservation.error) throw Error('service_not_configured');
       if (reservation.data !== true) throw Error('rate_limited');
       const input = {language:request.language,texts:pending.map(i => texts[i])};
-      const raw = await qwen({
+      const translated = await translateBatch(input, (temperature: number) => qwen({
         model: Deno.env.get('QWEN_MODEL') || 'qwen-flash',
-        enable_thinking: false, temperature: 0, max_tokens: 6000,
+        enable_thinking: false, temperature, max_tokens: 6000,
         response_format: { type: 'json_object' },
         messages: translationMessages(input),
-      });
-      translationOutput(raw, input).forEach((text: string, n: number) => { result[pending[n]] = text; });
+      }));
+      translated.forEach((text: string, n: number) => { result[pending[n]] = text; });
     }
     return json({ translations: sources.map((item:{id:string,source:string},i:number)=>({id:item.id,source:item.source,text:result[i]})) });
   } catch (error) { return aiError(error); }

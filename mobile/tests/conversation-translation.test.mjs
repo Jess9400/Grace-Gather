@@ -97,3 +97,19 @@ test("a wrong source label cannot hide a translated story or its comments", asyn
   assert.deepEqual(translationOutput(raw, input), [...translations.slice(0, 3), ...input.texts.slice(3)]);
   assert.match(translationMessages(input)[0].content, /Brazilian Portuguese/);
 });
+
+test("a malformed batch gets one retry, other errors propagate immediately", async () => {
+  const { translateBatch } = await import("../../supabase/functions/_shared/translation-policy.js");
+  const input = { language: "pt", texts: ["Hello", "Thank you"] };
+  let calls = 0;
+  const result = await translateBatch(input, async () => ++calls === 1
+    ? '{"translations":["Olá"]}' : '{"translations":["Olá","Obrigada"]}');
+  assert.deepEqual(result, ["Olá", "Obrigada"]);
+  assert.equal(calls, 2);
+  calls = 0;
+  await assert.rejects(translateBatch(input, async () => { calls++; return "invalid"; }), /invalid_model_response/);
+  assert.equal(calls, 2);
+  calls = 0;
+  await assert.rejects(translateBatch(input, async () => { calls++; throw Error("provider_busy"); }), /provider_busy/);
+  assert.equal(calls, 1);
+});
