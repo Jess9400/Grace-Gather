@@ -12,7 +12,12 @@ test("Discover shows the opening post, verse and up to three readable comment pr
   assert.match(discover, /topic\.replies\.filter\(\(reply\) => canReadPost\(state, reply\)\)/);
   assert.match(discover, /previews: replies\.slice\(-3\)/);
   assert.match(discover, /previews\.map\(\(reply\) =>[\s\S]*?original=\{reply\.body\}/);
-  assert.match(discover, /count > previews\.length \? c\("View all comments"\)/);
+  assert.match(discover, /discussion=\{\{ count, onPress: \(\) => openDiscussion\(topic\.id\)/);
+  assert.doesNotMatch(discover, /View all comments|replyCount\(/);
+  const actions = read("components/PostActions.tsx");
+  assert.match(actions, /flexWrap: discussion \? "nowrap" : "wrap"/);
+  assert.match(actions, /communityCopy\(language, "commentsHeading"\)/);
+  assert.match(actions, /onPress=\{discussion\.onPress\}/);
   assert.doesNotMatch(discover, /DiscussionCard/);
   assert.match(
     read("components/Discussions.tsx"),

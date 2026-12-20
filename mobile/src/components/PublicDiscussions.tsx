@@ -15,7 +15,6 @@ import { CelestialAvatar } from "./MemberAvatar";
 import SafetyFooter from "./SafetyFooter";
 import { TranslatedText } from "./TranslatedText";
 import { useInterfaceCopy } from "../lib/use-interface-copy";
-import { replyCount } from "../lib/plural";
 import {
   translationCopy,
   useConversationTranslations,
@@ -150,18 +149,12 @@ export default function PublicDiscussions({
                 ))}
               </View>
             )}
-            <DiscussionPostActions topic={topic} translatedTitle={translations[`title:${topic.id}`]} interactions={interactions} comment={
-              <View style={styles.footer}>
-                <TextAction
-                  icon="chatbubble-outline"
-                  title={count > previews.length ? c("View all comments") : tr("Comments")}
-                  onPress={() => openDiscussion(topic.id)}
-                />
-                {count > 0 && count < 100 && (
-                  <Text style={styles.byline}>{replyCount(profile.language, count)}</Text>
-                )}
-              </View>
-            } />
+            <DiscussionPostActions
+              topic={topic}
+              translatedTitle={translations[`title:${topic.id}`]}
+              interactions={interactions}
+              discussion={{ count, onPress: () => openDiscussion(topic.id) }}
+            />
           </View>
         ))}
       {!loading && !topics.length && !error && (
@@ -213,10 +206,4 @@ const styles = StyleSheet.create({
   reply: { gap: 2 },
   replyAuthor: { color: colors.ink, fontSize: 13, fontWeight: "600" },
   replyText: { color: colors.muted, fontSize: 14, lineHeight: 21 },
-  footer: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 10,
-  },
 });

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Platform, Share, Text, View } from "react-native";
 import { friendShareContent } from "../lib/friend-share";
 import { discussionLink } from "../lib/discussion-link";
@@ -9,10 +9,10 @@ import { friendCopy } from "../lib/friends-copy";
 import { Body, colors } from "./quiet-ui";
 import PostActions from "./PostActions";
 
-export default function DiscussionPostActions({ topic, interactions, comment, translatedTitle }: {
+export default function DiscussionPostActions({ topic, interactions, discussion, translatedTitle }: {
   topic: Pick<Topic, "id" | "title">;
   interactions: ReturnType<typeof useDiscussionInteractions>;
-  comment?: ReactNode;
+  discussion?: { count: number; onPress: () => void };
   translatedTitle?: string;
 }) {
   const { profile } = useApp();
@@ -54,7 +54,7 @@ export default function DiscussionPostActions({ topic, interactions, comment, tr
         likes={state?.likes}
         saved={state?.saved}
         disabled={!state || interactions.pending.includes(topic.id)}
-        comment={comment}
+        discussion={discussion}
         onLike={() => void interactions.toggle(topic.id, "like")}
         onSave={() => void interactions.toggle(topic.id, "save")}
         onShare={() => void share()}
