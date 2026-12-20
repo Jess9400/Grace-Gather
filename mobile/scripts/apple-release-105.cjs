@@ -9,7 +9,6 @@ const { resolveTestFlightAppAsync } = require(root + "/build/testflight/app");
 const { Platform, AppStoreVersion, Build } = load("@expo/apple-utils");
 const ios = Platform.IOS;
 const version = "1.0.5";
-const target = "788caa8b-82f3-41f3-8bc4-30876c643e14";
 const liveStates = ["READY_FOR_SALE", "READY_FOR_DISTRIBUTION"];
 const terminal = [
   ...liveStates,
@@ -21,12 +20,12 @@ const terminal = [
 ];
 const notes = {
   "en-US":
-    "You can now choose whether to allow tracking to help us measure our ads. All features remain available if you decline.",
+    "Tap a discussion title or preview to read the full conversation. Shared links now include the title and opening lines in your language. You can now choose whether to allow tracking to help us measure our ads. All features remain available if you decline.",
   "pt-BR":
-    "Agora você pode escolher se permite o rastreamento para nos ajudar a avaliar nossos anúncios. Se recusar, poderá continuar usando todos os recursos.",
-  ru: "Теперь вы можете разрешить отслеживание, чтобы помочь нам оценить эффективность рекламы. Если вы откажетесь, все функции останутся доступны.",
+    "Toque no título ou na prévia de uma discussão para ler a conversa completa. Os links compartilhados agora mostram o título e o início do texto no seu idioma. Agora você pode escolher se permite o rastreamento para nos ajudar a avaliar nossos anúncios. Se recusar, poderá continuar usando todos os recursos.",
+  ru: "Нажмите на заголовок или начало обсуждения, чтобы открыть его целиком. В ссылках для отправки теперь видны заголовок и начало текста на вашем языке. Теперь вы можете разрешить отслеживание, чтобы помочь нам оценить эффективность рекламы. Если вы откажетесь, все функции останутся доступны.",
   "es-MX":
-    "Ahora puedes decidir si permites el rastreo para ayudarnos a medir la eficacia de nuestros anuncios. Si lo rechazas, seguirás teniendo acceso a todas las funciones.",
+    "Toca el título o la vista previa de una conversación para leerla completa. Los enlaces compartidos ahora muestran el título y las primeras líneas en tu idioma. Ahora puedes decidir si permites el rastreo para ayudarnos a medir la eficacia de nuestros anuncios. Si lo rechazas, seguirás teniendo acceso a todas las funciones.",
 };
 notes["es-ES"] = notes["es-MX"];
 function check(ok, message) {
@@ -76,37 +75,39 @@ class Release extends Status {
     );
     const prior = versions.find((v) => v.attributes.versionString === "1.0.4");
     let draft = versions.find((v) => v.attributes.versionString === version);
-    if (draft && terminal.includes(draft.attributes.appStoreState)) {
-      check(
-        (await draft.getBuildAsync())?.id === target,
-        "Different build submitted",
-      );
-      console.log("Already submitted 1.0.5 (32)");
-      return;
-    }
     check(prior, "Missing 1.0.4");
     const builds = await Build.getAsync(app.context, {
       query: {
-        filter: { app: app.id, version: "32" },
+        filter: { app: app.id, version: "33" },
         limit: 3,
         includes: ["preReleaseVersion"],
       },
       autoPaginate: false,
     });
-    const build = builds.find(
-      (b) =>
-        b.id === target &&
-        b.attributes.version === "32" &&
-        b.getAppVersion() === version,
+    const matches = builds.filter(
+      (b) => b.attributes.version === "33" &&
+        b.getAppVersion() === version &&
+        b.getPlatform() === ios,
     );
+    check(matches.length === 1 && matches[0].id, "Expected exactly one iOS 1.0.5 build 33");
+    const [build] = matches;
+    const target = build.id;
+    if (draft && terminal.includes(draft.attributes.appStoreState)) {
+      check(
+        (await draft.getBuildAsync())?.id === target,
+        "Different build submitted",
+      );
+      console.log("Already submitted 1.0.5 (33)");
+      return;
+    }
     check(
       build &&
         build.attributes.processingState === "VALID" &&
         !build.attributes.expired &&
         build.attributes.usesNonExemptEncryption === false,
-      "Build 32 unavailable",
+      "Build 33 unavailable",
     );
-    console.log("Verified Apple access and 1.0.5 build 32");
+    console.log("Verified Apple access and 1.0.5 build 33");
     if (!liveStates.includes(prior.attributes.appStoreState)) {
       check(
         [
@@ -121,7 +122,7 @@ class Release extends Status {
       console.log("Waiting for 1.0.4 to go live");
       return;
     }
-    if (process.argv[2] !== "--submit-32") return;
+    if (process.argv[2] !== "--submit-33") return;
     check(versions[0].id === (draft || prior).id, "Newer version exists");
     const open = async () =>
       (await app.getReviewSubmissionsAsync()).filter(

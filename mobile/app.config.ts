@@ -43,6 +43,13 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
   name: "Grace & Gather",
   slug: process.env.EXPO_PROJECT_SLUG || "away-church",
   owner: process.env.EXPO_PROJECT_OWNER || config.owner,
+  // Only binaries built for the linked EAS project should check for updates.
+  ...(process.env.EXPO_PUBLIC_EAS_PROJECT_ID && bundleIdentifier === "com.graceandgather.ios"
+    ? {
+        updates: { url: "https://u.expo.dev/" + process.env.EXPO_PUBLIC_EAS_PROJECT_ID },
+        runtimeVersion: { policy: "fingerprint" as const },
+      }
+    : { updates: { enabled: false } }),
   plugins: [
     ...(config.plugins ?? []),
     "@react-native-community/datetimepicker",

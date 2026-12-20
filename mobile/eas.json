@@ -29,6 +29,7 @@
       }
     },
     "testflight": {
+      "channel": "ios-testflight",
       "distribution": "store",
       "environment": "preview",
       "autoIncrement": true,
@@ -48,7 +49,12 @@
         "EXPO_PUBLIC_PRO_BILLING_ENABLED": "true"
       }
     },
+    "ios-release-candidate": {
+      "extends": "testflight-payments",
+      "channel": "ios-production"
+    },
     "production": {
+      "channel": "ios-production",
       "environment": "production",
       "autoIncrement": true,
       "node": "24.22.2",
