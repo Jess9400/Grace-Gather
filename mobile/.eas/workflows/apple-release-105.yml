@@ -1,0 +1,27 @@
+name: Submit iOS 1.0.5 after 1.0.4
+on:
+  schedule:
+    - cron: '17 * * * *'
+concurrency:
+  group: grace-ios-105
+  cancel_in_progress: false
+jobs:
+  check:
+    permissions:
+      account:
+        role: developer
+    steps:
+      - uses: eas/checkout
+      - name: Check Apple release status
+        run: |
+          set -eu
+          if [ -f mobile/scripts/apple-release-105.cjs ]; then cd mobile; fi
+          cp scripts/apple-release-105.cjs /tmp/verify-apple.cjs
+          mkdir -p /tmp/verify-apple
+          cd /tmp/verify-apple
+          echo '{"name":"graceandgather","version":"1.0.5","private":true}' > package.json
+          echo '{"expo":{"name":"Grace & Gather","slug":"graceandgather","owner":"jess1994s-team","ios":{"bundleIdentifier":"com.graceandgather.ios"},"extra":{"eas":{"projectId":"84bb1fb4-945a-4071-b317-83f2bdd56382"}}}}' > app.json
+          echo '{"submit":{"testflight-payments":{"ios":{"ascAppId":"6833897169","appleTeamId":"G33RFPTNBA"}}}}' > eas.json
+          npm install --ignore-scripts --no-audit --no-fund eas-cli@28.5.0
+          cp /tmp/verify-apple.cjs release.cjs
+          node release.cjs --submit-32
