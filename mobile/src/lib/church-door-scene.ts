@@ -16,11 +16,9 @@ import {
 
 export const DOOR_OPEN_MS = 1800;
 export const APPROACH_START_MS = 950;
-export const APPROACH_MS = 2800;
-// Let the viewer pass the open leaves and reach the first pew before
-// the final few steps dissolve into the already mounted church.
-export const FADE_START_MS = APPROACH_START_MS + APPROACH_MS - 300;
-export const FADE_MS = 800;
+export const APPROACH_MS = 1750;
+export const FADE_START_MS = 2150;
+export const FADE_MS = 750;
 export const ENTRANCE_MS = FADE_START_MS + FADE_MS;
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -569,13 +567,10 @@ export function doorCamera(aspect: number, approach: number, time: number) {
   const eye: Vec3 = [
     Math.sin(time * 0.31) * sway,
     -0.6 + Math.sin(time * 0.23) * sway * 0.5 + a * 0.15,
-    // entranceFrame already eases the walk. A second acceleration here
-    // delayed most of the forward motion until the fade.
-    5.1 - (5.1 + 2.35) * a,
+    5.1 - (5.1 + 1.5) * a * a,
   ];
   const target: Vec3 = [0, -0.1 - a * 0.2, -7 * a];
-  // Frame the portal at rest. Widening the lens as we walk cancels the dolly.
-  const distance = 5.1 - 0.1;
+  const distance = Math.max(eye[2] - 0.1, 0.5);
   // Keep the whole portal and both lanterns in view on narrow screens.
   const horizontal = Math.atan(1.42 / distance);
   let vertical = 2 * Math.atan(Math.tan(horizontal) / aspect);
