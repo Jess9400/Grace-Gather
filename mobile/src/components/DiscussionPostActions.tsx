@@ -9,21 +9,23 @@ import { friendCopy } from "../lib/friends-copy";
 import { Body, colors } from "./quiet-ui";
 import PostActions from "./PostActions";
 
-export default function DiscussionPostActions({ topic, interactions, comment }: {
+export default function DiscussionPostActions({ topic, interactions, comment, translatedTitle }: {
   topic: Pick<Topic, "id" | "title">;
   interactions: ReturnType<typeof useDiscussionInteractions>;
   comment?: ReactNode;
+  translatedTitle?: string;
 }) {
   const { profile } = useApp();
   const [shareStatus, setShareStatus] = useState<"copied" | "show" | null>(null);
   const state = interactions.state[topic.id];
-  const url = discussionLink(topic.id);
+  const url = discussionLink(topic.id, profile.language);
+  const title = translatedTitle || topic.title;
 
   async function share() {
     if (Platform.OS === "web") {
       try {
         if (typeof navigator.share === "function") {
-          await navigator.share({ title: topic.title, url });
+          await navigator.share({ title, url });
           setShareStatus(null);
           return;
         }
@@ -39,7 +41,7 @@ export default function DiscussionPostActions({ topic, interactions, comment }: 
       return;
     }
     try {
-      await Share.share(friendShareContent(Platform.OS, topic.title, url));
+      await Share.share(friendShareContent(Platform.OS, title, url));
     } catch {
       setShareStatus("show");
     }

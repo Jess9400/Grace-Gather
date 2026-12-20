@@ -399,7 +399,7 @@ export function DiscussionComments({
             <DiscussionVerse id={topic.verseId} reference={topic.reference} fallbackTitle={topic.title} />
             {!!moderationNote(topic) && <Body small>{moderationNote(topic)}</Body>}
             {actions(topic, true)}
-            {publicTopic && <DiscussionPostActions topic={topic} interactions={interactions} />}
+            {publicTopic && <DiscussionPostActions topic={topic} translatedTitle={translations.title} interactions={interactions} />}
             {!!interactions.error && <Notice text={c(interactions.error)} />}
           </View>
           <Heading>{tr("Comments")}</Heading>
