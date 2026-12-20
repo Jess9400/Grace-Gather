@@ -1,3 +1,4 @@
+import { completedRegistration } from "../lib/meta-events";
 import { useState } from "react";
 import { Body, Button, Field, Notice, colors } from "./quiet-ui";
 import AppleSignIn from "./AppleSignIn";
@@ -113,12 +114,13 @@ export default function SignInForm({ language, chooseMethod = false }: { languag
             title={l("verify")}
             onPress={() =>
               void run(async () => {
-                const { error } = await requireBackend().auth.verifyOtp({
+                const { data, error } = await requireBackend().auth.verifyOtp({
                   email: email.trim(),
                   token: code.trim(),
                   type: "email",
                 });
                 if (error) throw error;
+                completedRegistration(data.user);
                 setCode("");
               }, "verify")
             }

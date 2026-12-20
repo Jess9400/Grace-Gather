@@ -83,6 +83,9 @@
       pointer-events: none;
     }
     .top > * { pointer-events: auto; }
+    .top-actions { display: flex; align-items: center; gap: clamp(12px, 3vw, 28px); white-space: nowrap; }
+    .top-actions .quiet-link { display: inline-flex; min-height: 44px; align-items: center; font-size: 16px; }
+    @media (max-width: 530px) { .top .brand span { display: none; } .top-actions .btn.small { padding: 0 13px; } }
     .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px; }
     .brand svg { width: 40px; height: 40px; flex: none; border-radius: 50%; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
     .brand span { font-size: 12px; font-weight: 700; letter-spacing: 0.26em; white-space: nowrap; }
@@ -314,7 +317,10 @@
         <svg aria-hidden="true"><use href="#emblem-small"></use></svg>
         <span>GRACE &amp; GATHER</span>
       </a>
-      <a class="btn small" href="https://apps.apple.com/app/id6833897169" aria-label="Download Grace &amp; Gather on the App Store">App Store</a>
+      <div class="top-actions">
+        <a class="quiet-link" href="https://app.graceandgather.online/sign-in">Sign in</a>
+        <a class="btn small" href="https://apps.apple.com/app/id6833897169" aria-label="Download Grace &amp; Gather on the App Store">App Store</a>
+      </div>
     </header>
 
     <main id="top">
@@ -388,7 +394,7 @@
               <p>A church you carry with you, for the days you can&rsquo;t get to your own.</p>
               <div class="actions">
                 <a class="btn" href="https://apps.apple.com/app/id6833897169">Download on the App Store</a>
-                <a class="quiet-link" href="https://grace-gather.findflockie.workers.dev/">Open the web app</a>
+                <a class="quiet-link" href="https://app.graceandgather.online/">Open the web app</a>
               </div>
               <p class="hint">Scroll to walk closer</p>
             </div>
@@ -493,7 +499,7 @@
           <h2>The door is open</h2>
           <p>Come in and rest a while.</p>
           <a class="btn" href="https://apps.apple.com/app/id6833897169">Download on the App Store</a>
-          <p><a class="quiet-link" href="https://grace-gather.findflockie.workers.dev/">Open the web app</a></p>
+          <p><a class="quiet-link" href="https://app.graceandgather.online/">Open the web app</a></p>
         </div>
       </section>
     </main>

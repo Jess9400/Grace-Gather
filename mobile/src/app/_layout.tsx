@@ -1,3 +1,4 @@
+import { observeAdPermission } from "../lib/meta-events";
 import ProPaywall from "../components/ProPaywall";
 import JournalCleanupNotice from "../components/JournalCleanupNotice";
 import { ActivityIndicator, Platform, View } from "react-native";
@@ -189,6 +190,7 @@ function Routes() {
 // Links analytics to the signed-in account's anonymous ID, and forgets it on
 // sign-out. Guests and anonymous sessions stay unnamed.
 function AnalyticsAccount() {
+  useEffect(observeAdPermission, []);
   useEffect(() => {
     // Starts analytics as the app opens, so app opens are counted too.
     startAnalytics();

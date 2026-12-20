@@ -51,3 +51,26 @@ test("a guest draft is scoped to its thread and cleared after handoff", () => {
   clearCommentDraft("a");
   assert.equal(readCommentDraft("a"), "");
 });
+
+test("legacy Workers URLs redirect without serving app or study bytes", async () => {
+  const landing = (await import("../../landing/public/_worker.js")).default;
+  for (const [handler, host] of [[worker, "app"], [landing, "www"]]) {
+    for (const path of ["/", "/discussion?topic=123&lang=pt", "/study-original/v1/1.json", "/_expo/static/a.js", "//other.example/test"]) {
+      const response = await handler.fetch(new Request("https://legacy.workers.dev" + path), {});
+      assert.equal(response.status, 308);
+      assert.equal(response.headers.get("location"), "https://" + host + ".graceandgather.online" + path);
+      assert.equal(await response.text(), "");
+    }
+  }
+});
+
+test("localized landing sign-in opens the branded sign-in form", async () => {
+  const landing = (await import("../../landing/public/_worker.js")).default;
+  const template = await readFile(new URL("../../landing/public/index.html", import.meta.url), "utf8");
+  for (const [lang, label] of Object.entries({en:"Sign in",pt:"Entrar",es:"Iniciar sesión",ru:"Войти"})) {
+    const html = await (await landing.fetch(new Request("https://www.graceandgather.online/?lang="+lang),
+      {ASSETS:{fetch:()=>new Response(template)}})).text();
+    assert.ok(html.includes('href="https://app.graceandgather.online/sign-in?lang='+lang+'">'+label+'</a>'));
+    assert.ok(!html.includes("workers.dev"));
+  }
+});

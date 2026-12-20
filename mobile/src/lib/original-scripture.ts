@@ -14,7 +14,7 @@ export const originalManifest = manifest;
 const chapters = new Map<string, Promise<OriginalChapter>>();
 const concordances = new Map<string, Promise<Record<string, string[]>>>();
 const base =
-  Platform.OS === "web" ? "" : "https://grace-gather.findflockie.workers.dev";
+  Platform.OS === "web" ? "" : "https://app.graceandgather.online";
 async function json<T>(path: string): Promise<T> {
   const response = await fetch(`${base}/study-original/v1/${path}.json`);
   if (!response.ok || !response.headers.get("content-type")?.includes("json"))

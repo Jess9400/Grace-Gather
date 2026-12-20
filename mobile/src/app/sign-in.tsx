@@ -51,7 +51,7 @@ export default function SignIn() {
   // Counted once each time someone signed out sees this screen; not when a
   // new person is first sent on to the walk (they come back here after it).
   useEffect(() => {
-    if (signedIn === false && introSeen !== null && (returning || introSeen || router.canGoBack()))
+    if (signedIn === false && introSeen !== null && (Platform.OS === "web" || returning || introSeen || router.canGoBack()))
       track("sign_in_viewed");
   }, [signedIn, introSeen, returning]);
   // A new person's very first screen is the walk to the church, which says
@@ -60,7 +60,7 @@ export default function SignIn() {
   if (signedIn && returning && !profileReady) return null;
   if (signedIn && returning)
     return <Redirect href={{ pathname: "/discussion", params: { topic: discussion } }} />;
-  if (!returning && signedIn === false && introSeen === false && !router.canGoBack())
+  if (Platform.OS !== "web" && !returning && signedIn === false && introSeen === false && !router.canGoBack())
     return <Redirect href="/intro" />;
   return (
     <Screen header={false} centered keyboard>

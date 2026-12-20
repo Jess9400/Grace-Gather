@@ -3,7 +3,7 @@
     "name": "Grace & Gather",
     "slug": "away-church",
     "scheme": "awaychurch",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -30,6 +30,7 @@
     "locales": {
       "pt-BR": {
         "ios": {
+          "NSUserTrackingUsageDescription": "Com sua permissão, a Meta usa o identificador do dispositivo e eventos de instalação, cadastro e assinatura para medir anúncios. Seu diário e suas orações não são compartilhados.",
           "NSMicrophoneUsageDescription": "Grave áudio para seu diário privado ou uma confissão, ou fale em um encontro, quando quiser.",
           "NSCameraUsageDescription": "O Grace & Gather não usa a câmera. Os encontros são somente em áudio.",
           "NSLocalNetworkUsageDescription": "O áudio ao vivo dos encontros pode usar a sua rede local."
@@ -37,6 +38,7 @@
       },
       "es": {
         "ios": {
+          "NSUserTrackingUsageDescription": "Con tu permiso, Meta usa el identificador del dispositivo y eventos de instalación, registro y suscripción para medir anuncios. No compartimos tu diario ni tus oraciones.",
           "NSMicrophoneUsageDescription": "Graba audio para tu diario privado o una confesión, o habla en un encuentro, cuando tú lo decidas.",
           "NSCameraUsageDescription": "Grace & Gather no usa la cámara. Los encuentros son solo de audio.",
           "NSLocalNetworkUsageDescription": "El audio en directo de los encuentros puede usar tu red local."
@@ -44,6 +46,7 @@
       },
       "ru": {
         "ios": {
+          "NSUserTrackingUsageDescription": "С вашего разрешения Meta использует идентификатор устройства и события установки, регистрации и подписки для оценки рекламы. Дневник и молитвы не передаются.",
           "NSMicrophoneUsageDescription": "Записывайте аудио для личного дневника или исповеди и говорите на встречах, когда захотите.",
           "NSCameraUsageDescription": "Grace & Gather не использует камеру. Встречи проходят только в аудиоформате.",
           "NSLocalNetworkUsageDescription": "Для передачи звука во время встреч может использоваться локальная сеть."

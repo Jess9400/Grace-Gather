@@ -25,7 +25,7 @@ export const storyText = (
   language: Language,
 ) => localized(value, language) || Object.values(value ?? {})[0] || "";
 export const storyLink = (id: string) =>
-  "https://grace-gather.findflockie.workers.dev/story/" +
+  "https://app.graceandgather.online/story/" +
   encodeURIComponent(id);
 export function excerpt(text: string) {
   const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim());

@@ -1,3 +1,4 @@
+import { refreshAdPurchases } from "./meta-events";
 import Purchases, {
   INTRO_ELIGIBILITY_STATUS,
   type PurchasesPackage,
@@ -109,6 +110,7 @@ export async function purchasePlan(id: string) {
     if (!chosen) throw Error("purchases_unavailable");
     try {
       await Purchases.purchasePackage(chosen);
+      refreshAdPurchases();
     } catch (error) {
       throw purchaseError(error);
     }

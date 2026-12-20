@@ -77,5 +77,5 @@ export async function friendInvite(
   return result.data;
 }
 export const friendLinkUrl = (token: string) =>
-  "https://grace-gather.findflockie.workers.dev/friends?view=friends&add=" +
+  "https://app.graceandgather.online/friends?view=friends&add=" +
   encodeURIComponent(token);
