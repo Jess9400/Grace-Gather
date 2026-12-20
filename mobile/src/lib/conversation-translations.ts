@@ -19,10 +19,10 @@ export function useConversationTranslations(
     scope: string;
     translations: Record<string, string>;
   }>({ scope: "", translations: {} });
-  const [unavailable, setUnavailable] = useState(false);
+  const [failureScope, setFailureScope] = useState("");
   const cache = useRef(new Map<string, string>());
   const signature = JSON.stringify(items);
-  const scope = JSON.stringify([language, signature]);
+  const scope = JSON.stringify([sharedTopic, language, signature]);
   useEffect(() => {
     let active = true;
     const current = JSON.parse(signature) as TranslationItem[];
@@ -30,65 +30,68 @@ export function useConversationTranslations(
       (item) => item.text.trim() && item.text.length <= 2000,
     );
     const missing = wanted.filter(
-      (item) => !cache.current.has(JSON.stringify([language, item.source, item.id, item.text])),
+      (item) => !cache.current.has(JSON.stringify([sharedTopic, language, item.source, item.reference, item.id, item.text])),
     );
     const render = () => {
       if (!active) return;
       const next: Record<string, string> = {};
       for (const item of wanted) {
-        const value = cache.current.get(JSON.stringify([language, item.source, item.id, item.text]));
+        const value = cache.current.get(JSON.stringify([sharedTopic, language, item.source, item.reference, item.id, item.text]));
         if (value !== undefined) next[item.id] = value;
       }
       setResult({ scope, translations: next });
     };
     void Promise.resolve().then(async () => {
+      if (!active) return;
       render();
-      if (!missing.length) {
-        if (active) setUnavailable(false);
-        return;
-      }
+      setFailureScope("");
+      if (!missing.length) return;
       if (!backend) {
-        if (active) setUnavailable(true);
+        setFailureScope(scope);
         return;
       }
       const client = backend;
-      for (let index = 0; index < missing.length; index += 18) {
-        if (!active) return;
-        const chunks = [0, 6, 12]
-          .map((offset) => missing.slice(index + offset, index + offset + 6))
-          .filter((chunk) => chunk.length);
+      const load = async (chunk: TranslationItem[], retry: boolean): Promise<boolean> => {
         try {
-          const responses = await Promise.all(
-            chunks.map((chunk) =>
-              client.functions.invoke(sharedTopic ? "translate-discussion" : "translate-conversation", {
-                body: { language, topic: sharedTopic, items: chunk.map((item) => ({source:item.source,id:item.reference ?? item.id})) },
-              }),
-            ),
-          );
-          if (!active) return;
-          responses.forEach((response, batch) => {
-            if (
-              response.error ||
-              !Array.isArray(response.data?.translations) ||
-              !response.data.translations.every(
-                (value: {id?:unknown;source?:unknown;text?:unknown}) => typeof value?.id === "string" && typeof value?.source === "string" && typeof value?.text === "string",
-              )
-            )
-              throw Error("unavailable");
-            chunks[batch].forEach((item) =>
-              cache.current.set(
-                JSON.stringify([language, item.source, item.id, item.text]),
-                response.data.translations.find((value:{id:string;source:string}) => value.id === (item.reference ?? item.id) && value.source === item.source)?.text ?? item.text,
-              ),
-            );
+          const response = await client.functions.invoke(sharedTopic ? "translate-discussion" : "translate-conversation", {
+            body: { language, topic: sharedTopic, items: chunk.map((item) => ({source:item.source,id:item.reference ?? item.id})) },
           });
+          if (!active) return false;
+          if (response.error) {
+            const status = response.error.context?.status;
+            if (retry && ([502, 503, 504].includes(status) || response.error.name === "FunctionsFetchError")) {
+              await new Promise(resolve => setTimeout(resolve, 800));
+              return active && load(chunk, false);
+            }
+            return false;
+          }
+          const values = response.data?.translations;
+          if (!Array.isArray(values) || !values.every(value =>
+            typeof value?.id === "string" && typeof value.source === "string" && typeof value.text === "string"
+          )) return false;
+          for (const item of chunk) {
+            const match = values.find(value => value.id === (item.reference ?? item.id) && value.source === item.source);
+            cache.current.set(
+              JSON.stringify([sharedTopic, language, item.source, item.reference, item.id, item.text]),
+              match?.text ?? item.text,
+            );
+          }
           render();
+          return true;
         } catch {
-          if (active) setUnavailable(true);
-          return;
+          return false;
         }
+      };
+      // Commit each successful batch independently, including after a failed batch.
+      let failed = false;
+      for (let index = 0; index < missing.length && active; index += 18) {
+        const chunks = [0, 6, 12]
+          .map(offset => missing.slice(index + offset, index + offset + 6))
+          .filter(chunk => chunk.length);
+        const results = await Promise.all(chunks.map(chunk => load(chunk, true)));
+        if (results.includes(false)) failed = true;
       }
-      if (active) setUnavailable(false);
+      if (active && failed) setFailureScope(scope);
     });
     return () => {
       active = false;
@@ -96,7 +99,7 @@ export function useConversationTranslations(
   }, [signature, language, scope, sharedTopic]);
   return {
     translations: result.scope === scope ? result.translations : {},
-    unavailable,
+    unavailable: failureScope === scope,
   };
 }
 

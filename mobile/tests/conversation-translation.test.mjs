@@ -113,3 +113,46 @@ test("a malformed batch gets one retry, other errors propagate immediately", asy
   await assert.rejects(translateBatch(input, async () => { calls++; throw Error("provider_busy"); }), /provider_busy/);
   assert.equal(calls, 1);
 });
+
+test("broken mixed feeds retry in smaller groups and preserve order", async () => {
+  const { translateBatch } = await import("../../supabase/functions/_shared/translation-policy.js");
+  const input = {language:"pt", texts:["one","two","three","four","five"]};
+  const sizes = [];
+  const result = await translateBatch(input, async (_, batch) => {
+    sizes.push(batch.texts.length);
+    return batch === input ? "null" : JSON.stringify({translations:batch.texts.map(t => "pt-"+t)});
+  });
+  assert.deepEqual(sizes,[5,3,2]);
+  assert.deepEqual(result,input.texts.map(t => "pt-"+t));
+});
+
+test("the Portuguese feed keeps later translations when one batch fails and retries only transient errors", async () => {
+  const {readFileSync} = await import("node:fs");
+  const {runInNewContext} = await import("node:vm");
+  const {default: ts} = await import("typescript");
+  const source = readFileSync(new URL("../src/lib/conversation-translations.ts",import.meta.url),"utf8");
+  const code = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const calls = [], updates = [], api = {};
+  const react = {
+    useRef: current => ({current}),
+    useState: initial => [initial, value => updates.push(value)],
+    useEffect: effect => effect(),
+  };
+  const invoke = async (_, {body:{items,language}}) => {
+    const id = items[0].id;
+    calls.push([id,language]);
+    if (id === "0") return {error:{context:{status:403}}};
+    if (id === "6" && calls.filter(([key]) => key === id).length === 1)
+      return {error:{context:{status:502}}};
+    return {data:{translations:items.map(item => ({...item,text:"Olá"}))}};
+  };
+  runInNewContext(code, {exports:api, setTimeout:fn => fn(), require:id => id === "react" ? react : {backend:{functions:{invoke}}}});
+  api.useConversationTranslations(Array.from({length:19},(_,i)=>({id:"body:"+i,reference:String(i),source:"community_body",text:"Hello"})),"pt");
+  await new Promise(setImmediate);
+  assert.deepEqual(calls.map(([id]) => id), ["0","6","12","6","18"]);
+  assert.ok(calls.every(([,language])=>language==="pt"));
+  const result = updates.filter(value => value.translations).at(-1).translations;
+  assert.equal(Object.keys(result).length,13);
+  assert.equal(result["body:18"],"Olá");
+  assert.equal(api.translationCopy("pt","original"),"Ver original");
+});

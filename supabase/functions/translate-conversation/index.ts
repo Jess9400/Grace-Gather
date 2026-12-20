@@ -24,11 +24,11 @@ serve(async req => {
       if (reservation.error) throw Error('service_not_configured');
       if (reservation.data !== true) throw Error('rate_limited');
       const input = {language:request.language,texts:pending.map(i => texts[i])};
-      const translated = await translateBatch(input, (temperature: number) => qwen({
+      const translated = await translateBatch(input, (temperature: number, batch: typeof input) => qwen({
         model: Deno.env.get('QWEN_MODEL') || 'qwen-flash',
         enable_thinking: false, temperature, max_tokens: 6000,
         response_format: { type: 'json_object' },
-        messages: translationMessages(input),
+        messages: translationMessages(batch),
       }));
       translated.forEach((text: string, n: number) => { result[pending[n]] = text; });
     }

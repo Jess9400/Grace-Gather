@@ -45,7 +45,7 @@ export function likelyLanguage(text) {
 export function translationOutput(raw, input) {
   let parsed;
   try { parsed = JSON.parse(raw); } catch { throw Error('invalid_model_response'); }
-  if (!Array.isArray(parsed.translations) || parsed.translations.length !== input.texts.length ||
+  if (!Array.isArray(parsed?.translations) || parsed.translations.length !== input.texts.length ||
     parsed.translations.some(x => typeof x !== 'string' || !x.trim() || x.length > 6000))
     throw Error('invalid_model_response');
   const from = Array.isArray(parsed.languages) && parsed.languages.length === input.texts.length ? parsed.languages : [];
@@ -69,6 +69,7 @@ export function translationMessages(input) {
   return [
     { role: 'system', content: translationSystemPrompt +
       ' Target language: ' + target + '. Identify each original language before translating. ' +
+      `Return exactly ${input.texts.length} items in each array. Never combine short replies or split paragraphs into extra items. ` +
       'Return languages first, then translations. Translate the entire text of each post and reply.' },
     { role: 'user', content: JSON.stringify({ target, texts: input.texts }) },
   ];
@@ -78,9 +79,16 @@ export function translationMessages(input) {
 // Authentication, quota and provider errors must propagate immediately.
 export async function translateBatch(input, generate) {
   try {
-    return translationOutput(await generate(0), input);
+    return translationOutput(await generate(0, input), input);
   } catch (error) {
     if (error?.message !== 'invalid_model_response') throw error;
-    return translationOutput(await generate(0.2), input);
+    if (input.texts.length <= 2) return translationOutput(await generate(0.2, input), input);
+    // Split once only. Each half must match its own sources before recombining.
+    const mid = Math.ceil(input.texts.length / 2);
+    const parts = await Promise.all([input.texts.slice(0, mid), input.texts.slice(mid)].map(async texts => {
+      const part = {...input, texts};
+      return translationOutput(await generate(0.2, part), part);
+    }));
+    return parts.flat();
   }
 }
