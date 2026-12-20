@@ -92,7 +92,7 @@ async function readPreview(env, origin, id, language) {
     const { url, key } = await config.json();
     if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url) || !key?.startsWith("sb_publishable_")) return;
     const translated = language && await translatedPreview(url, key, id, language);
-    if (translated) return { title: escapeText(excerpt(translated.title, 100)), body: escapeText(excerpt(translated.body, 215)) };
+    if (translated) return { title: excerpt(translated.title, 100), body: excerpt(translated.body, 215) };
     const result = await fetch(new URL("/rest/v1/rpc/shared_discussion", url), {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(2500),
       headers: { apikey: key, "Content-Type": "application/json" },
@@ -101,7 +101,7 @@ async function readPreview(env, origin, id, language) {
     if (!result.ok) return;
     const post = await result.json();
     if (!post?.title?.trim() || !post.body?.trim()) return;
-    return { title: escapeText(excerpt(post.title, 100)), body: escapeText(excerpt(post.body, 215)) };
+    return { title: excerpt(post.title, 100), body: excerpt(post.body, 215) };
   } catch {
     // A timeout or removed thread must never prevent the web app from opening.
     return;
@@ -119,6 +119,18 @@ export default {
       url.hostname = "app.graceandgather.online";
       url.port = "";
       return Response.redirect(url.href, 308);
+    }
+    const banner = url.pathname.match(/^\/discussion-card\/(en|pt|es|ru)\/([a-f0-9-]+)\.png$/i);
+    if (banner) {
+      const [, locale, topic] = banner;
+      const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
+      if (!["GET", "HEAD"].includes(request.method) || !isDiscussionId(topic) || !Object.hasOwn(copy, locale))
+        return new Response(null, { status: 404, headers });
+      const preview = await readPreview(env, url.origin, topic, locale);
+      if (!preview) return new Response(null, { status: 404, headers });
+      const { renderBanner } = await import("./discussion-png.mjs");
+      const bytes = request.method === "HEAD" ? null : await renderBanner(env, url.origin, preview);
+      return new Response(bytes, { headers: { ...headers, "Content-Type": "image/png" } });
     }
     if (
       !["/", "/discussion", "/intro", "/sign-in", "/onboarding"].includes(
@@ -143,10 +155,10 @@ export default {
     // Keep that path fast and avoid charging the public translation quota twice.
     const navigating = request.headers.get("sec-fetch-mode") === "navigate";
     const preview = thread && await readPreview(env, url.origin, id, navigating ? null : previewLanguage);
-    const title = preview ? preview.title : thread
+    const title = preview ? escapeText(preview.title) : thread
       ? discussion + " · Grace &amp; Gather"
       : "Grace &amp; Gather · " + line + " " + closer;
-    const description = preview ? preview.body : thread ? invitation : intro;
+    const description = preview ? escapeText(preview.body) : thread ? invitation : intro;
     let html = (await response.text())
       .replace(
         /<html lang="[^"]*"/,
@@ -181,14 +193,13 @@ export default {
         /<noscript>.*?<\/noscript>/,
         "<noscript>" + enable + "</noscript>",
       );
-    if (preview) {
-      html = html.replace(/<meta property="og:image"[^>]*>/,
-        '<meta property="og:image" content="https://app.graceandgather.online/discussion-emblem.png">')
-        .replace(/<meta property="og:image:(width|height)"[^>]*>/g,
-          '<meta property="og:image:$1" content="256">')
-        .replace('name="twitter:card" content="summary_large_image"', 'name="twitter:card" content="summary"');
-    }
     if (thread) {
+      // The homepage artwork must never advertise an unavailable discussion.
+      const image = "https://app.graceandgather.online/discussion-card/" + previewLanguage + "/" + id + ".png";
+      html = html.replace(/<meta property="og:image"[^>]*>/,
+        '<meta property="og:image" content="' + image + '"><meta property="og:image:type" content="image/png">')
+        .replace(/<meta property="og:image:alt"[^>]*>/,
+          () => '<meta property="og:image:alt" content="' + title + '">');
       const locale = { pt: "pt_BR", en: "en_US", es: "es_ES", ru: "ru_RU" }[previewLanguage];
       html = html.replace("</head>", '<meta property="og:locale" content="' + locale + '"></head>').replace(
         /<meta property="og:url"[^>]*>/,

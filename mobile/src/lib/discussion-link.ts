@@ -3,7 +3,7 @@
 export function discussionLink(id: string, language?: string) {
   // Preview language travels with the URL, independent of the reader's locale.
   const card = language && ["pt", "en", "es", "ru"].includes(language) ? "&card=" + language : "";
-  return "https://app.graceandgather.online/discussion?topic=" + encodeURIComponent(id) + "&preview=3" + card;
+  return "https://app.graceandgather.online/discussion?topic=" + encodeURIComponent(id) + "&preview=4" + card;
 }
 
 export function isDiscussionId(value: unknown): value is string {

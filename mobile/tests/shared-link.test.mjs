@@ -93,7 +93,9 @@ test("only the reviewed title and opening words appear in discussion previews", 
   assert.equal(new Headers(options.headers).get("cookie"), null);
   assert.ok(html.includes('property="og:title" content="Can I &quot;forgive&quot; &amp; move on?"'));
   assert.ok(html.includes('property="og:description" content="I lost my job. &lt;script&gt; $&amp; '));
-  assert.match(html,/discussion-emblem.png/);
+  assert.ok(html.includes("/discussion-card/en/" + id + ".png"));
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.doesNotMatch(html, /discussion-emblem.png/);
   assert.doesNotMatch(html,/spoof|private reply|ending|share-card.png/);
   const navigation = new Request(req, { headers: { "sec-fetch-mode": "navigate" } });
   await worker.fetch(navigation, env);
@@ -103,6 +105,9 @@ test("only the reviewed title and opening words appear in discussion previews", 
   const removed = await (await worker.fetch(req,env)).text();
   assert.doesNotMatch(removed,/I lost my job/);
   assert.match(removed,/Read the discussion/);
+  assert.doesNotMatch(removed,/share-card.png/);
+  const image = new URL("/discussion-card/en/" + id + ".png", req.url);
+  assert.equal((await worker.fetch(new Request(image), env)).status, 404);
   rpc.mock.mockImplementation(() => { throw Error("timeout"); });
   assert.match(await (await worker.fetch(req,env)).text(),/Read the discussion/);
 });
@@ -140,4 +145,20 @@ test("card language follows the sender even when the preview crawler is abroad",
     await worker.fetch(req,env);
   }
   assert.deepEqual(languages,["pt","en","es","ru","pt","pt"]);
+});
+
+import { bannerSvg } from "../discussion-banner.mjs";
+
+test("the banner contains localized question and excerpt as safely wrapped text", () => {
+  const svg = bannerSvg("Você consegue perdoar alguém?", "Perdi meu emprego. <image href='test'/> & mais…");
+  assert.match(svg,/Você consegue perdoar/);
+  assert.match(svg,/Perdi meu emprego/);
+  assert.match(svg,/&lt;image/);
+  assert.doesNotMatch(svg, /<image|stillness|Grace &amp; Gather/);
+  const long = bannerSvg("Ш".repeat(100), "W".repeat(215));
+  assert.ok((long.match(/<text /g) || []).length <= 7);
+  assert.ok(long.includes("…"));
+  for (const [, y] of long.matchAll(/<text x="600" y="([\d.]+)"/g)) {
+    assert.ok(+y > 45 && +y < 585);
+  }
 });
