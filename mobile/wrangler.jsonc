@@ -10,5 +10,6 @@
   },
   "routes": [{ "pattern": "app.graceandgather.online", "custom_domain": true }],
   "workers_dev": true,
-  "preview_urls": false
+  "preview_urls": false,
+  "previews": {}
 }
