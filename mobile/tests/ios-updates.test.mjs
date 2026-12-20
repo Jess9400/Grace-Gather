@@ -21,6 +21,8 @@ function resolve(env) {
 
 test("future iOS profiles use fingerprinted updates on separate channels", () => {
   assert.equal(profiles["testflight-payments"].extends, "testflight");
+  assert.equal(profiles["ios-release-candidate"].extends, "testflight-payments");
+  assert.equal(profiles["ios-release-candidate"].channel, profiles.production.channel);
   for (const name of ["testflight", "production"]) {
     const config = resolve(profiles[name].env);
     assert.equal(config.runtimeVersion.policy, "fingerprint");
