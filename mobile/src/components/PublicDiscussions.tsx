@@ -21,6 +21,10 @@ import {
   useConversationTranslations,
 } from "../lib/conversation-translations";
 
+function openDiscussion(topic: string) {
+  router.push({ pathname: "/discussion", params: { topic } });
+}
+
 export default function PublicDiscussions({
   query,
   header,
@@ -111,6 +115,7 @@ export default function PublicDiscussions({
             <TranslatedText
               heading
               language={profile.language}
+              onPress={() => openDiscussion(topic.id)}
               original={topic.title}
               translation={translations[`title:${topic.id}`]}
               style={styles.title}
@@ -118,6 +123,7 @@ export default function PublicDiscussions({
             <TranslatedText
               lines={4}
               language={profile.language}
+              onPress={() => openDiscussion(topic.id)}
               original={topic.body}
               translation={translations[`body:${topic.id}`]}
               style={styles.body}
@@ -149,12 +155,7 @@ export default function PublicDiscussions({
                 <TextAction
                   icon="chatbubble-outline"
                   title={count > previews.length ? c("View all comments") : tr("Comments")}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/discussion",
-                      params: { topic: topic.id },
-                    })
-                  }
+                  onPress={() => openDiscussion(topic.id)}
                 />
                 {count > 0 && count < 100 && (
                   <Text style={styles.byline}>{replyCount(profile.language, count)}</Text>
