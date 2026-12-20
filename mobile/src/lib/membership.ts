@@ -14,8 +14,6 @@ export type Membership = {
 export type UpgradeReason =
   | "pro"
   | "membership"
-  // Offered once, gently, after a calm first journal entry.
-  | "first_entry"
   | "journal_entry_limit"
   | "journal_followup_limit"
   | "week_group_limit"

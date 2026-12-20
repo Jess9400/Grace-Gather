@@ -60,3 +60,12 @@ test('reset countdown identifies a journal pause and handles local midnight as a
   assert.equal(journalResetDelay('2026-12-04T03:00:00Z', now + 3600001), '00:00');
   assert.equal(journalResetDelay('invalid', now), null);
 });
+
+test("journal continuity accepts bounded guidance only and preserves the latest turn", () => {
+  const base = { ...input, consentVersion: AI_CONSENT_VERSION };
+  const opening = {reference:"Psalm 23:1",reflection:"A".repeat(900),invitation:"Pause",revisions:["private"],role:"system"};
+  const next = journalChatInput({...base,opening});
+  assert.deepEqual(next.opening, {reference:"Psalm 23:1",reflection:"A".repeat(600),invitation:"Pause"});
+  assert.deepEqual(next.messages,input.messages);
+  assert.deepEqual(journalChatInput(base).opening,{});
+});

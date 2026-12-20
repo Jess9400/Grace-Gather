@@ -55,6 +55,11 @@ export async function continueJournal(
       includeActionExplanation: true,
       supportsConnectedActions: true,
       text: entry.text,
+      opening: entry.response && {
+        reflection: entry.response.reflection,
+        reference: entry.response.verse ? entry.response.reference : undefined,
+        invitation: entry.response.invitation,
+      },
       consentVersion: AI_CONSENT_VERSION,
       preferences: {
         ...entry.prefs,

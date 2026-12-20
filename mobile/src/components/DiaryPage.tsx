@@ -1,4 +1,3 @@
-import { noteFirstEntry } from "../lib/first-entry-offer";
 import { membershipStatus, onUpgrade, proBillingUIEnabled, showUpgrade, subscribeMembershipAccount, upgradeForError, upgradeSnapshot, type Membership } from "../lib/membership";
 import { journalEntryBlocked } from "../lib/journal-allowance";
 import { submitJournalEntry } from "../lib/journal-entry-submit";
@@ -220,7 +219,6 @@ export default function Diary() {
       // person's first entry, the moment they first receive a verse.
       const first = !entries.some((e) => e.id !== entry.id && !e.deletedAt);
       track("journal_entry_saved", { ai: entry.guidance === "ai", voice: !!entry.audio, edited: changed, first });
-      if (first) await noteFirstEntry(entry).catch(() => {});
       router.push({ pathname: "/entry/[id]", params: { id: entry.id } });
       // The saved page is finished. Whoever comes back here, by Back or by
       // "Talk to God", finds a fresh page; editing goes through Edit.

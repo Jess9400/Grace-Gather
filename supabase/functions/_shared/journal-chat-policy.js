@@ -13,7 +13,13 @@ export function journalChatInput(value) {
  });
  if(messages.at(-1).role!=='user'||messages.reduce((n,m)=>n+m.content.length,0)>24000)throw Error('too_large');
  if(!Array.isArray(value.previousActions)||value.previousActions.length>40||value.previousActions.some(id=>!CHAT_ACTIONS.includes(id)))throw Error('invalid_entry');
- return {...input,messages,previousActions:[...new Set(value.previousActions)],supportsGatheringAction:value.supportsGatheringAction===true,supportsConnectedActions:value.supportsConnectedActions===true,includeActionTheme:value.includeActionTheme===true,includeActionExplanation:value.includeActionExplanation===true,support:needsSupport(messages.at(-1).content)};
+ // Only the opening guidance for this entry, never personal notes or revisions.
+ const opening = {};
+ for (const [key,limit] of [['reflection',600],['reference',100],['invitation',500]]) {
+   const text = value.opening?.[key];
+   if (typeof text === 'string' && text.trim()) opening[key] = text.trim().slice(0,limit);
+ }
+ return {...input,opening,messages,previousActions:[...new Set(value.previousActions)],supportsGatheringAction:value.supportsGatheringAction===true,supportsConnectedActions:value.supportsConnectedActions===true,includeActionTheme:value.includeActionTheme===true,includeActionExplanation:value.includeActionExplanation===true,support:needsSupport(messages.at(-1).content)};
 }
 // A narrow fallback for an explicit unmet need, not a trigger for every mention
 // of loneliness. The model still interprets broader context and preferences.
