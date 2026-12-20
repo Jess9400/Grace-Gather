@@ -48,8 +48,43 @@ function language(request, url) {
   );
 }
 
-// Serve real HTML to crawlers as well as browsers. Never put member text
-// into third-party previews. Assets and private routes stay untouched.
+function excerpt(value, limit) {
+  const text = value.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*|__|`/g, "").replace(/\s+/g, " ").trim();
+  const chars = Array.from(text);
+  if (chars.length <= limit) return text;
+  const clipped = chars.slice(0, limit - 1).join("");
+  const boundary = clipped.lastIndexOf(" ");
+  return (boundary > clipped.length * 0.7 ? clipped.slice(0, boundary) : clipped) + "…";
+}
+
+function escapeText(text) {
+  return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+// Resolve only the anonymous reviewed thread, never member sessions or URL copy.
+async function readPreview(env, origin, id) {
+  try {
+    const config = await env.ASSETS.fetch(origin + "/discussion-config.json");
+    if (!config.headers.get("content-type")?.includes("application/json")) return;
+    const { url, key } = await config.json();
+    if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url) || !key?.startsWith("sb_publishable_")) return;
+    const result = await fetch(new URL("/rest/v1/rpc/shared_discussion", url), {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(2500),
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_topic: id }),
+    });
+    if (!result.ok) return;
+    const post = await result.json();
+    if (!post?.title?.trim() || !post.body?.trim()) return;
+    return { title: escapeText(excerpt(post.title, 100)), body: escapeText(excerpt(post.body, 215)) };
+  } catch {
+    // A timeout or removed thread must never prevent the web app from opening.
+    return;
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -79,10 +114,11 @@ export default {
       return response;
     const lang = language(request, url);
     const [line, closer, intro, discussion, invitation, enable] = copy[lang];
-    const title = thread
+    const preview = thread && await readPreview(env, url.origin, id);
+    const title = preview ? preview.title : thread
       ? discussion + " · Grace &amp; Gather"
       : "Grace &amp; Gather · " + line + " " + closer;
-    const description = thread ? invitation : intro;
+    const description = preview ? preview.body : thread ? invitation : intro;
     let html = (await response.text())
       .replace(
         /<html lang="[^"]*"/,
@@ -92,18 +128,18 @@ export default {
           lang +
           '"',
       )
-      .replace(/<title>.*?<\/title>/, "<title>" + title + "</title>")
+      .replace(/<title>.*?<\/title>/, () => "<title>" + title + "</title>")
       .replace(
         /<meta property="og:title"[^>]*>/,
-        '<meta property="og:title" content="' + title + '">',
+        () => '<meta property="og:title" content="' + title + '">',
       )
       .replace(
         /<meta property="og:description"[^>]*>/,
-        '<meta property="og:description" content="' + description + '">',
+        () => '<meta property="og:description" content="' + description + '">',
       )
       .replace(
         /<meta name="description"[^>]*>/,
-        '<meta name="description" content="' + description + '">',
+        () => '<meta name="description" content="' + description + '">',
       )
       .replace(
         /<meta property="og:image:alt"[^>]*>/,
@@ -117,10 +153,17 @@ export default {
         /<noscript>.*?<\/noscript>/,
         "<noscript>" + enable + "</noscript>",
       );
+    if (preview) {
+      html = html.replace(/<meta property="og:image"[^>]*>/,
+        '<meta property="og:image" content="https://app.graceandgather.online/discussion-emblem.png">')
+        .replace(/<meta property="og:image:(width|height)"[^>]*>/g,
+          '<meta property="og:image:$1" content="256">')
+        .replace('name="twitter:card" content="summary_large_image"', 'name="twitter:card" content="summary"');
+    }
     if (thread)
       html = html.replace(
         /<meta property="og:url"[^>]*>/,
-        '<meta property="og:url" content="' + discussionLink(id) + '">',
+        '<meta property="og:url" content="' + escapeText(discussionLink(id)) + '">',
       );
     const headers = new Headers(response.headers);
     for (const key of [

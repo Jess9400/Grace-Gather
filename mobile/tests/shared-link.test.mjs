@@ -10,7 +10,7 @@ test("social cards keep only the validated discussion URL, leaving other pages a
   const link = discussionLink("00000000-0000-4000-8000-000000000001");
   const response = await worker.fetch(new Request(link + "&fbclid=tracking"), env);
   const html = await response.text();
-  assert.ok(html.includes('property="og:url" content="' + link + '"'));
+  assert.ok(html.includes('property="og:url" content="' + link.replaceAll("&", "&amp;") + '"'));
   assert.ok(html.includes("Read the discussion and comments"));
   assert.ok(!html.includes("tracking"));
   const br = new Request(link, {headers: {"accept-language": "en-US"}});
@@ -73,4 +73,31 @@ test("localized landing sign-in opens the branded sign-in form", async () => {
     assert.ok(html.includes('href="https://app.graceandgather.online/sign-in?lang='+lang+'">'+label+'</a>'));
     assert.ok(!html.includes("workers.dev"));
   }
+});
+
+test("only the reviewed title and opening words appear in discussion previews", async (t) => {
+  const template = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  const env = { ASSETS: { fetch: path => path.endsWith("/discussion-config.json")
+    ? Response.json({url:"https://example.supabase.co",key:"sb_publishable_test"})
+    : new Response(template, {headers:{"content-type":"text/html"}}) } };
+  const id = "00000000-0000-4000-8000-000000000001";
+  const req = new Request(discussionLink(id) + "&title=spoof", {headers:{cookie:"secret"}});
+  const post = {title:'**Can I "forgive" & move on?**',body:"I lost my job.\n\n<script> $& " + "a word ".repeat(80) + "ending",comments:[{body:"private reply"}]};
+  let result = post;
+  const rpc = t.mock.method(globalThis, "fetch", async () => Response.json(result));
+  const html = await (await worker.fetch(req,env)).text();
+  const [url, options] = rpc.mock.calls[0].arguments;
+  assert.equal(url.pathname,"/rest/v1/rpc/shared_discussion");
+  assert.deepEqual(JSON.parse(options.body),{p_topic:id});
+  assert.equal(new Headers(options.headers).get("cookie"), null);
+  assert.ok(html.includes('property="og:title" content="Can I &quot;forgive&quot; &amp; move on?"'));
+  assert.ok(html.includes('property="og:description" content="I lost my job. &lt;script&gt; $&amp; '));
+  assert.match(html,/discussion-emblem.png/);
+  assert.doesNotMatch(html,/spoof|private reply|ending|share-card.png/);
+  result = null;
+  const removed = await (await worker.fetch(req,env)).text();
+  assert.doesNotMatch(removed,/I lost my job/);
+  assert.match(removed,/Read the discussion/);
+  rpc.mock.mockImplementation(() => { throw Error("timeout"); });
+  assert.match(await (await worker.fetch(req,env)).text(),/Read the discussion/);
 });
