@@ -6,6 +6,12 @@ import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync, statS
 import { join } from "node:path";
 
 const dist = process.argv[2] ?? "dist";
+// Expose only the same public configuration already bundled in the web client.
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+if (url && key?.startsWith("sb_publishable_")) {
+  writeFileSync(join(dist, "discussion-config.json"), JSON.stringify({ url, key }));
+}
 const from = "assets/node_modules/@expo";
 const to = "assets/node_modules/expo-scoped";
 if (!existsSync(join(dist, from))) {

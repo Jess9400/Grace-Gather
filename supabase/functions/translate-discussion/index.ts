@@ -16,11 +16,24 @@ serve(async req => {
     if (typeof body.topic !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.topic)
       || request.items.length > 6 || request.items.some((item: {source:string}) =>
         !["community_title","community_body"].includes(item.source))) throw Error("invalid_entry");
+    // Only the two reviewed fields of the opening post are eligible for a card.
+    const preview = body.preview === true;
+    if (preview && (request.items.length !== 2 ||
+      request.items.some((item: {id:string}) => item.id !== body.topic) ||
+      request.items[0].source !== "community_title" || request.items[1].source !== "community_body"))
+      throw Error("invalid_entry");
     const resolved = await service.rpc("shared_translation_sources", {p_topic: body.topic, p_items: request.items});
     if (resolved.error || !Array.isArray(resolved.data)) throw Error('service_not_configured');
     const sources = resolved.data;
     if (!sources.length) return json({translations: []});
-    const texts: string[] = sources.map((item: {text:string}) => item.text);
+    const texts: string[] = sources.map((item: {source:string;text:string}) => {
+      if (!preview || item.source !== "community_body") return item.text;
+      const chars = Array.from(item.text.replace(/\s+/g, " ").trim());
+      if (chars.length <= 260) return chars.join("");
+      const start = chars.slice(0, 260).join("");
+      const end = start.lastIndexOf(" ");
+      return (end > 190 ? start.slice(0, end) : start) + "…";
+    });
     if(texts.reduce((n:number,text:string)=>n+text.length,0)>12000) throw Error('too_large');
     // Text already written in the reader's language is shown as written and
     // never sent to the model.
