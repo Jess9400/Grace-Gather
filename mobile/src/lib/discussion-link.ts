@@ -1,7 +1,7 @@
 // Shared discussion links identify an approved discussion without copying
 // the post, comments or other members' details into the URL.
 export function discussionLink(id: string) {
-  return "https://grace-gather.findflockie.workers.dev/discussion?topic=" + encodeURIComponent(id);
+  return "https://app.graceandgather.online/discussion?topic=" + encodeURIComponent(id);
 }
 
 export function isDiscussionId(value: unknown): value is string {

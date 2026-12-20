@@ -53,6 +53,15 @@ function language(request, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Keep links from older releases working without serving the site or
+    // static assets from a workers.dev origin.
+    if (url.hostname.endsWith(".workers.dev")) {
+      if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
+      url.protocol = "https:";
+      url.hostname = "app.graceandgather.online";
+      url.port = "";
+      return Response.redirect(url.href, 308);
+    }
     if (
       !["/", "/discussion", "/intro", "/sign-in", "/onboarding"].includes(
         url.pathname,

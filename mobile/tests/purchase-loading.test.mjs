@@ -50,6 +50,7 @@ function checkout({ empty = false, eligibilityFails = false, storeError, syncErr
   const purchases = loadModule("../src/lib/purchases.native.ts", {
     process: { env: { EXPO_PUBLIC_REVENUECAT_APPLE_KEY: "test-public-key" } },
     require(name) {
+      if (name === "./meta-events") return { refreshAdPurchases() {} };
       if (name === "react-native-purchases") return { __esModule: true, default: sdk, INTRO_ELIGIBILITY_STATUS: { INTRO_ELIGIBILITY_STATUS_ELIGIBLE: 2 } };
       if (name === "react-native") return { Platform: { OS: "ios" } };
       if (name === "./backend") return { requireUser: async () => ({ user: { id: "A" } }) };

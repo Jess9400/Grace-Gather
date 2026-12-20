@@ -1,3 +1,4 @@
+import { completedRegistration } from "../lib/meta-events";
 import { useEffect, useState } from "react";
 import * as Apple from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
@@ -34,12 +35,13 @@ export default function AppleSignIn({
       if (credential.state !== state || !credential.identityToken)
         throw new Error("Apple sign-in could not be verified.");
       const client = requireBackend();
-      const { error } = await client.auth.signInWithIdToken({
+      const { data, error } = await client.auth.signInWithIdToken({
         provider: "apple",
         token: credential.identityToken,
         nonce,
       });
       if (error) throw error;
+      completedRegistration(data.user);
       if (credential.authorizationCode) {
         const result = await client.functions.invoke("apple-credential", {
           body: { code: credential.authorizationCode },

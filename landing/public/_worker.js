@@ -1,5 +1,6 @@
 // English source text maps to Portuguese, Spanish and Russian.
 const words = {
+  "Sign in": ["Entrar", "Iniciar sesión", "Войти"],
   "A church away from church": [
     "Uma igreja onde você estiver",
     "Una iglesia estés donde estés",
@@ -331,6 +332,15 @@ const supported = ["pt", "es", "ru", "en"];
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Keep links from older releases working without serving the site or
+    // static assets from a workers.dev origin.
+    if (url.hostname.endsWith(".workers.dev")) {
+      if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
+      url.protocol = "https:";
+      url.hostname = "www.graceandgather.online";
+      url.port = "";
+      return Response.redirect(url.href, 308);
+    }
     if (url.pathname !== "/" || !["GET", "HEAD"].includes(request.method)) return env.ASSETS.fetch(request);
     const choice = url.searchParams.get("lang");
     const browser = (request.headers.get("accept-language") || "").toLowerCase()
@@ -348,8 +358,9 @@ export default {
         html = key === "Gather" ? html.replaceAll(">Gather<", ">" + text + "<") : html.replaceAll(key, text);
       }
     }
-    html = html.replaceAll('href="https://grace-gather.findflockie.workers.dev/"',
-      'href="https://grace-gather.findflockie.workers.dev/?lang=' + lang + '"')
+    html = html.replaceAll('href="https://app.graceandgather.online/"',
+      'href="https://app.graceandgather.online/?lang=' + lang + '"')
+      .replaceAll('href="https://app.graceandgather.online/sign-in"', 'href="https://app.graceandgather.online/sign-in?lang=' + lang + '"')
       .replace(/href="(privacy|terms).html"/g, 'href="$1.html#' + lang + '"')
       .replace(/<span lang="(en|pt|es|ru)">([^<]+)<\/span>/g, '<a href="?lang=$1" lang="$1">$2</a>');
     const headers = new Headers(page.headers);

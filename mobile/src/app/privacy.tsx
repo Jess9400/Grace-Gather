@@ -13,6 +13,10 @@ import { label } from "../lib/labels";
 const policy = {
   en: [
     [
+      "Optional iPhone ad measurement",
+      "From version 1.0.5, with tracking permission, the Meta SDK shares device and advertising identifiers, network information, activation, registration, trial and paid subscription events with Meta, including price and currency. Meta can link activity across apps and sites to measure and optimize ads. We never send Meta your account ID, email, religious preferences, prayers, journal or messages. You can decline or change this in iPhone Settings under Privacy & Security, Tracking. The app works either way.",
+    ],
+    [
       "Membership and temporary reply copies",
       "For App Store subscriptions, Apple processes the payment and RevenueCat helps us verify access using your account identifier, purchase records, subscription status and expiry. We do not receive your full payment-card details or send your journal text to RevenueCat. To prevent duplicate charges to your allowance when a reply is retried, Supabase temporarily stores a generated reply and a hashed request identifier with usage records. Journal reply copies expire at the next daily reset (midnight in your time zone); study reply copies expire at the next calendar-month reset (midnight on the first, in your time zone). Scheduled cleanup runs hourly, normally removing expired copies within a day of that reset; an outage can delay it. Saved journal entries and study notes are separate and are not deleted by this cleanup. Deleting your account removes its temporary reply and usage records. Separate AI-provider retention is described above.",
     ],
@@ -42,7 +46,7 @@ const policy = {
     ],
     [
       "Your choices",
-      "Microphone access is requested when you record. Local reminders and gathering push notifications require permission. Optional email updates require consent and a verified address. No precise location, advertising identifier or contact list is requested. External publishers and charities apply their own privacy policies. Audio gatherings, when configured, use LiveKit; other participants can hear anything you choose to say.",
+      "Microphone access is requested when you record. Local reminders and gathering push notifications require permission. Optional email updates require consent and a verified address. No precise location or contact list is requested. External publishers and charities apply their own privacy policies. Audio gatherings, when configured, use LiveKit; other participants can hear anything you choose to say.",
     ],
     [
       "Care and moderation",
@@ -58,6 +62,10 @@ const policy = {
     ],
   ],
   pt: [
+    [
+      "Medição opcional de anúncios no iPhone",
+      "Desde a versão 1.0.5, se você permitir o rastreamento, o SDK da Meta compartilha com a Meta identificadores do dispositivo e de publicidade, dados de rede e eventos de ativação, cadastro, teste e assinatura paga, incluindo valor e moeda. A Meta pode combinar atividades entre apps e sites para medir e otimizar anúncios. Não enviamos à Meta seu identificador de conta, email, preferências religiosas, orações, diário ou mensagens. Você pode recusar ou mudar a permissão nos Ajustes do iPhone em Privacidade e Segurança, Rastreamento. O app funciona de qualquer forma.",
+    ],
     [
       "Assinatura e cópias temporárias de respostas",
       "Nas assinaturas da App Store, a Apple processa o pagamento e o RevenueCat ajuda a verificar o acesso com o identificador da sua conta, registros de compra, status e validade da assinatura. Não recebemos os dados completos do cartão nem enviamos seu diário ao RevenueCat. Para que uma nova tentativa da mesma resposta não desconte o limite duas vezes, o Supabase guarda temporariamente a resposta gerada e um identificador protegido por hash junto aos registros de uso. As cópias de respostas do diário vencem na próxima renovação diária do limite, à meia-noite no seu fuso horário; as de estudo vencem na próxima renovação mensal, à meia-noite do primeiro dia do mês no seu fuso horário. A limpeza automática roda a cada hora e normalmente remove as cópias vencidas em até um dia após essa renovação; falhas do serviço podem atrasá-la. Entradas do diário e notas salvas ficam separadas e não são excluídas nessa limpeza. Excluir a conta remove suas cópias temporárias e registros de uso. A retenção pelo provedor de IA está descrita acima.",
@@ -88,7 +96,7 @@ const policy = {
     ],
     [
       "Suas escolhas",
-      "Pedimos acesso ao microfone ao gravar. Lembretes e notificações exigem permissão. Atualizações opcionais por email exigem consentimento e endereço verificado. Não solicitamos localização precisa, identificador de publicidade ou contatos. Sites externos têm suas próprias políticas. Encontros de áudio, quando configurados, usam LiveKit; outros participantes ouvem o que você decidir compartilhar.",
+      "Pedimos acesso ao microfone ao gravar. Lembretes e notificações exigem permissão. Atualizações opcionais por email exigem consentimento e endereço verificado. Não solicitamos localização precisa ou contatos. Sites externos têm suas próprias políticas. Encontros de áudio, quando configurados, usam LiveKit; outros participantes ouvem o que você decidir compartilhar.",
     ],
     [
       "Estatísticas de uso",
@@ -105,6 +113,10 @@ const policy = {
 
   ],
   es: [
+    [
+      "Medición opcional de anuncios en el iPhone",
+      "Desde la versión 1.0.5, si permites el rastreo, el SDK de Meta comparte con Meta identificadores del dispositivo y de publicidad, información de red y eventos de activación, registro, prueba y suscripción de pago, incluidos importe y moneda. Meta puede relacionar actividades entre apps y sitios para medir y optimizar anuncios. No enviamos a Meta tu identificador de cuenta, correo, preferencias religiosas, oraciones, diario ni mensajes. Puedes rechazar o cambiar el permiso en Ajustes del iPhone, Privacidad y seguridad, Rastreo. La app funciona igualmente.",
+    ],
     [
       "Suscripción y copias temporales de respuestas",
       "En las suscripciones de App Store, Apple procesa el pago y RevenueCat ayuda a verificar el acceso con el identificador de tu cuenta, los registros de compra, el estado y el vencimiento de la suscripción. No recibimos los datos completos de tu tarjeta ni enviamos tu diario a RevenueCat. Para no descontar dos veces del límite al reintentar una respuesta, Supabase guarda temporalmente la respuesta generada y un identificador de solicitud mediante hash junto a los registros de uso. Las copias del diario vencen en el siguiente reinicio diario, a medianoche en tu zona horaria; las de estudio, al inicio del siguiente mes natural, a medianoche del día primero en tu zona horaria. La limpieza se ejecuta cada hora y normalmente elimina las copias vencidas en el plazo de un día tras ese reinicio; una interrupción puede retrasarla. Las entradas y notas guardadas son independientes y no se eliminan con esta limpieza. Eliminar la cuenta borra sus copias temporales y registros de uso. La retención del proveedor de IA se describe arriba.",
@@ -135,7 +147,7 @@ const policy = {
     ],
     [
       "Tus decisiones",
-      "Pedimos permiso de micrófono al grabar. Recordatorios y notificaciones requieren permiso. Las novedades opcionales por correo requieren consentimiento y una dirección verificada. No pedimos ubicación precisa, identificador publicitario ni contactos. Los sitios externos tienen sus propias políticas. Las reuniones de audio usan LiveKit cuando está configurado; los participantes oyen lo que decidas compartir.",
+      "Pedimos permiso de micrófono al grabar. Recordatorios y notificaciones requieren permiso. Las novedades opcionales por correo requieren consentimiento y una dirección verificada. No pedimos ubicación precisa ni contactos. Los sitios externos tienen sus propias políticas. Las reuniones de audio usan LiveKit cuando está configurado; los participantes oyen lo que decidas compartir.",
     ],
     [
       "Estadísticas de uso",
@@ -152,6 +164,10 @@ const policy = {
 
   ],
   ru: [
+    [
+      "Необязательная оценка рекламы на iPhone",
+      "Начиная с версии 1.0.5, если вы разрешите отслеживание, SDK Meta передаст Meta идентификаторы устройства и рекламы, сетевые сведения и события активации, регистрации, пробного периода и платной подписки с суммой и валютой. Meta может сопоставлять действия в приложениях и на сайтах для оценки и оптимизации рекламы. Мы не передаем Meta идентификатор аккаунта, почту, религиозные предпочтения, молитвы, дневник или сообщения. Можно отказаться или изменить разрешение в настройках iPhone в разделе «Конфиденциальность и безопасность», «Отслеживание». Приложение работает и без разрешения.",
+    ],
     [
       "Подписка и временные копии ответов",
       "При подписке через App Store платёж обрабатывает Apple. RevenueCat помогает проверять доступ по идентификатору аккаунта, сведениям о покупке, статусу и сроку подписки. Мы не получаем полные данные карты и не передаём дневник в RevenueCat. Чтобы повторная попытка получить тот же ответ не списывала лимит дважды, Supabase временно хранит созданный ответ, хеш идентификатора запроса и записи об использовании. Копии ответов дневника истекают при следующем ежедневном сбросе в полночь по вашему часовому поясу, а ответы для изучения Библии — в полночь первого числа следующего календарного месяца по вашему часовому поясу. Автоматическая очистка выполняется каждый час и обычно удаляет истёкшие копии в течение суток после этого сброса; сбой может задержать удаление. Сохранённые записи дневника и заметки хранятся отдельно и при этой очистке не удаляются. Удаление аккаунта удаляет его временные копии и записи об использовании. Срок хранения у провайдера ИИ описан выше.",
@@ -182,7 +198,7 @@ const policy = {
     ],
     [
       "Ваш выбор",
-      "Доступ к микрофону запрашивается, когда вы начинаете запись. Для напоминаний и уведомлений нужно ваше разрешение. Письма с новостями необязательны: для них нужны ваше согласие и подтверждённый адрес. Точная геолокация, рекламный идентификатор и список контактов не запрашиваются. У внешних сайтов свои политики конфиденциальности. Аудиовстречи, если они подключены, проходят через LiveKit; другие участники слышат всё, что вы решите сказать.",
+      "Доступ к микрофону запрашивается, когда вы начинаете запись. Для напоминаний и уведомлений нужно ваше разрешение. Письма с новостями необязательны: для них нужны ваше согласие и подтверждённый адрес. Точная геолокация и список контактов не запрашиваются. У внешних сайтов свои политики конфиденциальности. Аудиовстречи, если они подключены, проходят через LiveKit; другие участники слышат всё, что вы решите сказать.",
     ],
     [
       "Статистика использования",

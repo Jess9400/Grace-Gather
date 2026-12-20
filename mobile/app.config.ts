@@ -14,6 +14,12 @@ const describeCameraUsage: ConfigPlugin = (config) =>
     return mod;
   });
 const bundleIdentifier = process.env.APPLE_BUNDLE_ID || "com.awaychurch.preview";
+const metaToken = process.env.META_IOS_CLIENT_TOKEN;
+const measureAds = bundleIdentifier === "com.graceandgather.ios" && !!metaToken;
+if (process.env.EAS_BUILD_PLATFORM === "ios" && process.env.EAS_BUILD_PROFILE === "production" &&
+    (!measureAds || !/^[a-f0-9]{32}$/i.test(metaToken ?? ""))) {
+  throw new Error("Missing production iOS Meta configuration");
+}
 const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Grace & Gather",
@@ -27,11 +33,37 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     ...config.ios,
     bundleIdentifier,
+    ...(measureAds ? {
+      privacyManifests: {
+        NSPrivacyTracking: true,
+        NSPrivacyTrackingDomains: ["graph.facebook.com", "graph-video.facebook.com"],
+        NSPrivacyAccessedAPITypes: [
+          { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults", NSPrivacyAccessedAPITypeReasons: ["CA92.1"] },
+          { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp", NSPrivacyAccessedAPITypeReasons: ["C617.1"] },
+        ],
+        NSPrivacyCollectedDataTypes: ["DeviceID", "PurchaseHistory", "ProductInteraction"].map((type) => ({
+          NSPrivacyCollectedDataType: "NSPrivacyCollectedDataType" + type,
+          NSPrivacyCollectedDataTypeLinked: true,
+          NSPrivacyCollectedDataTypeTracking: true,
+          NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeDeveloperAdvertising"],
+        })),
+      },
+      infoPlist: {
+        ...config.ios?.infoPlist,
+        FacebookAppID: "29805444162385457",
+        FacebookClientToken: metaToken,
+        FacebookDisplayName: "Grace & Gather",
+        FacebookAutoLogAppEventsEnabled: false,
+        FBSDKAutoLogMetaDataEnabled: false,
+        FacebookAdvertiserIDCollectionEnabled: false,
+        NSUserTrackingUsageDescription: "With permission, Meta uses your device ID and install, registration and subscription events to measure ads. We never share your journal or prayers with Meta.",
+      },
+    } : {}),
     appleTeamId: process.env.APPLE_TEAM_ID || "G33RFPTNBA",
     ...(bundleIdentifier === "com.graceandgather.ios" ? {
       associatedDomains: [
         "applinks:www.graceandgather.online",
-        "applinks:grace-gather.findflockie.workers.dev",
+        "applinks:app.graceandgather.online",
       ],
     } : {}),
     entitlements: {

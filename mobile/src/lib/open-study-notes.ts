@@ -106,7 +106,7 @@ async function loadBookNotes(
 ): Promise<NoteRow[]> {
   const key = `${language}/${book}`;
   const base =
-    Platform.OS === "web" ? "" : "https://grace-gather.findflockie.workers.dev";
+    Platform.OS === "web" ? "" : "https://app.graceandgather.online";
   let request = cache.get(key);
   if (!request) {
     request = fetch(`${base}/study-notes/v1/${key}.json`).then(
