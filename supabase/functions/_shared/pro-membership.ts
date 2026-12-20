@@ -83,6 +83,7 @@ export async function syncMembership(service: Service, user: string) {
       user,
       Deno.env.get("PRO_ALLOW_SANDBOX"),
       Deno.env.get("PRO_SANDBOX_TEST_USER_IDS"),
+      Deno.env.get("PRO_SANDBOX_ADDITIONAL_TEST_USER_IDS"),
     ));
   const source = Date.parse(data.request_date ?? "");
   if (!Number.isFinite(source)) throw Error("invalid_billing_snapshot");
