@@ -88,6 +88,7 @@ test("only the reviewed title and opening words appear in discussion previews", 
   const html = await (await worker.fetch(req,env)).text();
   const [url, options] = rpc.mock.calls[0].arguments;
   assert.equal(url.pathname,"/rest/v1/rpc/shared_discussion");
+  assert.equal(options.redirect, "manual");
   assert.deepEqual(JSON.parse(options.body),{p_topic:id});
   assert.equal(new Headers(options.headers).get("cookie"), null);
   assert.ok(html.includes('property="og:title" content="Can I &quot;forgive&quot; &amp; move on?"'));

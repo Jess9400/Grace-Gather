@@ -71,7 +71,7 @@ async function readPreview(env, origin, id) {
     const { url, key } = await config.json();
     if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url) || !key?.startsWith("sb_publishable_")) return;
     const result = await fetch(new URL("/rest/v1/rpc/shared_discussion", url), {
-      method: "POST", redirect: "error", signal: AbortSignal.timeout(2500),
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(2500),
       headers: { apikey: key, "Content-Type": "application/json" },
       body: JSON.stringify({ p_topic: id }),
     });
