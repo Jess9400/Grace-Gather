@@ -4,7 +4,8 @@ import { ActivityIndicator, Platform, View } from "react-native";
 import BrandMark from "../components/BrandMark";
 import { AudioRoomProvider } from "../lib/audio-room";
 import ActiveRoomBar from "../components/ActiveRoomBar";
-import { Stack, useSegments } from "expo-router";
+import { isDiscussionId } from "../lib/discussion-link";
+import { Stack, useGlobalSearchParams, useSegments } from "expo-router";
 import { QuietProvider } from "../lib/quiet-state";
 import { StatusBar } from "expo-status-bar";
 import { AppProvider, useApp } from "../lib/state";
@@ -57,7 +58,12 @@ function Routes() {
     icon.type = "image/png";
     icon.href = "/favicon-christmas.png";
   }, []);
-  const legacy = useSegments().some((s) => s === "confession");
+  const segments = useSegments();
+  const { discussion } = useGlobalSearchParams();
+  // Keep the public sign-in route mounted while the member profile loads.
+  // Remounting the navigator here discards the shared thread on web.
+  const joiningThread = segments[0] === "sign-in" && isDiscussionId(discussion);
+  const legacy = segments.some((s) => s === "confession");
   const tr = useInterfaceCopy();
   if (error)
     return (
@@ -76,7 +82,7 @@ function Routes() {
         <Button title={tr("Retry")} onPress={retrySession} />
       </Screen>
     );
-  if (!ready || signedIn === null || (signedIn && !profileReady))
+  if (!ready || signedIn === null || (signedIn && !profileReady && !joiningThread))
     return (
       <View style={{ flex: 1, backgroundColor: colors.paper, alignItems: "center", justifyContent: "center", gap: 24 }}>
         <BrandMark size={76} />

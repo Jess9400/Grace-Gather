@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
+import SharedDiscussion from "../components/SharedDiscussion";
 import { DiscussionComments } from "../components/Discussions";
-import { Body, Button, Screen } from "../components/quiet-ui";
+import { Body, Screen } from "../components/quiet-ui";
 import { useApp } from "../lib/state";
 import { isDiscussionId } from "../lib/discussion-link";
 import { hasCompletedOnboarding } from "../lib/onboarding";
@@ -16,8 +17,8 @@ export default function Discussion() {
   // One or two letters is not a name others can be shown.
   const name = usableName(profile.name);
   if (!isDiscussionId(topic)) return <Screen back home><Body>{tr("This discussion is no longer available.")}</Body></Screen>;
-  if (!signedIn)
-    return <Screen back home><Button title={tr("Sign in")} onPress={() => router.push("/sign-in")} /></Screen>;
+  if (signedIn === null) return null;
+  if (!signedIn) return <SharedDiscussion key={topic} topic={topic} />;
   if (!hasCompletedOnboarding(profile))
     return <Redirect href={{ pathname: "/onboarding", params: { discussion: topic } }} />;
   return <DiscussionComments key={topic} topicId={topic}

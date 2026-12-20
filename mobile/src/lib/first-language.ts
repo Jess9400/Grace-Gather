@@ -15,5 +15,7 @@ export function useFirstLanguage(
   profile: Pick<Profile, "language" | "onboarded">,
 ): Language {
   const code = useLocales()[0]?.languageCode;
-  return profile.onboarded ? profile.language : appLanguage(code);
+  if (profile.onboarded) return profile.language;
+  const web = globalThis.document?.documentElement?.dataset?.guestLanguage;
+  return appLanguage(web || code);
 }

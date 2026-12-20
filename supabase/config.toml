@@ -51,3 +51,7 @@ verify_jwt = false
 verify_jwt = false
 [functions.revenuecat-webhook]
 verify_jwt = false
+
+# Public, reviewed discussions only. The handler checks the project API key.
+[functions.translate-discussion]
+verify_jwt = false

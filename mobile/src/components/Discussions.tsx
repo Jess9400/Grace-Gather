@@ -1,3 +1,5 @@
+import { clearCommentDraft, readCommentDraft } from "../lib/comment-draft";
+import { readCommentPages } from "../lib/comment-pages";
 import { backend } from "../lib/backend";
 import {
   getStudyDiscussionBody,
@@ -5,6 +7,7 @@ import {
 } from "../lib/study-discussion-draft";
 import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "expo-router";
+import { useIsFocused } from "expo-router/react-navigation";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
@@ -240,12 +243,13 @@ export function DiscussionComments({
   const { state, userId, busy, error, reload, perform, moderate } =
     useCommunity();
   const [notice, setNotice] = useState(""),
-    [draft, setDraft] = useState(""),
+    [draft, setDraft] = useState(() => readCommentDraft(topicId)),
     [reporting, setReporting] = useState<string | null>(null),
     [support, setSupport] = useState(false),
     [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let alive = true;
+    clearCommentDraft(topicId);
     void reload(topicId, false).then(() => {
       if (alive) setLoaded(true);
     });
@@ -260,43 +264,39 @@ export function DiscussionComments({
   const recent = topic?.replies.filter((post) => own(post) || canReadPost(state, post)) ?? [];
   const recentPublic = recent.filter((post) => post.status === "approved");
   const recentCursor = recentPublic.length >= 100 ? recentPublic.at(-100)?.id : undefined;
-  const [before, setBefore] = useState<string | null>(null);
   const [archive, setArchive] = useState<{
-    before: string;
     owner: string;
     topicId: string;
+    cursor: string;
     comments: Post[];
-    nextCursor: string | null;
   } | null>(null);
+  const focused = useIsFocused();
   const [archiveError, setArchiveError] = useState(false);
-  useFocusEffect(useCallback(() => {
-    if (!backend || !before || !userId) return;
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!focused || !backend || !recentCursor || !userId) return;
     const client = backend;
-    const cursor = before;
-    const owner = userId;
     let active = true;
-    let requested = 0;
-    async function refresh() {
-      const current = ++requested;
-      const { data, error: failure } = await client.rpc("community_older_comments", {
-        p_topic: topicId,
-        p_before: cursor,
+    void readCommentPages<Post>(recentCursor, async (cursor) => {
+      const { data, error } = await client.rpc("community_older_comments", {
+        p_topic: topicId, p_before: cursor,
       });
-      if (!active || current !== requested) return;
-      setArchiveError(!!failure);
-      if (!failure) setArchive({ before: cursor, owner, topicId, comments: data.comments, nextCursor: data.nextCursor });
-    }
-    void refresh();
-    const timer = setInterval(() => void refresh(), 8000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [before, topicId, userId]));
-  const older = before && archive?.before === before && archive.topicId === topicId && archive.owner === userId
-    ? archive : null;
-  const comments = before ? older?.comments.filter((post) => canReadPost(state, post)) ?? [] : recent;
-  const nextBefore = before ? older?.nextCursor : recentCursor;
+      if (error) throw error;
+      return data;
+    }, () => active).then((comments) => {
+      if (!active) return;
+      setArchiveError(false);
+      setArchive({ cursor: recentCursor, owner: userId, topicId, comments });
+    }).catch(() => {
+      if (active) setArchiveError(true);
+    });
+    return () => { active = false; };
+  }, [focused, recentCursor, topicId, userId, retry]);
+  const older = archive && archive.cursor === recentCursor && archive.topicId === topicId && archive.owner === userId
+    ? archive.comments : [];
+  // The snapshot can include the member's own replies outside the recent window.
+  const recentIds = new Set(recent.map(post => post.id));
+  const comments = [...older.filter(post => !recentIds.has(post.id) && canReadPost(state, post)), ...recent];
   const commentIds = comments.filter((post) => !own(post) && post.status === "approved")
     .map((post) => post.id).join(",");
   useFocusEffect(
@@ -326,8 +326,6 @@ export function DiscussionComments({
     });
     setSending(null);
     if (ok) {
-      setBefore(null);
-      setArchiveError(false);
       setSupport(needsSupport(text));
     } else setDraft((current) => current || text);
   }
@@ -406,21 +404,11 @@ export function DiscussionComments({
           </View>
           <Heading>{tr("Comments")}</Heading>
           {unavailable && <Body small>{translationCopy(lang, "unavailable")}</Body>}
-          {(nextBefore || before) && (
-            <View style={s.commentActions}>
-              {nextBefore && <TextAction icon="arrow-up-outline" title={c("Older comments")} onPress={() => {
-                setArchiveError(false);
-                setBefore(nextBefore);
-              }} />}
-              {before && <TextAction icon="arrow-down-outline" title={c("Recent comments")} onPress={() => {
-                setArchiveError(false);
-                setBefore(null);
-              }} />}
-            </View>
-          )}
-          {before && archiveError && <Notice text={c("Could not load older comments.")} />}
-          {before && !archiveError && !older && <Body small>{c("Loading discussions…")}</Body>}
-          {(!before || older) && !comments.length && <Body small>{c("No comments yet.")}</Body>}
+          {recentCursor && archiveError && <>
+            <Notice text={c("Could not load older comments.")} />
+            <Button secondary title={tr("Retry")} onPress={() => { setArchiveError(false); setRetry(n => n + 1); }} />
+          </>}
+          {!comments.length && <Body small>{c("No comments yet.")}</Body>}
           {comments.map((post) => (
             <View key={post.id} style={s.comment}>
               <Text style={s.commentAuthor}>{post.name}</Text>
@@ -430,7 +418,7 @@ export function DiscussionComments({
               {actions(post)}
             </View>
           ))}
-          {sending !== null && !before && (
+          {sending !== null && (
             <View style={[s.comment, { opacity: 0.7 }]}>
               <Text style={s.commentAuthor}>{myName}</Text>
               <Text style={s.commentBody}>{sending}</Text>
@@ -438,6 +426,7 @@ export function DiscussionComments({
           )}
           {topic.status === "approved" && (
             <>
+              <Body small>{c("Anyone with the link can read the discussion and comments after review.")}</Body>
               <Field label={c("Write a comment")} value={draft} onChangeText={setDraft}
                 multiline maxLength={2000} />
               <Button title={c("Post comment")} disabled={busy || !draft.trim()}
@@ -510,7 +499,7 @@ export function StartDiscussion({
       <Heading>{c("Start a discussion")}</Heading>
       <Text style={s.intro}>
         {c(
-          "After a safety check, everyone in the community can read and reply.",
+          "Anyone with the link can read the discussion and comments after review.",
         )}
       </Text>
       {verse && (

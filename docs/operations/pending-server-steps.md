@@ -1,5 +1,11 @@
 # Pending server steps
 
+## Shared discussion links (17 December 2026)
+
+- [x] Applied `20261220111707_shared_discussion.sql` and deployed `translate-discussion` v1 on 20 December. Verified anonymous read-only RPC access and rejection of private-message sources. Anyone with a thread ID can read reviewed, approved posts and replies, including existing ones. Names and account IDs are omitted. No changes to member writes or private groups.
+- [ ] Build `mobile` with the production public Supabase URL and publishable key using `npm run build:web`. Deploy with `mobile/wrangler.jsonc` so the Worker and assets ship together. Publish the landing page and include the updated posting notices in the next native release.
+- [ ] Share a reviewed test thread on Facebook and verify the card opens that thread in a signed-out browser. Check automatically loaded comments and translations, sign in and post a reply, then check that removing the post hides the public thread on reload.
+
 ## Personal gathering history
 
 - [x] Applied `20261205222629_personal_gathering_history.sql` and deployed

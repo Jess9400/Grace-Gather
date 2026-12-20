@@ -17,6 +17,8 @@ npx serve landing/public
 
 ## Putting it on the domain
 
+`public/_worker.js` localizes the home page before sending it. Keep its English keys in sync with the HTML. Brazilian traffic defaults to Portuguese, with a language switcher in the traditions section.
+
 This folder is published separately from the app by the Cloudflare Pages project
 `grace-and-gather-home`, connected to this repository's `main` branch. Its build
 output directory is `landing/public`; no build command is needed. It is also

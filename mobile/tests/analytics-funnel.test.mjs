@@ -37,7 +37,7 @@ test("private link tokens in the opening address never leave the phone", () => {
 test("the way in and the way to Pro are counted, with fixed details only", () => {
   const signIn = read("src/app/sign-in.tsx");
   // Counted when someone signed out sees sign-in, not when a new person is sent on to the walk first.
-  assert.match(signIn, /if \(signedIn === false && introSeen !== null && \(introSeen \|\| router\.canGoBack\(\)\)\)\s*track\("sign_in_viewed"\)/);
+  assert.match(signIn, /if \(signedIn === false && introSeen !== null && \(returning \|\| introSeen \|\| router\.canGoBack\(\)\)\)\s*track\("sign_in_viewed"\)/);
   assert.match(signIn, /track\("signed_in"\)/);
   const diary = read("src/components/DiaryPage.tsx");
   assert.match(diary, /track\("journal_entry_saved", \{[^}]*first \}\)/);

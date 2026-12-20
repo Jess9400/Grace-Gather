@@ -1,9 +1,10 @@
 {
-  // The public landing page at graceandgather.online. It is a plain static
-  // site: one page and its pictures, with no build step.
   "name": "grace-gather-landing",
   "compatibility_date": "2026-11-04",
+  "main": "./public/_worker.js",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/"]
   }
 }
