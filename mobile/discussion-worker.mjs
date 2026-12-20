@@ -64,12 +64,35 @@ function escapeText(text) {
 }
 
 // Resolve only the anonymous reviewed thread, never member sessions or URL copy.
-async function readPreview(env, origin, id) {
+async function translatedPreview(url, key, id, language) {
+  try {
+    const response = await fetch(new URL("/functions/v1/translate-discussion", url), {
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000),
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topic: id, language, preview: true,
+        items: ["community_title", "community_body"].map(source => ({ id, source })),
+      }),
+    });
+    if (!response.ok) return;
+    const { translations } = await response.json();
+    const field = source => translations?.find(item => item.id === id && item.source === source)?.text;
+    const title = field("community_title");
+    const body = field("community_body");
+    if (title?.trim() && body?.trim()) return { title, body };
+  } catch {
+    // Consent, quota or provider failures fall back to the public original.
+  }
+}
+
+async function readPreview(env, origin, id, language) {
   try {
     const config = await env.ASSETS.fetch(origin + "/discussion-config.json");
     if (!config.headers.get("content-type")?.includes("application/json")) return;
     const { url, key } = await config.json();
     if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url) || !key?.startsWith("sb_publishable_")) return;
+    const translated = language && await translatedPreview(url, key, id, language);
+    if (translated) return { title: escapeText(excerpt(translated.title, 100)), body: escapeText(excerpt(translated.body, 215)) };
     const result = await fetch(new URL("/rest/v1/rpc/shared_discussion", url), {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(2500),
       headers: { apikey: key, "Content-Type": "application/json" },
@@ -114,7 +137,12 @@ export default {
       return response;
     const lang = language(request, url);
     const [line, closer, intro, discussion, invitation, enable] = copy[lang];
-    const preview = thread && await readPreview(env, url.origin, id);
+    const card = url.searchParams.get("card");
+    const previewLanguage = Object.hasOwn(copy, card) ? card : lang;
+    // A browser navigation already translates the whole thread in the app.
+    // Keep that path fast and avoid charging the public translation quota twice.
+    const navigating = request.headers.get("sec-fetch-mode") === "navigate";
+    const preview = thread && await readPreview(env, url.origin, id, navigating ? null : previewLanguage);
     const title = preview ? preview.title : thread
       ? discussion + " · Grace &amp; Gather"
       : "Grace &amp; Gather · " + line + " " + closer;
@@ -160,11 +188,13 @@ export default {
           '<meta property="og:image:$1" content="256">')
         .replace('name="twitter:card" content="summary_large_image"', 'name="twitter:card" content="summary"');
     }
-    if (thread)
-      html = html.replace(
+    if (thread) {
+      const locale = { pt: "pt_BR", en: "en_US", es: "es_ES", ru: "ru_RU" }[previewLanguage];
+      html = html.replace("</head>", '<meta property="og:locale" content="' + locale + '"></head>').replace(
         /<meta property="og:url"[^>]*>/,
-        '<meta property="og:url" content="' + escapeText(discussionLink(id)) + '">',
+        '<meta property="og:url" content="' + escapeText(discussionLink(id, previewLanguage)) + '">',
       );
+    }
     const headers = new Headers(response.headers);
     for (const key of [
       "content-length",

@@ -10,7 +10,7 @@ test("social cards keep only the validated discussion URL, leaving other pages a
   const link = discussionLink("00000000-0000-4000-8000-000000000001");
   const response = await worker.fetch(new Request(link + "&fbclid=tracking"), env);
   const html = await response.text();
-  assert.ok(html.includes('property="og:url" content="' + link.replaceAll("&", "&amp;") + '"'));
+  assert.ok(html.includes('property="og:url" content="' + (link + "&card=en").replaceAll("&", "&amp;") + '"'));
   assert.ok(html.includes("Read the discussion and comments"));
   assert.ok(!html.includes("tracking"));
   const br = new Request(link, {headers: {"accept-language": "en-US"}});
@@ -86,7 +86,7 @@ test("only the reviewed title and opening words appear in discussion previews", 
   let result = post;
   const rpc = t.mock.method(globalThis, "fetch", async () => Response.json(result));
   const html = await (await worker.fetch(req,env)).text();
-  const [url, options] = rpc.mock.calls[0].arguments;
+  const [url, options] = rpc.mock.calls[1].arguments;
   assert.equal(url.pathname,"/rest/v1/rpc/shared_discussion");
   assert.equal(options.redirect, "manual");
   assert.deepEqual(JSON.parse(options.body),{p_topic:id});
@@ -95,10 +95,49 @@ test("only the reviewed title and opening words appear in discussion previews", 
   assert.ok(html.includes('property="og:description" content="I lost my job. &lt;script&gt; $&amp; '));
   assert.match(html,/discussion-emblem.png/);
   assert.doesNotMatch(html,/spoof|private reply|ending|share-card.png/);
+  const navigation = new Request(req, { headers: { "sec-fetch-mode": "navigate" } });
+  await worker.fetch(navigation, env);
+  assert.equal(rpc.mock.calls.length, 3);
+  assert.equal(rpc.mock.calls[2].arguments[0].pathname, "/rest/v1/rpc/shared_discussion");
   result = null;
   const removed = await (await worker.fetch(req,env)).text();
   assert.doesNotMatch(removed,/I lost my job/);
   assert.match(removed,/Read the discussion/);
   rpc.mock.mockImplementation(() => { throw Error("timeout"); });
   assert.match(await (await worker.fetch(req,env)).text(),/Read the discussion/);
+});
+
+test("card language follows the sender even when the preview crawler is abroad", async t => {
+  const template = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  const env = { ASSETS: { fetch: path => path.endsWith("/discussion-config.json")
+    ? Response.json({url:"https://example.supabase.co",key:"sb_publishable_test"})
+    : new Response(template, {headers:{"content-type":"text/html"}}) } };
+  const id = "00000000-0000-4000-8000-000000000001";
+  const languages = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const data = JSON.parse(options.body);
+    languages.push(data.language);
+    assert.equal(data.preview, true);
+    assert.equal(url.pathname, "/functions/v1/translate-discussion");
+    assert.equal(options.redirect, "manual");
+    assert.deepEqual(data.items, ["community_title","community_body"].map(source => ({id,source})));
+    return Response.json({translations:[
+      {id,source:"community_body",text:'Perdi meu emprego. <texto>'},
+      {id,source:"community_title",text:'Posso perdoar & seguir em frente?'},
+    ]});
+  });
+  const pt = discussionLink(id, "pt");
+  const foreign = new Request(pt,{headers:{"accept-language":"en-US"}});
+  const html = await (await worker.fetch(foreign,env)).text();
+  assert.match(html,/data-guest-language="en"/);
+  assert.match(html,/property="og:locale" content="pt_BR"/);
+  assert.match(html,/property="og:title" content="Posso perdoar &amp; seguir em frente\?"/);
+  assert.match(html,/property="og:description" content="Perdi meu emprego. &lt;texto&gt;"/);
+  assert.ok(html.includes(pt.replaceAll("&","&amp;")));
+  for (const language of ["en","es","ru",undefined,"invalid"]) {
+    const req = new Request(discussionLink(id,language));
+    req.cf = { country:"BR" };
+    await worker.fetch(req,env);
+  }
+  assert.deepEqual(languages,["pt","en","es","ru","pt","pt"]);
 });

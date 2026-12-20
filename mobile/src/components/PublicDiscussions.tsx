@@ -150,7 +150,7 @@ export default function PublicDiscussions({
                 ))}
               </View>
             )}
-            <DiscussionPostActions topic={topic} interactions={interactions} comment={
+            <DiscussionPostActions topic={topic} translatedTitle={translations[`title:${topic.id}`]} interactions={interactions} comment={
               <View style={styles.footer}>
                 <TextAction
                   icon="chatbubble-outline"
