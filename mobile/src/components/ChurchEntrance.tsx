@@ -40,6 +40,7 @@ const WEB_GL_OPTIONS = {
   preserveDrawingBuffer: true,
 };
 const DUSK = "#151112";
+const IVORY = "#FFFCF3";
 
 class SceneBoundary extends Component<
   { children: ReactNode; onFailure: () => void },
@@ -76,7 +77,7 @@ export default function ChurchEntrance({
   const [failed, setFailed] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [entering, setEntering] = useState(false);
-  const [opacity] = useState(() => new Animated.Value(1));
+  const [fade] = useState(() => new Animated.Value(0));
   const [words] = useState(() => new Animated.Value(0));
   const renderer = useRef<ReturnType<typeof createChurchDoorRenderer> | null>(
     null,
@@ -172,11 +173,10 @@ export default function ChurchEntrance({
       if (!mounted.current || finished.current) return;
       const now = Date.now();
       // Avoid queueing graphics frames faster than the device can show them.
-      if (Platform.OS !== "web" && now - lastDraw.current < 32) {
+      if (Platform.OS !== "web" && now - lastDraw.current < 50) {
         frame.current = requestAnimationFrame(tick);
         return;
       }
-      const previous = lastDraw.current;
       lastDraw.current = now;
       const time = reduced ? 0 : (now - born.current) / 1000;
       if (started.current === null) {
@@ -187,10 +187,11 @@ export default function ChurchEntrance({
           return;
         }
       } else {
-        // A stalled frame should slow the walk briefly. Avoid catching up
-        // across the entire doorway on the first few frames after a stall.
-        const delta = now - Math.max(previous, started.current);
-        const elapsed = progress.current + Math.max(0, Math.min(delta, 80));
+        const realElapsed = Math.max(0, now - started.current);
+        const elapsed =
+          Platform.OS === "web"
+            ? realElapsed
+            : Math.min(realElapsed, progress.current + 160);
         progress.current = elapsed;
         const next = entranceFrame(elapsed);
         try {
@@ -199,7 +200,7 @@ export default function ChurchEntrance({
           finish();
           return;
         }
-        opacity.setValue(1 - next.fade);
+        fade.setValue(next.fade);
         if (elapsed >= ENTRANCE_MS) {
           finish();
           return;
@@ -212,7 +213,7 @@ export default function ChurchEntrance({
       if (frame.current !== null) cancelAnimationFrame(frame.current);
       frame.current = null;
     };
-  }, [draw, entering, failed, opacity, finish, ready, reduced]);
+  }, [draw, entering, failed, fade, finish, ready, reduced]);
 
   const enter = useCallback(() => {
     if (entering || finished.current) return;
@@ -221,8 +222,8 @@ export default function ChurchEntrance({
       // A native animation completion callback is not guaranteed to arrive
       // after a graphics failure. Do not leave the opaque fade on screen.
       entranceTimeout.current = setTimeout(finish, 1200);
-      Animated.timing(opacity, {
-        toValue: 0,
+      Animated.timing(fade, {
+        toValue: 1,
         duration: 450,
         useNativeDriver: true,
       }).start(() => finish());
@@ -230,7 +231,7 @@ export default function ChurchEntrance({
     }
     // If graphics are still loading, keep the entrance visible and start the
     // opening as soon as it is ready rather than silently skipping it.
-  }, [entering, opacity, finish, reduced]);
+  }, [entering, fade, finish, reduced]);
 
   useEffect(() => {
     if (!entering || reduced || failed || !ready || started.current !== null)
@@ -247,12 +248,12 @@ export default function ChurchEntrance({
   useEffect(() => {
     if (!entering || reduced || !failed || started.current !== null) return;
     entranceTimeout.current = setTimeout(finish, 1200);
-    Animated.timing(opacity, {
-      toValue: 0,
+    Animated.timing(fade, {
+      toValue: 1,
       duration: 450,
       useNativeDriver: true,
     }).start(() => finish());
-  }, [entering, failed, opacity, finish, reduced]);
+  }, [entering, failed, fade, finish, reduced]);
 
   const onContextCreate = useCallback(
     async (gl: ExpoWebGLRenderingContext) => {
@@ -285,11 +286,7 @@ export default function ChurchEntrance({
       presentationStyle="overFullScreen"
       onRequestClose={enter}
     >
-      <Animated.View
-        style={[styles.root, { opacity }]}
-        accessibilityViewIsModal
-        needsOffscreenAlphaCompositing
-      >
+      <View style={styles.root} accessibilityViewIsModal>
         <View
           style={StyleSheet.absoluteFill}
           accessible={false}
@@ -382,8 +379,12 @@ export default function ChurchEntrance({
             )}
           </Animated.View>
         </Pressable>
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, styles.dawn, { opacity: fade }]}
+        />
         {Platform.OS !== "web" && <IntroHandoff />}
-      </Animated.View>
+      </View>
     </Modal>
   );
 }
@@ -444,4 +445,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   ctaText: { color: "#F7EFE2", fontSize: 16, fontWeight: "600" },
+  dawn: { backgroundColor: IVORY },
 });
