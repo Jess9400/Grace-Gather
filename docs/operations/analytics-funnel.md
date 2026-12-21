@@ -50,13 +50,26 @@ sends those events into the same funnel.
   Subscriber-attribute copying is off. The sandbox API key remains empty to
   keep test purchases out of production analytics; use a separate sandbox
   PostHog project for end-to-end testing.
+- [x] **Paused on 2 December 2026, at Jessica's request.** RevenueCat's PostHog
+  integration was Active, with no per-customer consent filter. The app's
+  `shareUsageData()` only changes the PostHog SDK on that device; neither that
+  choice nor a server-side consent record was connected to RevenueCat's direct
+  export. Saved the integration as **Disabled**, preserving its EU region,
+  keys and event names. The separate subscription webhook remains Active.
+  Purchases, entitlement verification and RevenueCat's own billing dashboard
+  do not depend on the PostHog integration. No subscription event was sent
+  just to test analytics, and no app release is required for this pause.
 - [x] Identity configuration checked: app analytics identifies the account UUID;
   RevenueCat uses the same UUID. RevenueCat falls back to its App User ID when
   `$posthogUserId` is absent, so no extra attribute is required for that case.
   [RevenueCat identity documentation](https://www.revenuecat.com/docs/integrations/third-party-integrations/posthog).
-- [ ] Before billing activation, verify the analytics opt-out also covers
-  server-originated subscription analytics. The app SDK opt-out alone does not
-  establish that RevenueCat stops sending server events.
+- [ ] Before re-enabling subscription analytics, persist the analytics choice
+  per account and forward subscription events through a consent-aware server
+  path. Unknown/disabled consent must prevent export; consent lookup or
+  analytics delivery failure must never prevent purchases or entitlement
+  updates. Keep the direct RevenueCat → PostHog integration Disabled so it
+  cannot bypass that check. Verify opt-out, opt-in, account switching and
+  renewal while the app is closed in a separate analytics test project.
 - [ ] Verify event delivery and identity after a purchase in the designated test
   analytics project. No events have been delivered or purchase-tested yet.
 
