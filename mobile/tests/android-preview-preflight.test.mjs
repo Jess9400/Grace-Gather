@@ -1,3 +1,4 @@
+import { runBlockedRelease } from './blocked-release.mjs';
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -26,7 +27,7 @@ test("Android preview requires a valid identity and connected backend", () => {
 });
 
 test("Android preview cannot bypass public release checks", () => {
-  const result = run({ ...required, RELEASE_BUILD: "true", APPLE_BUNDLE_ID: "com.example.app" });
+  const result = runBlockedRelease({ ...required, RELEASE_BUILD: "true", APPLE_BUNDLE_ID: "com.example.app" });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /privacyPolicyReviewed/);
 });
