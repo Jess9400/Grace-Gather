@@ -18,6 +18,7 @@ export async function transcribeConfession(file: File, language: string): Promis
     body: JSON.stringify({ model: Deno.env.get('CONFESSION_ASR_MODEL') || 'qwen-audio-3.1-asr-flash', input: { messages: [{ role: 'user', content: [{ type: 'input_audio', input_audio: { data: `data:${type};base64,${btoa(binary)}` } }] }] }, parameters: { format, language_hints: [language] } }),
     signal: AbortSignal.timeout(60000), redirect: 'error',
   });
+  if (response.status === 429 || response.status >= 500) throw Error('provider_busy');
   if (!response.ok) throw Error('unavailable');
   const output = (await response.json())?.output;
   // output.sentence can contain only the current sentence; screening a partial

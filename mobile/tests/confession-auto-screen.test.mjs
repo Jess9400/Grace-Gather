@@ -52,3 +52,42 @@ test('audio comfort has the same explicit consent and uncertainty holds as recor
   const unclear=deps({screen:async()=>JSON.stringify({publish:false,uncertain:true,flags:['needs_context'],summary:'Needs context'})});
   assert.equal(await autoScreenConfession(reply,unclear),'pending'); assert.ok(!unclear.calls.includes('approve'));
 });
+
+test('a temporary screening outage recovers once without retranscribing audio', async () => {
+  let attempts=0;
+  const d=deps({screen:async()=>{if(++attempts===1) throw Error('provider_busy'); return safe;}});
+  assert.equal(await autoScreenConfession({...input,audio:{},audioConsent:true},d),'approved');
+  assert.equal(attempts,2);
+  assert.deepEqual(d.calls,['transcribe','approve']);
+});
+
+test('a retry requires current permission and never bypasses a provider limit', async () => {
+  let allowed=true, attempts=0;
+  const d=deps({permission:async()=>allowed,screen:async()=>{attempts++; allowed=false; throw Error('provider_unavailable');}});
+  assert.equal(await autoScreenConfession(input,d),'pending');
+  assert.equal(attempts,1);
+  let quota=0;
+  assert.equal(await autoScreenConfession(input,deps({screen:async()=>{quota++;throw Error('rate_limited');}})),'pending');
+  assert.equal(quota,1);
+});
+
+test('a recovered recording does not earn a second retry at the screening stage', async () => {
+  let audio=0, screens=0;
+  const d=deps({transcribe:async()=>{if(++audio===1) throw Error('provider_busy');return 'I am here to listen.';},
+    screen:async()=>{screens++;throw Error('provider_busy');}});
+  assert.equal(await autoScreenConfession({...input,audio:{},audioConsent:true},d),'pending');
+  assert.equal(audio,2);
+  assert.equal(screens,1);
+  assert.ok(!d.calls.includes('approve'));
+});
+
+test('no second opinion on flagged, uncertain or malformed responses', async () => {
+  for (const raw of ['invalid',JSON.stringify({publish:true,uncertain:true,flags:[],summary:'unclear'}),
+    JSON.stringify({publish:false,uncertain:false,flags:['privacy'],summary:'private'})]) {
+    let n=0;
+    const d=deps({screen:async()=>++n===1?raw:safe});
+    assert.equal(await autoScreenConfession(input,d),'pending');
+    assert.equal(n,1);
+    assert.ok(!d.calls.includes('approve'));
+  }
+});
