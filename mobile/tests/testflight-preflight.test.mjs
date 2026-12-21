@@ -1,3 +1,4 @@
+import { runBlockedRelease } from './blocked-release.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -23,7 +24,7 @@ test('testflight profile requires backend configuration and an approved app iden
 });
 
 test('an App Store release cannot bypass release checks by setting the TestFlight flag', () => {
-  const result=run({...required,TESTFLIGHT_BUILD:'true',RELEASE_BUILD:'true'});
+  const result=runBlockedRelease({...required,TESTFLIGHT_BUILD:'true',RELEASE_BUILD:'true'});
   assert.equal(result.status,1);
   assert.match(result.stderr,/privacyPolicyReviewed/);
 });
