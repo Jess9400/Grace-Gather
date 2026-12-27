@@ -27,7 +27,7 @@ test('the landing page links to the published app and gives the right contact ad
     store,
     'https://app.graceandgather.online/',
     'https://app.graceandgather.online/sign-in',
-    'https://www.facebook.com/profile.php?id=61598042615051',
+    'https://www.facebook.com/profile.php?id=61597843364021',
     'https://www.threads.com/@graceandgather.app',
     'https://www.youtube.com/@GraceandGatherApp',
     'https://www.graceandgather.online/',
