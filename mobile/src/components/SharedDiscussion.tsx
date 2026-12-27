@@ -1,3 +1,4 @@
+import { campaignView, campaignEvent, campaignStore } from "../lib/campaign";
 import { useEffect, useState } from "react";
 import { Keyboard, Platform, View } from "react-native";
 import { router } from "expo-router";
@@ -65,6 +66,7 @@ export default function SharedDiscussion({ topic }: { topic: string }) {
       const first = await load(null);
       if (!active) return;
       setPage(first);
+      if (first) campaignView(topic);
       if (!first?.nextCursor) return;
       try {
         const older = await readCommentPages<Page["comments"][number]>(
@@ -200,6 +202,7 @@ export default function SharedDiscussion({ topic }: { topic: string }) {
             disabled={!draft.trim()}
             onPress={() => {
               Keyboard.dismiss();
+              campaignEvent("attempt", topic);
               setJoining(true);
             }}
           />
@@ -217,6 +220,7 @@ export default function SharedDiscussion({ topic }: { topic: string }) {
             <Button
               title={label(language, "signInOrJoin")}
               onPress={() => {
+                campaignEvent("signin", topic);
                 saveCommentDraft(topic, draft);
                 close();
                 router.replace({
@@ -228,7 +232,7 @@ export default function SharedDiscussion({ topic }: { topic: string }) {
             {Platform.OS === "web" && (
               <External
                 title={label(language, "getApp")}
-                url="https://apps.apple.com/app/id6833897169"
+                url={campaignStore(topic)}
               />
             )}
             <Button
