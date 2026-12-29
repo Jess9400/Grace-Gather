@@ -1,5 +1,19 @@
 # Pending server steps
 
+## Write first, before an account (29 December 2026)
+
+- [ ] Apply `20261229120000_first_reply_before_sign_in.sql` (adds
+  `reserve_first_reply`, service role only) and deploy `llm-journey`. Do this
+  before the app build that opens on the first page goes out: until then that
+  page still works, but gives the verse without a personal AI reply.
+- [ ] Optional: set an Edge Function secret `FIRST_REPLY_SALT` (any long random
+  text). Without it the phone and network hashes are salted with the service key.
+- [ ] On a test phone with a fresh install: write, allow AI, get the reply, tap
+  "Save this to my journal", sign up, finish onboarding, and check the page is in
+  the journal, the AI switch was on in onboarding, and the Pro sheet showed once.
+  Then try "Continue without AI" and a second reply on the same phone (no AI the
+  second day it is used up).
+
 ## Shared discussion links (17 December 2026)
 
 - [x] Applied `20261220111707_shared_discussion.sql` and deployed `translate-discussion` v1 on 20 December. Verified anonymous read-only RPC access and rejection of private-message sources. Anyone with a thread ID can read reviewed, approved posts and replies, including existing ones. Names and account IDs are omitted. No changes to member writes or private groups.
