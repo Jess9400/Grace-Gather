@@ -1,7 +1,10 @@
 // No periodic reposts. Only explicit, time-bound admin approvals enter the queue.
+// Meta Business Suite and the public profile use different IDs for the same Page.
+// Only the authenticated Page ID is used as the Graph API publishing target.
+const pageIDs = new Set(["1455484030992614", "61597843364021"]);
 export function connected(env, channel) {
   if (channel === "facebook")
-    return !!(env.FB_PAGE_TOKEN && env.FB_PAGE_ID === "61597843364021");
+    return !!(env.FB_PAGE_TOKEN && pageIDs.has(env.FB_PAGE_ID));
   if (channel === "threads") return !!env.THREADS_TOKEN;
   return false;
 }
@@ -34,7 +37,7 @@ export async function verifyBrand(env, channel) {
   if (
     !/^\d+$/.test(account?.id) ||
     (fb
-      ? account.id !== env.FB_PAGE_ID
+      ? !pageIDs.has(account.id)
       : account.username !== "graceandgather.app" ||
         (env.THREADS_USER_ID && account.id !== env.THREADS_USER_ID))
   )
@@ -58,7 +61,7 @@ export async function publish(env, job) {
   const account = await verifyBrand(env, job.channel);
   if (job.channel === "facebook")
     return send(
-      "https://graph.facebook.com/v25.0/" + env.FB_PAGE_ID + "/feed",
+      "https://graph.facebook.com/v25.0/" + account + "/feed",
       env.FB_PAGE_TOKEN,
       { message: job.copy, link },
     );

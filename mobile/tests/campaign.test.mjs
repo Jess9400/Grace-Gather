@@ -21,7 +21,7 @@ function fixture(t){
  if(String(url).endsWith('/staff_role'))return Response.json(role);
  if(String(url).endsWith('/shared_discussion'))return Response.json(visible?{title:'Test',body:'What do you think?'}:null);
  if(String(url).endsWith('/translate-discussion'))return new Response(null,{status:503});
- if(String(url).includes('/me?fields='))return Response.json(String(url).includes('threads.net')?{id:'2',username:'graceandgather.app'}:{id:'61597843364021'});
+ if(String(url).includes('/me?fields='))return Response.json(String(url).includes('threads.net')?{id:'2',username:'graceandgather.app'}:{id:'1455484030992614'});
  sent.push([url,options.body]);return Response.json({id:'123'});
  });
  const request=async(path,body,extra={},method=body?'POST':'GET')=>{
@@ -77,6 +77,7 @@ for(const channel of ['threads','facebook'])test(channel+' approval, concurrency
  assert.equal((await admin(job)).status,409);
  db.exec('UPDATE jobs SET due=unixepoch()-2');
  await Promise.all([dispatch(env,async()=>true),dispatch(env,async()=>true)]);
+ if(channel==='facebook')assert.equal(sent[0][0],'https://graph.facebook.com/v25.0/1455484030992614/feed');
  assert.equal(sent.length,channel==='threads'?2:1);
  assert.equal(sent[0][1].get(channel==='facebook'?'link':'link_attachment'),origin+'/s/fb-01');
  db.exec("UPDATE jobs SET state='queued'");
