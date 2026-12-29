@@ -11,9 +11,12 @@ in development builds.
 | --- | --- | --- |
 | Installed the app | `Application Installed` (PostHog, automatic) | app version |
 | Opened the app | `Application Opened` (PostHog, automatic) | app version (the opening address is removed on the phone) |
+| Got a reply on the first page, before any account | `first_reply_shown` | ai yes/no, language |
+| Tapped "Save this to my journal" | `first_reply_save_tapped` | — |
 | Saw sign-in | `sign_in_viewed` | — |
 | Signed in | `signed_in` | — |
 | Finished onboarding | `onboarding_completed` | tradition, language |
+| The first page joined their journal | `first_reply_saved` | ai yes/no |
 | Finished or skipped the intro walk | `intro_finished` | skipped yes/no |
 | Saved a journal entry (and received a verse) | `journal_entry_saved` | ai, voice, edited, **first** (true for their first entry) |
 | Opened the small step | `small_step_opened` | — |

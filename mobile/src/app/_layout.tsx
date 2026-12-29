@@ -28,6 +28,7 @@ import { backend } from "../lib/backend";
 import { identifyAccount, startAnalytics } from "../lib/analytics";
 import { refreshReminder } from "../lib/notifications";
 import WriteAskHost from "../components/WriteAskHost";
+import FirstEntryHandoff from "../components/FirstEntryHandoff";
 
 function Routes() {
   const {
@@ -123,6 +124,8 @@ function Routes() {
           <Stack.Screen name="gathering/[id]" />
           {/* A preview page with nothing private on it: it opens without signing in. */}
           <Stack.Screen name="intro" />
+          {/* A new person's first page, before any account: nothing private on it yet. */}
+          <Stack.Screen name="first-write" />
           <Stack.Protected guard={signedIn} redirectTo="/sign-in">
             <Stack.Screen name="onboarding" />
             <Stack.Screen name="account" />
@@ -184,6 +187,7 @@ function Routes() {
       <ProPaywall />
       {signedIn && hasCompletedOnboarding(profile) && <AppRatingListener />}
       <IntroHandoff />
+      <FirstEntryHandoff />
     </>
   );
 }

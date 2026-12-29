@@ -31,6 +31,11 @@ export type AnalyticsEvent =
   // The way in and the way to Pro, so the founders can see where people stop.
   // App installs and opens are counted by PostHog itself (lifecycle events).
   | "sign_in_viewed"
+  // The first page before an account: the reply was shown (ai yes/no),
+  // "Save this to my journal" was tapped, and the page joined the journal.
+  | "first_reply_shown"
+  | "first_reply_save_tapped"
+  | "first_reply_saved"
   | "signed_in"
   | "small_step_opened"
   | "paywall_viewed"

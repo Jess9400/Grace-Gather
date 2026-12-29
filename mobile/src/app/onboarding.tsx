@@ -47,6 +47,7 @@ import { Disclosure } from "../components/QuietControls";
 import { track } from "../lib/analytics";
 import { isDiscussionId } from "../lib/discussion-link";
 import { NAME_HINT, nameTooShort } from "../lib/profile-name";
+import { offerProAfterFirstEntry, readPendingFirstEntry } from "../lib/first-write";
 
 const TRADITIONS: Tradition[] = ["catholic", "protestant", "orthodox"];
 const chosen = (p: Profile) =>
@@ -88,6 +89,22 @@ export default function Onboarding() {
     signedIn === false &&
     p.journalAIConsentVersion === AI_CONSENT_VERSION;
   const steps = askEmail || step === 2 ? 3 : 2;
+  // Someone who wrote their first page before signing up: if they allowed AI
+  // there, the same switch below starts on (they can still turn it off), and
+  // the Pro offer follows once their page is in the journal.
+  const [broughtPage, setBroughtPage] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void readPendingFirstEntry().then((pending) => {
+      if (!active || !pending) return;
+      setBroughtPage(true);
+      if (pending.aiConsented)
+        setP((current) => normalizeProfile({ ...current, journalAIConsentVersion: AI_CONSENT_VERSION }));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function finish() {
     if (nameTooShort(p.name)) {
@@ -104,6 +121,9 @@ export default function Onboarding() {
         showEntranceAgain();
         requestChurchTour(true);
       } else await markIntroDue();
+      // Set before the profile completes: the page joins the journal (and the
+      // offer is shown) as soon as onboarding is saved.
+      if (broughtPage) offerProAfterFirstEntry();
       await saveProfile({
         ...p,
         name: p.name.trim(),

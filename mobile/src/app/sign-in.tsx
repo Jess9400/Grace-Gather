@@ -54,14 +54,16 @@ export default function SignIn() {
     if (signedIn === false && introSeen !== null && (Platform.OS === "web" || returning || introSeen || router.canGoBack()))
       track("sign_in_viewed");
   }, [signedIn, introSeen, returning]);
-  // A new person's very first screen is the walk to the church, which says
-  // what the app is and then leads back here. Not when they came from
-  // another screen (that screen is where signing in returns them).
+  // A new person's very first screen is their first page to God: they write
+  // how they feel and get a verse before any account, and "Save this to my
+  // journal" leads back here. Not when they came from another screen (that
+  // screen is where signing in returns them). The walk to the church is
+  // still at /intro.
   if (signedIn && returning && !profileReady) return null;
   if (signedIn && returning)
     return <Redirect href={{ pathname: "/discussion", params: { topic: discussion } }} />;
   if (Platform.OS !== "web" && !returning && signedIn === false && introSeen === false && !router.canGoBack())
-    return <Redirect href="/intro" />;
+    return <Redirect href="/first-write" />;
   return (
     <Screen header={false} centered keyboard>
       <View

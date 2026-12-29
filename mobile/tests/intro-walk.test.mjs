@@ -106,11 +106,12 @@ test("the walk first for someone new, then sign in, onboarding and the church's 
   const done = page.slice(page.indexOf("onDone="));
   assert.ok(done.indexOf("markIntroSeen()") < done.indexOf("router.replace"));
   assert.doesNotMatch(page, /markEntered/);
-  // A new person's first screen is the walk; it says what the app is and
-  // leads back to sign-in. Someone sent to sign in from another screen is not
-  // held up by it, and the sign-in screen itself says what the app is.
+  // A new person's first screen is now their first page (write first, see
+  // first-write.test.mjs); it leads back to sign-in. Someone sent to sign in
+  // from another screen is not held up by it, and the sign-in screen itself
+  // says what the app is. The walk stays at /intro.
   const signIn = read("src/app/sign-in.tsx");
-  assert.match(signIn, /signedIn === false && introSeen === false && !router\.canGoBack\(\)\)\s*return <Redirect href="\/intro" \/>/);
+  assert.match(signIn, /signedIn === false && introSeen === false && !router\.canGoBack\(\)\)\s*return <Redirect href="\/first-write" \/>/);
   assert.match(signIn, /signInPurpose/);
   const signedOut = done.slice(done.indexOf("if (signedIn === false)"));
   assert.ok(signedOut.indexOf('router.replace("/sign-in")') < signedOut.indexOf("return;"));
