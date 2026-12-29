@@ -2,7 +2,7 @@ import type { Trial } from "./membership-trial";
 import type { Membership } from "./membership";
 export type StorePlan = {
   id: string;
-  kind: "monthly" | "yearly";
+  kind: "monthly" | "yearly" | "lifetime";
   price: string;
   // The same price as a number, and its currency, to work out the saving.
   amount: number;

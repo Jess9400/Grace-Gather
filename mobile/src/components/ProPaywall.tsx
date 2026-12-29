@@ -183,8 +183,9 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
     plans.find((plan) => plan.kind === "monthly") ??
     plans[0];
   const chosen = selected?.id ?? "";
-  const saving = yearlySaving(plans);
-  const freeMonths = yearlyFreeMonths(plans);
+  const recurring = plans.filter((plan): plan is StorePlan & {kind: "yearly" | "monthly"} => plan.kind !== "lifetime");
+  const saving = yearlySaving(recurring);
+  const freeMonths = yearlyFreeMonths(recurring);
   const limit =
     reason === "study_monthly_limit"
       ? c.studyLimit
@@ -380,7 +381,7 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
                 </View>
                 {view.showOffers && selected && (
                   <>
-                    <View style={[s.plans, stackedPlans && s.plansStacked]}>
+                    <View style={[s.plans, (stackedPlans || plans.length > 2) && s.plansStacked]}>
                       {plans.map((plan) => (
                         <Pressable
                           key={plan.id}
@@ -390,11 +391,11 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
                           style={[s.plan, chosen === plan.id && s.selected]}
                         >
                           <Text style={s.planLabel}>
-                            {plan.kind === "monthly" ? c.monthly : c.yearly}
+                            {plan.kind === "lifetime" ? c.lifetime : plan.kind === "monthly" ? c.monthly : c.yearly}
                           </Text>
                           <Text style={s.price}>{plan.trialEligible && plan.annualIntro ? plan.annualIntro.price : plan.price}</Text>
                           <Text style={s.muted}>
-                            {plan.kind === "monthly"
+                            {plan.kind === "lifetime" ? c.oneTime : plan.kind === "monthly"
                               ? c.monthlyUnit
                               : c.yearlyUnit}
                           </Text>
@@ -422,7 +423,7 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
                         ? `${trialTerms(profile.language, selected.trial, selected.price, selected.kind === "monthly" ? c.monthlyUnit : c.yearlyUnit)} `
                         : ""}
                       {selected.trialEligible && selected.annualIntro ? `${annualIntroTerms(profile.language, selected.annualIntro.price, selected.price)} ` : ""}
-                      {c.renew}
+                      {selected.kind === "lifetime" ? c.lifetimeTerms : c.renew}
                     </Text>
                   </>
                 )}
@@ -444,7 +445,7 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
               </Text>
             )}
             <View style={s.links}>
-              {view.showManage && (
+              {view.showManage && !member?.founder && (
                 <Pressable
                   onPress={() =>
                     void (
@@ -521,7 +522,7 @@ function UpgradeSheet({ reason }: { reason: UpgradeReason }) {
                   disabled={restoring}
                   loading={action === "purchase"}
                   onPress={() => void purchase()}
-                  title={selected.trial && selected.trialEligible
+                  title={selected.kind === "lifetime" ? c.buyLifetime + " · " + selected.price : selected.trial && selected.trialEligible
                     ? trialButton(profile.language, selected.trial)
                     : c.continue}
                 />

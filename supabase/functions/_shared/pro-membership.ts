@@ -1,3 +1,4 @@
+import { appleFounder, founderTester } from "./apple-founder.ts";
 import { admin } from "./http.ts";
 import { acceptsSandboxMembership } from "./sandbox-membership.js";
 type Service = ReturnType<typeof admin>;
@@ -95,6 +96,17 @@ export async function syncMembership(service: Service, user: string) {
     p_source_time: new Date(source).toISOString(),
   });
   if (error) throw Error("billing_sync_failed");
+  // Switch this on after the shared inventory migration. Restores and refunds
+  // continue to sync even when new Apple purchases are paused.
+  if (Deno.env.get("APPLE_FOUNDER_SYNC") === "true") {
+    const purchase = appleFounder(data.subscriber, founderTester(user));
+    const result = await service.rpc("sync_apple_founder", {
+      p_user: user, p_transaction: purchase?.transaction ?? null,
+      p_sandbox: purchase?.sandbox ?? false, p_source: new Date(source).toISOString(),
+    });
+    if (result.error) throw Error("founder_sync_failed");
+    return active || !!result.data;
+  }
   return active;
 }
 export async function reserveJournal(
