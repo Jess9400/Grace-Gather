@@ -22,3 +22,7 @@ INSERT OR IGNORE INTO links(code,channel,lang,campaign) VALUES
 INSERT OR IGNORE INTO links(code,channel,lang,campaign,topic)
  SELECT substr(code,1,2)||'-story-'||lang,channel,lang,campaign,'7a0a3cf4-63aa-4309-9cf1-13dfcbb486ba'
  FROM links WHERE code IN ('fb-en','fb-pt','th-en','th-pt');
+CREATE TABLE IF NOT EXISTS publisher_checks (
+ channel TEXT NOT NULL, code TEXT PRIMARY KEY, status TEXT NOT NULL,
+ updated INTEGER DEFAULT (unixepoch())
+);

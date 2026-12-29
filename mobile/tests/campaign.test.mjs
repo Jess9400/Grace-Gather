@@ -21,6 +21,7 @@ function fixture(t){
  if(String(url).endsWith('/staff_role'))return Response.json(role);
  if(String(url).endsWith('/shared_discussion'))return Response.json(visible?{title:'Test',body:'What do you think?'}:null);
  if(String(url).endsWith('/translate-discussion'))return new Response(null,{status:503});
+ if(String(url).includes('/me?fields='))return Response.json(String(url).includes('threads.net')?{id:'2',username:'graceandgather.app'}:{id:'61597843364021'});
  sent.push([url,options.body]);return Response.json({id:'123'});
  });
  const request=async(path,body,extra={},method=body?'POST':'GET')=>{
@@ -70,7 +71,7 @@ for(const channel of ['threads','facebook'])test(channel+' approval, concurrency
  await admin({...data,channel});
  const job={action:'schedule',code:data.code,copy:'Approved story',due:Math.ceil(Date.now()/1000)+600,approved:true};
  assert.equal((await admin(job)).status,400);
- Object.assign(env,{FB_PAGE_ID:'1',FB_PAGE_TOKEN:'mock',THREADS_USER_ID:'2',THREADS_TOKEN:'mock'});
+ Object.assign(env,{FB_PAGE_ID:'61597843364021',FB_PAGE_TOKEN:'mock',THREADS_USER_ID:'2',THREADS_TOKEN:'mock'});
  assert.equal((await admin({...job,approved:false})).status,400);
  assert.equal((await admin(job)).status,200);
  assert.equal((await admin(job)).status,409);
@@ -81,4 +82,13 @@ for(const channel of ['threads','facebook'])test(channel+' approval, concurrency
  db.exec("UPDATE jobs SET state='queued'");
  await dispatch(env,async()=>false);
  assert.equal(db.prepare('SELECT state FROM jobs').get().state,'check');
+});
+
+test("wrong brand and expired tokens stop before a post",async t=>{
+ const {verifyBrand}=await import('../marketing/publish.mjs');
+ const env={THREADS_TOKEN:'mock',FB_PAGE_ID:'61597843364021',FB_PAGE_TOKEN:'mock'};
+ t.mock.method(globalThis,'fetch',async()=>Response.json({id:'987',username:'other'}));
+ for(const channel of ['threads','facebook'])await assert.rejects(verifyBrand(env,channel),/account_mismatch/);
+ globalThis.fetch.mock.mockImplementation(async()=>Response.json({error:{code:190,message:'private'}},{status:400}));
+ await assert.rejects(verifyBrand(env,'facebook'),{message:"http_400_meta_190"});
 });

@@ -1,10 +1,45 @@
 // No periodic reposts. Only explicit, time-bound admin approvals enter the queue.
 export function connected(env, channel) {
   if (channel === "facebook")
-    return !!(env.FB_PAGE_TOKEN && /^\d+$/.test(env.FB_PAGE_ID));
-  if (channel === "threads")
-    return !!(env.THREADS_TOKEN && /^\d+$/.test(env.THREADS_USER_ID));
+    return !!(env.FB_PAGE_TOKEN && env.FB_PAGE_ID === "61597843364021");
+  if (channel === "threads") return !!env.THREADS_TOKEN;
   return false;
+}
+// Store only a small, non-sensitive diagnostic code. Never record provider messages.
+class Failure extends Error {}
+async function checked(response) {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const code = Number.isInteger(data?.error?.code) ? data.error.code : 0;
+    throw new Failure(`http_${response.status}_meta_${code}`);
+  }
+  return data;
+}
+
+export async function verifyBrand(env, channel) {
+  if (!connected(env, channel)) throw new Failure("unconfigured");
+  const fb = channel === "facebook";
+  const url = fb
+    ? "https://graph.facebook.com/v25.0/me?fields=id"
+    : "https://graph.threads.net/v1.0/me?fields=id,username";
+  const account = await checked(
+    await fetch(url, {
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        Authorization: "Bearer " + (fb ? env.FB_PAGE_TOKEN : env.THREADS_TOKEN),
+      },
+    }),
+  );
+  if (
+    !/^\d+$/.test(account?.id) ||
+    (fb
+      ? account.id !== env.FB_PAGE_ID
+      : account.username !== "graceandgather.app" ||
+        (env.THREADS_USER_ID && account.id !== env.THREADS_USER_ID))
+  )
+    throw new Failure("account_mismatch");
+  return account.id;
 }
 async function send(endpoint, token, params) {
   const response = await fetch(endpoint, {
@@ -14,21 +49,20 @@ async function send(endpoint, token, params) {
     headers: { Authorization: "Bearer " + token },
     body: new URLSearchParams(params),
   });
-  if (!response.ok) throw Error("Check publisher");
-  const { id } = await response.json();
+  const { id } = await checked(response);
   if (!/^[\d_]+$/.test(String(id))) throw Error("Check publisher");
   return id;
 }
 export async function publish(env, job) {
   const link = "https://app.graceandgather.online/s/" + job.code;
-  if (!connected(env, job.channel)) throw Error("Not connected");
+  const account = await verifyBrand(env, job.channel);
   if (job.channel === "facebook")
     return send(
       "https://graph.facebook.com/v25.0/" + env.FB_PAGE_ID + "/feed",
       env.FB_PAGE_TOKEN,
       { message: job.copy, link },
     );
-  const base = "https://graph.threads.net/v1.0/" + env.THREADS_USER_ID;
+  const base = "https://graph.threads.net/v1.0/" + account;
   const creation_id = await send(base + "/threads", env.THREADS_TOKEN, {
     media_type: "TEXT",
     text: job.copy,
@@ -39,6 +73,26 @@ export async function publish(env, job) {
 export async function dispatch(env, visible) {
   const db = env.MARKETING;
   if (!db) return;
+  // Operations may request an identity check without creating a post.
+  const probes = await db
+    .prepare(
+      "SELECT channel,code FROM publisher_checks WHERE status='requested' LIMIT 2",
+    )
+    .all();
+  for (const { channel, code } of probes.results) {
+    let status = "verified";
+    try {
+      await verifyBrand(env, channel);
+    } catch (error) {
+      status = error instanceof Failure ? error.message : "unknown";
+    }
+    await db
+      .prepare(
+        "UPDATE publisher_checks SET status=?,updated=unixepoch() WHERE code=? AND status='requested'",
+      )
+      .bind(status, code)
+      .run();
+  }
   await db
     .prepare(
       "UPDATE jobs SET state='check' WHERE (state='sending' AND updated<unixepoch()-900) OR (state='queued' AND due<unixepoch()-3600)",
@@ -58,18 +112,26 @@ export async function dispatch(env, visible) {
       .bind(job.code, job.code)
       .run();
     if (!claim.meta.changes) continue;
-    let remote = null;
+    let remote = null,
+      diagnostic = "ok";
     try {
-      if (job.topic && !(await visible(job.topic))) throw Error("Unavailable");
+      if (job.topic && !(await visible(job.topic)))
+        throw new Failure("topic_unavailable");
       remote = await publish(env, job);
-    } catch {
-      /* No tokens, post copy or API bodies in logs. */
+    } catch (error) {
+      diagnostic = error instanceof Failure ? error.message : "unknown";
     }
     await db
       .prepare(
         "UPDATE jobs SET state=?,remote=?,updated=unixepoch() WHERE code=? AND state='sending'",
       )
       .bind(remote ? "sent" : "check", remote, job.code)
+      .run();
+    await db
+      .prepare(
+        "INSERT OR REPLACE INTO publisher_checks(channel,code,status) VALUES (?,?,?)",
+      )
+      .bind(job.channel, job.code, diagnostic)
       .run();
   }
 }
