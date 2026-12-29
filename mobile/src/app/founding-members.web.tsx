@@ -28,7 +28,16 @@ async function request(action: "status" | "checkout") {
   if (error || !data) throw Error("unavailable");
   return data;
 }
+// Keep the preview independent of account and payment services until Apple
+// confirms the offer. Opening sales also requires both server-side gates.
+const previewOnly = true;
+
 export default function FoundingMembers() {
+  if (previewOnly) return <Offer signedIn={false} />;
+  return <MembershipSession />;
+}
+
+function MembershipSession() {
   const { signedIn, unavailable, retry } = useAccountSession();
   const { profile } = useApp();
   const c = foundingCopy[useFirstLanguage(profile)];
@@ -45,9 +54,16 @@ export default function FoundingMembers() {
 function Offer({ signedIn }: { signedIn: boolean }) {
   const { profile } = useApp();
 
-  const language = useFirstLanguage(profile),
-    c = foundingCopy[language];
-  const { result } = useLocalSearchParams<{ result?: string }>();
+  const fallback = useFirstLanguage(profile);
+  const { result, lang } = useLocalSearchParams<{
+    result?: string;
+    lang?: string;
+  }>();
+  const language =
+    lang === "en" || lang === "pt" || lang === "es" || lang === "ru"
+      ? lang
+      : fallback;
+  const c = foundingCopy[language];
   const [status, setStatus] = useState<
     | "loading"
     | "open"
@@ -57,11 +73,12 @@ function Offer({ signedIn }: { signedIn: boolean }) {
     | "full"
     | "active"
     | "error"
-  >("loading");
+  >(previewOnly ? "closed" : "loading");
   const [revision, refresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   useEffect(() => {
+    if (previewOnly) return;
     let current = true;
 
     async function check() {
@@ -87,6 +104,7 @@ function Offer({ signedIn }: { signedIn: boolean }) {
     };
   }, [signedIn, result, revision]);
   async function pay() {
+    if (previewOnly || !signedIn || status !== "open") return;
     setBusy(true);
     try {
       const data = await request("checkout");
@@ -125,6 +143,13 @@ function Offer({ signedIn }: { signedIn: boolean }) {
           GRACE &amp; GATHER
         </Text>
         <Heading>{status === "active" ? "✦ " + c.badge : c.title}</Heading>
+        {status === "closed" && (
+          <Text
+            style={{ color: colors.goldInk, fontSize: 20, fontWeight: "600" }}
+          >
+            {c.closed}
+          </Text>
+        )}
         {status !== "active" && (
           <>
             <Body>{c.intro}</Body>
@@ -164,9 +189,9 @@ function Offer({ signedIn }: { signedIn: boolean }) {
               <TermsAgreementNotice language={language} action="signIn" />
             </Card>
           )
-        ) : (
+        ) : status !== "closed" ? (
           <Body>{status === "loading" ? "…" : c[status]}</Body>
-        )}
+        ) : null}
         {["pending", "error", "full"].includes(status) && (
           <Button
             title={c.retry}
