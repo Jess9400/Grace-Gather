@@ -71,7 +71,30 @@ export async function publish(env, job) {
     text: job.copy,
     link_attachment: link,
   });
+  // Link previews may still be processing when the create request returns.
+  // Poll the same container. Never blindly retry a publishing request.
+  await waitForContainer(creation_id, env.THREADS_TOKEN);
   return send(base + "/threads_publish", env.THREADS_TOKEN, { creation_id });
+}
+export async function waitForContainer(
+  id,
+  token,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+) {
+  for (const delay of [0, 3000, 5000, 8000, 12000]) {
+    if (delay) await sleep(delay);
+    const result = await checked(
+      await fetch("https://graph.threads.net/v1.0/" + id + "?fields=status", {
+        redirect: "manual",
+        signal: AbortSignal.timeout(6000),
+        headers: { Authorization: "Bearer " + token },
+      }),
+    );
+    if (result.status === "FINISHED") return;
+    if (result.status !== "IN_PROGRESS")
+      throw new Failure("container_not_publishable");
+  }
+  throw new Failure("container_timeout");
 }
 export async function dispatch(env, visible) {
   const db = env.MARKETING;
