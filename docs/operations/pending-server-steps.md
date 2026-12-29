@@ -2,6 +2,7 @@
 
 ## Founding membership (January candidate, sales disabled)
 
+- [x] Deployed founding-checkout and founding-webhook v1 on 29 December 2026. Both status and checkout returned HTTP 200 with status closed and no URL. The webhook returned HTTP 503 while unconfigured. No founding secrets or founding orders table were present. The SQL tests passed in an isolated local cluster. No production subscription functions were modified.
 - [ ] Follow the [staging and Apple review checklist](founding-members.md) before any rollout. Keep both checkout switches off until separately authorized. No build was started by this change.
 
 ## Shared discussion links (17 December 2026)

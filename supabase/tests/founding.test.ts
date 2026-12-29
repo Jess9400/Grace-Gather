@@ -159,6 +159,15 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
           "7999",
         );
         assert.equal(req.headers.get("Idempotency-Key"), "founding-test");
+        assert.equal(params.get("mode"), "payment");
+        assert.equal(params.get("line_items[0][quantity]"), "1");
+        assert.equal(params.get("line_items[0][price_data][currency]"), "usd");
+        assert.equal(params.get("adaptive_pricing[enabled]"), "false");
+        assert.equal(params.get("client_reference_id"), metadata.order);
+        assert.equal(
+          params.get("payment_intent_data[metadata][product]"),
+          product,
+        );
         return Response.json({
           ...session,
           status: "open",
@@ -190,6 +199,21 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
       data: { object: { id: "cs_fake", metadata } },
     });
     assert.equal((await webhook(post(payload, "bad"))).status, 400);
+    assert.deepEqual(actions, ["attach"]);
+    // A correctly signed sandbox event must not query Stripe or update Pro.
+    const testPayload = JSON.stringify({
+      ...JSON.parse(payload),
+      livemode: false,
+    });
+    const testSig = await billing().webhooks.generateTestHeaderStringAsync({
+      payload: testPayload,
+      secret: env.FOUNDING_WEBHOOK_SECRET,
+    });
+    const beforeTestEvent = calls;
+    assert.deepEqual(await (await webhook(post(testPayload, testSig))).json(), {
+      ignored: true,
+    });
+    assert.equal(calls, beforeTestEvent);
     assert.deepEqual(actions, ["attach"]);
     const sig = await billing().webhooks.generateTestHeaderStringAsync({
       payload,
