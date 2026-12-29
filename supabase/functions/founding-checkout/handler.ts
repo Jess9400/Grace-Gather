@@ -1,5 +1,11 @@
-import { identity, json } from "../_shared/http.ts";
-import { billing, enabled, price, product } from "../_shared/founding.ts";
+import { env, identity, json } from "../_shared/http.ts";
+import {
+  billing,
+  enabled,
+  matchesCatalog,
+  price,
+  product,
+} from "../_shared/founding.ts";
 import { syncMembership } from "../_shared/pro-membership.ts";
 
 const page = "https://app.graceandgather.online/founding-members";
@@ -18,12 +24,17 @@ export async function handle(req: Request) {
   if (await syncMembership(service, user.id)) {
     return json({ status: "already_pro" });
   }
+  // Reject invalid catalog configuration before holding one of the 100 places.
+  const stripe = billing();
+  const priceId = env("FOUNDING_PRICE_ID");
+  const item = await stripe.prices.retrieve(priceId, { expand: ["product"] });
+  if (!matchesCatalog(item, priceId)) throw Error("catalog_mismatch");
   const { data: r, error } = await service.rpc("founding_reserve", {
     p_user: user.id,
   });
   if (error || !r) throw Error("reservation_failed");
   if (r.status !== "held") return json({ status: r.status });
-  const stripe = billing();
+
   const metadata = { product, order: r.id };
   // Stable parameters and key across double clicks and ambiguous network errors.
   if (!r.session && r.deadline - Date.now() / 1000 < 1810) {
@@ -39,16 +50,7 @@ export async function handle(req: Request) {
       metadata,
       payment_intent_data: { metadata },
       expires_at: r.deadline,
-      line_items: [{
-        quantity: 1,
-        price_data: {
-          currency: "usd",
-          unit_amount: price,
-          product_data: {
-            name: "Grace & Gather · Founding Member — Lifetime Pro",
-          },
-        },
-      }],
+      line_items: [{ quantity: 1, price: priceId }],
       success_url: page + "?result=return",
       cancel_url: page,
     }, { idempotencyKey: "founding-" + r.id });

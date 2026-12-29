@@ -7,13 +7,24 @@ export const price = 7999;
 export function enabled(get = (key: string) => Deno.env.get(key)) {
   return get("FOUNDING_APPLE_CONFIRMED") === "true" &&
     get("FOUNDING_CHECKOUT_ENABLED") === "true" &&
-    get("FOUNDING_STRIPE_KEY")?.startsWith("sk_live_") === true &&
+    /^price_[A-Za-z0-9]+$/.test(get("FOUNDING_PRICE_ID") ?? "") &&
+    /^(sk|rk)_live_/.test(get("FOUNDING_STRIPE_KEY") ?? "") &&
     get("FOUNDING_WEBHOOK_SECRET")?.startsWith("whsec_") === true;
 }
 export function billing() {
   return new Stripe(env("FOUNDING_STRIPE_KEY"), {
     httpClient: Stripe.createFetchHttpClient(),
   });
+}
+export function matchesCatalog(item: Stripe.Price, id: string) {
+  const p = item.product;
+  return item.id === id && item.active && item.livemode &&
+    item.type === "one_time" && item.currency === "usd" &&
+    item.unit_amount === price && item.billing_scheme === "per_unit" &&
+    !item.custom_unit_amount && !item.transform_quantity &&
+    typeof p === "object" && p !== null && !p.deleted &&
+    p.active && p.livemode && p.metadata.product === product &&
+    p.metadata.member_limit === "100";
 }
 export function decision(s: Stripe.Checkout.Session) {
   if (
