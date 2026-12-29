@@ -20,10 +20,11 @@ import { membershipStatus } from "../lib/membership";
 import { foundingCopy } from "../lib/founding-copy";
 import copy from "../lib/membership-copy.json";
 
-async function request(action: "status" | "checkout") {
+type Currency = "usd" | "brl";
+async function request(action: "status" | "checkout", currency?: Currency) {
   const { data, error } = await requireBackend().functions.invoke(
     "founding-checkout",
-    { body: { action } },
+    { body: { action, currency } },
   );
   if (error || !data) throw Error("unavailable");
   return data;
@@ -69,6 +70,7 @@ function Offer({ signedIn }: { signedIn: boolean }) {
     | "open"
     | "closed"
     | "existing"
+    | "currency_locked"
     | "pending"
     | "full"
     | "active"
@@ -103,11 +105,11 @@ function Offer({ signedIn }: { signedIn: boolean }) {
       current = false;
     };
   }, [signedIn, result, revision]);
-  async function pay() {
+  async function pay(currency: Currency) {
     if (previewOnly || !signedIn || status !== "open") return;
     setBusy(true);
     try {
-      const data = await request("checkout");
+      const data = await request("checkout", currency);
       if (
         data.status === "checkout" &&
         new URL(data.url).origin === "https://checkout.stripe.com"
@@ -116,15 +118,17 @@ function Offer({ signedIn }: { signedIn: boolean }) {
         return;
       }
       setStatus(
-        data.status === "already_pro"
-          ? "existing"
-          : data.status === "full"
-            ? "full"
-            : data.status === "closed"
-              ? "closed"
-              : data.status === "pending"
-                ? "pending"
-                : "error",
+        data.status === "currency_locked"
+          ? "currency_locked"
+          : data.status === "already_pro"
+            ? "existing"
+            : data.status === "full"
+              ? "full"
+              : data.status === "closed"
+                ? "closed"
+                : data.status === "pending"
+                  ? "pending"
+                  : "error",
       );
     } catch {
       setStatus("error");
@@ -161,8 +165,13 @@ function Offer({ signedIn }: { signedIn: boolean }) {
                   color: colors.goldInk,
                 }}
               >
-                {language === "en" ? "US$79.99" : "79,99 USD"}
+                {language === "pt"
+                  ? "R$ 349,90"
+                  : language === "en"
+                    ? "US$79.99"
+                    : "79,99 USD"}
               </Text>
+              <Body>{c.cardInfo}</Body>
               <Body>{copy[language].tools}</Body>
               <Body small>{copy[language].journal}</Body>
               <Body small>{copy[language].study}</Body>
@@ -177,12 +186,20 @@ function Offer({ signedIn }: { signedIn: boolean }) {
         )}
         {status === "open" ? (
           signedIn ? (
-            <Button
-              title={c.pay}
-              onPress={pay}
-              loading={busy}
-              disabled={busy}
-            />
+            <View style={{ gap: 12 }}>
+              {(
+                (language === "pt"
+                  ? ["brl", "usd"]
+                  : ["usd", "brl"]) as Currency[]
+              ).map((currency) => (
+                <Button
+                  key={currency}
+                  title={currency === "brl" ? c.payBrazil : c.pay}
+                  onPress={() => pay(currency)}
+                  disabled={busy}
+                />
+              ))}
+            </View>
           ) : (
             <Card>
               <SignInForm language={language} />
@@ -192,7 +209,7 @@ function Offer({ signedIn }: { signedIn: boolean }) {
         ) : status !== "closed" ? (
           <Body>{status === "loading" ? "…" : c[status]}</Body>
         ) : null}
-        {["pending", "error", "full"].includes(status) && (
+        {["pending", "error", "full", "currency_locked"].includes(status) && (
           <Button
             title={c.retry}
             onPress={() => {
