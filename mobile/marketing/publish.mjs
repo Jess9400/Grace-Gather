@@ -45,16 +45,28 @@ export async function verifyBrand(env, channel) {
   return account.id;
 }
 async function send(endpoint, token, params) {
-  const response = await fetch(endpoint, {
-    method: "POST",
-    redirect: "manual",
-    signal: AbortSignal.timeout(12000),
-    headers: { Authorization: "Bearer " + token },
-    body: new URLSearchParams(params),
-  });
-  const { id } = await checked(response);
-  if (!/^[\d_]+$/.test(String(id))) throw Error("Check publisher");
-  return id;
+  // Meta may publish successfully before returning the ID for a link post.
+  // Give the response time, but never repeat an ambiguous POST.
+  const signal = AbortSignal.timeout(60000);
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      redirect: "manual",
+      signal,
+      headers: { Authorization: "Bearer " + token },
+      body: new URLSearchParams(params),
+    });
+    const { id } = await checked(response);
+    if (!/^[\d_]+$/.test(String(id))) throw new Failure("missing_publish_id");
+    return id;
+  } catch (error) {
+    if (error instanceof Failure) throw error;
+    throw new Failure(
+      signal.aborted || error?.name === "TimeoutError"
+        ? "post_timeout"
+        : "post_network_error",
+    );
+  }
 }
 export async function publish(env, job) {
   const link = "https://app.graceandgather.online/s/" + job.code;
