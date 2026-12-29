@@ -23,6 +23,7 @@ function fixture(t){
  if(String(url).endsWith('/shared_discussion'))return Response.json(visible?{title:'Test',body:'What do you think?'}:null);
  if(String(url).endsWith('/translate-discussion'))return new Response(null,{status:503});
  if(String(url).includes('/me?fields='))return Response.json(String(url).includes('threads.net')?{id:'2',username:'graceandgather.app'}:{id:'1455484030992614'});
+ if(String(url).endsWith('?fields=status'))return Response.json({status:'FINISHED'});
  sent.push([url,options.body]);return Response.json({id:'123'});
  });
  const request=async(path,body,extra={},method=body?'POST':'GET')=>{
@@ -93,4 +94,17 @@ test("wrong brand and expired tokens stop before a post",async t=>{
  for(const channel of ['threads','facebook'])await assert.rejects(verifyBrand(env,channel),/account_mismatch/);
  globalThis.fetch.mock.mockImplementation(async()=>Response.json({error:{code:190,message:'private'}},{status:400}));
  await assert.rejects(verifyBrand(env,'facebook'),{message:"http_400_meta_190"});
+});
+
+test('Threads waits for the same container and never retries publishing',async t=>{
+ const {waitForContainer}=await import('../marketing/publish.mjs');
+ let count=0;
+ t.mock.method(globalThis,'fetch',async url=>{
+   assert.equal(url,'https://graph.threads.net/v1.0/123?fields=status');
+   return Response.json({status:++count===1?'IN_PROGRESS':'FINISHED'});
+ });
+ await waitForContainer('123','mock',async()=>{});
+ assert.equal(count,2);
+ globalThis.fetch.mock.mockImplementation(async()=>Response.json({status:'PUBLISHED'}));
+ await assert.rejects(waitForContainer('123','mock'),/container_not_publishable/);
 });
