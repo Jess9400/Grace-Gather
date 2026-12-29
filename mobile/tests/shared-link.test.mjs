@@ -162,3 +162,15 @@ test("the banner contains localized question and excerpt as safely wrapped text"
     assert.ok(+y > 45 && +y < 585);
   }
 });
+
+test("editorial share cards open on the scene and leave other posters' text alone", async () => {
+  const {cardExcerpt} = await import("../discussion-worker.mjs");
+  const en = "A fictional story for discussion.\n\nOn Sunday, my dad and I";
+  const pt = "Uma história fictícia para discussão. No último domingo";
+  for (const id of ["6386b99c-682e-4ee4-be09-9f36b3efcbd0", "0ce2fb87-17bf-4f4d-b838-40db557502a4"]) {
+    assert.equal(cardExcerpt(id, en), "On Sunday, my dad and I");
+    assert.equal(cardExcerpt(id, pt), "No último domingo");
+    assert.equal(cardExcerpt(id, "New opening."), "New opening.");
+  }
+  assert.equal(cardExcerpt("00000000-0000-4000-8000-000000000001", pt), pt);
+});

@@ -87,6 +87,15 @@ async function translatedPreview(url, key, id, language) {
   }
 }
 
+// Only these two editorial prompts have a separate introduction in the app.
+// Share the opening scene on the card without altering community submissions.
+export function cardExcerpt(id, body) {
+  if (id === "6386b99c-682e-4ee4-be09-9f36b3efcbd0" || id === "0ce2fb87-17bf-4f4d-b838-40db557502a4") {
+    body = body.replace(/^\s*(?:A fictional story for discussion|Uma história fictícia para discussão)\.\s+(?=\S)/iu, "");
+  }
+  return excerpt(body, 215);
+}
+
 async function readPreview(env, origin, id, language) {
   try {
     const config = await env.ASSETS.fetch(origin + "/discussion-config.json");
@@ -94,7 +103,7 @@ async function readPreview(env, origin, id, language) {
     const { url, key } = await config.json();
     if (!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url) || !key?.startsWith("sb_publishable_")) return;
     const translated = language && await translatedPreview(url, key, id, language);
-    if (translated) return { title: excerpt(translated.title, 100), body: excerpt(translated.body, 215) };
+    if (translated) return { title: excerpt(translated.title, 100), body: cardExcerpt(id, translated.body) };
     const result = await fetch(new URL("/rest/v1/rpc/shared_discussion", url), {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(2500),
       headers: { apikey: key, "Content-Type": "application/json" },
@@ -103,7 +112,7 @@ async function readPreview(env, origin, id, language) {
     if (!result.ok) return;
     const post = await result.json();
     if (!post?.title?.trim() || !post.body?.trim()) return;
-    return { title: excerpt(post.title, 100), body: excerpt(post.body, 215) };
+    return { title: excerpt(post.title, 100), body: cardExcerpt(id, post.body) };
   } catch {
     // A timeout or removed thread must never prevent the web app from opening.
     return;
