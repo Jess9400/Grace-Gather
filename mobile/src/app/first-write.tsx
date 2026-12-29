@@ -215,6 +215,8 @@ export default function FirstWrite() {
     <Screen header={false} keyboard>
       <View style={s.top}>
         <BrandMark size={56} />
+        {/* The name, so someone arriving from an ad knows they're in the right app. */}
+        <Text style={s.name}>GRACE & GATHER</Text>
       </View>
       <Text accessibilityRole="header" style={s.title}>
         {w("title")}
@@ -275,7 +277,8 @@ export default function FirstWrite() {
 }
 
 const s = StyleSheet.create({
-  top: { alignItems: "center", marginTop: 8 },
+  top: { alignItems: "center", marginTop: 8, gap: 12 },
+  name: { color: colors.ink, fontSize: 15, letterSpacing: 3, fontWeight: "600", textAlign: "center" },
   title: { color: colors.ink, fontFamily: serif, fontSize: 29, lineHeight: 36, textAlign: "center" },
   sub: { color: colors.muted, fontSize: 16, lineHeight: 23, textAlign: "center" },
   letter: {
