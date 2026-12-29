@@ -5,6 +5,7 @@ import { getTrackingPermissionsAsync, requestTrackingPermissionsAsync } from "ex
 
 type Events = {
   configured: boolean;
+  googleSharing?(enabled: boolean): Promise<void>;
   appleLaunch(): Promise<void>;
   appleRegistration(): Promise<void>;
   activate(): Promise<void>;
@@ -33,12 +34,22 @@ async function refreshPermission(native: Events) {
       permission = await requestTrackingPermissionsAsync();
     }
     // Native code checks ATT again and clears the consent date on denial.
+    if (native.googleSharing) {
+      try {
+        const { googleUsageAllowed } = await import("./analytics");
+        await native.googleSharing(permission.granted && await googleUsageAllowed());
+      } catch { /* Google setup must not interrupt Meta or StoreKit. */ }
+    }
     await native.activate();
     allowed = permission.granted;
   } catch {
     // Measurement must never prevent launch or sign-in.
     allowed = false;
   }
+}
+
+export function setGoogleSharing(enabled: boolean) {
+  return events?.googleSharing?.(enabled).catch(() => {});
 }
 
 export function observeAdPermission() {

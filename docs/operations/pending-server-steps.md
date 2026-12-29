@@ -1,5 +1,9 @@
 # Pending server steps
 
+## Founding membership (January candidate, sales disabled)
+
+- [ ] Follow the [staging and Apple review checklist](founding-members.md) before any rollout. Keep both checkout switches off until separately authorized. No build was started by this change.
+
 ## Shared discussion links (17 December 2026)
 
 - [x] Applied `20261220111707_shared_discussion.sql` and deployed `translate-discussion` v1 on 20 December. Verified anonymous read-only RPC access and rejection of private-message sources. Anyone with a thread ID can read reviewed, approved posts and replies, including existing ones. Names and account IDs are omitted. No changes to member writes or private groups.

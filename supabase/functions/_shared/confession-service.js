@@ -22,7 +22,19 @@ export async function confessionService({store,user,moderator=false},action,b={}
   return r.kind==='confession'&&r.status==='approved'&&!r.closed&&!reply&&r.claimed_by===user&&r.claimed_until>Date.now()&&!await store.blocked(user,r.author);
  }
  if(action==='status')return {moderator,reviewRequired:true};
- if(action==='list'){if(!['en','pt','es','ru'].includes(b.language))fail('invalid');const [rows,reserved]=await Promise.all([store.list(user,b.language),store.reserved(user)]);return {reserved:reserved.map(expose),items:rows.map(({id,theme,response_type,language,audio_type})=>({id,theme,responseType:response_type,language,hasAudio:!!audio_type}))};}
+ if(action==='list'){
+  const languages=['en','pt','es','ru'];
+  if(!languages.includes(b.language))fail('invalid');
+  // Only the verified server role expands the scope. Keep each language's
+  // eligibility checks and quota so a busy language can't crowd out another.
+  const scope=moderator?languages:[b.language];
+  const [groups,reserved]=await Promise.all([
+   Promise.all(scope.map(language=>store.list(user,language))),
+   store.reserved(user),
+  ]);
+  const rows=groups.flat().sort((a,b)=>a.created-b.created);
+  return {reserved:reserved.map(expose),items:rows.map(({id,theme,response_type,language,audio_type})=>({id,theme,responseType:response_type,language,hasAudio:!!audio_type}))};
+ }
  if(action==='mine'){
   const rows=await store.mine(user);
   const shared=rows.filter(row=>row.kind==='confession').map(row=>row.id);

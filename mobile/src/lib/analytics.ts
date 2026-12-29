@@ -136,9 +136,18 @@ export function analyticsAvailable() {
 export function usageDataShared() {
   return !posthog()?.optedOut;
 }
+export async function googleUsageAllowed() {
+  const ph = posthog();
+  if (!ph) return false;
+  await ph.ready();
+  return !ph.optedOut;
+}
 export async function shareUsageData(on: boolean) {
   const ph = posthog();
   if (!ph) return;
+  const { setGoogleSharing } = await import("./meta-events");
+  if (!on) await setGoogleSharing(false);
   if (on) await ph.optIn();
   else await ph.optOut();
+  if (on) await setGoogleSharing(true);
 }

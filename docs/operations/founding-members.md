@@ -1,0 +1,25 @@
+# Founding membership • January 2027 release candidate
+
+Sales are closed. This draft does not deploy, build, schedule a release, change existing subscriptions or publish a Stripe product. Do not enable sales before Apple confirms the web offer is permitted in the intended storefronts. If Apple requires a matching lifetime in-app purchase, keep sales off pending a separate StoreKit product, shared inventory and review. See [App Review Guidelines 3.1.3(b)](https://developer.apple.com/app-store/review/guidelines/#multiplatform-services).
+
+## Offer and account rules
+
+- The website links to https://app.graceandgather.online/founding-members in English, Brazilian Portuguese, Spanish and Russian. The landing site also redirects /founding-members there.
+- One payment of US$79.99 for Pro on the same account with standard Pro limits. Never renew. Existing Pro accounts, including staff, cannot buy again. A Stripe purchase never cancels an Apple subscription. Check for overlapping subscriptions before launch and advise people to use their original sign-in.
+- The first 100 paid orders count permanently. Open Checkout sessions hold seats for 35 minutes. A verified expiration releases a hold. Never reclaim an attached session just by age. Reconcile delayed events with Stripe. Reservations without a returned checkout link age out automatically.
+- Successful payment applies to the authenticated account via the signed webhook. The browser return only checks status. Build 34 can read the existing Pro field when refreshed. The gold badge appears on the member's own profile in the updated web and January clients. Never post payment status to discussions.
+- Any refund or dispute revokes founder access permanently for that order. Review partial refunds, won disputes and account deletion requests manually. Account deletion unlinks the order. Confirm retention, tax, refund terms and handling of duplicate purchases before launch.
+
+## Verification before activation
+
+1. In staging apply 20261229120000_founding_members.sql after the moderator migration. Deploy founding-checkout and founding-webhook with both switches absent or false. Verify checkout returns closed with no Stripe calls. Keep existing RevenueCat settings. Deploy the app web bundle and landing assets together. Confirm the closed screen on desktop and phones in all four languages.
+2. Configure a dedicated signed Stripe endpoint at /functions/v1/founding-webhook for checkout.session.completed, checkout.session.expired, charge.refunded and charge.dispute.created. Verify event delivery and replay handling. Store FOUNDING_STRIPE_KEY and FOUNDING_WEBHOOK_SECRET only in server secrets. Never expose these to Expo, Cloudflare assets or GitHub. Production deliberately rejects test-mode events. Run local fixtures without network access. Do not point test webhooks at production.
+3. After the January Expo quota reset, choose the next available iOS version and build number in a release branch. Verify EAS remote build number against App Store Connect before building. Use the existing production profile and TestFlight first. Do not reuse the build 34 submission workflow. Exercise signed-in free, subscriber, staff, paid founder and revoked founder fixtures. Check launch, sign-out, account switching, restore, normal limits and the badge. No external checkout button or Stripe SDK belongs in iOS.
+4. Before enabling real money, verify the complete flow in an isolated Stripe sandbox with a staging-only test-mode adapter. This draft includes mocked Stripe tests only. Confirm production support coverage, terms and Apple approval. Require separate release authorization. FOUNDING_APPLE_CONFIRMED and FOUNDING_CHECKOUT_ENABLED must both equal true to sell. No switch in the browser can override them.
+5. To pause sales set FOUNDING_CHECKOUT_ENABLED to false. Expire outstanding open Checkout sessions in Stripe if they must stop accepting payment immediately. Keep webhooks and the entitlement table running for previous buyers. Monitor failed events and replay them from Stripe after recovery. Never grant access from a return URL, email or editable profile.
+
+## Checks from the repository root
+
+- Run deno test --node-modules-dir=none --allow-env --frozen supabase/tests/founding.test.ts without network permission.
+- Run tests/sql/founding-members.sql using psql -X -v ON_ERROR_STOP=1 -f against an empty, disposable local PostgreSQL cluster only. It creates fixture roles and rolls back.
+- In mobile run npm run typecheck and npm run lint.

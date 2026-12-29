@@ -9,6 +9,7 @@ import {
   upgradeSnapshot,
   type Membership,
 } from "../lib/membership";
+import { foundingCopy } from "../lib/founding-copy";
 import membershipCopy from "../lib/membership-copy.json";
 import type { Language } from "../lib/content";
 
@@ -68,13 +69,20 @@ export default function MembershipCard({ language }: { language: Language }) {
   return (
     <Card>
       <Subheading>{c.membership}</Subheading>
+      {member?.founder && (
+        <Text style={s.badge}>✦ {foundingCopy[language].badge}</Text>
+      )}
       {!!plan && (
         <View style={s.fact}>
           <Text style={s.factTitle}>{c.plan}</Text>
           <Text style={s.factValue}>{plan}</Text>
         </View>
       )}
-      {!!detail && <Body small>{detail}</Body>}
+      {member?.founder ? (
+        <Body small>{foundingCopy[language].active}</Body>
+      ) : (
+        !!detail && <Body small>{detail}</Body>
+      )}
       {/* Free members: the same promise as the Pro screen, then what it brings. */}
       {!!member && !pro && !member.admin && (
         <View style={s.pitch}>
@@ -82,16 +90,28 @@ export default function MembershipCard({ language }: { language: Language }) {
           <Text style={s.benefits}>{c.cardPitch}</Text>
         </View>
       )}
-      <Button
-        secondary={pro || !!member?.admin}
-        title={pro || member?.admin ? c.manage : c.seePro}
-        onPress={() => showUpgrade("membership")}
-      />
+      {!member?.founder && (
+        <Button
+          secondary={pro || !!member?.admin}
+          title={pro || member?.admin ? c.manage : c.seePro}
+          onPress={() => showUpgrade("membership")}
+        />
+      )}
     </Card>
   );
 }
 
 const s = StyleSheet.create({
+  badge: {
+    alignSelf: "flex-start",
+    borderColor: colors.gold,
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    color: colors.goldInk,
+    fontWeight: "600",
+  },
   fact: {
     flexDirection: "row",
     justifyContent: "space-between",

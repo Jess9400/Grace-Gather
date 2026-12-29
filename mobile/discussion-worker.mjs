@@ -1,5 +1,7 @@
 import { discussionLink, isDiscussionId } from "./src/lib/discussion-link.ts";
 
+import { campaign } from "./marketing/api.mjs";
+import { dispatch } from "./marketing/publish.mjs";
 const copy = {
   en: [
     "A little stillness.",
@@ -109,7 +111,10 @@ async function readPreview(env, origin, id, language) {
 }
 
 export default {
-  async fetch(request, env) {
+  async scheduled(_controller, env) {
+    await dispatch(env, id => readPreview(env, "https://app.graceandgather.online", id, null));
+  },
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     // Keep links from older releases working without serving the site or
     // static assets from a workers.dev origin.
@@ -119,6 +124,13 @@ export default {
       url.hostname = "app.graceandgather.online";
       url.port = "";
       return Response.redirect(url.href, 308);
+    }
+    if (url.pathname.startsWith("/s/") || url.pathname.startsWith("/mkt/")) {
+      try {
+        return await campaign(request,env,ctx,(id,lang)=>readPreview(env,url.origin,id,lang));
+      } catch {
+        return Response.json({error:"Campaign service temporarily unavailable"},{status:503});
+      }
     }
     const banner = url.pathname.match(/^\/discussion-card\/(en|pt|es|ru)\/([a-f0-9-]+)\.png$/i);
     if (banner) {
@@ -133,7 +145,7 @@ export default {
       return new Response(bytes, { headers: { ...headers, "Content-Type": "image/png" } });
     }
     if (
-      !["/", "/discussion", "/intro", "/sign-in", "/onboarding"].includes(
+      !["/", "/discussion", "/intro", "/founding-members", "/sign-in", "/onboarding"].includes(
         url.pathname,
       ) ||
       !["GET", "HEAD"].includes(request.method)
@@ -195,6 +207,16 @@ export default {
       );
     if (thread) {
       // The homepage artwork must never advertise an unavailable discussion.
+      let canonical = discussionLink(id, previewLanguage);
+      const code = url.searchParams.get("gg");
+      if (env.MARKETING && code && /^[a-z0-9][a-z0-9-]{1,24}$/.test(code)) {
+        try {
+          const active = await env.MARKETING.prepare(
+            "SELECT code FROM links WHERE code=? AND topic=? AND lang=? AND enabled=1",
+          ).bind(code, id, previewLanguage).first();
+          if (active) canonical += "&gg=" + code;
+        } catch { /* A campaign outage must not hide the discussion. */ }
+      }
       const image = "https://app.graceandgather.online/discussion-card/" + previewLanguage + "/" + id + ".png";
       html = html.replace(/<meta property="og:image"[^>]*>/,
         '<meta property="og:image" content="' + image + '"><meta property="og:image:type" content="image/png">')
@@ -203,7 +225,7 @@ export default {
       const locale = { pt: "pt_BR", en: "en_US", es: "es_ES", ru: "ru_RU" }[previewLanguage];
       html = html.replace("</head>", '<meta property="og:locale" content="' + locale + '"></head>').replace(
         /<meta property="og:url"[^>]*>/,
-        '<meta property="og:url" content="' + escapeText(discussionLink(id, previewLanguage)) + '">',
+        '<meta property="og:url" content="' + escapeText(canonical) + '">',
       );
     }
     const headers = new Headers(response.headers);

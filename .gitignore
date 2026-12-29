@@ -16,3 +16,6 @@ mobile/android/
 *.p8
 *.mobileprovision
 supabase/.temp/
+
+# Firebase iOS file supplied by EAS
+GoogleService-Info*.plist

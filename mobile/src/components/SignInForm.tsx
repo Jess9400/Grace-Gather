@@ -1,3 +1,4 @@
+import { campaignRegistration } from "../lib/campaign";
 import { completedRegistration } from "../lib/meta-events";
 import { useState } from "react";
 import { Body, Button, Field, Notice, colors } from "./quiet-ui";
@@ -121,6 +122,7 @@ export default function SignInForm({ language, chooseMethod = false }: { languag
                 });
                 if (error) throw error;
                 completedRegistration(data.user);
+                campaignRegistration(data.user);
                 setCode("");
               }, "verify")
             }
