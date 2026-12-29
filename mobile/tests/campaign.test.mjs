@@ -108,3 +108,24 @@ test('Threads waits for the same container and never retries publishing',async t
  globalThis.fetch.mock.mockImplementation(async()=>Response.json({status:'PUBLISHED'}));
  await assert.rejects(waitForContainer('123','mock'),/container_not_publishable/);
 });
+
+test('a slow Meta post gets a full minute and an ambiguous timeout stays on hold',async t=>{
+ const {admin,env,db}=fixture(t);
+ Object.assign(env,{FB_PAGE_ID:'61597843364021',FB_PAGE_TOKEN:'mock'});
+ await admin(data);
+ await admin({action:'schedule',code:data.code,copy:'Approved story',due:Math.ceil(Date.now()/1000)+600,approved:true});
+ db.exec('UPDATE jobs SET due=unixepoch()-2');
+ const timeout=t.mock.method(AbortSignal,'timeout');
+ let attempts=0;
+ globalThis.fetch.mock.mockImplementation(async(url,init)=>{
+   if(init.method!=='POST')return Response.json({id:'1455484030992614'});
+   attempts++;
+   throw new DOMException('private','TimeoutError');
+ });
+ await dispatch(env,async()=>true);
+ await dispatch(env,async()=>true);
+ assert.ok(timeout.mock.calls.some(c=>c.arguments[0]===60000));
+ assert.equal(attempts,1);
+ assert.equal(db.prepare('SELECT state FROM jobs').get().state,'check');
+ assert.equal(db.prepare('SELECT status FROM publisher_checks').get().status,'post_timeout');
+});
