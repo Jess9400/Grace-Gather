@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import {
   decision,
   enabled,
+  matchesCatalog,
   product,
   type Stripe,
 } from "../functions/_shared/founding.ts";
@@ -10,6 +11,7 @@ Deno.test("closed by default and every gate independently required", () => {
   const gates: Record<string, string> = {
     FOUNDING_APPLE_CONFIRMED: "true",
     FOUNDING_CHECKOUT_ENABLED: "true",
+    FOUNDING_PRICE_ID: "price_fixture",
     FOUNDING_STRIPE_KEY: "sk_live_fixture",
     FOUNDING_WEBHOOK_SECRET: "whsec_fixture",
   };
@@ -22,6 +24,54 @@ Deno.test("closed by default and every gate independently required", () => {
     false,
   );
   assert.equal(enabled((k) => gates[k]), true);
+});
+const catalog = {
+  id: "price_fixture",
+  active: true,
+  livemode: true,
+  type: "one_time",
+  currency: "usd",
+  unit_amount: 7999,
+  billing_scheme: "per_unit",
+  product: {
+    active: true,
+    livemode: true,
+    metadata: { product, member_limit: "100" },
+  },
+};
+Deno.test("catalog rejects sandbox, wrong product, recurring, inactive or variable pricing", () => {
+  const matches = (patch: Record<string, unknown>) =>
+    matchesCatalog(
+      { ...catalog, ...patch } as unknown as Stripe.Price,
+      catalog.id,
+    );
+  assert.equal(matches({}), true);
+  for (
+    const patch of [
+      { id: "price_other" },
+      { livemode: false },
+      { active: false },
+      { currency: "brl" },
+      { unit_amount: 7998 },
+      { type: "recurring" },
+      { custom_unit_amount: {} },
+      { transform_quantity: {} },
+      { product: "prod_other" },
+      { product: { ...catalog.product, active: false } },
+      {
+        product: {
+          ...catalog.product,
+          metadata: { product, member_limit: "101" },
+        },
+      },
+      {
+        product: {
+          ...catalog.product,
+          metadata: { product: "other", member_limit: "100" },
+        },
+      },
+    ]
+  ) assert.equal(matches(patch), false);
 });
 const metadata = { order: "test", product };
 const charge = {
@@ -108,6 +158,7 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
     SUPABASE_ANON_KEY: "test",
     SUPABASE_SERVICE_ROLE_KEY: "test",
     REVENUECAT_SECRET_KEY: "test",
+    FOUNDING_PRICE_ID: "price_fixture",
     FOUNDING_STRIPE_KEY: "sk_live_fixture",
     FOUNDING_WEBHOOK_SECRET: "whsec_fixture",
     FOUNDING_APPLE_CONFIRMED: "false",
@@ -152,13 +203,23 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
           deadline: Math.floor(Date.now() / 1000) + 2100,
         });
       }
+      if (path === "/v1/prices/price_fixture") return Response.json(catalog);
       if (path === "/v1/checkout/sessions") {
         const params = new URLSearchParams(await req.text());
         assert.equal(
-          params.get("line_items[0][price_data][unit_amount]"),
-          "7999",
+          params.get("line_items[0][price]"),
+          "price_fixture",
         );
         assert.equal(req.headers.get("Idempotency-Key"), "founding-test");
+        assert.equal(params.get("mode"), "payment");
+        assert.equal(params.get("line_items[0][quantity]"), "1");
+        assert.equal(params.has("line_items[0][price_data][currency]"), false);
+        assert.equal(params.get("adaptive_pricing[enabled]"), "false");
+        assert.equal(params.get("client_reference_id"), metadata.order);
+        assert.equal(
+          params.get("payment_intent_data[metadata][product]"),
+          product,
+        );
         return Response.json({
           ...session,
           status: "open",
@@ -190,6 +251,21 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
       data: { object: { id: "cs_fake", metadata } },
     });
     assert.equal((await webhook(post(payload, "bad"))).status, 400);
+    assert.deepEqual(actions, ["attach"]);
+    // A correctly signed sandbox event must not query Stripe or update Pro.
+    const testPayload = JSON.stringify({
+      ...JSON.parse(payload),
+      livemode: false,
+    });
+    const testSig = await billing().webhooks.generateTestHeaderStringAsync({
+      payload: testPayload,
+      secret: env.FOUNDING_WEBHOOK_SECRET,
+    });
+    const beforeTestEvent = calls;
+    assert.deepEqual(await (await webhook(post(testPayload, testSig))).json(), {
+      ignored: true,
+    });
+    assert.equal(calls, beforeTestEvent);
     assert.deepEqual(actions, ["attach"]);
     const sig = await billing().webhooks.generateTestHeaderStringAsync({
       payload,
