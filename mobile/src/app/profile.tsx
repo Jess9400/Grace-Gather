@@ -2,6 +2,7 @@ import { AccountMenuRow } from "../components/AccountMenuContent";
 import WidgetTip from "../components/WidgetTip";
 import FriendSearchCard from "../components/FriendSearchCard";
 import MembershipCard from "../components/MembershipCard";
+import { foundingCopy } from "../lib/founding-copy";
 import membershipCopy from "../lib/membership-copy.json";
 import { CelestialAvatar } from "../components/MemberAvatar";
 import { avatarVariant } from "../lib/avatar";
@@ -317,6 +318,7 @@ export default function Profile() {
                   <Body small>
                     {membershipCopy[profile.language].deletionNotice}
                   </Body>
+                  <Body small>{foundingCopy[profile.language].deletion}</Body>
                   <External
                     title={membershipCopy[profile.language].manage}
                     url="https://apps.apple.com/account/subscriptions"

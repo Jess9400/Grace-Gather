@@ -1,5 +1,6 @@
 // English source text maps to Portuguese, Spanish and Russian.
 const words = {
+  "Founding membership": ["Membro fundador", "Miembro fundador", "Участник-основатель"],
   "Sign in": ["Entrar", "Iniciar sesión", "Войти"],
   "A church away from church": [
     "Uma igreja onde você estiver",
@@ -361,6 +362,7 @@ export default {
     html = html.replaceAll('href="https://app.graceandgather.online/"',
       'href="https://app.graceandgather.online/?lang=' + lang + '"')
       .replaceAll('href="https://app.graceandgather.online/sign-in"', 'href="https://app.graceandgather.online/sign-in?lang=' + lang + '"')
+      .replaceAll('href="https://app.graceandgather.online/founding-members"', 'href="https://app.graceandgather.online/founding-members?lang=' + lang + '"')
       .replace(/href="(privacy|terms).html"/g, 'href="$1.html#' + lang + '"')
       .replace(/<span lang="(en|pt|es|ru)">([^<]+)<\/span>/g, '<a href="?lang=$1" lang="$1">$2</a>');
     const headers = new Headers(page.headers);

@@ -16,7 +16,8 @@ test('localized landing keeps the brand and links to the same language', async()
   const source=await (await worker.fetch(req,env)).text();
   assert.ok(source.includes('<h1>'+heading+'</h1>'));
   assert.ok(source.includes('Grace &amp; Gather · '+heading));
-  assert.ok(source.includes('workers.dev/?lang='+lang));
+  assert.ok(source.includes('https://app.graceandgather.online/?lang='+lang));
+  assert.ok(source.includes('https://app.graceandgather.online/founding-members?lang='+lang));
   assert.ok(source.includes('privacy.html#'+lang));
  }
 });

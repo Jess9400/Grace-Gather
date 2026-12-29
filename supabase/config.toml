@@ -55,3 +55,9 @@ verify_jwt = false
 # Public, reviewed discussions only. The handler checks the project API key.
 [functions.translate-discussion]
 verify_jwt = false
+
+# Checkout validates account tokens via identity(). Stripe signs the raw webhook.
+[functions.founding-checkout]
+verify_jwt = false
+[functions.founding-webhook]
+verify_jwt = false

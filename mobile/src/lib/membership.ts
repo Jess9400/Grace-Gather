@@ -2,6 +2,7 @@ import { backend, requireUser } from "./backend";
 export type Membership = {
   plan: "free" | "pro";
   admin: boolean;
+  founder?: boolean;
   entries: number;
   followups: number;
   studyRemaining: number;

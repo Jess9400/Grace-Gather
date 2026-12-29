@@ -133,7 +133,7 @@ export default {
       return new Response(bytes, { headers: { ...headers, "Content-Type": "image/png" } });
     }
     if (
-      !["/", "/discussion", "/intro", "/sign-in", "/onboarding"].includes(
+      !["/", "/discussion", "/intro", "/founding-members", "/sign-in", "/onboarding"].includes(
         url.pathname,
       ) ||
       !["GET", "HEAD"].includes(request.method)

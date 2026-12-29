@@ -119,6 +119,7 @@ function Routes() {
           <Stack.Screen name="help" />
           <Stack.Screen name="restore" />
           <Stack.Screen name="discussion" />
+          <Stack.Screen name="founding-members" />
           <Stack.Screen name="gathering/index" />
           <Stack.Screen name="gathering/[id]" />
           {/* A preview page with nothing private on it: it opens without signing in. */}

@@ -1,0 +1,207 @@
+import { strict as assert } from "node:assert";
+import {
+  decision,
+  enabled,
+  product,
+  type Stripe,
+} from "../functions/_shared/founding.ts";
+
+Deno.test("closed by default and every gate independently required", () => {
+  const gates: Record<string, string> = {
+    FOUNDING_APPLE_CONFIRMED: "true",
+    FOUNDING_CHECKOUT_ENABLED: "true",
+    FOUNDING_STRIPE_KEY: "sk_live_fixture",
+    FOUNDING_WEBHOOK_SECRET: "whsec_fixture",
+  };
+  assert.equal(enabled(() => undefined), false);
+  for (const missing in gates) {
+    assert.equal(enabled((k) => k === missing ? undefined : gates[k]), false);
+  }
+  assert.equal(
+    enabled((k) => k === "FOUNDING_STRIPE_KEY" ? "sk_test_example" : gates[k]),
+    false,
+  );
+  assert.equal(enabled((k) => gates[k]), true);
+});
+const metadata = { order: "test", product };
+const charge = {
+  paid: true,
+  captured: true,
+  disputed: false,
+  amount_refunded: 0,
+};
+const pi = {
+  metadata,
+  id: "pi_fixture",
+  livemode: true,
+  status: "succeeded",
+  currency: "usd",
+  amount_received: 7999,
+  latest_charge: charge,
+};
+const session = {
+  metadata,
+  client_reference_id: "test",
+  status: "complete",
+  payment_status: "paid",
+  mode: "payment",
+  currency: "usd",
+  amount_total: 7999,
+  livemode: true,
+  payment_intent: pi,
+};
+const decide = (changes: Record<string, unknown>) =>
+  decision({ ...session, ...changes } as unknown as Stripe.Checkout.Session);
+Deno.test("check amount, mode, order identity, payment and charge", () => {
+  assert.deepEqual(decide({}), { action: "paid", intent: pi.id });
+  for (
+    const patch of [
+      { livemode: false },
+      { currency: "brl" },
+      { amount_total: 7998 },
+      { mode: "subscription" },
+      { client_reference_id: "foreign" },
+      { payment_status: "unpaid" },
+      { payment_intent: null },
+      { payment_intent: { ...pi, amount_received: 79 } },
+      { payment_intent: { ...pi, metadata: { ...metadata, order: "other" } } },
+      {
+        payment_intent: {
+          ...pi,
+          latest_charge: { ...charge, captured: false },
+        },
+      },
+    ]
+  ) assert.throws(() => decide(patch));
+});
+Deno.test("expired sessions release inventory, refunds and disputes revoke", () => {
+  assert.equal(
+    decide({
+      status: "expired",
+      payment_intent: null,
+      payment_status: "unpaid",
+    }).action,
+    "expired",
+  );
+  for (
+    const patch of [{ disputed: true }, { amount_refunded: 1 }, {
+      amount_refunded: 7999,
+    }]
+  ) {
+    assert.equal(
+      decide({
+        payment_intent: { ...pi, latest_charge: { ...charge, ...patch } },
+      }).action,
+      "revoked",
+    );
+  }
+});
+
+import { handle as checkout } from "../functions/founding-checkout/handler.ts";
+import { handle as webhook } from "../functions/founding-webhook/handler.ts";
+import { billing } from "../functions/_shared/founding.ts";
+
+// Run with --allow-env only. All HTTP is intercepted, including the Stripe SDK.
+Deno.test("checkout is closed before auth, server owns the price, signed webhook works after pause", async () => {
+  const env: Record<string, string> = {
+    SUPABASE_URL: "https://test.invalid",
+    SUPABASE_ANON_KEY: "test",
+    SUPABASE_SERVICE_ROLE_KEY: "test",
+    REVENUECAT_SECRET_KEY: "test",
+    FOUNDING_STRIPE_KEY: "sk_live_fixture",
+    FOUNDING_WEBHOOK_SECRET: "whsec_fixture",
+    FOUNDING_APPLE_CONFIRMED: "false",
+    FOUNDING_CHECKOUT_ENABLED: "false",
+  };
+  const saved = new Map(Object.keys(env).map((k) => [k, Deno.env.get(k)]));
+  const original = globalThis.fetch;
+  const actions: string[] = [];
+  const user = "11111111-1111-4111-8111-111111111111";
+  let calls = 0;
+  const post = (payload: string, sig = "") =>
+    new Request("https://test.invalid", {
+      method: "POST",
+      headers: { "stripe-signature": sig, authorization: "Bearer test" },
+      body: payload,
+    });
+  const start = () =>
+    checkout(
+      post(JSON.stringify({ action: "checkout", price: 1, user_id: "other" })),
+    );
+  try {
+    for (const [key, value] of Object.entries(env)) Deno.env.set(key, value);
+    globalThis.fetch = async (input, init) => {
+      calls++;
+      const req = new Request(input, init);
+      const path = new URL(req.url).pathname;
+      if (path === "/auth/v1/user") {
+        return Response.json({ id: user, email_confirmed_at: "verified" });
+      }
+      if (path === "/v1/subscribers/" + user) {
+        return Response.json({
+          subscriber: {},
+          request_date: new Date().toISOString(),
+        });
+      }
+      if (path.endsWith("/sync_pro_entitlement")) return Response.json(null);
+      if (path.endsWith("/founding_reserve")) {
+        assert.equal((await req.json()).p_user, user);
+        return Response.json({
+          status: "held",
+          id: "test",
+          deadline: Math.floor(Date.now() / 1000) + 2100,
+        });
+      }
+      if (path === "/v1/checkout/sessions") {
+        const params = new URLSearchParams(await req.text());
+        assert.equal(
+          params.get("line_items[0][price_data][unit_amount]"),
+          "7999",
+        );
+        assert.equal(req.headers.get("Idempotency-Key"), "founding-test");
+        return Response.json({
+          ...session,
+          status: "open",
+          id: "cs_fake",
+          url: "https://checkout.stripe.com/fixture",
+        });
+      }
+      if (path === "/v1/checkout/sessions/cs_fake") {
+        return Response.json({ ...session, id: "cs_fake" });
+      }
+      if (path.endsWith("/founding_transition")) {
+        const body = await req.json();
+        assert.equal(body.p_id, "test");
+        actions.push(body.p_action);
+        return Response.json(true);
+      }
+      throw Error("unexpected request " + path);
+    };
+    assert.equal((await (await start()).json()).status, "closed");
+    assert.equal(calls, 0);
+    Deno.env.set("FOUNDING_APPLE_CONFIRMED", "true");
+    Deno.env.set("FOUNDING_CHECKOUT_ENABLED", "true");
+    assert.equal((await (await start()).json()).status, "checkout");
+    assert.deepEqual(actions, ["attach"]);
+    Deno.env.set("FOUNDING_CHECKOUT_ENABLED", "false");
+    const payload = JSON.stringify({
+      type: "checkout.session.completed",
+      livemode: true,
+      data: { object: { id: "cs_fake", metadata } },
+    });
+    assert.equal((await webhook(post(payload, "bad"))).status, 400);
+    assert.deepEqual(actions, ["attach"]);
+    const sig = await billing().webhooks.generateTestHeaderStringAsync({
+      payload,
+      secret: env.FOUNDING_WEBHOOK_SECRET,
+    });
+    assert.equal((await webhook(post(payload, sig))).status, 200);
+    assert.deepEqual(actions, ["attach", "paid"]);
+  } finally {
+    globalThis.fetch = original;
+    for (const [k, v] of saved) {
+      if (v === undefined) Deno.env.delete(k);
+      else Deno.env.set(k, v);
+    }
+  }
+});
