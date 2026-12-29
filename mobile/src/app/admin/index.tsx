@@ -1,3 +1,4 @@
+import Marketing from "../../components/Marketing";
 import { useCallback, useEffect, useState } from "react";
 import { AppState, Platform, Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -31,6 +32,7 @@ export default function AdminDashboard() {
   const pendingGroupMessages = useUnreadCounts()?.people.groupReview ?? 0;
   const insets = useSafeAreaInsets();
   const { profile } = useApp();
+  const [marketing, setMarketing] = useState(false);
   const [allowed, setAllowed] = useState(false);
   const [notice, setNotice] = useState("");
   const [checking, setChecking] = useState(true);
@@ -104,7 +106,7 @@ export default function AdminDashboard() {
       .then(async ({ client }) => {
         const { data, error } = await client.rpc("staff_role");
         if (error || !["moderator", "admin"].includes(data)) throw new Error();
-        if (active) setAllowed(true);
+        if (active) { setAllowed(true); setMarketing(data === "admin"); }
       })
       .catch(() => {
         if (active) setNotice("A moderator account is required.");
@@ -171,6 +173,7 @@ export default function AdminDashboard() {
       {checking && <Body>{tr("Checking access…")}</Body>}
       {allowed && (
         <>
+          {marketing && Platform.OS === "web" && <Marketing />}
           <Body small>
             {tr("Review submissions and reports across the community.")}
           </Body>

@@ -2,6 +2,8 @@
   "name": "grace-gather",
   "compatibility_date": "2026-11-04",
   "main": "./discussion-worker.mjs",
+  "d1_databases": [{ "binding": "MARKETING", "database_name": "grace-gather-campaigns", "database_id": "00690601-8797-45bf-9698-fb91aba5c40d" }],
+  "triggers": { "crons": ["*/10 * * * *"] },
   "assets": {
     "binding": "ASSETS",
     "run_worker_first": true,
