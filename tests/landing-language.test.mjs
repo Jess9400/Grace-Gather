@@ -18,6 +18,11 @@ test('localized landing keeps the brand and links to the same language', async()
   assert.ok(source.includes('Grace &amp; Gather · '+heading));
   assert.ok(source.includes('https://app.graceandgather.online/?lang='+lang));
   assert.ok(source.includes('https://app.graceandgather.online/founding-members?lang='+lang));
+  assert.ok(source.includes('https://app.graceandgather.online/sign-in?lang='+lang));
+  const footer = source.split('<footer>')[1].split('</footer>')[0];
+  for (const platform of ['Instagram', 'TikTok', 'Facebook', 'Threads', 'YouTube']) {
+    assert.equal(footer.split('>'+platform+'</a>').length, 2, platform);
+  }
   assert.ok(source.includes('privacy.html#'+lang));
  }
 });
