@@ -31,21 +31,47 @@ function serialized<T>(action: () => Promise<T>): Promise<T> {
   queue = pending.catch(() => {});
   return pending;
 }
+const lifetimeId = "gracegather_pro_lifetime";
+function isLifetime(p: PurchasesPackage) {
+  return Platform.OS === "ios" && p.packageType === "LIFETIME" &&
+    p.product.identifier === lifetimeId && p.product.productType === "NON_CONSUMABLE";
+}
+
+// Check availability separately from subscriptions. Only the server can
+// reserve a shared place, and only a verified purchase can grant access.
+async function founderAvailable(owner: string, reserve: boolean) {
+  const { client, user } = await requireUser();
+  if (user.id !== owner) return false;
+  const { data, error } = await client.functions.invoke("apple-founder", {
+    body: { action: reserve ? "reserve" : "status" },
+  });
+  return !error && data?.status === (reserve ? "held" : "open");
+}
+
 export async function storePlans(): Promise<StorePlan[]> {
   return serialized(async () => {
-    await account();
+    const owner = await account();
     const offer = (await Purchases.getOfferings()).current;
-    packages = (offer?.availablePackages ?? []).filter((p) =>
-      ["MONTHLY", "ANNUAL"].includes(p.packageType),
-    );
+    const available = offer?.availablePackages ?? [];
+    packages = available.filter((p) => ["MONTHLY", "ANNUAL"].includes(p.packageType) &&
+      p.product.identifier !== lifetimeId);
+    const lifetime = available.find(isLifetime);
+    if (lifetime && await founderAvailable(owner, false).catch(() => false)) {
+      packages.push(lifetime);
+    }
     if (!packages.length) return [];
     // Store eligibility is optional metadata: a failed lookup must not hide
     // otherwise purchasable plans. Never promise a trial when it is unknown.
     const eligibility =
       await Purchases.checkTrialOrIntroductoryPriceEligibility(
-        packages.map((p) => p.product.identifier),
+        packages.filter((p) => !isLifetime(p)).map((p) => p.product.identifier),
       ).catch(() => ({} as Awaited<ReturnType<typeof Purchases.checkTrialOrIntroductoryPriceEligibility>>));
     return packages.map((p) => {
+      if (isLifetime(p)) return {
+        id: p.identifier, kind: "lifetime" as const, price: p.product.priceString,
+        amount: p.product.price, currency: p.product.currencyCode,
+        trial: null, trialEligible: false, annualIntro: null,
+      };
       const intro = p.product.introPrice;
       return {
         id: p.identifier,
@@ -108,13 +134,19 @@ export async function purchasePlan(id: string) {
     const owner = await account();
     const chosen = packages.find((p) => p.identifier === id);
     if (!chosen) throw Error("purchases_unavailable");
+    if (isLifetime(chosen)) {
+      if (!await founderAvailable(owner, true).catch(() => false) ||
+          (await requireUser()).user.id !== owner) throw new PurchaseProblem("purchaseStore");
+    }
     try {
       await Purchases.purchasePackage(chosen);
       refreshAdPurchases();
     } catch (error) {
       throw purchaseError(error);
     }
-    return verifyMembership(owner);
+    const verified = await verifyMembership(owner);
+    if (isLifetime(chosen) && !verified.founder) throw new PurchaseProblem("purchaseVerification");
+    return verified;
   });
 }
 export async function restorePurchases() {

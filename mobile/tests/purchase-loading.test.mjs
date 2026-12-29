@@ -15,7 +15,7 @@ function loadModule(file, context = {}) {
 const purchaseProblems = loadModule("../src/lib/purchase-problem.ts");
 const { blocksAnotherPurchase } = purchaseProblems;
 
-function checkout({ empty = false, eligibilityFails = false, storeError, syncError, plan = "pro" } = {}) {
+function checkout({ lifetime=false, available=true, hold=true, verified=true, empty = false, eligibilityFails = false, storeError, syncError, plan = "pro" } = {}) {
   let eligibilityCalls = 0;
   let purchaseCalls = 0;
   let syncCalls = 0;
@@ -41,7 +41,9 @@ function checkout({ empty = false, eligibilityFails = false, storeError, syncErr
     getOfferings: async () => ({ current: { availablePackages: empty ? [] : [{
       identifier: "$rc_monthly", packageType: "MONTHLY",
       product: { identifier: "gracegather_pro_monthly", priceString: "$8.00", price: 8, currencyCode: "USD", introPrice: { price: 0 } },
-    }] } }),
+    }, ...(lifetime ? [{identifier:"$rc_lifetime",packageType:"LIFETIME",product:{
+      identifier:"gracegather_pro_lifetime",productType:"NON_CONSUMABLE",priceString:"R$ 349,90",price:349.9,currencyCode:"BRL"
+    }}] : [])] } }),
     checkTrialOrIntroductoryPriceEligibility: async () => {
       eligibilityCalls++;
       if (eligibilityFails) throw Error("temporary_store_error");
@@ -54,12 +56,15 @@ function checkout({ empty = false, eligibilityFails = false, storeError, syncErr
       if (name === "./meta-events") return { refreshAdPurchases() {} };
       if (name === "react-native-purchases") return { __esModule: true, default: sdk, INTRO_ELIGIBILITY_STATUS: { INTRO_ELIGIBILITY_STATUS_ELIGIBLE: 2 } };
       if (name === "react-native") return { Platform: { OS: "ios" } };
-      if (name === "./backend") return { requireUser: async () => ({ user: { id: "A" } }) };
+      if (name === "./backend") return { requireUser: async () => ({ user: { id: "A" }, client:{ functions: { invoke:async (name,{body})=>{
+        assert.equal(name,"apple-founder");
+        return {data:{status: body.action==="status" ? (available?"open":"closed") : hold?"held":"closed"}};
+      } } } }) };
       if (name === "./membership") return {
         syncPurchases: async () => {
           syncCalls++;
           if (syncError) throw syncError;
-          return { plan };
+          return lifetime ? {plan, founder:verified} : { plan };
         },
       };
       if (name === "./membership-trial") return { freeTrial: () => ({ days: 3 }), annualIntroOffer: () => null };
@@ -127,4 +132,27 @@ test("restore uses only verified access and never opens checkout", async () => {
   const cancelled = checkout({ storeError: { userCancelled: true } });
   await assert.rejects(cancelled.restorePurchases(), { kind: "purchaseCancelled" });
   assert.equal(cancelled.syncCalls(), 0);
+});
+
+test("lifetime uses Apple's local price, has no renewal or trial, and requires a verified founder",async()=>{
+  const api=checkout({lifetime:true});
+  const plans=await api.storePlans();
+  const one=plans.find(p=>p.kind==="lifetime");
+  assert.equal(one.price,"R$ 349,90");
+  assert.equal(one.trial,null);
+  assert.equal(one.trialEligible,false);
+  assert.equal((await api.purchasePlan(one.id)).founder,true);
+  assert.equal((await api.restorePurchases()).founder,true);
+  assert.equal(api.purchaseCalls(),1);
+  const pending=checkout({lifetime:true, verified:false});
+  await pending.storePlans();
+  await assert.rejects(pending.purchasePlan(one.id),/purchaseVerification/);
+});
+test("closed or sold out keeps subscriptions and never calls Apple for lifetime",async()=>{
+  const closed=checkout({lifetime:true,available:false});
+  assert.equal((await closed.storePlans()).length,1);
+  const full=checkout({lifetime:true,hold:false});
+  await full.storePlans();
+  await assert.rejects(full.purchasePlan("$rc_lifetime"));
+  assert.equal(full.purchaseCalls(),0);
 });
