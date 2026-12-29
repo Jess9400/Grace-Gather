@@ -13,6 +13,10 @@ import { label } from "../lib/labels";
 const policy = {
   en: [
     [
+      "Google Ads measurement on iPhone",
+      "From version 1.0.6, when you allow tracking and share usage data, Google Analytics for Firebase uses an app instance identifier, device and network information, app activity, first opens, registrations, trials and paid subscription events including amount and currency to measure Google Ads. Ad personalization is off. We do not send Google your email, prayers, journal, messages or religious preferences. Turn this off in Profile under usage sharing or in iPhone tracking settings.",
+    ],
+    [
       "Optional iPhone ad measurement",
       "From version 1.0.5, with tracking permission, the Meta SDK shares device and advertising identifiers, network information, activation, registration, trial and paid subscription events with Meta, including price and currency. Meta can link activity across apps and sites to measure and optimize ads. We never send Meta your account ID, email, religious preferences, prayers, journal or messages. You can decline or change this in iPhone Settings under Privacy & Security, Tracking. The app works either way.",
     ],
@@ -62,6 +66,10 @@ const policy = {
     ],
   ],
   pt: [
+    [
+      "Medição de anúncios do Google no iPhone",
+      "A partir da versão 1.0.6, se você permitir o rastreamento e compartilhar dados de uso, o Google Analytics para Firebase usará um identificador da instalação, informações do dispositivo e da rede, atividade no app, primeiras aberturas, cadastros, testes e assinaturas pagas com valor e moeda para medir os anúncios do Google. A personalização de anúncios fica desativada. Não enviamos ao Google seu e-mail, orações, diário, mensagens ou preferências religiosas. Desative no Perfil, em compartilhamento de dados de uso, ou nos ajustes de rastreamento do iPhone.",
+    ],
     [
       "Medição opcional de anúncios no iPhone",
       "Desde a versão 1.0.5, se você permitir o rastreamento, o SDK da Meta compartilha com a Meta identificadores do dispositivo e de publicidade, dados de rede e eventos de ativação, cadastro, teste e assinatura paga, incluindo valor e moeda. A Meta pode combinar atividades entre apps e sites para medir e otimizar anúncios. Não enviamos à Meta seu identificador de conta, email, preferências religiosas, orações, diário ou mensagens. Você pode recusar ou mudar a permissão nos Ajustes do iPhone em Privacidade e Segurança, Rastreamento. O app funciona de qualquer forma.",
@@ -114,6 +122,10 @@ const policy = {
   ],
   es: [
     [
+      "Medición de anuncios de Google en iPhone",
+      "Desde la versión 1.0.6, si permites el rastreo y compartes datos de uso, Google Analytics para Firebase usa un identificador de instalación, datos del dispositivo y la red, actividad en la app, primeras aperturas, registros, pruebas y suscripciones de pago con importe y moneda para medir los anuncios de Google. La personalización está desactivada. No enviamos a Google tu correo, oraciones, diario, mensajes ni preferencias religiosas. Puedes desactivarlo en Perfil, en datos de uso, o en los ajustes de rastreo del iPhone.",
+    ],
+    [
       "Medición opcional de anuncios en el iPhone",
       "Desde la versión 1.0.5, si permites el rastreo, el SDK de Meta comparte con Meta identificadores del dispositivo y de publicidad, información de red y eventos de activación, registro, prueba y suscripción de pago, incluidos importe y moneda. Meta puede relacionar actividades entre apps y sitios para medir y optimizar anuncios. No enviamos a Meta tu identificador de cuenta, correo, preferencias religiosas, oraciones, diario ni mensajes. Puedes rechazar o cambiar el permiso en Ajustes del iPhone, Privacidad y seguridad, Rastreo. La app funciona igualmente.",
     ],
@@ -164,6 +176,10 @@ const policy = {
 
   ],
   ru: [
+    [
+      "Измерение рекламы Google на iPhone",
+      "С версии 1.0.6 при разрешении отслеживания и передачи данных об использовании Google Analytics для Firebase использует идентификатор установки, данные устройства и сети, сведения об активности, первых запусках, регистрациях, пробных периодах и платных подписках с суммой и валютой для оценки рекламы Google. Персонализация рекламы отключена. Мы не передаём Google вашу почту, молитвы, дневник, сообщения или религиозные предпочтения. Отключить передачу можно в профиле или в настройках отслеживания iPhone.",
+    ],
     [
       "Необязательная оценка рекламы на iPhone",
       "Начиная с версии 1.0.5, если вы разрешите отслеживание, SDK Meta передаст Meta идентификаторы устройства и рекламы, сетевые сведения и события активации, регистрации, пробного периода и платной подписки с суммой и валютой. Meta может сопоставлять действия в приложениях и на сайтах для оценки и оптимизации рекламы. Мы не передаем Meta идентификатор аккаунта, почту, религиозные предпочтения, молитвы, дневник или сообщения. Можно отказаться или изменить разрешение в настройках iPhone в разделе «Конфиденциальность и безопасность», «Отслеживание». Приложение работает и без разрешения.",

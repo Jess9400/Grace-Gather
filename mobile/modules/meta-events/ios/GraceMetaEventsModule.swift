@@ -16,6 +16,9 @@ public class GraceMetaEventsModule: Module {
     AsyncFunction("appleRegistration") {
       MainActor.assumeIsolated { AppleAttribution.shared.register() }
     }.runOnQueue(.main)
+    AsyncFunction("googleSharing") { (enabled: Bool) in
+      MainActor.assumeIsolated { GoogleMeasurement.shared.setUsageSharing(enabled) }
+    }.runOnQueue(.main)
     AsyncFunction("activate") {
       MainActor.assumeIsolated { Measurement.shared.activate() }
     }.runOnQueue(.main)
@@ -82,6 +85,7 @@ private final class Measurement {
 
   func registered() -> Bool {
     guard authorized, metaActive else { return false }
+    GoogleMeasurement.shared.registered()
     AppEvents.shared.logEvent(.completedRegistration)
     AppEvents.shared.flush()
     logger.info("Queued registration and requested flush")
@@ -107,6 +111,7 @@ private final class Measurement {
       price: tx.price, currency: tx.currency?.identifier
     )
     AppleAttribution.shared.purchase(subscription, originalID: tx.originalID)
+    GoogleMeasurement.shared.purchase(subscription, originalID: tx.originalID)
     guard authorized, metaActive else { return }
     let event = subscription.event(
       since: defaults.object(forKey: consentKey) as? Date,

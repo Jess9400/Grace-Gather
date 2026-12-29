@@ -9,6 +9,15 @@ if (
   !androidPreview
 )
   process.exit(0);
+if (release && process.env.EAS_BUILD_PLATFORM === "ios") {
+  const file = process.env.GOOGLE_SERVICES_IOS_PLIST;
+  const plist = file ? await readFile(file, "utf8") : "";
+  if (!plist.includes("<string>com.graceandgather.ios</string>") ||
+      !plist.includes("<string>grace-and-gather-8701d</string>") ||
+      !plist.includes("<key>GOOGLE_APP_ID</key>")) {
+    throw new Error("Missing or incorrect Grace & Gather Firebase configuration");
+  }
+}
 const readiness = JSON.parse(
   await readFile(
     new URL("../../release/readiness.json", import.meta.url),

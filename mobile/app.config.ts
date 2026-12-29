@@ -23,6 +23,11 @@ const withMetaPods: ConfigPlugin = (config) =>
     const specs = ["FBSDKCoreKit_Basics", "FBAEMKit", "FBSDKCoreKit"]
       .map((name) => `  pod '${name}', :podspec => '${url}/${name}.podspec'`)
       .join("\n");
+    // Swift Firebase imports require a Clang module for GoogleUtilities.
+    if (!file.contents.includes("pod 'GoogleUtilities'")) {
+      file.contents = file.contents.replace(/^ *use_expo_modules! *$/m,
+        "$&\n  pod 'GoogleUtilities', :modular_headers => true");
+    }
     if (!file.contents.includes(specs)) {
       const anchor = /^ *use_expo_modules! *$/m;
       if (!anchor.test(file.contents)) throw Error("Missing Expo Podfile target");
@@ -58,10 +63,12 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     ...config.ios,
     bundleIdentifier,
+    ...(measureAds && process.env.GOOGLE_SERVICES_IOS_PLIST
+      ? { googleServicesFile: process.env.GOOGLE_SERVICES_IOS_PLIST } : {}),
     ...(measureAds ? {
       privacyManifests: {
         NSPrivacyTracking: true,
-        NSPrivacyTrackingDomains: ["graph.facebook.com", "graph-video.facebook.com"],
+        NSPrivacyTrackingDomains: ["graph.facebook.com", "graph-video.facebook.com", "app-measurement.com"],
         NSPrivacyAccessedAPITypes: [
           { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults", NSPrivacyAccessedAPITypeReasons: ["CA92.1"] },
           { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp", NSPrivacyAccessedAPITypeReasons: ["C617.1"] },
@@ -70,11 +77,18 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
           NSPrivacyCollectedDataType: "NSPrivacyCollectedDataType" + type,
           NSPrivacyCollectedDataTypeLinked: true,
           NSPrivacyCollectedDataTypeTracking: true,
-          NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeDeveloperAdvertising"],
+          NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeDeveloperAdvertising", "NSPrivacyCollectedDataTypePurposeAnalytics"],
         })),
       },
       infoPlist: {
         ...config.ios?.infoPlist,
+        FIREBASE_ANALYTICS_COLLECTION_ENABLED: false,
+        FirebaseAutomaticScreenReportingEnabled: false,
+        FirebaseAppDelegateProxyEnabled: false,
+        GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED: false,
+        GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS: false,
+        GOOGLE_ANALYTICS_IDFA_COLLECTION_ENABLED: false,
+        GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED: false,
         FacebookAppID: "29805444162385457",
         FacebookClientToken: metaToken,
         FacebookDisplayName: "Grace & Gather",
@@ -82,7 +96,7 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
         FacebookSKAdNetworkReportEnabled: false,
         FBSDKAutoLogMetaDataEnabled: false,
         FacebookAdvertiserIDCollectionEnabled: false,
-        NSUserTrackingUsageDescription: "With permission, Meta uses your device ID and install, registration and subscription events to measure ads. We never share your journal or prayers with Meta.",
+        NSUserTrackingUsageDescription: "With permission, Meta and Google use identifiers and app activity to measure ads, including installs, registrations, trials and subscriptions. Your prayers and journal stay private.",
       },
     } : {}),
     appleTeamId: process.env.APPLE_TEAM_ID || "G33RFPTNBA",
