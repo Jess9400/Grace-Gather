@@ -65,7 +65,7 @@ export async function admin(req, env) {
   if (url !== "https://gxuwmgztksktacwvdipy.supabase.co") return false;
   const response = await fetch(url + "/rest/v1/rpc/staff_role", {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     headers: { authorization, apikey: key, "Content-Type": "application/json" },
     body: "{}",
   });

@@ -27,7 +27,7 @@ export async function verifyBrand(env, channel) {
     : "https://graph.threads.net/v1.0/me?fields=id,username";
   const account = await checked(
     await fetch(url, {
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8000),
       headers: {
         Authorization: "Bearer " + (fb ? env.FB_PAGE_TOKEN : env.THREADS_TOKEN),
@@ -47,7 +47,7 @@ export async function verifyBrand(env, channel) {
 async function send(endpoint, token, params) {
   const response = await fetch(endpoint, {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(12000),
     headers: { Authorization: "Bearer " + token },
     body: new URLSearchParams(params),

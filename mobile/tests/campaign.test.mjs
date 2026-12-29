@@ -18,6 +18,7 @@ function fixture(t){
  let role='admin',visible=true;
  const sent=[];
  t.mock.method(globalThis,'fetch',async(url,options)=>{
+ if(/staff_role|graph\.(facebook|threads)/.test(String(url)))assert.equal(options.redirect,'manual');
  if(String(url).endsWith('/staff_role'))return Response.json(role);
  if(String(url).endsWith('/shared_discussion'))return Response.json(visible?{title:'Test',body:'What do you think?'}:null);
  if(String(url).endsWith('/translate-discussion'))return new Response(null,{status:503});
