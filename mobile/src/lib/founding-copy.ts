@@ -1,5 +1,10 @@
 export const foundingCopy = {
   en: {
+    cardInfo:
+      "Brazilian-issued cards use R$349.90. For other cards, choose US$79.99.",
+    payBrazil: "Brazilian card · Pay R$349.90",
+    currency_locked:
+      "You already have a checkout in another currency. Choose the original currency or wait up to 35 minutes for it to expire.",
     deletion:
       "Deleting your account also ends any lifetime Pro access linked to it.",
     badge: "Founding Member",
@@ -22,6 +27,11 @@ export const foundingCopy = {
     home: "Open Grace & Gather",
   },
   pt: {
+    cardInfo:
+      "Cartões emitidos no Brasil pagam R$ 349,90. Para outros cartões, escolha US$ 79,99.",
+    payBrazil: "Cartão brasileiro · Pagar R$ 349,90",
+    currency_locked:
+      "Você já iniciou o pagamento em outra moeda. Escolha a moeda anterior ou aguarde até 35 minutos para o prazo expirar.",
     deletion:
       "Excluir a conta também encerra o acesso vitalício ao Pro vinculado a ela.",
     badge: "Membro fundador",
@@ -44,6 +54,11 @@ export const foundingCopy = {
     home: "Abrir Grace & Gather",
   },
   es: {
+    cardInfo:
+      "Las tarjetas emitidas en Brasil pagan R$349,90. Para otras tarjetas, elige US$79,99.",
+    payBrazil: "Tarjeta brasileña · Pagar R$349,90",
+    currency_locked:
+      "Ya iniciaste un pago en otra moneda. Elige la moneda anterior o espera hasta 35 minutos para que caduque.",
     deletion:
       "Eliminar tu cuenta también cancela el acceso de por vida a Pro vinculado a ella.",
     badge: "Miembro fundador",
@@ -65,6 +80,11 @@ export const foundingCopy = {
     home: "Abrir Grace & Gather",
   },
   ru: {
+    cardInfo:
+      "Для карт, выпущенных в Бразилии, цена составляет 349,90 R$. Для остальных карт выберите 79,99 долл. США.",
+    payBrazil: "Карта Бразилии · Оплатить 349,90 R$",
+    currency_locked:
+      "Вы уже начали оплату в другой валюте. Выберите прежнюю валюту или подождите до 35 минут.",
     deletion:
       "При удалении аккаунта также прекращается связанный с ним бессрочный доступ к Pro.",
     badge: "Участник-основатель",

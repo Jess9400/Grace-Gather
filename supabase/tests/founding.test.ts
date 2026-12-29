@@ -11,6 +11,7 @@ Deno.test("closed by default and every gate independently required", () => {
   const gates: Record<string, string> = {
     FOUNDING_APPLE_CONFIRMED: "true",
     FOUNDING_CHECKOUT_ENABLED: "true",
+    FOUNDING_BRL_PRICE_ID: "price_brazil",
     FOUNDING_PRICE_ID: "price_fixture",
     FOUNDING_STRIPE_KEY: "sk_live_fixture",
     FOUNDING_WEBHOOK_SECRET: "whsec_fixture",
@@ -44,6 +45,7 @@ Deno.test("catalog rejects sandbox, wrong product, recurring, inactive or variab
     matchesCatalog(
       { ...catalog, ...patch } as unknown as Stripe.Price,
       catalog.id,
+      "usd",
     );
   assert.equal(matches({}), true);
   for (
@@ -73,9 +75,12 @@ Deno.test("catalog rejects sandbox, wrong product, recurring, inactive or variab
     ]
   ) assert.equal(matches(patch), false);
 });
-const metadata = { order: "test", product };
+const metadata = { order: "test", product, currency: "usd" };
 const charge = {
   paid: true,
+  livemode: true,
+  currency: "usd",
+  amount_captured: 7999,
   captured: true,
   disputed: false,
   amount_refunded: 0,
@@ -102,6 +107,58 @@ const session = {
 };
 const decide = (changes: Record<string, unknown>) =>
   decision({ ...session, ...changes } as unknown as Stripe.Checkout.Session);
+const brazilMeta = { ...metadata, currency: "brl" };
+const brazilCharge = { ...charge, currency: "brl", amount_captured: 34990 };
+const brazilIntent = {
+  ...pi,
+  currency: "brl",
+  metadata: brazilMeta,
+  amount_received: 34990,
+  latest_charge: brazilCharge,
+};
+const brazil = {
+  ...session,
+  currency: "brl",
+  amount_total: 34990,
+  metadata: brazilMeta,
+  payment_intent: brazilIntent,
+};
+const brazilCatalog = {
+  ...catalog,
+  id: "price_brazil",
+  currency: "brl",
+  unit_amount: 34990,
+};
+Deno.test("BRL requires matching catalog, session, intent and capture", () => {
+  assert.equal(
+    matchesCatalog(
+      brazilCatalog as unknown as Stripe.Price,
+      "price_brazil",
+      "brl",
+    ),
+    true,
+  );
+  assert.deepEqual(decide(brazil), { action: "paid", intent: pi.id });
+  for (
+    const patch of [
+      { amount_total: 7999 },
+      { metadata },
+      { payment_intent: pi },
+      { currency: "eur" },
+      { payment_intent: { ...brazilIntent, latest_charge: charge } },
+    ]
+  ) assert.throws(() => decide({ ...brazil, ...patch }));
+  assert.equal(
+    decide({
+      ...brazil,
+      payment_intent: {
+        ...brazilIntent,
+        latest_charge: { ...brazilCharge, amount_refunded: 34990 },
+      },
+    }).action,
+    "revoked",
+  );
+});
 Deno.test("check amount, mode, order identity, payment and charge", () => {
   assert.deepEqual(decide({}), { action: "paid", intent: pi.id });
   for (
@@ -158,6 +215,7 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
     SUPABASE_ANON_KEY: "test",
     SUPABASE_SERVICE_ROLE_KEY: "test",
     REVENUECAT_SECRET_KEY: "test",
+    FOUNDING_BRL_PRICE_ID: "price_brazil",
     FOUNDING_PRICE_ID: "price_fixture",
     FOUNDING_STRIPE_KEY: "sk_live_fixture",
     FOUNDING_WEBHOOK_SECRET: "whsec_fixture",
@@ -175,9 +233,17 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
       headers: { "stripe-signature": sig, authorization: "Bearer test" },
       body: payload,
     });
+  let currency = "usd";
   const start = () =>
     checkout(
-      post(JSON.stringify({ action: "checkout", price: 1, user_id: "other" })),
+      post(
+        JSON.stringify({
+          action: "checkout",
+          currency,
+          price: 1,
+          user_id: "other",
+        }),
+      ),
     );
   try {
     for (const [key, value] of Object.entries(env)) Deno.env.set(key, value);
@@ -203,12 +269,15 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
           deadline: Math.floor(Date.now() / 1000) + 2100,
         });
       }
+      if (path === "/v1/prices/price_brazil") {
+        return Response.json(brazilCatalog);
+      }
       if (path === "/v1/prices/price_fixture") return Response.json(catalog);
       if (path === "/v1/checkout/sessions") {
         const params = new URLSearchParams(await req.text());
         assert.equal(
           params.get("line_items[0][price]"),
-          "price_fixture",
+          currency === "usd" ? "price_fixture" : "price_brazil",
         );
         assert.equal(req.headers.get("Idempotency-Key"), "founding-test");
         assert.equal(params.get("mode"), "payment");
@@ -221,14 +290,17 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
           product,
         );
         return Response.json({
-          ...session,
+          ...(currency === "usd" ? session : brazil),
           status: "open",
           id: "cs_fake",
           url: "https://checkout.stripe.com/fixture",
         });
       }
       if (path === "/v1/checkout/sessions/cs_fake") {
-        return Response.json({ ...session, id: "cs_fake" });
+        return Response.json({
+          ...(currency === "usd" ? session : brazil),
+          id: "cs_fake",
+        });
       }
       if (path.endsWith("/founding_transition")) {
         const body = await req.json();
@@ -273,6 +345,14 @@ Deno.test("checkout is closed before auth, server owns the price, signed webhook
     });
     assert.equal((await webhook(post(payload, sig))).status, 200);
     assert.deepEqual(actions, ["attach", "paid"]);
+    Deno.env.set("FOUNDING_CHECKOUT_ENABLED", "true");
+    currency = "eur";
+    assert.equal((await start()).status, 400);
+    currency = "brl";
+    assert.equal((await (await start()).json()).status, "checkout");
+    Deno.env.set("FOUNDING_CHECKOUT_ENABLED", "false");
+    assert.equal((await webhook(post(payload, sig))).status, 200);
+    assert.deepEqual(actions, ["attach", "paid", "attach", "paid"]);
   } finally {
     globalThis.fetch = original;
     for (const [k, v] of saved) {
