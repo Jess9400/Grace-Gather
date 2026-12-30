@@ -95,7 +95,7 @@ revoke all on function private.letter_pro(uuid) from public,anon,authenticated;
 
 -- Atomic claim. No email list export. A failed or ambiguous delivery stays
 -- reserved until reviewed to avoid duplicate sends. The dispatcher is off by default.
-create function public.letter_claim(allow_offer boolean default false)
+create function public.letter_claim(allow_offer boolean default false, allow_marketing boolean default false)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare n record; j record; age integer; recent integer; idle integer; topic_count integer;
 begin
@@ -147,6 +147,7 @@ begin
  select 'feedback',to_char(n.localnow,'YYYY-MM'),'news',true,8,'{}'::jsonb where age>=28 and extract(day from n.localnow)=1
  )
  select * from slots where category=any(n.topics)
+ and (allow_marketing or k in ('upgrade','tomorrow','soon','replies'))
  and (category='gather' or k='upgrade' or (k='welcome' and extract(hour from n.localnow) between 8 and 19) or extract(hour from n.localnow)=9)
  and (not is_regular or (recent<2 and not exists(select from private.letter_log where owner=n.removal and regular and claimed>now()-interval '20 hours')))
  and not exists(select from private.letter_log where owner=n.removal and slot=k||'-'||tag)
@@ -165,8 +166,8 @@ end;$$;
 create function public.letter_finish(ticket uuid, job text) returns void language sql security definer set search_path='' as $$
  update private.letter_log set delivered=true where owner=ticket and slot=job;
 $$;
-revoke all on function public.letter_claim(boolean),public.letter_finish(uuid,text),public.letter_options(uuid,uuid,text[],text,text) from public,anon,authenticated;
-grant execute on function public.letter_claim(boolean),public.letter_finish(uuid,text),public.letter_options(uuid,uuid,text[],text,text) to service_role;
+revoke all on function public.letter_claim(boolean,boolean),public.letter_finish(uuid,text),public.letter_options(uuid,uuid,text[],text,text) from public,anon,authenticated;
+grant execute on function public.letter_claim(boolean,boolean),public.letter_finish(uuid,text),public.letter_options(uuid,uuid,text[],text,text) to service_role;
 
 -- Let the previous dispatcher keep its one-hour reminder for everyone else.
 create function public.letter_reminders(uid uuid) returns boolean language sql stable security definer set search_path='' as $$

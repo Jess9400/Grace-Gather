@@ -34,7 +34,12 @@ serve(async (req) => {
     !Deno.env.get("LETTERS_CRON_SECRET") ||
     req.headers.get("authorization") !== "Bearer " + env("LETTERS_CRON_SECRET")
   ) return json({}, 403);
-  const address = env("LETTERS_POSTAL_ADDRESS").trim();
+  const postal = Deno.env.get("LETTERS_POSTAL_ADDRESS")?.trim();
+  const marketing = !!postal &&
+    Deno.env.get("LETTERS_MARKETING") === "approved";
+  const address = marketing
+    ? postal + " · hello@graceandgather.online"
+    : "hello@graceandgather.online";
   const from = env("NEWSLETTER_FROM");
   const key = env("NEWSLETTER_RESEND_KEY");
   if (!address || !from.includes("hello@news.graceandgather.online")) {
@@ -43,10 +48,15 @@ serve(async (req) => {
   let sent = 0;
   for (let i = 0; i < 20; i++) {
     const { data: j, error } = await db.rpc("letter_claim", {
-      allow_offer: Deno.env.get("LETTERS_FOUNDING_APPROVED") === "yes",
+      allow_marketing: marketing,
+      allow_offer: marketing &&
+        Deno.env.get("LETTERS_FOUNDING_APPROVED") === "yes",
     });
     if (error) return json({ sent }, 503);
     if (!j) break;
+    if (
+      !marketing && !["upgrade", "tomorrow", "soon", "replies"].includes(j.kind)
+    ) return json({ sent }, 503);
     if (j.start) {
       j.detail = new Intl.DateTimeFormat(j.lang, {
         timeZone: j.zone,

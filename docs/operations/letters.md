@@ -25,3 +25,6 @@ The first four weeks are draft slots. Review each before approving, and extend b
 Run deno test --node-modules-dir=none supabase/functions/letters/render_test.ts and psql -f supabase/tests/letters-local.psql against an empty temporary database. This tests a minimal schema and rolls back. It does not verify production delivery.
 
 The owner approved the original 20 designs. The separate Pro welcome is a preview. Verified members who selected product news can receive it once per subscription to the mailing list following a production entitlement transition or paid lifetime order. This is a tool guide, not a payment receipt. Trials that grant production Pro can qualify. Sandbox events, ordinary renewals and staff-only access do not qualify. A new activation must still be active at dispatch. No backfill.
+
+## Separate service and marketing switches
+The owner confirmed the Pro design too. LETTERS_ENABLED=approved enables only explicitly requested gathering reminders, discussion reply summaries and instructions on newly activated Pro access. The separate marketing switch requires both LETTERS_MARKETING=approved and a valid LETTERS_POSTAL_ADDRESS. The dispatcher and SQL claim both enforce the service-only allowlist before marketing approval. The separate founding offer switch remains mandatory.
