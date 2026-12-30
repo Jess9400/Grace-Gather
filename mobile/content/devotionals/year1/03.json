@@ -1,0 +1,734 @@
+[
+  {
+    "reference": "GEN.1.31",
+    "day": 62,
+    "en": [
+      "A second look",
+      "God pauses to see the whole of creation. A single unfinished corner can so easily fill our view.",
+      "Name three good things about a room before tidying it."
+    ],
+    "pt": [
+      "Um novo olhar",
+      "Deus contempla a criação inteira. É tão fácil deixar um cantinho inacabado ocupar toda a nossa atenção.",
+      "Antes de arrumar um cômodo, repare em três coisas boas nele."
+    ],
+    "es": [
+      "Otra mirada",
+      "Dios contempla la creación entera. Es fácil que un rincón sin terminar acapare nuestra atención.",
+      "Antes de ordenar una habitación, señala tres cosas buenas en ella."
+    ],
+    "ru": [
+      "Взглянуть ещё раз",
+      "Бог оглядывает всё творение. А нам порой за одним неубранным углом больше ничего не видно.",
+      "Перед уборкой отметьте три вещи, которые вам нравятся в комнате."
+    ]
+  },
+  {
+    "reference": "GEN.2.15",
+    "day": 63,
+    "en": [
+      "A garden on loan",
+      "The garden needs both tending and keeping. Care sometimes means protecting what is already growing.",
+      "Check the soil before watering a plant, or notice what needs tending outdoors."
+    ],
+    "pt": [
+      "Jardim emprestado",
+      "O jardim pede cultivo e proteção. Às vezes, cuidar é preservar o que já está crescendo.",
+      "Confira a terra antes de regar uma planta ou observe o que precisa de cuidado lá fora."
+    ],
+    "es": [
+      "Un jardín prestado",
+      "El jardín necesita cultivo y protección. Cuidar a veces significa proteger lo que ya crece.",
+      "Toca la tierra antes de regar una planta u observa qué necesita cuidado afuera."
+    ],
+    "ru": [
+      "Сад на попечении",
+      "Сад поручено возделывать и хранить. Иногда забота означает беречь то, что уже растёт.",
+      "Проверьте землю перед поливом или заметьте, что во дворе нуждается в уходе."
+    ]
+  },
+  {
+    "reference": "GEN.16.13",
+    "day": 64,
+    "en": [
+      "Seen in the wilderness",
+      "Hagar gives a name to the God who sees her. Her own account of that encounter matters.",
+      "Write a sentence about a part of your day nobody witnessed.",
+      "God, you see the work that goes unnoticed."
+    ],
+    "pt": [
+      "Vista no deserto",
+      "Agar dá um nome ao Deus que a vê. Importa ouvir como ela mesma conta esse encontro.",
+      "Escreva uma frase sobre uma parte do seu dia que ninguém viu.",
+      "Deus, tu vês o trabalho que passa despercebido."
+    ],
+    "es": [
+      "Vista en el desierto",
+      "Agar da un nombre al Dios que la ve. Importa escuchar cómo ella misma cuenta ese encuentro.",
+      "Escribe una frase sobre una parte de tu día que nadie vio.",
+      "Dios, tú ves el trabajo que pasa inadvertido."
+    ],
+    "ru": [
+      "Встреча в пустыне",
+      "Агарь даёт имя Богу, Который её видит. Важно услышать, как она сама говорит об этой встрече.",
+      "Опишите одной строкой ту часть дня, которой никто не видел.",
+      "Боже, Ты видишь незаметный труд."
+    ]
+  },
+  {
+    "reference": "GEN.18.4",
+    "day": 65,
+    "en": [
+      "Water for tired feet",
+      "Abraham thinks of dust and tired feet before the meal. Hospitality begins with noticing the journey.",
+      "Offer someone arriving a seat or a moment to settle before asking questions."
+    ],
+    "pt": [
+      "Água para os pés",
+      "Antes da refeição, Abraão pensa na poeira e nos pés cansados. Acolher começa por perceber o caminho percorrido.",
+      "Ofereça um lugar para sentar a quem chegar antes de fazer perguntas."
+    ],
+    "es": [
+      "Agua para los pies",
+      "Antes de comer, Abraham piensa en el polvo y los pies cansados. Acoger empieza por reconocer el camino recorrido.",
+      "Ofrece un asiento a quien llegue antes de hacerle preguntas."
+    ],
+    "ru": [
+      "Вода для ног",
+      "Ещё до трапезы Авраам помнит о пыли и усталых ногах. Гостеприимство начинается с внимания к дороге гостя.",
+      "Предложите гостю присесть и передохнуть, прежде чем расспрашивать его."
+    ]
+  },
+  {
+    "reference": "GEN.21.19",
+    "day": 66,
+    "en": [
+      "A well nearby",
+      "Hagar sees a well and fills her water skin. Help takes a form she can carry back to her child.",
+      "List one nearby resource you could turn to on a difficult day."
+    ],
+    "pt": [
+      "Um poço por perto",
+      "Agar vê um poço e enche o odre. A ajuda ganha uma forma que ela pode levar até o filho.",
+      "Anote um recurso perto de casa ao qual poderia recorrer num dia difícil."
+    ],
+    "es": [
+      "Un pozo cercano",
+      "Agar ve un pozo y llena su odre. La ayuda toma una forma que puede llevarle a su hijo.",
+      "Anota un recurso cercano al que podrías acudir en un día difícil."
+    ],
+    "ru": [
+      "Колодец рядом",
+      "Агарь видит колодец и наполняет мех водой. Теперь помощь можно принести сыну.",
+      "Запишите, куда поблизости можно обратиться в трудный день."
+    ]
+  },
+  {
+    "reference": "GEN.28.16",
+    "day": 67,
+    "en": [
+      "Here as well",
+      "Jacob wakes surprised by God's presence where he slept. An ordinary stop becomes a place of worship.",
+      "Pause in a familiar doorway and offer a quiet word of thanks."
+    ],
+    "pt": [
+      "Aqui também",
+      "Jacó acorda surpreso com a presença de Deus onde dormiu. Uma parada comum vira lugar de adoração.",
+      "Pare numa porta pela qual passa sempre e agradeça em silêncio."
+    ],
+    "es": [
+      "Aquí también",
+      "Jacob despierta sorprendido por la presencia de Dios donde durmió. Una parada corriente se vuelve lugar de adoración.",
+      "Detente en una puerta conocida y da gracias en silencio."
+    ],
+    "ru": [
+      "И здесь тоже",
+      "Проснувшись, Иаков удивляется присутствию Бога на месте ночлега. Обычная остановка становится местом поклонения.",
+      "Остановитесь на знакомом пороге и тихо поблагодарите Бога."
+    ]
+  },
+  {
+    "reference": "GEN.33.14",
+    "day": 68,
+    "en": [
+      "A gentler pace",
+      "Jacob sets the pace by the children and the flocks. The quickest traveller need not decide how fast everyone moves.",
+      "Leave extra time for someone who needs it on your next shared task."
+    ],
+    "pt": [
+      "Um ritmo mais leve",
+      "Jacó ajusta o passo às crianças e aos rebanhos. Quem anda mais rápido não precisa ditar o ritmo de todos.",
+      "Na próxima tarefa em grupo, deixe tempo de sobra para quem precisar."
+    ],
+    "es": [
+      "Un paso más suave",
+      "Jacob adapta el paso a los niños y al ganado. Quien va más rápido no tiene por qué marcar el ritmo de todos.",
+      "En la próxima tarea compartida, deja más tiempo a quien lo necesite."
+    ],
+    "ru": [
+      "Бережный темп",
+      "Иаков идёт со скоростью детей и стада. Самый быстрый путник не обязан задавать темп всем.",
+      "В следующем общем деле оставьте запас времени для тех, кому он нужен."
+    ]
+  },
+  {
+    "reference": "GEN.40.7",
+    "day": 69,
+    "en": [
+      "A change of expression",
+      "Even in prison Joseph notices two troubled faces. His question leaves room for their own explanation.",
+      "If someone seems quiet, ask how the day is going and let them choose how much to say."
+    ],
+    "pt": [
+      "Um olhar diferente",
+      "Mesmo na prisão, José percebe dois rostos abatidos. Sua pergunta deixa espaço para que eles mesmos expliquem.",
+      "Se alguém estiver quieto, pergunte como vai o dia e respeite o quanto quiser contar."
+    ],
+    "es": [
+      "Un cambio en el rostro",
+      "Aun en prisión, José nota dos rostros tristes. Su pregunta les deja espacio para explicarse.",
+      "Si alguien está callado, pregunta cómo va su día y deja que decida cuánto contar."
+    ],
+    "ru": [
+      "Перемена в лице",
+      "Даже в темнице Иосиф замечает два печальных лица. Его вопрос даёт людям возможность самим объяснить причину.",
+      "Спросите притихшего человека, как проходит день, и позвольте ему самому решить, чем поделиться."
+    ]
+  },
+  {
+    "reference": "EXO.2.4",
+    "day": 70,
+    "en": [
+      "Watching from a distance",
+      "Moses' sister keeps watch at a distance. Caring can mean staying available without stepping into every moment.",
+      "Offer to be on call for a friend, leaving the timing to them."
+    ],
+    "pt": [
+      "De olho à distância",
+      "A irmã de Moisés observa de longe. Cuidar pode ser ficar disponível sem interferir a cada instante.",
+      "Diga a um amigo que pode procurar você quando quiser conversar."
+    ],
+    "es": [
+      "Atenta desde lejos",
+      "La hermana de Moisés observa desde lejos. Cuidar puede significar estar disponible sin intervenir a cada instante.",
+      "Hazle saber a un amigo que puede llamarte cuando quiera hablar."
+    ],
+    "ru": [
+      "Наблюдать издали",
+      "Сестра Моисея остаётся поодаль. Заботиться можно и так, оставаясь рядом без постоянного вмешательства.",
+      "Скажите другу, что готовы поговорить, когда ему будет удобно."
+    ]
+  },
+  {
+    "reference": "EXO.3.3",
+    "day": 71,
+    "en": [
+      "Turning aside",
+      "Moses interrupts his route to look closer. Wonder makes a small opening in a working day.",
+      "Stop for a minute to study a detail of nature you usually pass by."
+    ],
+    "pt": [
+      "Um desvio no caminho",
+      "Moisés desvia do caminho para olhar de perto. O encanto abre uma pequena brecha num dia de trabalho.",
+      "Pare um minuto para observar um detalhe da natureza que costuma passar despercebido."
+    ],
+    "es": [
+      "Un alto en el camino",
+      "Moisés se desvía para mirar de cerca. El asombro abre un espacio en la jornada de trabajo.",
+      "Dedica un minuto a observar un detalle de la naturaleza que sueles pasar por alto."
+    ],
+    "ru": [
+      "Свернуть с пути",
+      "Моисей сворачивает с дороги, чтобы рассмотреть необычное явление. Среди работы нашлось место удивлению.",
+      "Рассмотрите минуту то, мимо чего обычно проходите в природе."
+    ]
+  },
+  {
+    "reference": "EXO.4.14",
+    "day": 72,
+    "en": [
+      "A voice beside yours",
+      "Aaron can speak alongside Moses. A calling can have room for someone else's strength.",
+      "Before a difficult presentation, ask a trusted person to rehearse with you."
+    ],
+    "pt": [
+      "Uma voz ao seu lado",
+      "Arão pode falar ao lado de Moisés. Num chamado há espaço para o talento de outra pessoa.",
+      "Antes de uma apresentação difícil, peça a alguém de confiança que ensaie com você."
+    ],
+    "es": [
+      "Una voz a tu lado",
+      "Aarón puede hablar junto a Moisés. En una vocación cabe también el talento de otra persona.",
+      "Antes de una presentación difícil, pide a alguien de confianza que ensaye contigo."
+    ],
+    "ru": [
+      "Голос рядом",
+      "Аарон может говорить вместе с Моисеем. В одном призвании находится место и дару другого человека.",
+      "Перед трудным выступлением попросите близкого человека послушать вашу репетицию."
+    ]
+  },
+  {
+    "reference": "EXO.16.18",
+    "day": 73,
+    "en": [
+      "Enough for each",
+      "The manna is measured against each person's need. Equal care can look different from one household to another.",
+      "Ask how much someone needs before dividing a shared resource."
+    ],
+    "pt": [
+      "O suficiente para cada um",
+      "A medida do maná acompanha a necessidade de cada pessoa. O mesmo cuidado pode ter formas diferentes em cada casa.",
+      "Antes de repartir algo, pergunte quanto cada pessoa precisa."
+    ],
+    "es": [
+      "Lo suficiente para cada cual",
+      "La medida del maná responde a la necesidad de cada persona. El mismo cuidado puede tomar distintas formas en cada hogar.",
+      "Pregunta cuánto necesita cada persona antes de repartir algo."
+    ],
+    "ru": [
+      "Каждому по нужде",
+      "Меру манны определяет потребность каждого. Одинаковая забота в разных семьях выглядит по-разному.",
+      "Уточните, сколько нужно каждому, прежде чем делить общие запасы."
+    ]
+  },
+  {
+    "reference": "EXO.17.12",
+    "day": 74,
+    "en": [
+      "A stone to sit on",
+      "Aaron and Hur find Moses a seat as well as holding his arms. They notice what his body needs.",
+      "Make a long wait more comfortable for someone, perhaps by finding a chair."
+    ],
+    "pt": [
+      "Uma pedra para sentar",
+      "Arão e Hur providenciam um assento para Moisés e sustentam seus braços. Eles percebem o que o corpo dele pede.",
+      "Torne uma espera longa mais confortável para alguém, talvez buscando uma cadeira."
+    ],
+    "es": [
+      "Una piedra para sentarse",
+      "Aarón y Hur consiguen un asiento para Moisés y sostienen sus brazos. Se fijan en lo que su cuerpo necesita.",
+      "Haz más cómoda una espera larga para alguien, quizá acercándole una silla."
+    ],
+    "ru": [
+      "Камень вместо стула",
+      "Аарон и Ор находят Моисею место, где сесть, и поддерживают его руки. Они видят его физическую усталость.",
+      "Помогите кому-то легче перенести долгое ожидание, например предложите стул."
+    ]
+  },
+  {
+    "reference": "EXO.18.18",
+    "day": 75,
+    "en": [
+      "Too much for one",
+      "Jethro sees that the exhausting workload hurts both Moses and those waiting for him. Sharing responsibility serves both sides.",
+      "Mark one responsibility you could share and name the help it requires."
+    ],
+    "pt": [
+      "Peso demais para um só",
+      "Jetro percebe que o excesso de trabalho desgasta Moisés e quem espera por ele. Dividir a tarefa ajuda os dois lados.",
+      "Escolha uma responsabilidade que poderia dividir e descreva a ajuda necessária."
+    ],
+    "es": [
+      "Demasiado para uno solo",
+      "Jetró ve que la carga agota a Moisés y a quienes esperan. Compartir la tarea ayuda a ambas partes.",
+      "Identifica una responsabilidad que podrías compartir y la ayuda que necesitas."
+    ],
+    "ru": [
+      "Одному не справиться",
+      "Иофор видит, как устают и Моисей, и ожидающие его люди. Разделить труд полезно обеим сторонам.",
+      "Выберите одну обязанность, которую можно разделить, и опишите нужную помощь."
+    ]
+  },
+  {
+    "reference": "EXO.35.26",
+    "day": 76,
+    "en": [
+      "Skilled hands",
+      "The women who spin yarn have a part in making the sanctuary. Worship has a place for patient craft.",
+      "Thank a person who makes or repairs things your community uses."
+    ],
+    "pt": [
+      "Mãos habilidosas",
+      "As mulheres que fiam participam da construção do santuário. Há espaço para o trabalho paciente na adoração.",
+      "Agradeça a quem faz ou conserta algo que sua comunidade usa."
+    ],
+    "es": [
+      "Manos hábiles",
+      "Las mujeres que hilan participan en la construcción del santuario. El trabajo paciente tiene lugar en la adoración.",
+      "Agradece a alguien que fabrica o repara algo que usa tu comunidad."
+    ],
+    "ru": [
+      "Умелые руки",
+      "Женщины, которые прядут нить, участвуют в создании святилища. В служении есть место терпелому ремеслу.",
+      "Поблагодарите того, кто мастерит или чинит вещи для вашей общины."
+    ]
+  },
+  {
+    "reference": "LEV.19.10",
+    "day": 77,
+    "en": [
+      "At the edge of the field",
+      "Grapes left behind give others a share of the harvest. Generosity can be planned before anything is collected.",
+      "Set aside a portion of your next free hour to help someone."
+    ],
+    "pt": [
+      "Na beira do campo",
+      "As uvas deixadas na vinha dão a outros parte da colheita. A generosidade pode começar no planejamento.",
+      "Reserve parte da próxima hora livre para ajudar alguém."
+    ],
+    "es": [
+      "Al borde del campo",
+      "Las uvas que quedan en la viña dan a otros parte de la cosecha. La generosidad puede empezar al planificar.",
+      "Reserva una parte de tu próxima hora libre para ayudar a alguien."
+    ],
+    "ru": [
+      "На краю поля",
+      "Оставленные гроздья дают другим людям долю урожая. Щедрость можно предусмотреть заранее.",
+      "Выделите часть ближайшего свободного часа на помощь другому."
+    ]
+  },
+  {
+    "reference": "LEV.19.14",
+    "day": 78,
+    "en": [
+      "A clear path",
+      "The warning about a stumbling block asks us to consider hazards another person cannot see.",
+      "Clear a shared walkway or add a useful description to an image."
+    ],
+    "pt": [
+      "Caminho livre",
+      "O alerta contra pôr tropeços no caminho de alguém nos faz pensar em riscos que outra pessoa não consegue ver.",
+      "Desobstrua uma passagem de uso comum ou descreva uma imagem para quem não a vê."
+    ],
+    "es": [
+      "Un camino libre",
+      "La advertencia sobre los tropiezos nos invita a pensar en obstáculos que otra persona no puede ver.",
+      "Despeja un paso compartido o añade una descripción útil a una imagen."
+    ],
+    "ru": [
+      "Свободный проход",
+      "Запрет ставить преграду перед незрячим побуждает заметить опасность, которую другой не увидит.",
+      "Освободите общий проход или добавьте понятное описание к изображению."
+    ]
+  },
+  {
+    "reference": "LEV.19.34",
+    "day": 79,
+    "en": [
+      "Remembering the stranger",
+      "Israel's memory of being foreign becomes a reason to love a newcomer. We may remember what once puzzled us.",
+      "Explain an unwritten custom to someone new, without assuming they know it."
+    ],
+    "pt": [
+      "Lembrança de quem chega",
+      "A memória de ter vivido como estrangeiro convida Israel a amar quem chega. Podemos lembrar o que já nos confundiu.",
+      "Explique a alguém novo um costume que todos parecem conhecer."
+    ],
+    "es": [
+      "Recordar al extranjero",
+      "El recuerdo de haber vivido como extranjero invita a Israel a amar al recién llegado. Podemos recordar qué nos confundía.",
+      "Explica a alguien nuevo una costumbre que todos parecen conocer."
+    ],
+    "ru": [
+      "Память о чужбине",
+      "Воспоминание о жизни на чужбине побуждает Израиль любить пришельца. Мы тоже помним, что нас когда-то смущало.",
+      "Объясните новичку один негласный обычай вашего круга."
+    ]
+  },
+  {
+    "reference": "NUM.6.24",
+    "day": 80,
+    "en": [
+      "Words of blessing",
+      "The priestly blessing begins with God's care. We can wish someone well without needing to direct their future.",
+      "Write a blessing for someone beginning a new chapter.",
+      "Lord, keep them in your care today."
+    ],
+    "pt": [
+      "Palavras de bênção",
+      "A bênção sacerdotal começa com o cuidado de Deus. Podemos desejar o bem a alguém sem precisar dirigir seu futuro.",
+      "Escreva uma bênção para quem começa uma nova etapa.",
+      "Senhor, guarda essa pessoa hoje."
+    ],
+    "es": [
+      "Palabras de bendición",
+      "La bendición sacerdotal empieza con el cuidado de Dios. Podemos desearle el bien a alguien sin dirigir su futuro.",
+      "Escribe una bendición para quien empieza una etapa.",
+      "Señor, cuida de esa persona hoy."
+    ],
+    "ru": [
+      "Слова благословения",
+      "Священническое благословение начинается с Божьей заботы. Можно желать человеку добра, не распоряжаясь его будущим.",
+      "Напишите благословение тому, кто начинает новый этап жизни.",
+      "Господи, храни этого человека сегодня."
+    ]
+  },
+  {
+    "reference": "DEU.6.7",
+    "day": 81,
+    "en": [
+      "Along the road",
+      "At home and on the road, ordinary conversation carries faith from one generation to another.",
+      "Recall a saying about faith you heard growing up. What do you hear in it now?"
+    ],
+    "pt": [
+      "Pelo caminho",
+      "Em casa e na estrada, a conversa do dia a dia leva a fé de uma geração à outra.",
+      "Lembre uma frase sobre fé que ouviu na infância. O que ela diz a você agora?"
+    ],
+    "es": [
+      "Por el camino",
+      "En casa y en el camino, la conversación cotidiana transmite la fe entre generaciones.",
+      "Recuerda una frase sobre la fe que escuchaste en tu infancia. ¿Cómo la entiendes hoy?"
+    ],
+    "ru": [
+      "По дороге",
+      "Дома и в пути вера передаётся от поколения к поколению в простом разговоре.",
+      "Вспомните услышанную в детстве фразу о вере. Как вы понимаете её теперь?"
+    ]
+  },
+  {
+    "reference": "DEU.8.10",
+    "day": 82,
+    "en": [
+      "After the meal",
+      "Gratitude has a place after we are full. Satisfaction can remind us of the land that fed us.",
+      "After eating, trace one ingredient back to the soil and give thanks."
+    ],
+    "pt": [
+      "Depois da refeição",
+      "Há lugar para gratidão depois que a fome passa. A saciedade pode nos lembrar da terra que nos alimentou.",
+      "Ao terminar de comer, imagine o caminho de um ingrediente desde a terra e agradeça."
+    ],
+    "es": [
+      "Después de comer",
+      "Hay lugar para la gratitud cuando pasa el hambre. La saciedad puede recordarnos la tierra que nos alimentó.",
+      "Al terminar de comer, imagina el recorrido de un ingrediente desde la tierra y da gracias."
+    ],
+    "ru": [
+      "После трапезы",
+      "Для благодарности есть место и после насыщения. Сытость может напомнить о земле, которая нас кормит.",
+      "После еды мысленно проследите путь одного продукта от земли до стола и поблагодарите Бога."
+    ]
+  },
+  {
+    "reference": "DEU.24.15",
+    "day": 83,
+    "en": [
+      "Before sunset",
+      "A worker depends on wages arriving on time. Delays that seem small to us can cost someone dearly.",
+      "Check whether anyone is waiting on your signature, payment or reply."
+    ],
+    "pt": [
+      "Antes do pôr do sol",
+      "Quem trabalha conta com o pagamento em dia. Um atraso pequeno para nós pode custar caro a outra pessoa.",
+      "Confira se alguém espera sua assinatura, um pagamento ou uma resposta."
+    ],
+    "es": [
+      "Antes del anochecer",
+      "Quien trabaja cuenta con cobrar a tiempo. Una demora pequeña para nosotros puede costarle mucho a otra persona.",
+      "Revisa si alguien espera tu firma, un pago o una respuesta."
+    ],
+    "ru": [
+      "До заката",
+      "Работник рассчитывает получить плату вовремя. Небольшая для нас задержка может дорого стоить другому.",
+      "Проверьте, не ждёт ли кто-то вашей подписи, оплаты или ответа."
+    ]
+  },
+  {
+    "reference": "JOS.4.6",
+    "day": 84,
+    "en": [
+      "Stones that invite questions",
+      "The stones are meant to make children ask about the crossing. An object can carry a story into the future.",
+      "Choose an everyday object and write the memory of faith it brings to mind."
+    ],
+    "pt": [
+      "Pedras que despertam perguntas",
+      "As pedras convidam as crianças a perguntar sobre a travessia. Um objeto pode levar uma história ao futuro.",
+      "Escolha um objeto comum e registre a lembrança de fé que ele desperta."
+    ],
+    "es": [
+      "Piedras que invitan a preguntar",
+      "Las piedras invitan a los niños a preguntar por el cruce. Un objeto puede llevar una historia al futuro.",
+      "Elige un objeto cotidiano y escribe el recuerdo de fe que despierta."
+    ],
+    "ru": [
+      "Камни и вопросы",
+      "Камни должны вызвать у детей вопрос о переправе. Предмет может сохранить историю для будущего.",
+      "Выберите обычную вещь и запишите связанное с ней воспоминание о вере."
+    ]
+  },
+  {
+    "reference": "RUT.1.14",
+    "day": 85,
+    "en": [
+      "Two ways of parting",
+      "Orpah kisses Naomi goodbye while Ruth stays. The same grief holds both a farewell and an embrace.",
+      "Give yourself a moment to remember a goodbye that mattered."
+    ],
+    "pt": [
+      "Uma despedida e um abraço",
+      "Orfa se despede de Noemi com um beijo e Rute fica. Na mesma dor cabem uma despedida e um abraço.",
+      "Dê a si um momento para lembrar uma despedida importante."
+    ],
+    "es": [
+      "Dos maneras de despedirse",
+      "Orfa besa a Noemí al despedirse y Rut se queda. En un mismo dolor caben una despedida y un abrazo.",
+      "Date un momento para recordar una despedida importante."
+    ],
+    "ru": [
+      "Уйти или остаться",
+      "Орфа целует Ноеминь на прощание, а Руфь остаётся. В общем горе есть место и прощанию, и объятию.",
+      "Дайте себе минуту вспомнить важное прощание."
+    ]
+  },
+  {
+    "reference": "RUT.2.14",
+    "day": 86,
+    "en": [
+      "A seat at lunch",
+      "Boaz invites Ruth to eat with the workers. A place at the table can turn a break into a moment of belonging.",
+      "Make room at lunch for someone who might appreciate company."
+    ],
+    "pt": [
+      "Lugar à mesa",
+      "Boaz convida Rute para comer com os trabalhadores. Um lugar à mesa pode transformar um intervalo em acolhimento.",
+      "Abra espaço no almoço para alguém que talvez queira companhia."
+    ],
+    "es": [
+      "Un lugar en la mesa",
+      "Booz invita a Rut a comer con los trabajadores. Un lugar en la mesa puede convertir una pausa en acogida.",
+      "Haz sitio al comer para alguien que quizá quiera compañía."
+    ],
+    "ru": [
+      "Место за столом",
+      "Вооз зовёт Руфь поесть вместе с работниками. За общим столом можно почувствовать себя своим.",
+      "Оставьте рядом место за обедом для того, кому может быть приятно ваше общество."
+    ]
+  },
+  {
+    "reference": "RUT.2.18",
+    "day": 87,
+    "en": [
+      "Something to bring home",
+      "Ruth remembers Naomi as she brings home what remains of her meal. Care reaches beyond the person in front of us.",
+      "When you enjoy something useful today, think who else could benefit from it."
+    ],
+    "pt": [
+      "Algo para levar pra casa",
+      "Rute se lembra de Noemi ao levar o que sobrou da refeição. O cuidado alcança quem nem está presente.",
+      "Ao descobrir algo útil hoje, pense em quem mais poderia aproveitar."
+    ],
+    "es": [
+      "Algo para llevar a casa",
+      "Rut recuerda a Noemí al llevarle lo que sobró de la comida. El cuidado alcanza a quien no está presente.",
+      "Cuando encuentres algo útil hoy, piensa a quién más podría servirle."
+    ],
+    "ru": [
+      "Гостинец домой",
+      "Руфь помнит о Ноемини и приносит ей то, что осталось от обеда. Забота достигает и тех, кого нет рядом.",
+      "Если сегодня найдёте что-то полезное, подумайте, кому ещё это пригодится."
+    ]
+  },
+  {
+    "reference": "1SA.1.13",
+    "day": 88,
+    "en": [
+      "A silent prayer",
+      "Eli sees Hannah's lips move and misunderstands her silence. A prayer can be real even when nobody hears it.",
+      "Spend a minute with God without trying to sound eloquent.",
+      "God, receive what I cannot put into words."
+    ],
+    "pt": [
+      "Oração em silêncio",
+      "Eli vê os lábios de Ana se moverem e interpreta mal seu silêncio. Uma oração pode ser verdadeira sem que ninguém a ouça.",
+      "Passe um minuto com Deus sem procurar palavras bonitas.",
+      "Deus, acolhe o que não sei dizer."
+    ],
+    "es": [
+      "Oración silenciosa",
+      "Elí ve moverse los labios de Ana y malinterpreta su silencio. Una oración puede ser sincera aunque nadie la oiga.",
+      "Dedica un minuto a Dios sin buscar palabras bonitas.",
+      "Dios, recibe lo que no sé expresar."
+    ],
+    "ru": [
+      "Безмолвная молитва",
+      "Илий видит, как движутся губы Анны, и неверно понимает её молчание. Молитва искренна, даже если её никто не слышит.",
+      "Побудьте минуту с Богом, не подбирая красивых слов.",
+      "Боже, прими то, что мне трудно выразить."
+    ]
+  },
+  {
+    "reference": "1SA.3.9",
+    "day": 89,
+    "en": [
+      "Learning to listen",
+      "Samuel needs Eli's guidance to recognise the call. Discernment can grow through a patient conversation.",
+      "Write down a question you would like to explore with a wise person."
+    ],
+    "pt": [
+      "Aprender a ouvir",
+      "Samuel precisa da orientação de Eli para reconhecer o chamado. Uma conversa paciente pode ajudar no discernimento.",
+      "Anote uma pergunta que gostaria de explorar com alguém sábio."
+    ],
+    "es": [
+      "Aprender a escuchar",
+      "Samuel necesita la guía de Elí para reconocer el llamado. Una conversación paciente puede ayudar a discernir.",
+      "Anota una pregunta que quisieras explorar con una persona sabia."
+    ],
+    "ru": [
+      "Учиться слушать",
+      "Самуилу нужен совет Илия, чтобы распознать зов. Терпеливый разговор помогает разобраться в услышанном.",
+      "Запишите вопрос, который хотелось бы обсудить с мудрым человеком."
+    ]
+  },
+  {
+    "reference": "1SA.16.7",
+    "day": 90,
+    "en": [
+      "Beyond appearances",
+      "Samuel is impressed by height. God's correction invites humility about how little of another heart we see.",
+      "Replace a first impression in your mind with one honest question."
+    ],
+    "pt": [
+      "Além da aparência",
+      "Samuel se impressiona com a altura. A correção de Deus lembra como vemos pouco do coração alheio.",
+      "Troque uma primeira impressão por uma pergunta sincera."
+    ],
+    "es": [
+      "Más allá de la apariencia",
+      "A Samuel le impresiona la estatura. La corrección de Dios recuerda lo poco que vemos del corazón ajeno.",
+      "Cambia una primera impresión por una pregunta sincera."
+    ],
+    "ru": [
+      "За пределами внешности",
+      "Самуила впечатляет высокий рост. Божьи слова напоминают, как мало мы видим в чужом сердце.",
+      "Вместо поспешного вывода сформулируйте один искренний вопрос."
+    ]
+  },
+  {
+    "reference": "1SA.17.39",
+    "day": 91,
+    "en": [
+      "Unfamiliar armour",
+      "David tries on Saul's armour and takes it off. Even a generous offer may be a poor fit.",
+      "Adapt one piece of advice to the tools and skills you actually have."
+    ],
+    "pt": [
+      "Armadura emprestada",
+      "Davi experimenta a armadura de Saul e a tira. Até uma oferta generosa pode não servir.",
+      "Adapte um conselho às ferramentas e habilidades que você tem hoje."
+    ],
+    "es": [
+      "Armadura prestada",
+      "David prueba la armadura de Saúl y se la quita. Hasta una oferta generosa puede quedar mal.",
+      "Adapta un consejo a las herramientas y habilidades que tienes hoy."
+    ],
+    "ru": [
+      "Чужие доспехи",
+      "Давид примеряет доспехи Саула и снимает их. Даже щедрый подарок может не подойти.",
+      "Приспособьте один совет к своим нынешним умениям и возможностям."
+    ]
+  }
+]

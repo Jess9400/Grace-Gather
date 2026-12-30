@@ -1,0 +1,20 @@
+{
+  "status": "draft",
+  "reviewers": [
+    {
+      "name": "Jessica",
+      "approved": false
+    },
+    {
+      "name": "Taya",
+      "approved": false
+    }
+  ],
+  "languages": [
+    "en",
+    "pt",
+    "es",
+    "ru"
+  ],
+  "contentSha256": "23be989e3233138f755da8a0399fa2ada71c74e6d64910c10e1bf6d4dc70acc2"
+}
