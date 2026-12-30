@@ -1,0 +1,13 @@
+create role anon;create role authenticated;create role service_role;
+create schema auth;create schema private;
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz);
+create table private.member_time_zones(user_id uuid primary key,time_zone text);
+create table private.suspensions(user_id uuid);
+create table private.gathering_bans(gathering_id uuid,user_id uuid);
+create table public.gatherings(id uuid,host_id uuid,starts_at timestamptz,status text,visibility text,language text);
+create table public.memberships(user_id uuid,gathering_id uuid);
+create table public.blocks(user_id uuid,blocked_user_id uuid);
+create table public.community_posts(id uuid primary key,author uuid,parent uuid,created_at timestamptz,status text);
+create table private.activity_notices(recipient uuid,kind text,source text,is_read boolean,created_at timestamptz);
+create table private.pro_entitlements(user_id uuid primary key,active boolean,environment text,expires_at timestamptz);
+create table private.founding_orders(user_id uuid,state text);
