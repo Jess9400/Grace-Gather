@@ -65,3 +65,7 @@ verify_jwt = false
 # Validates the caller via identity() before checking any inventory.
 [functions.apple-founder]
 verify_jwt = false
+
+# Public signup and single-use links. Sending requires separate credentials.
+[functions.newsletter]
+verify_jwt = false

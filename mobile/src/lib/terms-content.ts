@@ -37,6 +37,10 @@ export const terms = {
       "Questions",
       "Write to hello@graceandgather.online. We may update these terms; when we do, we will ask you to agree again before you continue.",
     ],
+    [
+      "Optional newsletter",
+      "If you sign up on our website and confirm by email, Grace & Gather may email you reflections, news and offers. You can unsubscribe in any newsletter. Accepting these terms alone does not subscribe you.",
+    ],
   ],
   pt: [
     [
@@ -74,6 +78,10 @@ export const terms = {
     [
       "Dúvidas",
       "Escreva para hello@graceandgather.online. Podemos atualizar estes termos; quando isso acontecer, pediremos que você concorde novamente antes de continuar.",
+    ],
+    [
+      "Boletim opcional",
+      "Se você se inscrever no site e confirmar por e-mail, o Grace & Gather poderá enviar reflexões, novidades e ofertas. Você pode cancelar em qualquer boletim. Aceitar estes termos não faz sua inscrição.",
     ],
   ],
   es: [
@@ -113,6 +121,10 @@ export const terms = {
       "Preguntas",
       "Escribe a hello@graceandgather.online. Podemos actualizar estos términos; cuando lo hagamos, te pediremos que los aceptes de nuevo antes de continuar.",
     ],
+    [
+      "Boletín opcional",
+      "Si te suscribes en el sitio web y confirmas por correo, Grace & Gather podrá enviarte reflexiones, noticias y ofertas. Puedes darte de baja en cualquier boletín. Aceptar estos términos no te suscribe.",
+    ],
   ],
   ru: [
     [
@@ -150,6 +162,10 @@ export const terms = {
     [
       "Вопросы",
       "Пишите на hello@graceandgather.online. Мы можем обновлять эти условия; в таком случае мы попросим вас принять их снова, прежде чем вы продолжите.",
+    ],
+    [
+      "Рассылка по желанию",
+      "Если вы подпишетесь на сайте и подтвердите адрес, Grace & Gather сможет присылать размышления, новости и предложения. Отписаться можно в любом письме. Принятие условий не оформляет подписку.",
     ],
   ],
 };

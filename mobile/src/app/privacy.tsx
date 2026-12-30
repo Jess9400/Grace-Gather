@@ -64,6 +64,10 @@ const policy = {
       "Usage analytics",
       "We use PostHog on EU servers to understand app usage, including app opens, onboarding, feature use and purchase attempts. Events can include language, Christian tradition and an account identifier; they do not include your journal text, messages, recordings, name or email. Because the identifier is linked to your account, these events are pseudonymous, not fully anonymous. We do not record your screen or use this data for advertising. You can turn off usage analytics in Profile.",
     ],
+    [
+      "Optional newsletter",
+      "If you sign up on our website and confirm by email, Grace & Gather may email you reflections, news and offers. You can unsubscribe in any newsletter. Accepting these terms alone does not subscribe you. We store your email, language and consent dates in Supabase and use Resend for delivery. Confirmation links expire after 24 hours. Unsubscribing removes your entry from our newsletter list. The list is separate from your app account.",
+    ],
   ],
   pt: [
     [
@@ -119,6 +123,10 @@ const policy = {
       "Contate Grace & Gather em hello@graceandgather.online para solicitar ajuda, acesso, correção ou exclusão de dados. Em Conta, você pode exportar uma cópia criptografada ou excluir dados locais.",
     ],
 
+    [
+      "Boletim opcional",
+      "Se você se inscrever no site e confirmar por e-mail, o Grace & Gather poderá enviar reflexões, novidades e ofertas. Você pode cancelar em qualquer boletim. Aceitar estes termos não faz sua inscrição. Guardamos seu e-mail, idioma e datas de consentimento no Supabase e usamos o Resend para o envio. O link de confirmação expira em 24 horas. Ao cancelar, removemos seu cadastro da lista, que é separada da sua conta no aplicativo.",
+    ],
   ],
   es: [
     [
@@ -174,6 +182,10 @@ const policy = {
       "Contacta con Grace & Gather en hello@graceandgather.online para pedir ayuda, acceso, corrección o eliminación de datos. En Cuenta puedes exportar una copia cifrada o borrar datos locales.",
     ],
 
+    [
+      "Boletín opcional",
+      "Si te suscribes en el sitio web y confirmas por correo, Grace & Gather podrá enviarte reflexiones, noticias y ofertas. Puedes darte de baja en cualquier boletín. Aceptar estos términos no te suscribe. Guardamos tu correo, idioma y fechas de consentimiento en Supabase y usamos Resend para los envíos. El enlace de confirmación caduca en 24 horas. Al cancelar, eliminamos tu registro de la lista, que es independiente de tu cuenta en la aplicación.",
+    ],
   ],
   ru: [
     [
@@ -229,6 +241,10 @@ const policy = {
       "Чтобы получить помощь или доступ к данным, исправить или удалить их, напишите в Grace & Gather по адресу hello@graceandgather.online. В разделе «Аккаунт» можно экспортировать зашифрованную копию или удалить данные с устройства.",
     ],
 
+    [
+      "Рассылка по желанию",
+      "Если вы подпишетесь на сайте и подтвердите адрес, Grace & Gather сможет присылать размышления, новости и предложения. Отписаться можно в любом письме. Принятие условий не оформляет подписку. Мы храним адрес, язык и даты согласия в Supabase и отправляем письма через Resend. Ссылка для подтверждения действует 24 часа. При отписке мы удаляем запись из списка рассылки, который ведётся отдельно от учётной записи приложения.",
+    ],
   ],
 };
 export default function Privacy() {
@@ -236,7 +252,7 @@ export default function Privacy() {
   return (
     <Screen back>
       <Heading>{label(profile.language, "privacy")}</Heading>
-      <Body small>Grace & Gather · 26 November 2026</Body>
+      <Body small>Grace & Gather · 30 December 2026</Body>
       <Card>
         <Subheading>{journalCopy(profile.language, "journal")}</Subheading>
         <Body>{journalCopy(profile.language, "archivedInfo")}</Body>

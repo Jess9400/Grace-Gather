@@ -1,3 +1,4 @@
+import { terms } from "../lib/terms-content";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -29,7 +30,7 @@ import {
 import { q } from "../lib/quiet-copy";
 import { interfaceCopy } from "../lib/interface-copy";
 import { label } from "../lib/labels";
-import { TERMS_VERSION, TRADITION_QUESTION_VERSION } from "../lib/onboarding";
+import { hasAnsweredTraditionQuestion, TERMS_VERSION, TRADITION_QUESTION_VERSION } from "../lib/onboarding";
 import TermsAgreementNotice from "../components/TermsAgreementNotice";
 import { aiCopy, AI_CONSENT_VERSION } from "../lib/ai-copy";
 import { jc } from "../lib/journal-copy";
@@ -89,6 +90,14 @@ export default function Onboarding() {
     p.journalAIConsentVersion === AI_CONSENT_VERSION;
   const steps = askEmail || step === 2 ? 3 : 2;
 
+  function openDestination() {
+    router.replace(isDiscussionId(discussion)
+        ? { pathname: "/discussion", params: { topic: discussion } }
+        : isDiscussionId(gathering)
+          ? { pathname: "/gathering/[id]", params: { id: gathering, invite, speaker } }
+          : "/(tabs)");
+  }
+
   async function finish() {
     if (nameTooShort(p.name)) {
       setError(NAME_HINT[p.language]);
@@ -113,11 +122,7 @@ export default function Onboarding() {
         termsVersion: TERMS_VERSION,
       });
       track("onboarding_completed", { tradition: p.tradition, language: p.language });
-      router.replace(isDiscussionId(discussion)
-        ? { pathname: "/discussion", params: { topic: discussion } }
-        : isDiscussionId(gathering)
-          ? { pathname: "/gathering/[id]", params: { id: gathering, invite, speaker } }
-          : "/(tabs)");
+      openDestination();
     } catch {
       setError(t("pSaveError"));
     } finally {
@@ -157,6 +162,29 @@ export default function Onboarding() {
     // finish reads the latest answers on each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, signedIn]);
+
+  // A policy change must not reset preferences, replay the tour or count a signup.
+  if (hasAnsweredTraditionQuestion(profile)) {
+    return (
+      <Screen>
+        <Heading>{t("pWelcome")}</Heading>
+        <Body>{terms[profile.language].at(-1)?.[1]}</Body>
+        <TermsAgreementNotice language={profile.language} action="continue" />
+        {!!error && <Body>{error}</Body>}
+        <Button title={t("pContinue")} disabled={busy} onPress={async () => {
+          setBusy(true);
+          try {
+            await saveProfile({ ...profile, termsVersion: TERMS_VERSION });
+            openDestination();
+          } catch {
+            setError(t("pSaveError"));
+          } finally {
+            setBusy(false);
+          }
+        }} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
