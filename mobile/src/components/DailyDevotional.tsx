@@ -96,7 +96,7 @@ export default function DailyDevotional({
     let live = true;
     if (!item) return;
     const [book, ch, v] = item.reference.split(".");
-    // Daily readings use NT references shared by these editions. The actual
+    // Some editions omit books, so try the full-language reader next. The actual
     // edition name stays visible. Never relabel a fallback as the chosen edition.
     const fallback: CollectionId = (
       { en: "web", pt: "blivre", es: "rv1909", ru: "synodal" } as const

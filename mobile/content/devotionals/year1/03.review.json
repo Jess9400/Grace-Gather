@@ -1,0 +1,21 @@
+{
+  "status": "approved",
+  "reviewers": [
+    {
+      "name": "Jessica",
+      "approved": true
+    },
+    {
+      "name": "Taya",
+      "approved": true
+    }
+  ],
+  "languages": [
+    "en",
+    "pt",
+    "es",
+    "ru"
+  ],
+  "contentSha256": "439621b59a18a92bc05a7f17267f82621ca4720b067afdb3b068b4c8dd8d0152",
+  "reviewedAt": "2026-12-30"
+}

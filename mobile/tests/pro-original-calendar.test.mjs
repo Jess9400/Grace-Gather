@@ -1,7 +1,8 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,readdirSync,mkdtempSync,writeFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {spawnSync} from 'node:child_process';import {createHash} from 'node:crypto';import {createRequire} from 'node:module';import {runInNewContext} from 'node:vm';
 const require=createRequire(import.meta.url),ts=require('typescript');const json=(file)=>JSON.parse(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
 const manuscript=json('content/devotionals/year1/01.json');
-function compile(rows,review,preview=false){const dir=mkdtempSync(join(tmpdir(),'gg-devotional-test-'));const output=join(dir,'out');const source=JSON.stringify(rows);writeFileSync(join(dir,'01.json'),source);if(review)writeFileSync(join(dir,'01.review.json'),JSON.stringify({...review,contentSha256:review.stale?'invalid':createHash('sha256').update(source).digest('hex')}));const result=spawnSync(process.execPath,[new URL('../scripts/compile-devotionals.mjs',import.meta.url).pathname,...(preview?['--preview']:[])],{env:{...process.env,DEVOTIONAL_EDITORIAL_PREVIEW:'false',DEVOTIONAL_SOURCE_DIRECTORY:dir,DEVOTIONAL_OUTPUT_DIRECTORY:output},encoding:'utf8'});return{...result,read:(file)=>JSON.parse(readFileSync(join(output,file+'.json'),'utf8'))};}
+function compile(rows,review,preview=false){const dir=mkdtempSync(join(tmpdir(),'gg-devotional-test-'));const output=join(dir,'out');const source=JSON.stringify(rows);writeFileSync(join(dir,'01.json'),source);if(review)writeFileSync(join(dir,'01.review.json'),JSON.stringify({...review,contentSha256:review.stale?'invalid':createHash('sha256').update(source).digest('hex')}));const result=spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/compile-devotionals.mjs',import.meta.url)),...(preview?['--preview']:[])],{env:{...process.env,DEVOTIONAL_EDITORIAL_PREVIEW:'false',DEVOTIONAL_SOURCE_DIRECTORY:dir,DEVOTIONAL_OUTPUT_DIRECTORY:output},encoding:'utf8'});return{...result,read:(file)=>JSON.parse(readFileSync(join(output,file+'.json'),'utf8'))};}
 const approved={status:'approved',reviewers:[{name:'Jessica',approved:true},{name:'Taya',approved:true}],reviewedAt:'2026-11-25',languages:['en','pt','es','ru']};
 test('365 dated slots do not restart weekly, annually, or after missing content',()=>{const r=compile(manuscript,null,true);assert.equal(r.status,0,r.stderr);const schedule=r.read('schedule');assert.equal(schedule.length,365);assert.equal(new Set(schedule.map(d=>d.date)).size,365);assert.equal(new Set(schedule.map(d=>d.id)).size,365);assert.equal(schedule[0].date,'2026-11-25');assert.equal(schedule.at(-1).date,'2027-11-24');assert.equal(schedule[31].status,'planned');assert.equal(r.read('catalog').length,31);});
 test('draft content is excluded from production and requires both reviewers',()=>{assert.deepEqual(compile(manuscript,null).read('catalog'),[]);const one=compile(manuscript,{...approved,reviewers:approved.reviewers.slice(0,1)});assert.notEqual(one.status,0);const stale=compile(manuscript,{...approved,stale:true});assert.notEqual(stale.status,0);const ready=compile(manuscript,approved);assert.equal(ready.status,0,ready.stderr);assert.equal(ready.read('catalog').length,31);});
@@ -48,4 +49,24 @@ test('second monthly batch adds 30 translated days without publishing unapproved
  assert.ok(review.reviewers.every(r=>r.approved));
  assert.equal(review.contentSha256,createHash('sha256').update(readFileSync(new URL('../content/devotionals/year1/02.json',import.meta.url))).digest('hex'));
  assert.ok(next.every(row=>['en','pt','es','ru'].every(lang=>row[lang].length===4)));
+});
+
+test('the January to April manuscripts add ninety consecutive localized readings', () => {
+ const batches=['03','04','05'];
+ const additions=batches.flatMap(batch=>json('content/devotionals/year1/'+batch+'.json'));
+ assert.deepEqual(additions.map(r=>r.day),Array.from({length:90},(_,i)=>i+62));
+ const rows=[...manuscript,...json('content/devotionals/year1/02.json'),...additions];
+ assert.equal(new Set(rows.map(r=>r.reference)).size,151);
+ const preview=compile(rows,null,true);
+ assert.equal(preview.status,0,preview.stderr);
+ assert.equal(preview.read('catalog')[61].date,'2027-01-25');
+ assert.equal(preview.read('catalog').at(-1).date,'2027-04-24');
+ for(const edition of ['bible','bible-blivre','bible-rv1909','bible-synodal','bible-dra','bible-brenton']){
+  const books=new Map();
+  for(const row of edition==='bible-brenton'?additions.slice(0,30):additions){
+   const [book,ch,v]=row.reference.split('.');
+   if(!books.has(book))books.set(book,json('src/generated/'+edition+'/'+book+'.json'));
+   assert.ok(books.get(book).chapters[ch]?.some(x=>x.number===v&&x.text.trim()),edition+' '+row.reference);
+  }
+ }
 });

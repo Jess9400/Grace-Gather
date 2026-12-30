@@ -1887,5 +1887,2659 @@
     "id": "gg-year1-d061",
     "date": "2027-01-24",
     "status": "approved"
+  },
+  {
+    "reference": "GEN.1.31",
+    "day": 62,
+    "en": [
+      "A second look",
+      "God pauses to see the whole of creation. A single unfinished corner can so easily fill our view.",
+      "Name three good things about a room before tidying it."
+    ],
+    "pt": [
+      "Um novo olhar",
+      "Deus contempla a criação inteira. É tão fácil deixar um cantinho inacabado ocupar toda a nossa atenção.",
+      "Antes de arrumar um cômodo, repare em três coisas boas nele."
+    ],
+    "es": [
+      "Otra mirada",
+      "Dios contempla la creación entera. Es fácil que un rincón sin terminar acapare nuestra atención.",
+      "Antes de ordenar una habitación, señala tres cosas buenas en ella."
+    ],
+    "ru": [
+      "Взглянуть ещё раз",
+      "Бог оглядывает всё творение. А нам порой за одним неубранным углом больше ничего не видно.",
+      "Перед уборкой отметьте три вещи, которые вам нравятся в комнате."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d062",
+    "date": "2027-01-25",
+    "status": "approved"
+  },
+  {
+    "reference": "GEN.2.15",
+    "day": 63,
+    "en": [
+      "A garden on loan",
+      "The garden needs both tending and keeping. Care sometimes means protecting what is already growing.",
+      "Check the soil before watering a plant, or notice what needs tending outdoors."
+    ],
+    "pt": [
+      "Jardim emprestado",
+      "O jardim pede cultivo e proteção. Às vezes, cuidar é preservar o que já está crescendo.",
+      "Confira a terra antes de regar uma planta ou observe o que precisa de cuidado lá fora."
+    ],
+    "es": [
+      "Un jardín prestado",
+      "El jardín necesita cultivo y protección. Cuidar a veces significa proteger lo que ya crece.",
+      "Toca la tierra antes de regar una planta u observa qué necesita cuidado afuera."
+    ],
+    "ru": [
+      "Сад на попечении",
+      "Сад поручено возделывать и хранить. Иногда забота означает беречь то, что уже растёт.",
+      "Проверьте землю перед поливом или заметьте, что во дворе нуждается в уходе."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d063",
+    "date": "2027-01-26",
+    "status": "approved"
+  },
+  {
+    "reference": "GEN.16.13",
+    "day": 64,
+    "en": [
+      "Seen in the wilderness",
+      "Hagar gives a name to the God who sees her. Her own account of that encounter matters.",
+      "Write a sentence about a part of your day nobody witnessed.",
+      "God, you see the work that goes unnoticed."
+    ],
+    "pt": [
+      "Vista no deserto",
+      "Agar dá um nome ao Deus que a vê. Importa ouvir como ela mesma conta esse encontro.",
+      "Escreva uma frase sobre uma parte do seu dia que ninguém viu.",
+      "Deus, tu vês o trabalho que passa despercebido."
+    ],
+    "es": [
+      "Vista en el desierto",
+      "Agar da un nombre al Dios que la ve. Importa escuchar cómo ella misma cuenta ese encuentro.",
+      "Escribe una frase sobre una parte de tu día que nadie vio.",
+      "Dios, tú ves el trabajo que pasa inadvertido."
+    ],
+    "ru": [
+      "Встреча в пустыне",
+      "Агарь даёт имя Богу, Который её видит. Важно услышать, как она сама говорит об этой встрече.",
+      "Опишите одной строкой ту часть дня, которой никто не видел.",
+      "Боже, Ты видишь незаметный труд."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d064",
+    "date": "2027-01-27",
+    "status": "approved"
+  },
+  {
+    "reference": "GEN.18.4",
+    "day": 65,
+    "en": [
+      "Water for tired feet",
+      "Abraham thinks of dust and tired feet before the meal. Hospitality begins with noticing the journey.",
+      "Offer someone arriving a seat or a moment to settle before asking questions."
+    ],
+    "pt": [
+      "Água para os pés",
+      "Antes da refeição, Abraão pensa na poeira e nos pés cansados. Acolher começa por perceber o caminho percorrido.",
+      "Ofereça um lugar para sentar a quem chegar antes de fazer perguntas."
+    ],
+    "es": [
+      "Agua para los pies",
+      "Antes de comer, Abraham piensa en el polvo y los pies cansados. Acoger empieza por reconocer el camino recorrido.",
+      "Ofrece un asiento a quien llegue antes de hacerle preguntas."
+    ],
+    "ru": [
+      "Вода для ног",
+      "Ещё до трапезы Авраам помнит о пыли и усталых ногах. Гостеприимство начинается с внимания к дороге гостя.",
+      "Предложите гостю присесть и передохнуть, прежде чем расспрашивать его."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d065",
+    "date": "2027-01-28",
+    "status": "approved"
+  },
+  {
+    "reference": "GEN.21.19",
+    "day": 66,
+    "en": [
+      "A well nearby",
+      "Hagar sees a well and fills her water skin. Help takes a form she can carry back to her child.",
+      "List one nearby resource you could turn to on a difficult day."
+    ],
+    "pt": [
+      "Um poço por perto",
+      "Agar vê um poço e enche o odre. A ajuda ganha uma forma que ela pode levar até o filho.",
+      "Anote um recurso perto de casa ao qual poderia recorrer num dia difícil."
+    ],
+    "es": [
+      "Un pozo cercano",
+      "Agar ve un pozo y llena su odre. La ayuda toma una forma que puede llevarle a su hijo.",
+      "Anota un recurso cercano al que podrías acudir en un día difícil."
+    ],
+    "ru": [
+      "Колодец рядом",
+      "Агарь видит колодец и наполняет мех водой. Теперь помощь можно принести сыну.",
+      "Запишите, куда поблизости можно обратиться в трудный день."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d066",
+    "date": "2027-01-29",
+    "status": "approved"
+  },
+  {
+    "reference": "GEN.28.16",
+    "day": 67,
+    "en": [
+      "Here as well",
+      "Jacob wakes surprised by God's presence where he slept. An ordinary stop becomes a place of worship.",
+      "Pause in a familiar doorway and offer a quiet word of thanks."
+    ],
+    "pt": [
+      "Aqui também",
+      "Jacó acorda surpreso com a presença de Deus onde dormiu. Uma parada comum vira lugar de adoração.",
+      "Pare numa porta pela qual passa sempre e agradeça em silêncio."
+    ],
+    "es": [
+      "Aquí también",
+      "Jacob despierta sorprendido por la presencia de Dios donde durmió. Una parada corriente se vuelve lugar de adoración.",
+      "Detente en una puerta conocida y da gracias en silencio."
+    ],
+    "ru": [
+      "И здесь тоже",
+      "Проснувшись, Иаков удивляется присутствию Бога на месте ночлега. Обычная остановка становится местом поклонения.",
+      "Остановитесь на знакомом пороге и тихо поблагодарите Бога."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d067",
+    "date": "2027-01-30",
+    "status": "approved"
+  },
+  {
+    "reference": "GEN.33.14",
+    "day": 68,
+    "en": [
+      "A gentler pace",
+      "Jacob sets the pace by the children and the flocks. The quickest traveller need not decide how fast everyone moves.",
+      "Leave extra time for someone who needs it on your next shared task."
+    ],
+    "pt": [
+      "Um ritmo mais leve",
+      "Jacó ajusta o passo às crianças e aos rebanhos. Quem anda mais rápido não precisa ditar o ritmo de todos.",
+      "Na próxima tarefa em grupo, deixe tempo de sobra para quem precisar."
+    ],
+    "es": [
+      "Un paso más suave",
+      "Jacob adapta el paso a los niños y al ganado. Quien va más rápido no tiene por qué marcar el ritmo de todos.",
+      "En la próxima tarea compartida, deja más tiempo a quien lo necesite."
+    ],
+    "ru": [
+      "Бережный темп",
+      "Иаков идёт со скоростью детей и стада. Самый быстрый путник не обязан задавать темп всем.",
+      "В следующем общем деле оставьте запас времени для тех, кому он нужен."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d068",
+    "date": "2027-01-31",
+    "status": "approved"
+  },
+  {
+    "reference": "GEN.40.7",
+    "day": 69,
+    "en": [
+      "A change of expression",
+      "Even in prison Joseph notices two troubled faces. His question leaves room for their own explanation.",
+      "If someone seems quiet, ask how the day is going and let them choose how much to say."
+    ],
+    "pt": [
+      "Um olhar diferente",
+      "Mesmo na prisão, José percebe dois rostos abatidos. Sua pergunta deixa espaço para que eles mesmos expliquem.",
+      "Se alguém estiver quieto, pergunte como vai o dia e respeite o quanto quiser contar."
+    ],
+    "es": [
+      "Un cambio en el rostro",
+      "Aun en prisión, José nota dos rostros tristes. Su pregunta les deja espacio para explicarse.",
+      "Si alguien está callado, pregunta cómo va su día y deja que decida cuánto contar."
+    ],
+    "ru": [
+      "Перемена в лице",
+      "Даже в темнице Иосиф замечает два печальных лица. Его вопрос даёт людям возможность самим объяснить причину.",
+      "Спросите притихшего человека, как проходит день, и позвольте ему самому решить, чем поделиться."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d069",
+    "date": "2027-02-01",
+    "status": "approved"
+  },
+  {
+    "reference": "EXO.2.4",
+    "day": 70,
+    "en": [
+      "Watching from a distance",
+      "Moses' sister keeps watch at a distance. Caring can mean staying available without stepping into every moment.",
+      "Offer to be on call for a friend, leaving the timing to them."
+    ],
+    "pt": [
+      "De olho à distância",
+      "A irmã de Moisés observa de longe. Cuidar pode ser ficar disponível sem interferir a cada instante.",
+      "Diga a um amigo que pode procurar você quando quiser conversar."
+    ],
+    "es": [
+      "Atenta desde lejos",
+      "La hermana de Moisés observa desde lejos. Cuidar puede significar estar disponible sin intervenir a cada instante.",
+      "Hazle saber a un amigo que puede llamarte cuando quiera hablar."
+    ],
+    "ru": [
+      "Наблюдать издали",
+      "Сестра Моисея остаётся поодаль. Заботиться можно и так, оставаясь рядом без постоянного вмешательства.",
+      "Скажите другу, что готовы поговорить, когда ему будет удобно."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d070",
+    "date": "2027-02-02",
+    "status": "approved"
+  },
+  {
+    "reference": "EXO.3.3",
+    "day": 71,
+    "en": [
+      "Turning aside",
+      "Moses interrupts his route to look closer. Wonder makes a small opening in a working day.",
+      "Stop for a minute to study a detail of nature you usually pass by."
+    ],
+    "pt": [
+      "Um desvio no caminho",
+      "Moisés desvia do caminho para olhar de perto. O encanto abre uma pequena brecha num dia de trabalho.",
+      "Pare um minuto para observar um detalhe da natureza que costuma passar despercebido."
+    ],
+    "es": [
+      "Un alto en el camino",
+      "Moisés se desvía para mirar de cerca. El asombro abre un espacio en la jornada de trabajo.",
+      "Dedica un minuto a observar un detalle de la naturaleza que sueles pasar por alto."
+    ],
+    "ru": [
+      "Свернуть с пути",
+      "Моисей сворачивает с дороги, чтобы рассмотреть необычное явление. Среди работы нашлось место удивлению.",
+      "Рассмотрите минуту то, мимо чего обычно проходите в природе."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d071",
+    "date": "2027-02-03",
+    "status": "approved"
+  },
+  {
+    "reference": "EXO.4.14",
+    "day": 72,
+    "en": [
+      "A voice beside yours",
+      "Aaron can speak alongside Moses. A calling can have room for someone else's strength.",
+      "Before a difficult presentation, ask a trusted person to rehearse with you."
+    ],
+    "pt": [
+      "Uma voz ao seu lado",
+      "Arão pode falar ao lado de Moisés. Num chamado há espaço para o talento de outra pessoa.",
+      "Antes de uma apresentação difícil, peça a alguém de confiança que ensaie com você."
+    ],
+    "es": [
+      "Una voz a tu lado",
+      "Aarón puede hablar junto a Moisés. En una vocación cabe también el talento de otra persona.",
+      "Antes de una presentación difícil, pide a alguien de confianza que ensaye contigo."
+    ],
+    "ru": [
+      "Голос рядом",
+      "Аарон может говорить вместе с Моисеем. В одном призвании находится место и дару другого человека.",
+      "Перед трудным выступлением попросите близкого человека послушать вашу репетицию."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d072",
+    "date": "2027-02-04",
+    "status": "approved"
+  },
+  {
+    "reference": "EXO.16.18",
+    "day": 73,
+    "en": [
+      "Enough for each",
+      "The manna is measured against each person's need. Equal care can look different from one household to another.",
+      "Ask how much someone needs before dividing a shared resource."
+    ],
+    "pt": [
+      "O suficiente para cada um",
+      "A medida do maná acompanha a necessidade de cada pessoa. O mesmo cuidado pode ter formas diferentes em cada casa.",
+      "Antes de repartir algo, pergunte quanto cada pessoa precisa."
+    ],
+    "es": [
+      "Lo suficiente para cada cual",
+      "La medida del maná responde a la necesidad de cada persona. El mismo cuidado puede tomar distintas formas en cada hogar.",
+      "Pregunta cuánto necesita cada persona antes de repartir algo."
+    ],
+    "ru": [
+      "Каждому по нужде",
+      "Меру манны определяет потребность каждого. Одинаковая забота в разных семьях выглядит по-разному.",
+      "Уточните, сколько нужно каждому, прежде чем делить общие запасы."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d073",
+    "date": "2027-02-05",
+    "status": "approved"
+  },
+  {
+    "reference": "EXO.17.12",
+    "day": 74,
+    "en": [
+      "A stone to sit on",
+      "Aaron and Hur find Moses a seat as well as holding his arms. They notice what his body needs.",
+      "Make a long wait more comfortable for someone, perhaps by finding a chair."
+    ],
+    "pt": [
+      "Uma pedra para sentar",
+      "Arão e Hur providenciam um assento para Moisés e sustentam seus braços. Eles percebem o que o corpo dele pede.",
+      "Torne uma espera longa mais confortável para alguém, talvez buscando uma cadeira."
+    ],
+    "es": [
+      "Una piedra para sentarse",
+      "Aarón y Hur consiguen un asiento para Moisés y sostienen sus brazos. Se fijan en lo que su cuerpo necesita.",
+      "Haz más cómoda una espera larga para alguien, quizá acercándole una silla."
+    ],
+    "ru": [
+      "Камень вместо стула",
+      "Аарон и Ор находят Моисею место, где сесть, и поддерживают его руки. Они видят его физическую усталость.",
+      "Помогите кому-то легче перенести долгое ожидание, например предложите стул."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d074",
+    "date": "2027-02-06",
+    "status": "approved"
+  },
+  {
+    "reference": "EXO.18.18",
+    "day": 75,
+    "en": [
+      "Too much for one",
+      "Jethro sees that the exhausting workload hurts both Moses and those waiting for him. Sharing responsibility serves both sides.",
+      "Mark one responsibility you could share and name the help it requires."
+    ],
+    "pt": [
+      "Peso demais para um só",
+      "Jetro percebe que o excesso de trabalho desgasta Moisés e quem espera por ele. Dividir a tarefa ajuda os dois lados.",
+      "Escolha uma responsabilidade que poderia dividir e descreva a ajuda necessária."
+    ],
+    "es": [
+      "Demasiado para uno solo",
+      "Jetró ve que la carga agota a Moisés y a quienes esperan. Compartir la tarea ayuda a ambas partes.",
+      "Identifica una responsabilidad que podrías compartir y la ayuda que necesitas."
+    ],
+    "ru": [
+      "Одному не справиться",
+      "Иофор видит, как устают и Моисей, и ожидающие его люди. Разделить труд полезно обеим сторонам.",
+      "Выберите одну обязанность, которую можно разделить, и опишите нужную помощь."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d075",
+    "date": "2027-02-07",
+    "status": "approved"
+  },
+  {
+    "reference": "EXO.35.26",
+    "day": 76,
+    "en": [
+      "Skilled hands",
+      "The women who spin yarn have a part in making the sanctuary. Worship has a place for patient craft.",
+      "Thank a person who makes or repairs things your community uses."
+    ],
+    "pt": [
+      "Mãos habilidosas",
+      "As mulheres que fiam participam da construção do santuário. Há espaço para o trabalho paciente na adoração.",
+      "Agradeça a quem faz ou conserta algo que sua comunidade usa."
+    ],
+    "es": [
+      "Manos hábiles",
+      "Las mujeres que hilan participan en la construcción del santuario. El trabajo paciente tiene lugar en la adoración.",
+      "Agradece a alguien que fabrica o repara algo que usa tu comunidad."
+    ],
+    "ru": [
+      "Умелые руки",
+      "Женщины, которые прядут нить, участвуют в создании святилища. В служении есть место терпелому ремеслу.",
+      "Поблагодарите того, кто мастерит или чинит вещи для вашей общины."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d076",
+    "date": "2027-02-08",
+    "status": "approved"
+  },
+  {
+    "reference": "LEV.19.10",
+    "day": 77,
+    "en": [
+      "At the edge of the field",
+      "Grapes left behind give others a share of the harvest. Generosity can be planned before anything is collected.",
+      "Set aside a portion of your next free hour to help someone."
+    ],
+    "pt": [
+      "Na beira do campo",
+      "As uvas deixadas na vinha dão a outros parte da colheita. A generosidade pode começar no planejamento.",
+      "Reserve parte da próxima hora livre para ajudar alguém."
+    ],
+    "es": [
+      "Al borde del campo",
+      "Las uvas que quedan en la viña dan a otros parte de la cosecha. La generosidad puede empezar al planificar.",
+      "Reserva una parte de tu próxima hora libre para ayudar a alguien."
+    ],
+    "ru": [
+      "На краю поля",
+      "Оставленные гроздья дают другим людям долю урожая. Щедрость можно предусмотреть заранее.",
+      "Выделите часть ближайшего свободного часа на помощь другому."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d077",
+    "date": "2027-02-09",
+    "status": "approved"
+  },
+  {
+    "reference": "LEV.19.14",
+    "day": 78,
+    "en": [
+      "A clear path",
+      "The warning about a stumbling block asks us to consider hazards another person cannot see.",
+      "Clear a shared walkway or add a useful description to an image."
+    ],
+    "pt": [
+      "Caminho livre",
+      "O alerta contra pôr tropeços no caminho de alguém nos faz pensar em riscos que outra pessoa não consegue ver.",
+      "Desobstrua uma passagem de uso comum ou descreva uma imagem para quem não a vê."
+    ],
+    "es": [
+      "Un camino libre",
+      "La advertencia sobre los tropiezos nos invita a pensar en obstáculos que otra persona no puede ver.",
+      "Despeja un paso compartido o añade una descripción útil a una imagen."
+    ],
+    "ru": [
+      "Свободный проход",
+      "Запрет ставить преграду перед незрячим побуждает заметить опасность, которую другой не увидит.",
+      "Освободите общий проход или добавьте понятное описание к изображению."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d078",
+    "date": "2027-02-10",
+    "status": "approved"
+  },
+  {
+    "reference": "LEV.19.34",
+    "day": 79,
+    "en": [
+      "Remembering the stranger",
+      "Israel's memory of being foreign becomes a reason to love a newcomer. We may remember what once puzzled us.",
+      "Explain an unwritten custom to someone new, without assuming they know it."
+    ],
+    "pt": [
+      "Lembrança de quem chega",
+      "A memória de ter vivido como estrangeiro convida Israel a amar quem chega. Podemos lembrar o que já nos confundiu.",
+      "Explique a alguém novo um costume que todos parecem conhecer."
+    ],
+    "es": [
+      "Recordar al extranjero",
+      "El recuerdo de haber vivido como extranjero invita a Israel a amar al recién llegado. Podemos recordar qué nos confundía.",
+      "Explica a alguien nuevo una costumbre que todos parecen conocer."
+    ],
+    "ru": [
+      "Память о чужбине",
+      "Воспоминание о жизни на чужбине побуждает Израиль любить пришельца. Мы тоже помним, что нас когда-то смущало.",
+      "Объясните новичку один негласный обычай вашего круга."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d079",
+    "date": "2027-02-11",
+    "status": "approved"
+  },
+  {
+    "reference": "NUM.6.24",
+    "day": 80,
+    "en": [
+      "Words of blessing",
+      "The priestly blessing begins with God's care. We can wish someone well without needing to direct their future.",
+      "Write a blessing for someone beginning a new chapter.",
+      "Lord, keep them in your care today."
+    ],
+    "pt": [
+      "Palavras de bênção",
+      "A bênção sacerdotal começa com o cuidado de Deus. Podemos desejar o bem a alguém sem precisar dirigir seu futuro.",
+      "Escreva uma bênção para quem começa uma nova etapa.",
+      "Senhor, guarda essa pessoa hoje."
+    ],
+    "es": [
+      "Palabras de bendición",
+      "La bendición sacerdotal empieza con el cuidado de Dios. Podemos desearle el bien a alguien sin dirigir su futuro.",
+      "Escribe una bendición para quien empieza una etapa.",
+      "Señor, cuida de esa persona hoy."
+    ],
+    "ru": [
+      "Слова благословения",
+      "Священническое благословение начинается с Божьей заботы. Можно желать человеку добра, не распоряжаясь его будущим.",
+      "Напишите благословение тому, кто начинает новый этап жизни.",
+      "Господи, храни этого человека сегодня."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d080",
+    "date": "2027-02-12",
+    "status": "approved"
+  },
+  {
+    "reference": "DEU.6.7",
+    "day": 81,
+    "en": [
+      "Along the road",
+      "At home and on the road, ordinary conversation carries faith from one generation to another.",
+      "Recall a saying about faith you heard growing up. What do you hear in it now?"
+    ],
+    "pt": [
+      "Pelo caminho",
+      "Em casa e na estrada, a conversa do dia a dia leva a fé de uma geração à outra.",
+      "Lembre uma frase sobre fé que ouviu na infância. O que ela diz a você agora?"
+    ],
+    "es": [
+      "Por el camino",
+      "En casa y en el camino, la conversación cotidiana transmite la fe entre generaciones.",
+      "Recuerda una frase sobre la fe que escuchaste en tu infancia. ¿Cómo la entiendes hoy?"
+    ],
+    "ru": [
+      "По дороге",
+      "Дома и в пути вера передаётся от поколения к поколению в простом разговоре.",
+      "Вспомните услышанную в детстве фразу о вере. Как вы понимаете её теперь?"
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d081",
+    "date": "2027-02-13",
+    "status": "approved"
+  },
+  {
+    "reference": "DEU.8.10",
+    "day": 82,
+    "en": [
+      "After the meal",
+      "Gratitude has a place after we are full. Satisfaction can remind us of the land that fed us.",
+      "After eating, trace one ingredient back to the soil and give thanks."
+    ],
+    "pt": [
+      "Depois da refeição",
+      "Há lugar para gratidão depois que a fome passa. A saciedade pode nos lembrar da terra que nos alimentou.",
+      "Ao terminar de comer, imagine o caminho de um ingrediente desde a terra e agradeça."
+    ],
+    "es": [
+      "Después de comer",
+      "Hay lugar para la gratitud cuando pasa el hambre. La saciedad puede recordarnos la tierra que nos alimentó.",
+      "Al terminar de comer, imagina el recorrido de un ingrediente desde la tierra y da gracias."
+    ],
+    "ru": [
+      "После трапезы",
+      "Для благодарности есть место и после насыщения. Сытость может напомнить о земле, которая нас кормит.",
+      "После еды мысленно проследите путь одного продукта от земли до стола и поблагодарите Бога."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d082",
+    "date": "2027-02-14",
+    "status": "approved"
+  },
+  {
+    "reference": "DEU.24.15",
+    "day": 83,
+    "en": [
+      "Before sunset",
+      "A worker depends on wages arriving on time. Delays that seem small to us can cost someone dearly.",
+      "Check whether anyone is waiting on your signature, payment or reply."
+    ],
+    "pt": [
+      "Antes do pôr do sol",
+      "Quem trabalha conta com o pagamento em dia. Um atraso pequeno para nós pode custar caro a outra pessoa.",
+      "Confira se alguém espera sua assinatura, um pagamento ou uma resposta."
+    ],
+    "es": [
+      "Antes del anochecer",
+      "Quien trabaja cuenta con cobrar a tiempo. Una demora pequeña para nosotros puede costarle mucho a otra persona.",
+      "Revisa si alguien espera tu firma, un pago o una respuesta."
+    ],
+    "ru": [
+      "До заката",
+      "Работник рассчитывает получить плату вовремя. Небольшая для нас задержка может дорого стоить другому.",
+      "Проверьте, не ждёт ли кто-то вашей подписи, оплаты или ответа."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d083",
+    "date": "2027-02-15",
+    "status": "approved"
+  },
+  {
+    "reference": "JOS.4.6",
+    "day": 84,
+    "en": [
+      "Stones that invite questions",
+      "The stones are meant to make children ask about the crossing. An object can carry a story into the future.",
+      "Choose an everyday object and write the memory of faith it brings to mind."
+    ],
+    "pt": [
+      "Pedras que despertam perguntas",
+      "As pedras convidam as crianças a perguntar sobre a travessia. Um objeto pode levar uma história ao futuro.",
+      "Escolha um objeto comum e registre a lembrança de fé que ele desperta."
+    ],
+    "es": [
+      "Piedras que invitan a preguntar",
+      "Las piedras invitan a los niños a preguntar por el cruce. Un objeto puede llevar una historia al futuro.",
+      "Elige un objeto cotidiano y escribe el recuerdo de fe que despierta."
+    ],
+    "ru": [
+      "Камни и вопросы",
+      "Камни должны вызвать у детей вопрос о переправе. Предмет может сохранить историю для будущего.",
+      "Выберите обычную вещь и запишите связанное с ней воспоминание о вере."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d084",
+    "date": "2027-02-16",
+    "status": "approved"
+  },
+  {
+    "reference": "RUT.1.14",
+    "day": 85,
+    "en": [
+      "Two ways of parting",
+      "Orpah kisses Naomi goodbye while Ruth stays. The same grief holds both a farewell and an embrace.",
+      "Give yourself a moment to remember a goodbye that mattered."
+    ],
+    "pt": [
+      "Uma despedida e um abraço",
+      "Orfa se despede de Noemi com um beijo e Rute fica. Na mesma dor cabem uma despedida e um abraço.",
+      "Dê a si um momento para lembrar uma despedida importante."
+    ],
+    "es": [
+      "Dos maneras de despedirse",
+      "Orfa besa a Noemí al despedirse y Rut se queda. En un mismo dolor caben una despedida y un abrazo.",
+      "Date un momento para recordar una despedida importante."
+    ],
+    "ru": [
+      "Уйти или остаться",
+      "Орфа целует Ноеминь на прощание, а Руфь остаётся. В общем горе есть место и прощанию, и объятию.",
+      "Дайте себе минуту вспомнить важное прощание."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d085",
+    "date": "2027-02-17",
+    "status": "approved"
+  },
+  {
+    "reference": "RUT.2.14",
+    "day": 86,
+    "en": [
+      "A seat at lunch",
+      "Boaz invites Ruth to eat with the workers. A place at the table can turn a break into a moment of belonging.",
+      "Make room at lunch for someone who might appreciate company."
+    ],
+    "pt": [
+      "Lugar à mesa",
+      "Boaz convida Rute para comer com os trabalhadores. Um lugar à mesa pode transformar um intervalo em acolhimento.",
+      "Abra espaço no almoço para alguém que talvez queira companhia."
+    ],
+    "es": [
+      "Un lugar en la mesa",
+      "Booz invita a Rut a comer con los trabajadores. Un lugar en la mesa puede convertir una pausa en acogida.",
+      "Haz sitio al comer para alguien que quizá quiera compañía."
+    ],
+    "ru": [
+      "Место за столом",
+      "Вооз зовёт Руфь поесть вместе с работниками. За общим столом можно почувствовать себя своим.",
+      "Оставьте рядом место за обедом для того, кому может быть приятно ваше общество."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d086",
+    "date": "2027-02-18",
+    "status": "approved"
+  },
+  {
+    "reference": "RUT.2.18",
+    "day": 87,
+    "en": [
+      "Something to bring home",
+      "Ruth remembers Naomi as she brings home what remains of her meal. Care reaches beyond the person in front of us.",
+      "When you enjoy something useful today, think who else could benefit from it."
+    ],
+    "pt": [
+      "Algo para levar pra casa",
+      "Rute se lembra de Noemi ao levar o que sobrou da refeição. O cuidado alcança quem nem está presente.",
+      "Ao descobrir algo útil hoje, pense em quem mais poderia aproveitar."
+    ],
+    "es": [
+      "Algo para llevar a casa",
+      "Rut recuerda a Noemí al llevarle lo que sobró de la comida. El cuidado alcanza a quien no está presente.",
+      "Cuando encuentres algo útil hoy, piensa a quién más podría servirle."
+    ],
+    "ru": [
+      "Гостинец домой",
+      "Руфь помнит о Ноемини и приносит ей то, что осталось от обеда. Забота достигает и тех, кого нет рядом.",
+      "Если сегодня найдёте что-то полезное, подумайте, кому ещё это пригодится."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d087",
+    "date": "2027-02-19",
+    "status": "approved"
+  },
+  {
+    "reference": "1SA.1.13",
+    "day": 88,
+    "en": [
+      "A silent prayer",
+      "Eli sees Hannah's lips move and misunderstands her silence. A prayer can be real even when nobody hears it.",
+      "Spend a minute with God without trying to sound eloquent.",
+      "God, receive what I cannot put into words."
+    ],
+    "pt": [
+      "Oração em silêncio",
+      "Eli vê os lábios de Ana se moverem e interpreta mal seu silêncio. Uma oração pode ser verdadeira sem que ninguém a ouça.",
+      "Passe um minuto com Deus sem procurar palavras bonitas.",
+      "Deus, acolhe o que não sei dizer."
+    ],
+    "es": [
+      "Oración silenciosa",
+      "Elí ve moverse los labios de Ana y malinterpreta su silencio. Una oración puede ser sincera aunque nadie la oiga.",
+      "Dedica un minuto a Dios sin buscar palabras bonitas.",
+      "Dios, recibe lo que no sé expresar."
+    ],
+    "ru": [
+      "Безмолвная молитва",
+      "Илий видит, как движутся губы Анны, и неверно понимает её молчание. Молитва искренна, даже если её никто не слышит.",
+      "Побудьте минуту с Богом, не подбирая красивых слов.",
+      "Боже, прими то, что мне трудно выразить."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d088",
+    "date": "2027-02-20",
+    "status": "approved"
+  },
+  {
+    "reference": "1SA.3.9",
+    "day": 89,
+    "en": [
+      "Learning to listen",
+      "Samuel needs Eli's guidance to recognise the call. Discernment can grow through a patient conversation.",
+      "Write down a question you would like to explore with a wise person."
+    ],
+    "pt": [
+      "Aprender a ouvir",
+      "Samuel precisa da orientação de Eli para reconhecer o chamado. Uma conversa paciente pode ajudar no discernimento.",
+      "Anote uma pergunta que gostaria de explorar com alguém sábio."
+    ],
+    "es": [
+      "Aprender a escuchar",
+      "Samuel necesita la guía de Elí para reconocer el llamado. Una conversación paciente puede ayudar a discernir.",
+      "Anota una pregunta que quisieras explorar con una persona sabia."
+    ],
+    "ru": [
+      "Учиться слушать",
+      "Самуилу нужен совет Илия, чтобы распознать зов. Терпеливый разговор помогает разобраться в услышанном.",
+      "Запишите вопрос, который хотелось бы обсудить с мудрым человеком."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d089",
+    "date": "2027-02-21",
+    "status": "approved"
+  },
+  {
+    "reference": "1SA.16.7",
+    "day": 90,
+    "en": [
+      "Beyond appearances",
+      "Samuel is impressed by height. God's correction invites humility about how little of another heart we see.",
+      "Replace a first impression in your mind with one honest question."
+    ],
+    "pt": [
+      "Além da aparência",
+      "Samuel se impressiona com a altura. A correção de Deus lembra como vemos pouco do coração alheio.",
+      "Troque uma primeira impressão por uma pergunta sincera."
+    ],
+    "es": [
+      "Más allá de la apariencia",
+      "A Samuel le impresiona la estatura. La corrección de Dios recuerda lo poco que vemos del corazón ajeno.",
+      "Cambia una primera impresión por una pregunta sincera."
+    ],
+    "ru": [
+      "За пределами внешности",
+      "Самуила впечатляет высокий рост. Божьи слова напоминают, как мало мы видим в чужом сердце.",
+      "Вместо поспешного вывода сформулируйте один искренний вопрос."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d090",
+    "date": "2027-02-22",
+    "status": "approved"
+  },
+  {
+    "reference": "1SA.17.39",
+    "day": 91,
+    "en": [
+      "Unfamiliar armour",
+      "David tries on Saul's armour and takes it off. Even a generous offer may be a poor fit.",
+      "Adapt one piece of advice to the tools and skills you actually have."
+    ],
+    "pt": [
+      "Armadura emprestada",
+      "Davi experimenta a armadura de Saul e a tira. Até uma oferta generosa pode não servir.",
+      "Adapte um conselho às ferramentas e habilidades que você tem hoje."
+    ],
+    "es": [
+      "Armadura prestada",
+      "David prueba la armadura de Saúl y se la quita. Hasta una oferta generosa puede quedar mal.",
+      "Adapta un consejo a las herramientas y habilidades que tienes hoy."
+    ],
+    "ru": [
+      "Чужие доспехи",
+      "Давид примеряет доспехи Саула и снимает их. Даже щедрый подарок может не подойти.",
+      "Приспособьте один совет к своим нынешним умениям и возможностям."
+    ],
+    "approved": true,
+    "batch": "03",
+    "id": "gg-year1-d091",
+    "date": "2027-02-23",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.1.19",
+    "day": 92,
+    "en": [
+      "A private decision",
+      "Before Joseph understands the whole story, he already wants to spare Mary public shame.",
+      "Leave an embarrassing detail out of a story you tell today."
+    ],
+    "pt": [
+      "Uma decisão discreta",
+      "Antes de entender toda a história, José já deseja poupar Maria da vergonha pública.",
+      "Ao contar algo hoje, omita um detalhe que constrangeria alguém."
+    ],
+    "es": [
+      "Una decisión discreta",
+      "Antes de entender toda la historia, José ya quiere evitarle a María la vergüenza pública.",
+      "Al contar algo hoy, omite un detalle que avergonzaría a alguien."
+    ],
+    "ru": [
+      "Тихое решение",
+      "Иосиф ещё не знает всей истории, но уже хочет уберечь Марию от публичного позора.",
+      "Рассказывая о ком-то, опустите подробность, которая его смутила бы."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d092",
+    "date": "2027-02-24",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.3.17",
+    "day": 93,
+    "en": [
+      "Before the work begins",
+      "At his baptism Jesus hears a declaration of love before the long days of public ministry.",
+      "Tell someone what you love about them without mentioning an achievement."
+    ],
+    "pt": [
+      "Antes de começar",
+      "No batismo, Jesus ouve uma declaração de amor antes dos longos dias de ministério público.",
+      "Diga a alguém o que ama nessa pessoa sem mencionar uma conquista."
+    ],
+    "es": [
+      "Antes de empezar",
+      "En su bautismo, Jesús oye una declaración de amor antes de los largos días de ministerio público.",
+      "Dile a alguien qué amas de esa persona sin mencionar ningún logro."
+    ],
+    "ru": [
+      "Перед началом пути",
+      "При крещении Иисус слышит слова любви ещё до долгих дней открытого служения.",
+      "Скажите кому-то, за что вы его любите, не упоминая достижений."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d093",
+    "date": "2027-02-25",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.4.22",
+    "day": 94,
+    "en": [
+      "What stayed on shore",
+      "A boat and a father remain in the scene as two brothers follow Jesus. A new direction touches others too.",
+      "Consider who needs a conversation before your next big decision."
+    ],
+    "pt": [
+      "O que ficou na praia",
+      "O barco e o pai ficam na cena quando dois irmãos seguem Jesus. Uma mudança também toca outras pessoas.",
+      "Pense com quem precisa conversar antes da próxima decisão importante."
+    ],
+    "es": [
+      "Lo que quedó en la orilla",
+      "La barca y el padre quedan en la escena cuando dos hermanos siguen a Jesús. Un cambio afecta a otros también.",
+      "Piensa con quién conviene hablar antes de tu próxima decisión importante."
+    ],
+    "ru": [
+      "На берегу",
+      "Когда братья идут за Иисусом, в лодке остаётся отец. Новый путь затрагивает и других людей.",
+      "Подумайте, с кем стоит поговорить до следующего важного решения."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d094",
+    "date": "2027-02-26",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.5.4",
+    "day": 95,
+    "en": [
+      "Room for grief",
+      "Jesus includes those who mourn in his blessings. Tears have a place among people of faith.",
+      "Make room in prayer for a loss, however small it seems.",
+      "Lord, sit with me in this sadness."
+    ],
+    "pt": [
+      "Espaço para o luto",
+      "Jesus inclui quem chora nas bem-aventuranças. Há lugar para lágrimas entre pessoas de fé.",
+      "Leve à oração uma perda, por menor que pareça.",
+      "Senhor, fica comigo nesta tristeza."
+    ],
+    "es": [
+      "Espacio para el duelo",
+      "Jesús incluye a quienes lloran en las bienaventuranzas. Las lágrimas tienen lugar entre personas de fe.",
+      "Lleva a la oración una pérdida, por pequeña que parezca.",
+      "Señor, acompáñame en esta tristeza."
+    ],
+    "ru": [
+      "Место для слёз",
+      "Иисус называет плачущих блаженными. Среди верующих есть место и слезам.",
+      "Вспомните в молитве о потере, какой бы малой она ни казалась.",
+      "Господи, побудь со мной в этой печали."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d095",
+    "date": "2027-02-27",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.5.37",
+    "day": 96,
+    "en": [
+      "A clear answer",
+      "A simple yes or no can be a gift to someone making plans. Clarity gives them freedom to decide.",
+      "Give an honest answer to an invitation you have left open."
+    ],
+    "pt": [
+      "Resposta clara",
+      "Um simples sim ou não pode ajudar quem faz planos. A clareza dá liberdade para decidir.",
+      "Responda com sinceridade a um convite que ficou em aberto."
+    ],
+    "es": [
+      "Una respuesta clara",
+      "Un simple sí o no puede ayudar a quien hace planes. La claridad da libertad para decidir.",
+      "Responde con sinceridad a una invitación pendiente."
+    ],
+    "ru": [
+      "Ясный ответ",
+      "Простое «да» или «нет» помогает тому, кто строит планы. Ясность даёт свободу решать.",
+      "Честно ответьте на приглашение, которое оставили без ответа."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d096",
+    "date": "2027-02-28",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.6.6",
+    "day": 97,
+    "en": [
+      "Behind a closed door",
+      "Jesus describes a prayer with no human audience. Nothing needs to be impressive in that room.",
+      "Put your screen face down and speak one unpolished sentence to God."
+    ],
+    "pt": [
+      "De porta fechada",
+      "Jesus descreve uma oração sem plateia. Nesse quarto ninguém precisa impressionar.",
+      "Vire a tela para baixo e diga a Deus uma frase sem ensaiar."
+    ],
+    "es": [
+      "A puerta cerrada",
+      "Jesús describe una oración sin público. En ese cuarto nadie tiene que impresionar.",
+      "Deja la pantalla boca abajo y dile a Dios una frase sin ensayar."
+    ],
+    "ru": [
+      "За закрытой дверью",
+      "Иисус говорит о молитве без зрителей. В этой комнате никого не нужно впечатлять.",
+      "Положите телефон экраном вниз и скажите Богу одну фразу без подготовки."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d097",
+    "date": "2027-03-01",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.6.11",
+    "day": 98,
+    "en": [
+      "Bread for today",
+      "The prayer asks for our bread. Even a very personal need can bring a neighbour to mind.",
+      "When preparing food, remember someone whose next meal is uncertain."
+    ],
+    "pt": [
+      "O pão de hoje",
+      "A oração pede o nosso pão. Até uma necessidade tão pessoal pode nos fazer lembrar do próximo.",
+      "Ao preparar comida, lembre de alguém que não sabe quando vai comer de novo."
+    ],
+    "es": [
+      "El pan de hoy",
+      "La oración pide nuestro pan. Hasta una necesidad tan personal puede recordarnos al prójimo.",
+      "Al preparar comida, recuerda a alguien que no sabe cuándo volverá a comer."
+    ],
+    "ru": [
+      "Хлеб на сегодня",
+      "В молитве мы просим о нашем хлебе. Даже личная нужда может напомнить о ближнем.",
+      "Готовя еду, вспомните о тех, кто не знает, когда сможет поесть."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d098",
+    "date": "2027-03-02",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.6.21",
+    "day": 99,
+    "en": [
+      "Following the heart",
+      "Jesus links treasure to the heart. A calendar can reveal a surprising part of what we value.",
+      "Look at yesterday's schedule and circle a moment you would protect again."
+    ],
+    "pt": [
+      "Seguindo o coração",
+      "Jesus liga o tesouro ao coração. A agenda pode revelar muito sobre o que valorizamos.",
+      "Olhe a agenda de ontem e marque um momento que gostaria de preservar."
+    ],
+    "es": [
+      "Tras el corazón",
+      "Jesús vincula el tesoro con el corazón. La agenda puede revelar mucho de lo que valoramos.",
+      "Revisa la agenda de ayer y marca un momento que volverías a reservar."
+    ],
+    "ru": [
+      "Куда тянется сердце",
+      "Иисус связывает сокровище и сердце. Расписание порой неожиданно показывает, что нам дорого.",
+      "Просмотрите вчерашний день и отметьте время, которое снова хотели бы сберечь."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d099",
+    "date": "2027-03-03",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.6.34",
+    "day": 100,
+    "en": [
+      "Tomorrow can wait",
+      "Jesus recognises that a day has troubles of its own. We can give today a smaller job.",
+      "Divide a worry into what you can do today and what can wait."
+    ],
+    "pt": [
+      "Amanhã pode esperar",
+      "Jesus reconhece que cada dia tem suas dificuldades. Podemos dar a hoje uma tarefa menor.",
+      "Separe uma preocupação em duas partes, o que cabe hoje e o que pode esperar."
+    ],
+    "es": [
+      "Mañana puede esperar",
+      "Jesús reconoce que cada día tiene sus dificultades. Podemos darle a hoy una tarea más pequeña.",
+      "Divide una preocupación entre lo que puedes hacer hoy y lo que puede esperar."
+    ],
+    "ru": [
+      "Завтра подождёт",
+      "Иисус признаёт, что у каждого дня свои заботы. Сегодня можно взять на себя задачу поменьше.",
+      "Разделите одну заботу на то, что можно сделать сегодня, и то, что подождёт."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d100",
+    "date": "2027-03-04",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.7.12",
+    "day": 101,
+    "en": [
+      "On the receiving end",
+      "Jesus invites us to imagine receiving the treatment we give. That change of places can reshape an ordinary message.",
+      "Read your next message as its recipient before pressing send."
+    ],
+    "pt": [
+      "Do outro lado",
+      "Jesus nos convida a imaginar como seria receber o tratamento que damos. Essa troca de lugar pode mudar uma mensagem.",
+      "Antes de enviar uma mensagem, leia como se fosse a pessoa que vai recebê-la."
+    ],
+    "es": [
+      "Del otro lado",
+      "Jesús nos invita a imaginar cómo se siente recibir el trato que damos. Ese cambio de lugar puede transformar un mensaje.",
+      "Antes de enviar un mensaje, léelo desde el lugar de quien lo recibirá."
+    ],
+    "ru": [
+      "По другую сторону",
+      "Иисус предлагает представить, каково это — принять наше собственное отношение. Такая перемена мест меняет даже простое сообщение.",
+      "Прочитайте следующее сообщение глазами адресата перед отправкой."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d101",
+    "date": "2027-03-05",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.7.24",
+    "day": 102,
+    "en": [
+      "Stone by stone",
+      "In the story of the house, hearing becomes a foundation through practice. A familiar teaching can still ask something new of us.",
+      "Take one teaching from this chapter and put it into practice before bedtime."
+    ],
+    "pt": [
+      "Pedra por pedra",
+      "Na história da casa, ouvir vira alicerce pela prática. Um ensino conhecido ainda pode pedir algo novo de nós.",
+      "Escolha um ensino deste capítulo e pratique antes de dormir."
+    ],
+    "es": [
+      "Piedra a piedra",
+      "En la historia de la casa, escuchar se vuelve cimiento al practicar. Una enseñanza conocida aún puede pedirnos algo nuevo.",
+      "Elige una enseñanza de este capítulo y practícala antes de dormir."
+    ],
+    "ru": [
+      "Камень за камнем",
+      "В притче о доме услышанное становится основанием через поступки. Знакомые слова могут потребовать нового шага.",
+      "До вечера примените на деле один совет из этой главы."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d102",
+    "date": "2027-03-06",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.8.8",
+    "day": 103,
+    "en": [
+      "Under my roof",
+      "The centurion trusts the reach of Jesus' word across a distance. Distance also shapes how we pray for one another.",
+      "Pray by name for someone in another town.",
+      "Jesus, remember the people I cannot visit."
+    ],
+    "pt": [
+      "Debaixo do meu teto",
+      "O centurião confia que a palavra de Jesus chega longe. A distância também marca o jeito de orarmos uns pelos outros.",
+      "Ao orar, mencione pelo nome alguém que mora em outra cidade.",
+      "Jesus, lembra de quem eu não posso visitar."
+    ],
+    "es": [
+      "Bajo mi techo",
+      "El centurión confía en el alcance de la palabra de Jesús. La distancia también marca cómo oramos unos por otros.",
+      "Menciona en tu oración a alguien de otra ciudad.",
+      "Jesús, recuerda a quienes no puedo visitar."
+    ],
+    "ru": [
+      "Под моим кровом",
+      "Сотник верит, что слово Иисуса действует и на расстоянии. Расстояние влияет и на наши молитвы друг за друга.",
+      "Назовите в молитве по имени человека из другого города.",
+      "Иисус, вспомни тех, кого я не могу навестить."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d103",
+    "date": "2027-03-07",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.9.9",
+    "day": 104,
+    "en": [
+      "At the tax booth",
+      "Matthew hears an invitation in the middle of his working day. Even a desk can become a place of decision.",
+      "Place a small reminder of one intention where you work."
+    ],
+    "pt": [
+      "Na coletoria",
+      "Mateus ouve um convite no meio do expediente. Até uma mesa de trabalho pode virar lugar de decisão.",
+      "Deixe um lembrete de uma intenção onde você trabalha."
+    ],
+    "es": [
+      "En la oficina de impuestos",
+      "Mateo escucha una invitación en plena jornada laboral. Hasta un escritorio puede ser lugar de decisión.",
+      "Deja un recordatorio de un propósito donde trabajas."
+    ],
+    "ru": [
+      "На рабочем месте",
+      "Матфей слышит приглашение посреди рабочего дня. Даже за рабочим столом можно принять важное решение.",
+      "Оставьте на рабочем месте напоминание о добром намерении."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d104",
+    "date": "2027-03-08",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.9.36",
+    "day": 105,
+    "en": [
+      "Seeing the crowd",
+      "Jesus sees weariness in a crowd. A long line can hide a hundred different difficult mornings.",
+      "Let your next wait in a queue become a moment of patience with the people there."
+    ],
+    "pt": [
+      "No meio da multidão",
+      "Jesus percebe o cansaço da multidão. Uma fila longa pode esconder cem manhãs difíceis.",
+      "Na próxima fila, pratique a paciência com as pessoas que também esperam."
+    ],
+    "es": [
+      "Entre la multitud",
+      "Jesús percibe el cansancio de la multitud. Una fila larga puede esconder cien mañanas difíciles.",
+      "En la próxima fila, practica la paciencia con quienes también esperan."
+    ],
+    "ru": [
+      "Среди людей",
+      "Иисус замечает усталость толпы. За длинной очередью может скрываться сотня трудных утр.",
+      "В очереди проявите терпение к тем, кто ждёт вместе с вами."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d105",
+    "date": "2027-03-09",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.10.42",
+    "day": 106,
+    "en": [
+      "A cup of water",
+      "Jesus names a cup of cold water as a meaningful gift. Small kindness has a temperature and a taste.",
+      "Offer water to someone doing a tiring task."
+    ],
+    "pt": [
+      "Um copo de água",
+      "Jesus dá valor a um copo de água fresca. A pequena gentileza tem temperatura e sabor.",
+      "Ofereça água a quem está fazendo uma tarefa cansativa."
+    ],
+    "es": [
+      "Un vaso de agua",
+      "Jesús da valor a un vaso de agua fresca. Una pequeña atención tiene temperatura y sabor.",
+      "Ofrece agua a alguien que esté haciendo una tarea agotadora."
+    ],
+    "ru": [
+      "Чашка воды",
+      "Иисус ценит чашу прохладной воды. У маленькой доброты есть и температура, и вкус.",
+      "Предложите воды тому, кто занят утомительной работой."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d106",
+    "date": "2027-03-10",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.11.3",
+    "day": 107,
+    "en": [
+      "An honest question",
+      "John sends a difficult question to Jesus from prison. Uncertainty can find words inside faith.",
+      "Write a question you have been afraid to include in prayer."
+    ],
+    "pt": [
+      "Pergunta sincera",
+      "Da prisão, João envia uma pergunta difícil a Jesus. A incerteza pode encontrar palavras dentro da fé.",
+      "Escreva uma pergunta que teve receio de incluir na oração."
+    ],
+    "es": [
+      "Pregunta sincera",
+      "Desde la cárcel, Juan envía una pregunta difícil a Jesús. La incertidumbre puede encontrar palabras dentro de la fe.",
+      "Escribe una pregunta que temías incluir en tu oración."
+    ],
+    "ru": [
+      "Честный вопрос",
+      "Из темницы Иоанн передаёт Иисусу трудный вопрос. Даже в вере есть место словам о сомнении.",
+      "Запишите вопрос, который до сих пор боялись задать в молитве."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d107",
+    "date": "2027-03-11",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.11.29",
+    "day": 108,
+    "en": [
+      "A gentle teacher",
+      "Jesus describes his own gentleness when inviting people to learn. What tone do we use when somebody is learning from us?",
+      "Explain one thing slowly, leaving time for a second question."
+    ],
+    "pt": [
+      "Um mestre manso",
+      "Ao convidar as pessoas a aprender, Jesus fala da própria mansidão. Que tom usamos quando alguém aprende conosco?",
+      "Explique algo devagar e dê tempo para uma segunda pergunta."
+    ],
+    "es": [
+      "Un maestro amable",
+      "Al invitar a aprender, Jesús habla de su propia mansedumbre. ¿Qué tono usamos cuando alguien aprende de nosotros?",
+      "Explica algo despacio y deja tiempo para otra pregunta."
+    ],
+    "ru": [
+      "Кроткий учитель",
+      "Приглашая учиться, Иисус говорит о Своей кротости. Каким тоном говорим мы с теми, кто учится у нас?",
+      "Объясните что-нибудь не спеша, оставив время для второго вопроса."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d108",
+    "date": "2027-03-12",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.12.20",
+    "day": 109,
+    "en": [
+      "A bruised reed",
+      "Matthew pictures tenderness through a damaged reed that is spared. Fragility can call for a lighter touch.",
+      "Remove one unnecessary demand from a difficult day.",
+      "Lord, teach me gentleness with what is fragile."
+    ],
+    "pt": [
+      "A cana machucada",
+      "Mateus retrata a ternura na imagem de uma cana ferida que é poupada. A fragilidade pede mãos leves.",
+      "Retire uma cobrança desnecessária de um dia difícil.",
+      "Senhor, ensina-me a tratar com carinho o que é frágil."
+    ],
+    "es": [
+      "La caña herida",
+      "Mateo retrata la ternura con una caña dañada que se conserva. La fragilidad pide manos suaves.",
+      "Quita una exigencia innecesaria de un día difícil.",
+      "Señor, enséñame a tratar con ternura lo frágil."
+    ],
+    "ru": [
+      "Надломленный тростник",
+      "Матфей говорит о нежности через образ надломленного тростника, который пощадили. Хрупкость требует бережности.",
+      "В трудный день снимите с себя одно лишнее требование.",
+      "Господи, научи меня беречь хрупкое."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d109",
+    "date": "2027-03-13",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.13.8",
+    "day": 110,
+    "en": [
+      "Different harvests",
+      "In the parable, good soil gives different yields. Comparison can make us miss a genuine harvest.",
+      "Record one sign of growth without comparing it to anyone else's."
+    ],
+    "pt": [
+      "Colheitas diferentes",
+      "Na parábola, a terra boa dá colheitas diferentes. A comparação pode esconder frutos de verdade.",
+      "Registre um sinal de crescimento sem comparar com o de outra pessoa."
+    ],
+    "es": [
+      "Cosechas distintas",
+      "En la parábola, la buena tierra da cosechas distintas. La comparación puede ocultar frutos verdaderos.",
+      "Anota una señal de crecimiento sin compararla con la de otra persona."
+    ],
+    "ru": [
+      "Разный урожай",
+      "В притче хорошая земля даёт разный урожай. Сравнения мешают увидеть настоящий плод.",
+      "Отметьте один признак роста без сравнения с чужими успехами."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d110",
+    "date": "2027-03-14",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.13.32",
+    "day": 111,
+    "en": [
+      "Shelter in the branches",
+      "The mustard plant becomes a home for birds. The image of growth includes a place for others to rest.",
+      "Think of one way a skill you are developing could make life easier for someone."
+    ],
+    "pt": [
+      "Abrigo nos galhos",
+      "O pé de mostarda vira abrigo para as aves. Na imagem do crescimento há lugar para outros descansarem.",
+      "Pense em como uma habilidade que está aprendendo pode facilitar a vida de alguém."
+    ],
+    "es": [
+      "Refugio en las ramas",
+      "La planta de mostaza da cobijo a las aves. La imagen del crecimiento incluye descanso para otros.",
+      "Piensa cómo una habilidad que desarrollas podría facilitarle la vida a alguien."
+    ],
+    "ru": [
+      "Укрытие в ветвях",
+      "Горчичное растение даёт приют птицам. В образе роста есть место и для отдыха других.",
+      "Подумайте, как навык, который вы осваиваете, может облегчить кому-то жизнь."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d111",
+    "date": "2027-03-15",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.13.33",
+    "day": 112,
+    "en": [
+      "Hidden in the dough",
+      "The yeast disappears into the flour long before its effect becomes visible. Some good work has a quiet beginning.",
+      "Return to a small useful habit whose results you cannot yet see."
+    ],
+    "pt": [
+      "Dentro da massa",
+      "O fermento some na farinha antes que seu efeito apareça. Há trabalhos bons que começam em silêncio.",
+      "Retome um pequeno hábito útil cujo resultado ainda não aparece."
+    ],
+    "es": [
+      "Dentro de la masa",
+      "La levadura desaparece en la harina antes de que se vea su efecto. Hay buenas obras que empiezan en silencio.",
+      "Retoma un pequeño hábito útil cuyos resultados aún no ves."
+    ],
+    "ru": [
+      "Закваска в тесте",
+      "Закваска скрывается в муке задолго до видимого результата. Так тихо начинается и доброе дело.",
+      "Вернитесь к полезной привычке, плоды которой пока не видны."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d112",
+    "date": "2027-03-16",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.14.23",
+    "day": 113,
+    "en": [
+      "After the crowd",
+      "Jesus makes time alone for prayer after sending people home. The end of a busy day can have a little space of its own.",
+      "Leave two quiet minutes between your last task and the next screen."
+    ],
+    "pt": [
+      "Depois da multidão",
+      "Ao despedir a multidão, Jesus reserva tempo para orar sozinho. O fim de um dia cheio pode ter um espaço só dele.",
+      "Deixe dois minutos de silêncio entre a última tarefa e a próxima tela."
+    ],
+    "es": [
+      "Después de la multitud",
+      "Tras despedir a la gente, Jesús reserva tiempo para orar a solas. El final de un día lleno merece su propio espacio.",
+      "Deja dos minutos de silencio entre tu última tarea y la próxima pantalla."
+    ],
+    "ru": [
+      "Когда люди ушли",
+      "Отпустив людей, Иисус находит время для молитвы в одиночестве. В конце насыщенного дня можно оставить немного тишины.",
+      "После последнего дела проведите две минуты в тишине, прежде чем включить экран."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d113",
+    "date": "2027-03-17",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.14.30",
+    "day": 114,
+    "en": [
+      "A short cry",
+      "Peter's words are brief when he starts to sink. Urgency leaves little room for carefully composed prayer.",
+      "Find three words you can pray when longer sentences feel difficult."
+    ],
+    "pt": [
+      "Um pedido curto",
+      "Ao começar a afundar, Pedro usa poucas palavras. Na urgência sobra pouco espaço para elaborar uma oração.",
+      "Encontre três palavras para orar quando frases longas forem difíceis."
+    ],
+    "es": [
+      "Un grito breve",
+      "Pedro usa pocas palabras cuando empieza a hundirse. La urgencia deja poco espacio para elaborar una oración.",
+      "Encuentra tres palabras para orar cuando te cuesten las frases largas."
+    ],
+    "ru": [
+      "Короткая просьба",
+      "Пётр немногословен, когда начинает тонуть. В беде бывает трудно составить длинную молитву.",
+      "Подберите три слова для молитвы на случай, когда трудно говорить долго."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d114",
+    "date": "2027-03-18",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.15.32",
+    "day": 115,
+    "en": [
+      "The journey home",
+      "Jesus considers whether people will have strength for the road home. His concern extends past the gathering itself.",
+      "When planning a get-together, check how everyone can get home safely."
+    ],
+    "pt": [
+      "A volta pra casa",
+      "Jesus pensa se as pessoas terão forças para voltar. Seu cuidado vai além do encontro.",
+      "Ao marcar uma reunião, confira como todos poderão voltar em segurança."
+    ],
+    "es": [
+      "El camino de vuelta",
+      "Jesús piensa si la gente tendrá fuerzas para regresar. Su cuidado va más allá del encuentro.",
+      "Al organizar una reunión, comprueba cómo podrá volver cada persona con seguridad."
+    ],
+    "ru": [
+      "Обратный путь",
+      "Иисус думает, хватит ли людям сил на обратную дорогу. Его забота продолжается и после встречи.",
+      "Планируя встречу, уточните, как каждый сможет безопасно вернуться домой."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d115",
+    "date": "2027-03-19",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.16.15",
+    "day": 116,
+    "en": [
+      "In your own words",
+      "Jesus turns from public opinion to the disciples' own answer. A familiar confession of faith invites a personal response.",
+      "Finish the sentence “When I think of Jesus, I remember…” in your own words."
+    ],
+    "pt": [
+      "Com suas palavras",
+      "Jesus passa da opinião pública à resposta dos discípulos. Uma profissão de fé conhecida convida a uma resposta pessoal.",
+      "Complete do seu jeito a frase “Quando penso em Jesus, lembro de…”."
+    ],
+    "es": [
+      "En tus palabras",
+      "Jesús pasa de la opinión pública a la respuesta de los discípulos. Una confesión de fe conocida invita a responder personalmente.",
+      "Completa a tu manera la frase «Cuando pienso en Jesús, recuerdo…»."
+    ],
+    "ru": [
+      "Своими словами",
+      "От мнения окружающих Иисус переходит к ответу самих учеников. Знакомое исповедание веры ждёт личного отклика.",
+      "Закончите своими словами фразу «Когда я думаю об Иисусе, я вспоминаю…»."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d116",
+    "date": "2027-03-20",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.17.7",
+    "day": 117,
+    "en": [
+      "A reassuring voice",
+      "Jesus comes near to frightened disciples before asking them to rise. Nearness gives his words a different sound.",
+      "If someone is nervous, ask whether they would like company for the first step."
+    ],
+    "pt": [
+      "Uma voz tranquila",
+      "Jesus se aproxima dos discípulos assustados antes de pedir que se levantem. A presença dá outro som às palavras.",
+      "Se alguém estiver nervoso, pergunte se quer companhia para dar o primeiro passo."
+    ],
+    "es": [
+      "Una voz serena",
+      "Jesús se acerca a los discípulos asustados antes de pedirles que se levanten. La cercanía cambia el sonido de sus palabras.",
+      "Si alguien está nervioso, pregúntale si quiere compañía para el primer paso."
+    ],
+    "ru": [
+      "Голос рядом",
+      "Иисус подходит к испуганным ученикам, прежде чем попросить их встать. Рядом такие слова звучат иначе.",
+      "Спросите волнующегося человека, нужна ли ему компания для первого шага."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d117",
+    "date": "2027-03-21",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.18.2",
+    "day": 118,
+    "en": [
+      "At the centre",
+      "While adults debate greatness, Jesus makes a child the centre of attention. Whose perspective is missing when we make plans?",
+      "Consider how a family decision might feel to its youngest member."
+    ],
+    "pt": [
+      "Bem no centro",
+      "Enquanto adultos discutem grandeza, Jesus põe uma criança no centro. Que perspectiva falta quando fazemos planos?",
+      "Pense em como uma decisão da família pode afetar a pessoa mais nova."
+    ],
+    "es": [
+      "En el centro",
+      "Mientras los adultos discuten la grandeza, Jesús pone a un niño en el centro. ¿Qué perspectiva falta al hacer planes?",
+      "Piensa cómo podría vivir una decisión familiar la persona más joven."
+    ],
+    "ru": [
+      "В самом центре",
+      "Пока взрослые спорят о величии, Иисус ставит в центр ребёнка. Чьего взгляда не хватает в наших планах?",
+      "Подумайте, как семейное решение воспримет младший член семьи."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d118",
+    "date": "2027-03-22",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.18.12",
+    "day": 119,
+    "en": [
+      "One missing sheep",
+      "The shepherd notices a single absence among so many. A missing face can matter more than the size of the room.",
+      "Send a friendly hello to someone you miss, without asking them to explain an absence."
+    ],
+    "pt": [
+      "Uma ovelha a menos",
+      "Entre tantas ovelhas, o pastor nota uma ausência. Um rosto que falta pode importar mais que o tamanho da sala.",
+      "Mande um abraço a alguém de quem sente falta, sem cobrar explicações."
+    ],
+    "es": [
+      "Una oveja menos",
+      "Entre tantas ovejas, el pastor nota una ausencia. Un rostro que falta puede importar más que el tamaño de la sala.",
+      "Saluda con cariño a alguien que extrañas sin pedir explicaciones por su ausencia."
+    ],
+    "ru": [
+      "Одной овцы не хватает",
+      "Среди множества овец пастух замечает отсутствие одной. Порой важнее всего, чьего лица не видно в зале.",
+      "Передайте привет тому, по кому скучаете, не требуя объяснений отсутствия."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d119",
+    "date": "2027-03-23",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.20.32",
+    "day": 120,
+    "en": [
+      "Before offering help",
+      "Jesus stops and asks the two men what they want. He gives them the dignity of naming their own need.",
+      "Ask which kind of help would be welcome before offering a solution."
+    ],
+    "pt": [
+      "Antes de ajudar",
+      "Jesus para e pergunta aos dois homens o que desejam. Dá a eles a dignidade de dizer do que precisam.",
+      "Antes de propor uma solução, pergunte que ajuda seria bem-vinda."
+    ],
+    "es": [
+      "Antes de ayudar",
+      "Jesús se detiene y pregunta a los dos hombres qué desean. Les da la dignidad de expresar su necesidad.",
+      "Antes de proponer una solución, pregunta qué ayuda sería bienvenida."
+    ],
+    "ru": [
+      "Прежде чем помогать",
+      "Иисус останавливается и спрашивает двоих, чего они хотят. Он даёт им самим назвать свою нужду.",
+      "Прежде чем предлагать решение, спросите, какая помощь была бы кстати."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d120",
+    "date": "2027-03-24",
+    "status": "approved"
+  },
+  {
+    "reference": "MAT.26.38",
+    "day": 121,
+    "en": [
+      "Stay with me",
+      "In the garden Jesus tells his friends of his sorrow and asks for company. Even the words of a request can be an act of trust.",
+      "Write a simple request for company that you could share with someone safe.",
+      "Jesus, help me find words when I need a friend."
+    ],
+    "pt": [
+      "Fiquem comigo",
+      "No jardim, Jesus conta aos amigos sua tristeza e pede companhia. Fazer um pedido já pode ser um gesto de confiança.",
+      "Escreva um pedido simples de companhia que poderia fazer a alguém de confiança.",
+      "Jesus, ajuda-me a falar quando preciso de um amigo."
+    ],
+    "es": [
+      "Quédense conmigo",
+      "En el huerto, Jesús cuenta su tristeza a sus amigos y pide compañía. Hacer una petición ya puede ser un gesto de confianza.",
+      "Escribe una petición sencilla de compañía que podrías hacerle a alguien de confianza.",
+      "Jesús, ayúdame a hablar cuando necesito a un amigo."
+    ],
+    "ru": [
+      "Побудьте со Мной",
+      "В саду Иисус говорит друзьям о Своей скорби и просит побыть рядом. Сама просьба может стать проявлением доверия.",
+      "Запишите простую просьбу побыть рядом, с которой можно обратиться к надёжному человеку.",
+      "Иисус, помоги найти слова, когда мне нужен друг."
+    ],
+    "approved": true,
+    "batch": "04",
+    "id": "gg-year1-d121",
+    "date": "2027-03-25",
+    "status": "approved"
+  },
+  {
+    "reference": "JHN.19.27",
+    "day": 122,
+    "en": [
+      "Care at the cross",
+      "From the cross, Jesus makes provision for his mother. In a scene of immense suffering, the question of who will care for whom still matters.",
+      "Think of a caregiver and name one practical burden you might ease.",
+      "Jesus, help me see the needs of those who care for others."
+    ],
+    "pt": [
+      "Cuidado junto à cruz",
+      "Na cruz, Jesus cuida do futuro de sua mãe. Em meio a tanto sofrimento, ainda importa saber quem vai cuidar de quem.",
+      "Pense em alguém que cuida de outra pessoa e identifique uma tarefa que poderia aliviar.",
+      "Jesus, ajuda-me a perceber as necessidades de quem cuida."
+    ],
+    "es": [
+      "Cuidado junto a la cruz",
+      "Desde la cruz, Jesús se preocupa por el futuro de su madre. En medio de tanto dolor, sigue importando quién cuidará de quién.",
+      "Piensa en alguien que cuida de otra persona e identifica una tarea que podrías aliviar.",
+      "Jesús, ayúdame a ver las necesidades de quienes cuidan."
+    ],
+    "ru": [
+      "Забота у креста",
+      "На кресте Иисус заботится о будущем Матери. Даже среди великих страданий важен вопрос, кто о ком позаботится.",
+      "Вспомните того, кто ухаживает за другим человеком. Какую задачу вы могли бы облегчить?",
+      "Иисус, помоги мне увидеть нужды тех, кто заботится о других."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d122",
+    "date": "2027-03-26",
+    "status": "approved"
+  },
+  {
+    "reference": "LUK.23.56",
+    "day": 123,
+    "en": [
+      "A day of waiting",
+      "The women prepare spices and then keep the Sabbath. Love has done what it can for now, and a day of waiting begins.",
+      "Put down one unfinished task for a while and let yourself rest."
+    ],
+    "pt": [
+      "Um dia de espera",
+      "As mulheres preparam aromas e depois guardam o sábado. O amor fez o que podia por enquanto e começa um dia de espera.",
+      "Deixe de lado uma tarefa inacabada por um tempo e permita-se descansar."
+    ],
+    "es": [
+      "Un día de espera",
+      "Las mujeres preparan aromas y después guardan el sábado. El amor ha hecho lo que podía por ahora y empieza un día de espera.",
+      "Deja una tarea pendiente por un rato y permítete descansar."
+    ],
+    "ru": [
+      "День ожидания",
+      "Женщины готовят благовония и соблюдают субботний покой. Любовь пока сделала всё, что могла. Начинается день ожидания.",
+      "Отложите на время одно незавершённое дело и позвольте себе отдохнуть."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d123",
+    "date": "2027-03-27",
+    "status": "approved"
+  },
+  {
+    "reference": "JHN.20.16",
+    "day": 124,
+    "en": [
+      "Called by name",
+      "Mary recognises the risen Jesus when he calls her by name. The news of the resurrection meets one grieving person in a garden.",
+      "Read the exchange aloud slowly, leaving a pause between the two voices.",
+      "Risen Lord, help me listen for you."
+    ],
+    "pt": [
+      "Chamada pelo nome",
+      "Maria reconhece Jesus ressuscitado quando ele a chama pelo nome. A notícia da ressurreição encontra uma pessoa em luto num jardim.",
+      "Leia o diálogo em voz alta devagar, deixando uma pausa entre as duas vozes.",
+      "Senhor ressuscitado, ajuda-me a te ouvir."
+    ],
+    "es": [
+      "Llamada por su nombre",
+      "María reconoce a Jesús resucitado cuando él la llama por su nombre. La noticia de la resurrección encuentra a una persona en duelo en un jardín.",
+      "Lee el diálogo en voz alta despacio, dejando una pausa entre las dos voces.",
+      "Señor resucitado, ayúdame a escucharte."
+    ],
+    "ru": [
+      "Названная по имени",
+      "Мария узнаёт воскресшего Иисуса, когда Он называет её по имени. Весть о воскресении встречает в саду скорбящего человека.",
+      "Медленно прочитайте диалог вслух, сделав паузу между двумя голосами.",
+      "Воскресший Господь, помоги мне услышать Тебя."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d124",
+    "date": "2027-03-28",
+    "status": "approved"
+  },
+  {
+    "reference": "JHN.20.18",
+    "day": 125,
+    "en": [
+      "News worth carrying",
+      "Mary tells the disciples whom she has seen. A witness can begin simply by telling what happened.",
+      "Describe one moment of hope this week in a way a friend could understand."
+    ],
+    "pt": [
+      "Notícia que vale levar",
+      "Maria conta aos discípulos quem viu. Um testemunho pode começar com o simples relato do que aconteceu.",
+      "Descreva um momento de esperança desta semana de um jeito que um amigo entenderia."
+    ],
+    "es": [
+      "Una noticia para llevar",
+      "María cuenta a los discípulos a quién ha visto. Un testimonio puede empezar contando sencillamente lo ocurrido.",
+      "Describe un momento de esperanza de esta semana de forma que un amigo lo entendería."
+    ],
+    "ru": [
+      "Весть для друзей",
+      "Мария рассказывает ученикам, Кого видела. Свидетельство может начаться с простого рассказа о случившемся.",
+      "Опишите один момент надежды на этой неделе так, как рассказали бы другу."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d125",
+    "date": "2027-03-29",
+    "status": "approved"
+  },
+  {
+    "reference": "LUK.24.17",
+    "day": 126,
+    "en": [
+      "A question on the road",
+      "Jesus asks the travellers about their conversation. He gives their sadness time to speak before explaining anything.",
+      "Try asking “What has that been like for you?” before giving advice."
+    ],
+    "pt": [
+      "Uma pergunta na estrada",
+      "Jesus pergunta aos viajantes sobre a conversa. Antes de explicar algo, dá tempo para a tristeza deles falar.",
+      "Antes de aconselhar, experimente perguntar “Como tem sido isso pra você?”."
+    ],
+    "es": [
+      "Una pregunta en el camino",
+      "Jesús pregunta a los viajeros de qué hablan. Antes de explicar nada, deja tiempo para que hable su tristeza.",
+      "Antes de dar un consejo, prueba preguntar «¿Cómo ha sido esto para ti?»."
+    ],
+    "ru": [
+      "Вопрос в пути",
+      "Иисус спрашивает путников об их разговоре. Прежде чем объяснять, Он даёт им высказать свою печаль.",
+      "Перед тем как советовать, попробуйте спросить «Каково тебе было?»."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d126",
+    "date": "2027-03-30",
+    "status": "approved"
+  },
+  {
+    "reference": "LUK.24.29",
+    "day": 127,
+    "en": [
+      "As evening falls",
+      "The travellers invite their companion to stay as daylight fades. A shared evening changes what they understand about the journey.",
+      "Leave a little space at the end of a conversation for a thought that came late."
+    ],
+    "pt": [
+      "Ao cair da tarde",
+      "Os viajantes convidam o companheiro a ficar quando escurece. Uma noite juntos muda a compreensão da caminhada.",
+      "No fim de uma conversa, deixe espaço para uma ideia que surgiu só no final."
+    ],
+    "es": [
+      "Al caer la tarde",
+      "Los viajeros invitan a su compañero a quedarse al oscurecer. Una velada juntos cambia su manera de entender el camino.",
+      "Al terminar una conversación, deja espacio para una idea que llegó tarde."
+    ],
+    "ru": [
+      "Под вечер",
+      "Когда темнеет, путники приглашают спутника остаться. Вечер вместе меняет их понимание пройденного пути.",
+      "Оставьте в конце разговора время для мысли, которая пришла не сразу."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d127",
+    "date": "2027-03-31",
+    "status": "approved"
+  },
+  {
+    "reference": "JHN.21.4",
+    "day": 128,
+    "en": [
+      "An unfamiliar shore",
+      "At dawn the disciples can see someone on the shore without recognising Jesus yet. Recognition takes time in this story.",
+      "Look back on a moment you understood only much later. What changed?"
+    ],
+    "pt": [
+      "Uma margem desconhecida",
+      "Ao amanhecer, os discípulos veem alguém na margem sem reconhecer Jesus ainda. Nesta história, reconhecer leva tempo.",
+      "Recorde algo que só entendeu muito depois. O que mudou?"
+    ],
+    "es": [
+      "Una orilla desconocida",
+      "Al amanecer, los discípulos ven a alguien en la orilla sin reconocer aún a Jesús. En este relato, reconocer lleva tiempo.",
+      "Recuerda algo que solo entendiste mucho después. ¿Qué cambió?"
+    ],
+    "ru": [
+      "Незнакомый берег",
+      "На рассвете ученики видят на берегу человека, но ещё не узнают Иисуса. В этой истории для узнавания нужно время.",
+      "Вспомните событие, которое вы поняли гораздо позже. Что изменилось?"
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d128",
+    "date": "2027-04-01",
+    "status": "approved"
+  },
+  {
+    "reference": "JHN.21.15",
+    "day": 129,
+    "en": [
+      "After breakfast",
+      "Jesus asks Peter about love and entrusts him with care. The question leads beyond words to someone who needs feeding.",
+      "Complete this thought with a concrete task. “Today love could look like…”"
+    ],
+    "pt": [
+      "Depois do café",
+      "Jesus pergunta a Pedro sobre o amor e lhe confia um cuidado. A pergunta leva além das palavras, até quem precisa de alimento.",
+      "Complete com uma tarefa concreta a frase “Hoje, amar pode ser…”."
+    ],
+    "es": [
+      "Después del desayuno",
+      "Jesús pregunta a Pedro por el amor y le confía un cuidado. La pregunta va más allá de las palabras, hacia quien necesita alimento.",
+      "Completa con una tarea concreta la frase «Hoy amar podría ser…»."
+    ],
+    "ru": [
+      "После завтрака",
+      "Иисус спрашивает Петра о любви и поручает ему заботу. Вопрос ведёт от слов к тем, кого нужно накормить.",
+      "Закончите фразу «Сегодня любить — значит…», назвав конкретное дело."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d129",
+    "date": "2027-04-02",
+    "status": "approved"
+  },
+  {
+    "reference": "JHN.21.22",
+    "day": 130,
+    "en": [
+      "A different path",
+      "Peter asks about another disciple's future. Jesus brings him back to his own next step.",
+      "When comparison starts, write down the next decision that actually belongs to you."
+    ],
+    "pt": [
+      "Outro caminho",
+      "Pedro pergunta pelo futuro de outro discípulo. Jesus o traz de volta ao próprio caminho.",
+      "Quando começar a se comparar, anote a próxima decisão que realmente cabe a você."
+    ],
+    "es": [
+      "Otro camino",
+      "Pedro pregunta por el futuro de otro discípulo. Jesús lo devuelve a su propio camino.",
+      "Cuando empieces a compararte, anota la próxima decisión que realmente te corresponde."
+    ],
+    "ru": [
+      "Другой путь",
+      "Пётр спрашивает о будущем другого ученика. Иисус возвращает его к собственному пути.",
+      "Когда начнёте сравнивать себя с другим, запишите ближайшее решение, которое зависит от вас."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d130",
+    "date": "2027-04-03",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.1.14",
+    "day": 131,
+    "en": [
+      "Waiting together",
+      "Before they know how the next chapter will unfold, the disciples gather for prayer. Waiting can be shared.",
+      "Invite a friend to pray about an unanswered question, even from different places."
+    ],
+    "pt": [
+      "Esperar em companhia",
+      "Antes de saber como será o próximo capítulo, os discípulos se reúnem para orar. É possível esperar em companhia.",
+      "Convide alguém a orar por uma questão em aberto, mesmo que estejam longe."
+    ],
+    "es": [
+      "Esperar en compañía",
+      "Antes de saber cómo será el próximo capítulo, los discípulos se reúnen a orar. La espera se puede compartir.",
+      "Invita a alguien a orar por una pregunta pendiente, aunque estén lejos."
+    ],
+    "ru": [
+      "Ждать вместе",
+      "Ученики собираются для молитвы, ещё не зная, что произойдёт дальше. Ожидание можно разделить.",
+      "Предложите другу, даже на расстоянии, помолиться о вопросе, который пока не решён."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d131",
+    "date": "2027-04-04",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.2.8",
+    "day": 132,
+    "en": [
+      "A familiar language",
+      "The crowd is astonished to hear its own languages. Being understood can change how it feels to enter a community.",
+      "Learn how to pronounce a person's name the way they say it."
+    ],
+    "pt": [
+      "Um idioma familiar",
+      "A multidão se surpreende ao ouvir as próprias línguas. Ser compreendido pode mudar a experiência de chegar a uma comunidade.",
+      "Aprenda a pronunciar o nome de alguém do jeito que a própria pessoa diz."
+    ],
+    "es": [
+      "Una lengua familiar",
+      "La multitud se asombra al escuchar sus propias lenguas. Sentirse comprendido puede cambiar la llegada a una comunidad.",
+      "Aprende a pronunciar el nombre de alguien como esa persona lo pronuncia."
+    ],
+    "ru": [
+      "Знакомый язык",
+      "Люди удивлены, услышав родную речь. Когда тебя понимают, легче войти в новое сообщество.",
+      "Узнайте, как сам человек произносит своё имя, и попробуйте повторить."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d132",
+    "date": "2027-04-05",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.2.46",
+    "day": 133,
+    "en": [
+      "Bread at home",
+      "The early community gathers in the temple and eats in homes. Faith finds a place at ordinary tables too.",
+      "Let one meal be a time to share something that brought joy today."
+    ],
+    "pt": [
+      "Pão em casa",
+      "A primeira comunidade se reúne no templo e come nas casas. A fé também encontra lugar nas mesas comuns.",
+      "Aproveite uma refeição para contar algo que trouxe alegria hoje."
+    ],
+    "es": [
+      "Pan en casa",
+      "La primera comunidad se reúne en el templo y come en las casas. La fe también encuentra lugar en las mesas cotidianas.",
+      "Aprovecha una comida para contar algo que te alegró hoy."
+    ],
+    "ru": [
+      "Хлеб дома",
+      "Первая община собирается в храме и ест по домам. Вере есть место и за обычным столом.",
+      "За одной из трапез расскажите о том, что сегодня принесло радость."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d133",
+    "date": "2027-04-06",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.3.4",
+    "day": 134,
+    "en": [
+      "A moment of attention",
+      "Before the encounter at the temple gate unfolds, Peter and John look directly at the man asking for help.",
+      "Give a person speaking to you a full minute without multitasking."
+    ],
+    "pt": [
+      "Um instante de atenção",
+      "À porta do templo, Pedro e João começam olhando nos olhos do homem que pede ajuda.",
+      "Dedique um minuto inteiro a quem fala com você sem fazer outra coisa."
+    ],
+    "es": [
+      "Un instante de atención",
+      "En la puerta del templo, Pedro y Juan empiezan mirando a los ojos al hombre que pide ayuda.",
+      "Dedica un minuto entero a quien te habla sin hacer otra cosa."
+    ],
+    "ru": [
+      "Минута внимания",
+      "Встреча у ворот храма начинается с того, что Пётр и Иоанн внимательно смотрят на просящего о помощи.",
+      "Целую минуту слушайте собеседника, не занимаясь ничем другим."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d134",
+    "date": "2027-04-07",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.4.36",
+    "day": 135,
+    "en": [
+      "A name of encouragement",
+      "The apostles give Barnabas a name associated with encouragement. What might our repeated words leave behind?",
+      "Recall a sentence that gave you courage and write it down for a hard day."
+    ],
+    "pt": [
+      "Um nome que anima",
+      "Os apóstolos dão a Barnabé um nome ligado ao encorajamento. Que marca deixam as palavras que repetimos?",
+      "Lembre uma frase que lhe deu coragem e guarde por escrito para um dia difícil."
+    ],
+    "es": [
+      "Un nombre que anima",
+      "Los apóstoles dan a Bernabé un nombre ligado al ánimo. ¿Qué huella dejan las palabras que repetimos?",
+      "Recuerda una frase que te dio valor y guárdala por escrito para un día difícil."
+    ],
+    "ru": [
+      "Имя в утешение",
+      "Апостолы дают Варнаве имя, связанное с утешением. Какой след оставляют слова, которые мы повторяем?",
+      "Вспомните фразу, которая придала вам смелости, и запишите её на трудный день."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d135",
+    "date": "2027-04-08",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.6.1",
+    "day": 136,
+    "en": [
+      "Who was overlooked?",
+      "A complaint about widows being left out brings a problem to light. Growth can make a community miss people.",
+      "Check whether a plan you are part of leaves anyone without a way to participate."
+    ],
+    "pt": [
+      "Quem ficou de fora?",
+      "Uma queixa sobre viúvas esquecidas revela um problema. Ao crescer, uma comunidade pode deixar de perceber pessoas.",
+      "Confira se todos têm como participar da próxima atividade do seu grupo."
+    ],
+    "es": [
+      "¿Quién quedó fuera?",
+      "Una queja sobre viudas desatendidas revela un problema. Al crecer, una comunidad puede pasar por alto a personas.",
+      "Comprueba si algún plan de tu grupo deja a alguien sin forma de participar."
+    ],
+    "ru": [
+      "Кого упустили?",
+      "Жалоба на то, что вдов обходят вниманием, выявляет проблему. В растущей общине легко кого-то упустить.",
+      "Проверьте, всем ли доступно участие в запланированном вами деле."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d136",
+    "date": "2027-04-09",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.8.30",
+    "day": 137,
+    "en": [
+      "A question about reading",
+      "Philip hears someone reading and asks about understanding. A difficult passage can become the start of a conversation.",
+      "Mark one confusing phrase in today's chapter and write your question beside it."
+    ],
+    "pt": [
+      "Uma pergunta de leitura",
+      "Filipe ouve alguém lendo e pergunta se entende. Uma passagem difícil pode abrir uma conversa.",
+      "Marque uma frase difícil no capítulo de hoje e anote ao lado sua pergunta."
+    ],
+    "es": [
+      "Una pregunta de lectura",
+      "Felipe escucha a alguien leer y pregunta si entiende. Un pasaje difícil puede iniciar una conversación.",
+      "Marca una frase difícil del capítulo de hoy y anota tu pregunta al lado."
+    ],
+    "ru": [
+      "Вопрос о чтении",
+      "Филипп слышит чтение и спрашивает, понятен ли текст. Трудный отрывок может стать началом разговора.",
+      "Отметьте в сегодняшней главе непонятную фразу и запишите рядом свой вопрос."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d137",
+    "date": "2027-04-10",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.8.31",
+    "day": 138,
+    "en": [
+      "Room in the carriage",
+      "The reader invites Philip to sit beside him. Asking for guidance changes a solitary reading into a shared one.",
+      "Choose a chapter you would enjoy reading with someone and suggest a time."
+    ],
+    "pt": [
+      "Lugar na carruagem",
+      "O leitor convida Filipe a se sentar ao seu lado. Pedir orientação transforma uma leitura solitária em leitura compartilhada.",
+      "Escolha um capítulo para ler com alguém e sugira um horário."
+    ],
+    "es": [
+      "Sitio en el carro",
+      "El lector invita a Felipe a sentarse a su lado. Pedir orientación transforma una lectura solitaria en compartida.",
+      "Elige un capítulo que te gustaría leer con alguien y propón una hora."
+    ],
+    "ru": [
+      "Место в колеснице",
+      "Читающий приглашает Филиппа сесть рядом. Просьба о помощи превращает чтение в одиночку в совместное.",
+      "Выберите главу для совместного чтения и предложите удобное время."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d138",
+    "date": "2027-04-11",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.9.39",
+    "day": 139,
+    "en": [
+      "What hands remember",
+      "The widows show Peter the clothes Tabitha made. Their grief has the texture of fabric and the memory of care.",
+      "Recall something made for you by hand and give thanks for the time it took."
+    ],
+    "pt": [
+      "O que as mãos lembram",
+      "As viúvas mostram a Pedro as roupas que Tabita fez. O luto tem a textura do tecido e a lembrança do cuidado.",
+      "Lembre de algo feito à mão para você e agradeça pelo tempo dedicado."
+    ],
+    "es": [
+      "Lo que recuerdan las manos",
+      "Las viudas muestran a Pedro la ropa que hizo Tabita. El duelo tiene la textura de la tela y la memoria del cuidado.",
+      "Recuerda algo hecho a mano para ti y agradece el tiempo dedicado."
+    ],
+    "ru": [
+      "Память рук",
+      "Вдовы показывают Петру одежду, которую сшила Тавифа. В ткани сохранилась память о её заботе.",
+      "Вспомните вещь, сделанную для вас вручную, и поблагодарите за потраченное время."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d139",
+    "date": "2027-04-12",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.10.34",
+    "day": 140,
+    "en": [
+      "A lesson for Peter",
+      "Peter says aloud what he is coming to understand about God's impartiality. Even an experienced leader has more to learn.",
+      "Notice whose opinion you usually seek first. Consider another voice today."
+    ],
+    "pt": [
+      "Uma lição para Pedro",
+      "Pedro diz em voz alta o que começa a entender sobre a imparcialidade de Deus. Até um líder experiente tem o que aprender.",
+      "Repare de quem costuma pedir opinião primeiro. Considere outra voz hoje."
+    ],
+    "es": [
+      "Una lección para Pedro",
+      "Pedro expresa lo que empieza a entender sobre la imparcialidad de Dios. Hasta un líder experimentado sigue aprendiendo.",
+      "Fíjate en qué opinión sueles buscar primero. Considera otra voz hoy."
+    ],
+    "ru": [
+      "Урок для Петра",
+      "Пётр вслух признаёт, что начинает понимать Божье беспристрастие. Даже опытному наставнику есть чему учиться.",
+      "Заметьте, чьё мнение обычно спрашиваете первым. Сегодня выслушайте и другой голос."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d140",
+    "date": "2027-04-13",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.11.26",
+    "day": 141,
+    "en": [
+      "A year of teaching",
+      "Barnabas and Saul spend a whole year teaching in Antioch. Some understanding needs the company of time.",
+      "Choose a subject in Scripture to revisit on the same day next week."
+    ],
+    "pt": [
+      "Um ano de ensino",
+      "Barnabé e Saulo passam um ano inteiro ensinando em Antioquia. Há coisas que só entendemos com tempo.",
+      "Escolha um assunto bíblico para retomar neste mesmo dia da próxima semana."
+    ],
+    "es": [
+      "Un año de enseñanza",
+      "Bernabé y Saulo pasan un año entero enseñando en Antioquía. Algunas cosas requieren tiempo para comprenderse.",
+      "Elige un tema bíblico para retomarlo el mismo día de la próxima semana."
+    ],
+    "ru": [
+      "Год учения",
+      "Варнава и Савл целый год учат в Антиохии. Для понимания некоторых вещей нужно время.",
+      "Выберите библейскую тему, к которой вернётесь в этот же день через неделю."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d141",
+    "date": "2027-04-14",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.12.14",
+    "day": 142,
+    "en": [
+      "Too glad to open the gate",
+      "Rhoda is so happy to hear Peter that she forgets to let him in. Scripture makes room for a very human moment of joy.",
+      "Remember a time excitement made you forget something simple and allow yourself a smile."
+    ],
+    "pt": [
+      "Alegria à porta",
+      "Rode fica tão feliz ao ouvir Pedro que esquece de abrir o portão. A Bíblia guarda esse instante de alegria tão humano.",
+      "Lembre de quando a empolgação fez você esquecer algo simples e permita-se sorrir."
+    ],
+    "es": [
+      "Alegría a la puerta",
+      "Rode se alegra tanto al oír a Pedro que olvida abrir la puerta. La Biblia guarda ese instante de alegría tan humano.",
+      "Recuerda una ocasión en que la emoción te hizo olvidar algo sencillo y permítete sonreír."
+    ],
+    "ru": [
+      "Радость у ворот",
+      "Рода так рада услышать Петра, что забывает открыть ворота. Писание сохранило этот очень человеческий миг радости.",
+      "Вспомните с улыбкой, как от радости вы забыли сделать что-то простое."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d142",
+    "date": "2027-04-15",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.16.25",
+    "day": 143,
+    "en": [
+      "Songs at midnight",
+      "Paul and Silas pray and sing in prison. Others can hear them, even as the doors are still locked.",
+      "Bring one unresolved situation into prayer without inventing a happy ending.",
+      "God, hear me in the middle of this."
+    ],
+    "pt": [
+      "Cantos à meia-noite",
+      "Paulo e Silas oram e cantam na prisão. Os outros conseguem ouvir mesmo com as portas ainda trancadas.",
+      "Leve à oração uma situação em aberto sem inventar um final feliz.",
+      "Deus, ouve-me no meio de tudo isso."
+    ],
+    "es": [
+      "Cantos a medianoche",
+      "Pablo y Silas oran y cantan en prisión. Los demás pueden oírlos aun con las puertas cerradas.",
+      "Lleva a la oración una situación sin resolver sin inventar un final feliz.",
+      "Dios, escúchame en medio de todo esto."
+    ],
+    "ru": [
+      "Пение в полночь",
+      "Павел и Сила молятся и поют в темнице. Другие слышат их, пока двери ещё заперты.",
+      "Помолитесь о нерешённом деле, не придумывая счастливого конца.",
+      "Боже, услышь меня посреди этих событий."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d143",
+    "date": "2027-04-16",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.17.11",
+    "day": 144,
+    "en": [
+      "Checking the passage",
+      "The people of Berea combine eagerness with careful reading. Curiosity and discernment can share a page.",
+      "Find the paragraph around a verse you recently saw quoted online."
+    ],
+    "pt": [
+      "Conferindo o texto",
+      "O povo de Bereia une entusiasmo e leitura cuidadosa. Curiosidade e discernimento cabem na mesma página.",
+      "Encontre o parágrafo de um versículo que viu citado na internet recentemente."
+    ],
+    "es": [
+      "Revisar el pasaje",
+      "La gente de Berea une entusiasmo y lectura cuidadosa. La curiosidad y el discernimiento caben en la misma página.",
+      "Busca el párrafo de un versículo que hayas visto citado en internet hace poco."
+    ],
+    "ru": [
+      "Свериться с текстом",
+      "Жители Верии соединяют интерес с внимательным чтением. Любознательность и рассудительность уживаются на одной странице.",
+      "Найдите абзац, из которого недавно видели цитату в интернете."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d144",
+    "date": "2027-04-17",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.18.26",
+    "day": 145,
+    "en": [
+      "A discreet correction",
+      "Priscilla and Aquila take Apollos aside to explain more. They give learning a setting where dignity can survive a correction.",
+      "If a correction is needed, consider whether it could be offered privately."
+    ],
+    "pt": [
+      "Uma correção discreta",
+      "Priscila e Áquila chamam Apolo à parte para explicar melhor. Criam um espaço onde a correção preserva a dignidade.",
+      "Se precisar corrigir algo, pense se pode fazer isso em particular."
+    ],
+    "es": [
+      "Una corrección discreta",
+      "Priscila y Aquila llevan aparte a Apolos para explicarle más. Crean un espacio donde la corrección conserva la dignidad.",
+      "Si hace falta corregir algo, piensa si puedes hacerlo en privado."
+    ],
+    "ru": [
+      "Исправить наедине",
+      "Прискилла и Акила отводят Аполлоса в сторону, чтобы объяснить подробнее. Так поправка сохраняет достоинство ученика.",
+      "Если нужно кого-то поправить, подумайте, можно ли сделать это наедине."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d145",
+    "date": "2027-04-18",
+    "status": "approved"
+  },
+  {
+    "reference": "ACT.28.2",
+    "day": 146,
+    "en": [
+      "A fire in the rain",
+      "After the shipwreck, the islanders meet cold travellers with a fire. Their kindness answers the weather people are actually facing.",
+      "Notice a practical discomfort in a shared space and see if you can ease it."
+    ],
+    "pt": [
+      "Fogo na chuva",
+      "Depois do naufrágio, os moradores da ilha acendem uma fogueira para aquecer os viajantes. A gentileza responde ao clima daquele momento.",
+      "Perceba um desconforto num espaço compartilhado e veja se pode aliviar."
+    ],
+    "es": [
+      "Fuego bajo la lluvia",
+      "Tras el naufragio, los isleños reciben con una fogata a los viajeros que tienen frío. Su bondad responde al clima del momento.",
+      "Observa una incomodidad en un espacio compartido y mira si puedes aliviarla."
+    ],
+    "ru": [
+      "Костёр под дождём",
+      "После кораблекрушения островитяне разводят костёр для замёрзших путников. Их доброта отвечает на нужду именно в такую погоду.",
+      "Заметьте неудобство в общем помещении и подумайте, как его устранить."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d146",
+    "date": "2027-04-19",
+    "status": "approved"
+  },
+  {
+    "reference": "ROM.12.10",
+    "day": 147,
+    "en": [
+      "Taking the lead in honour",
+      "Paul invites believers to take the initiative in showing honour. Recognition need not wait for a special occasion.",
+      "Give credit by name to someone whose idea helped a project."
+    ],
+    "pt": [
+      "Tomar a iniciativa",
+      "Paulo convida os fiéis a tomar a iniciativa de honrar o outro. O reconhecimento não precisa esperar uma ocasião especial.",
+      "Dê crédito pelo nome a quem teve uma ideia que ajudou num projeto."
+    ],
+    "es": [
+      "Tomar la iniciativa",
+      "Pablo invita a los creyentes a tomar la iniciativa de honrar al otro. El reconocimiento no necesita esperar una ocasión especial.",
+      "Reconoce por su nombre a quien aportó una idea útil a un proyecto."
+    ],
+    "ru": [
+      "Первый шаг к уважению",
+      "Павел призывает первыми проявлять уважение. Чтобы отметить чей-то вклад, не нужно ждать праздника.",
+      "Назовите по имени человека, чья идея помогла общему делу."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d147",
+    "date": "2027-04-20",
+    "status": "approved"
+  },
+  {
+    "reference": "ROM.12.12",
+    "day": 148,
+    "en": [
+      "Three rhythms",
+      "Paul brings hope, patience and prayer into one sentence. Each may meet us differently in the same week.",
+      "Choose the word you most need today and carry it into a short prayer."
+    ],
+    "pt": [
+      "Três ritmos",
+      "Paulo reúne esperança, paciência e oração numa frase. Na mesma semana, cada uma pode nos tocar de um jeito.",
+      "Escolha a palavra de que mais precisa hoje e leve-a a uma oração breve."
+    ],
+    "es": [
+      "Tres ritmos",
+      "Pablo reúne esperanza, paciencia y oración en una frase. En una semana cada una puede tocarnos de manera distinta.",
+      "Elige la palabra que más necesitas hoy y llévala a una oración breve."
+    ],
+    "ru": [
+      "Три ритма",
+      "Павел соединяет надежду, терпение и молитву в одной фразе. За неделю каждое слово может отозваться по-своему.",
+      "Выберите самое нужное сегодня слово и включите его в короткую молитву."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d148",
+    "date": "2027-04-21",
+    "status": "approved"
+  },
+  {
+    "reference": "ROM.14.19",
+    "day": 149,
+    "en": [
+      "What builds peace?",
+      "Paul describes peace as something we pursue together. The next sentence in a disagreement can make room for understanding.",
+      "Before replying, summarise one point the other person made fairly."
+    ],
+    "pt": [
+      "O que constrói a paz?",
+      "Paulo descreve a paz como algo que buscamos juntos. A próxima frase numa discordância pode abrir espaço para a compreensão.",
+      "Antes de responder, resuma com justiça um ponto da outra pessoa."
+    ],
+    "es": [
+      "¿Qué construye la paz?",
+      "Pablo describe la paz como algo que buscamos juntos. La siguiente frase en un desacuerdo puede abrir espacio al entendimiento.",
+      "Antes de responder, resume con justicia una idea de la otra persona."
+    ],
+    "ru": [
+      "Что укрепляет мир?",
+      "Павел описывает мир как общую цель. Следующая фраза в споре может открыть путь к пониманию.",
+      "Перед ответом честно перескажите одну мысль собеседника."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d149",
+    "date": "2027-04-22",
+    "status": "approved"
+  },
+  {
+    "reference": "1CO.12.22",
+    "day": 150,
+    "en": [
+      "An essential part",
+      "Paul sees indispensable members where others see weakness. A community depends on contributions it may barely notice.",
+      "Identify a quiet task that keeps a group going and offer to take a turn."
+    ],
+    "pt": [
+      "Uma parte essencial",
+      "Paulo vê membros indispensáveis onde outros veem fraqueza. Uma comunidade depende de contribuições que mal percebe.",
+      "Identifique uma tarefa discreta que sustenta o grupo e ofereça-se para revezar."
+    ],
+    "es": [
+      "Una parte esencial",
+      "Pablo ve miembros indispensables donde otros ven debilidad. Una comunidad depende de aportes que apenas nota.",
+      "Identifica una tarea discreta que sostiene al grupo y ofrece hacerla por turnos."
+    ],
+    "ru": [
+      "Незаменимая часть",
+      "Павел видит незаменимых людей там, где другие видят слабость. Община зависит от почти незаметного труда.",
+      "Найдите незаметное дело, важное для группы, и предложите выполнять его по очереди."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d150",
+    "date": "2027-04-23",
+    "status": "approved"
+  },
+  {
+    "reference": "2CO.1.4",
+    "day": 151,
+    "en": [
+      "Comfort remembered",
+      "Paul connects the comfort we receive with the comfort we can offer. A remembered kindness may become a starting point.",
+      "Recall what helped you once. Ask whether something similar would help a person you trust.",
+      "God, make me attentive to the kind of comfort another person wants."
+    ],
+    "pt": [
+      "Consolo que fica",
+      "Paulo liga o consolo que recebemos ao que podemos oferecer. Uma gentileza guardada na memória pode ser um começo.",
+      "Lembre do que já ajudou você. Pergunte a alguém próximo se algo parecido seria útil.",
+      "Deus, ajuda-me a perceber que tipo de consolo a outra pessoa deseja."
+    ],
+    "es": [
+      "El consuelo que queda",
+      "Pablo une el consuelo que recibimos con el que podemos ofrecer. Una atención recordada puede ser un comienzo.",
+      "Recuerda qué te ayudó una vez. Pregunta a alguien cercano si algo parecido le serviría.",
+      "Dios, ayúdame a percibir qué consuelo desea la otra persona."
+    ],
+    "ru": [
+      "Память об утешении",
+      "Павел связывает полученное утешение с тем, которое мы можем предложить. Начать можно с воспоминания о доброте.",
+      "Вспомните, что когда-то помогло вам. Спросите близкого человека, пригодилось бы ему что-то подобное.",
+      "Боже, помоги понять, какое утешение нужно другому человеку."
+    ],
+    "approved": true,
+    "batch": "05",
+    "id": "gg-year1-d151",
+    "date": "2027-04-24",
+    "status": "approved"
   }
 ]
