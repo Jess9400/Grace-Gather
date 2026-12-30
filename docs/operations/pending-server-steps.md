@@ -817,3 +817,7 @@ moderators.
 - [ ] Capture the review screenshot on the January build and run the sandbox tests in founding-members.md before opening sales. Leave availability unset for now.
 - [x] Installed the private newsletter table and service-only RPC. Tested confirmation, duplicate signup, removal and consent checks in a rolled-back transaction.
 - [ ] Verify the sender domain in Resend and configure NEWSLETTER_RESEND_KEY (sending only) and NEWSLETTER_FROM separately from transactional mail. Verify inbox delivery, opt-in and unsubscribe with a consenting tester. Keep NEWSLETTER_SEND_SECRET unset until a campaign is authorized. Campaign POST action recipient requires the dedicated bearer secret, campaign slug, subject, body, email and matching lang. Include the business mailing address and use the same slug for retries. Never import existing app users.
+
+## Lifecycle emails — awaiting design approval
+- [x] Resend accepted one preview per language for the authorized tester. Removed the temporary proof endpoint.
+- [ ] Follow [letters.md](letters.md) for staged deployment, approved return address, end-to-end preference and link checks, and separate scheduler approval. Do not activate by merging.

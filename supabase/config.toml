@@ -69,3 +69,8 @@ verify_jwt = false
 # Public signup and single-use links. Sending requires separate credentials.
 [functions.newsletter]
 verify_jwt = false
+
+# Public preference tokens can only reduce consent. Account and cron requests
+# are authenticated in the handler.
+[functions.letters]
+verify_jwt = false

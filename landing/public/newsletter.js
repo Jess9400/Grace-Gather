@@ -8,6 +8,48 @@
   }[lang];
   const endpoint='https://gxuwmgztksktacwvdipy.supabase.co/functions/v1/newsletter';
   const box=document.querySelector('#letters'), form=box.querySelector('form'), button=form.querySelector('button'), status=box.querySelector('output');
+  const settings=location.hash.match(/^#preferences=([a-f0-9-]{36})$/);
+  if(settings){
+    const [heading,save,saved,...names]={
+      en:['Keep the emails you want','Save preferences','Preferences saved.','Reflections and discussions','Product news','Offers','Inactivity reminders','Gatherings','Discussion replies','Prayer series','Bible study series'],
+      pt:['Escolha quais e-mails manter','Salvar preferências','Preferências salvas.','Reflexões e discussões','Novidades','Ofertas','Lembretes de pausa','Encontros','Respostas','Série de oração','Estudo bíblico'],
+      es:['Elige qué correos conservar','Guardar preferencias','Preferencias guardadas.','Reflexiones y debates','Novedades','Ofertas','Recordatorios de pausa','Encuentros','Respuestas','Serie de oración','Estudio bíblico'],
+      ru:['Какие письма оставить?','Сохранить','Настройки сохранены.','Размышления и обсуждения','Новости','Предложения','Напоминания','Встречи','Ответы','Молитва','Изучение Библии']
+    }[lang];
+    const keys=['letters','news','offers','pause','gather','replies','prayer','study'];
+    const request=async choices=>{
+      const res=await fetch(endpoint.replace(/newsletter$/,'letters'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'options',ticket:settings[1],lang,choices})});
+      if(!res.ok)throw Error();
+      return res.json();
+    };
+    form.hidden=true;
+    box.hidden=false;
+    box.querySelector('h2').textContent=heading;
+    try{
+      const {choices}=await request();
+      const fields=form.querySelector('fieldset');
+      fields.replaceChildren();
+      keys.forEach((k,i)=>{
+        if(!choices.includes(k))return;
+        const label=document.createElement('label'),input=document.createElement('input');
+        input.type='checkbox';input.value=k;input.checked=true;
+        label.append(input,' '+names[i]);fields.append(label);
+      });
+      button.textContent=save;
+      form.onsubmit=async e=>{
+        e.preventDefault();button.disabled=true;
+        const selected=Array.from(fields.querySelectorAll('input:checked'),el=>el.value);
+        try{
+          if(!(await request(selected)).ok)throw Error();
+          status.textContent=selected.length?saved:removed;
+          form.hidden=true;
+          history.replaceState(null,'',location.pathname+location.search);
+        }catch{status.textContent=error;button.disabled=false;}
+      };
+      form.hidden=false;button.focus();
+    }catch{status.textContent=error;}
+    return;
+  }
   const match=location.hash.match(/^#(confirm|unsubscribe)=([a-f0-9-]{36})$/);
   if(!match){
     try { if(!(await (await fetch(endpoint)).json()).ready)return; } catch {return;}

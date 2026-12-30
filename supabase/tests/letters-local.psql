@@ -1,0 +1,9 @@
+-- Run only in an empty disposable PostgreSQL database with psql -f
+\set ON_ERROR_STOP on
+begin;
+\ir fixtures/letters-schema.sql
+\ir ../migrations/20261230130000_newsletter.sql
+\ir ../migrations/20261230160000_letters.sql
+\ir fixtures/letters-assertions.sql
+\ir ../scripts/letters-seasons.sql
+rollback;

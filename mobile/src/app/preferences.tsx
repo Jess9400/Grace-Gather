@@ -1,3 +1,4 @@
+import LetterOptions from "../components/LetterOptions";
 import { Switch, View } from "react-native";
 import { automaticCleanupSupported } from "../lib/storage";
 import { journalCopy } from "../lib/journal-library-copy";
@@ -282,6 +283,7 @@ export default function Preferences() {
           <Body small>{journalCopy(p.language, "cleanupUnavailable")}</Body>
         )}
       </Card>
+      <LetterOptions lang={profile.language} />
       <Notice text={error} />
       {saved && !changed && <Notice text={tr("Saved.")} />}
       <Button

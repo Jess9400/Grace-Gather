@@ -1,3 +1,4 @@
+import { render } from "../letters/render.ts";
 import { admin, env, json, serve } from "../_shared/http.ts";
 const copy = {
   en: [
@@ -102,6 +103,8 @@ serve(async (req) => {
       from: env("NEWSLETTER_FROM"),
       to: address,
       subject: confirm ? title : input.subject,
+      html: confirm ? render({kind:"welcome",lang,subject:title,body},
+        {confirm:row.code, remove:row.remove,address:""}).html : undefined,
       text:
         (confirm ? body + "\n\n" + site + "confirm=" + row.code : input.body) +
         "\n\n" + remove + "\n" + site + "unsubscribe=" + row.remove,

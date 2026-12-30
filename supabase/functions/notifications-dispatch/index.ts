@@ -51,6 +51,14 @@ serve(async (req) => {
         target?.email &&
         Deno.env.get("RESEND_API_KEY")
       ) {
+        if (job.kind === "gathering" && Deno.env.get("LETTERS_ENABLED") === "approved") {
+          const check = await service.rpc("letter_reminders", { uid: job.user_id });
+          if (check.error) throw check.error;
+          if (check.data) {
+            await service.rpc("finish_delivery_job", { p_job: job.id, p_state: "cancelled" });
+            continue;
+          }
+        }
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
