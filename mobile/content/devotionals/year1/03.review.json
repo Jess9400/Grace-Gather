@@ -1,13 +1,13 @@
 {
-  "status": "draft",
+  "status": "approved",
   "reviewers": [
     {
       "name": "Jessica",
-      "approved": false
+      "approved": true
     },
     {
       "name": "Taya",
-      "approved": false
+      "approved": true
     }
   ],
   "languages": [
@@ -16,5 +16,6 @@
     "es",
     "ru"
   ],
-  "contentSha256": "439621b59a18a92bc05a7f17267f82621ca4720b067afdb3b068b4c8dd8d0152"
+  "contentSha256": "439621b59a18a92bc05a7f17267f82621ca4720b067afdb3b068b4c8dd8d0152",
+  "reviewedAt": "2026-12-30"
 }
