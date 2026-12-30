@@ -252,7 +252,7 @@ export default function Privacy() {
   return (
     <Screen back>
       <Heading>{label(profile.language, "privacy")}</Heading>
-      <Body small>Grace & Gather · 26 November 2026</Body>
+      <Body small>Grace & Gather · 30 December 2026</Body>
       <Card>
         <Subheading>{journalCopy(profile.language, "journal")}</Subheading>
         <Body>{journalCopy(profile.language, "archivedInfo")}</Body>
