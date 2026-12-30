@@ -810,3 +810,10 @@ moderators.
   version draft, updated the listing and App Review notes, and verified
   password sign-in for the existing review account. Public Pro enforcement
   was verified off before starting the payments-enabled build.
+
+## December 30 — lifetime access and newsletter
+
+- [x] Applied the Apple founder migration and deployed apple-founder v1, membership-sync v12 and revenuecat-webhook v12. Verified signed-out requests return 401, no founding orders exist and web checkout stays closed. Receipt sync remains off.
+- [ ] Capture the review screenshot on the January build and run the sandbox tests in founding-members.md before opening sales. Leave availability unset for now.
+- [x] Installed the private newsletter table and service-only RPC. Tested confirmation, duplicate signup, removal and consent checks in a rolled-back transaction.
+- [ ] Verify the sender domain in Resend and configure NEWSLETTER_RESEND_KEY (sending only) and NEWSLETTER_FROM separately from transactional mail. Verify inbox delivery, opt-in and unsubscribe with a consenting tester. Keep NEWSLETTER_SEND_SECRET unset until a campaign is authorized. Campaign POST action recipient requires the dedicated bearer secret, campaign slug, subject, body, email and matching lang. Include the business mailing address and use the same slug for retries. Never import existing app users.

@@ -180,6 +180,14 @@
     .closing h2 { font-size: clamp(42px, 7vw, 76px); line-height: 1.02; }
     .closing p { color: #E3D7C2; max-width: 30em; }
     .closing .note { font-size: 14px; color: var(--muted); }
+    #letters { max-width: 36rem; padding-block: 3rem; color: var(--ivory); }
+    #letters h2 { font: 2rem Georgia,serif; margin: 0 0 1rem; }
+    #letters fieldset { min-width:0; padding:0; margin:0; border:0; }
+    #letters label { display:block; margin-bottom:1rem; line-height:1.6; }
+    #letters input[type=email] { display:block; width:100%; margin-top:.4rem; background:#2A221B; color:#F4EBDA; border:1px solid #C9A45C; border-radius:.6rem; padding:.8rem; font:inherit; }
+    #letters input[type=checkbox] { width:1.15rem; height:1.15rem; vertical-align:middle; accent-color:#C9A45C; }
+    #letters button { cursor:pointer; border:none; }
+    #letters [hidden], #letters[hidden] { display:none; }
     footer { background: var(--espresso-deep); border-top: 1px solid var(--line); padding-block: 28px; font-size: 14px; color: var(--muted); }
     footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; justify-content: space-between; }
     footer .mail { user-select: all; color: var(--ivory); }
@@ -504,6 +512,18 @@
       </section>
     </main>
 
+    <aside id="letters" class="wrap" hidden aria-labelledby="letters-title">
+      <h2 id="letters-title"></h2>
+      <form method="post">
+        <fieldset>
+          <label><strong></strong><input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label><input name="consent" type="checkbox" required> <span></span></label>
+        </fieldset>
+        <button type="submit" class="btn"></button>
+      </form>
+      <output aria-live="polite"></output>
+    </aside>
+    <script defer src="/newsletter.js"></script>
     <footer>
       <div class="wrap">
         <span>&copy; 2026 Grace &amp; Gather</span>

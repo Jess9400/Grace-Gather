@@ -1,7 +1,7 @@
 import { Profile } from "./content";
 export const TRADITION_QUESTION_VERSION = 1;
 // Raise this when the Terms of Use change, so everyone agrees to them again.
-export const TERMS_VERSION = 1;
+export const TERMS_VERSION = 2;
 export function hasAcceptedTerms(profile: Profile) {
   return profile.termsVersion === TERMS_VERSION;
 }
