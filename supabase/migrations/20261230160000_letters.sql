@@ -67,6 +67,32 @@ begin
  return '{"ok":true}';
 end;$$;
 
+-- Only a newly verified production entitlement can start this email.
+-- Keep mail failures isolated from the checkout/receipt transaction.
+alter table private.newsletter add column upgraded_at timestamptz;
+create function private.pro_letter() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if tg_table_name='pro_entitlements' then
+   if not new.active or new.environment<>'production' or new.expires_at<=now() then return new; end if;
+   if tg_op='UPDATE' and old.active and old.environment='production' then return new; end if;
+ else
+   if new.state<>'paid' then return new; end if;
+   if tg_op='UPDATE' and old.state='paid' then return new; end if;
+ end if;
+ update private.newsletter set upgraded_at=now()
+ where member=new.user_id and confirmed_at is not null and 'news'=any(topics);
+ return new;
+exception when others then return new;
+end;$$;
+revoke all on function private.pro_letter() from public,anon,authenticated;
+create trigger pro_letter after insert or update on private.pro_entitlements for each row execute function private.pro_letter();
+create trigger lifetime_letter after insert or update on private.founding_orders for each row execute function private.pro_letter();
+create function private.letter_pro(uid uuid) returns boolean language sql stable set search_path='' as $$
+ select exists(select from private.pro_entitlements where user_id=uid and active and environment='production' and (expires_at is null or expires_at>now()))
+ or exists(select from private.founding_orders where user_id=uid and state='paid');
+$$;
+revoke all on function private.letter_pro(uuid) from public,anon,authenticated;
+
 -- Atomic claim. No email list export. A failed or ambiguous delivery stays
 -- reserved until reviewed to avoid duplicate sends. The dispatcher is off by default.
 create function public.letter_claim(allow_offer boolean default false)
@@ -91,7 +117,9 @@ begin
  and (g.host_id=n.member or exists(select from public.memberships m where m.user_id=n.member and m.gathering_id=g.id))
  and not exists(select from private.gathering_bans b where b.user_id=n.member and b.gathering_id=g.id)
  union all
- select 'welcome','once','letters',false,2,'{}'::jsonb where now()-n.confirmed_at<interval '24 hours'
+ select 'upgrade','once','news',false,0,'{}'::jsonb where n.upgraded_at>now()-interval '24 hours' and private.letter_pro(n.member)
+ union all
+ select 'welcome','once','letters',false,2,'{}'::jsonb where n.upgraded_at is null and now()-n.confirmed_at<interval '24 hours'
  union all
  select x,n.series_start::text||'-'||n.localnow::date,x,false,3,jsonb_build_object('day',n.localnow::date-n.series_start+1)
  from unnest(n.topics) x where x in ('study','prayer') and n.localnow::date-n.series_start between 0 and 6
@@ -119,7 +147,7 @@ begin
  select 'feedback',to_char(n.localnow,'YYYY-MM'),'news',true,8,'{}'::jsonb where age>=28 and extract(day from n.localnow)=1
  )
  select * from slots where category=any(n.topics)
- and (category='gather' or (k='welcome' and extract(hour from n.localnow) between 8 and 19) or extract(hour from n.localnow)=9)
+ and (category='gather' or k='upgrade' or (k='welcome' and extract(hour from n.localnow) between 8 and 19) or extract(hour from n.localnow)=9)
  and (not is_regular or (recent<2 and not exists(select from private.letter_log where owner=n.removal and regular and claimed>now()-interval '20 hours')))
  and not exists(select from private.letter_log where owner=n.removal and slot=k||'-'||tag)
  order by priority,tag limit 1
@@ -152,6 +180,7 @@ grant execute on function public.letter_reminders(uuid) to service_role;
 create function public.letter_current(ticket uuid, revision timestamptz, category text) returns boolean
 language sql stable security definer set search_path='' as $$
  select exists(select from private.newsletter a where removal=ticket and confirmed_at is not null and changed=revision
+ and (category<>'upgrade' or private.letter_pro(a.member))
  and (category not in ('week','returning') or last_visit<=now()-interval '7 days')
  and (member is null or exists(select from auth.users u where u.id=a.member and lower(u.email)=a.email and u.email_confirmed_at is not null and u.deleted_at is null)));
 $$;

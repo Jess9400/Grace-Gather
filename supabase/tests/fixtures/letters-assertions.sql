@@ -43,3 +43,20 @@ begin
  assert public.letter_claim() is null;
  assert not public.letter_current((r->>'remove')::uuid,now(),'week');
 end;$$;
+do $$
+declare u uuid:=gen_random_uuid(); r jsonb;
+begin
+ insert into auth.users(id,email,email_confirmed_at) values(u,'pro@example.invalid',now());
+ perform public.letter_options(u,null,array['news'],'ru','UTC');
+ insert into private.pro_entitlements values(u,true,'sandbox',now()+interval '7 days');
+ assert public.letter_claim() is null;
+ update private.pro_entitlements set environment='production' where user_id=u;
+ r:=public.letter_claim();
+ assert r->>'kind'='upgrade' and r->>'lang'='ru';
+ update private.pro_entitlements set expires_at=now()+interval '30 days' where user_id=u;
+ assert public.letter_claim() is null;
+ update private.pro_entitlements set active=false where user_id=u;
+ assert not public.letter_current((r->>'remove')::uuid,now(),'upgrade');
+ insert into private.founding_orders values(u,'paid');
+ assert public.letter_claim() is null;
+end;$$;

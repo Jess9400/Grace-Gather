@@ -9,3 +9,5 @@ create table public.memberships(user_id uuid,gathering_id uuid);
 create table public.blocks(user_id uuid,blocked_user_id uuid);
 create table public.community_posts(id uuid primary key,author uuid,parent uuid,created_at timestamptz,status text);
 create table private.activity_notices(recipient uuid,kind text,source text,is_read boolean,created_at timestamptz);
+create table private.pro_entitlements(user_id uuid primary key,active boolean,environment text,expires_at timestamptz);
+create table private.founding_orders(user_id uuid,state text);

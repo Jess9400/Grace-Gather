@@ -36,6 +36,13 @@ export const ui = {
   ],
 };
 export const letters = {
+  upgrade: [
+    "bible",
+    "Boas-vindas ao Grace & Gather Pro|Que bom ter você com a gente! Se tiver cinco minutos hoje, comece pelo devocional em Estudo bíblico. Leia o trecho e escolha uma ideia pra levar pro seu dia.\n\nNo diário, você pode fazer três registros guiados e três perguntas de acompanhamento por dia.\n\nQuer ir mais fundo? Explore palavras em grego e hebraico, faça até 60 perguntas sobre a Bíblia por mês ou convide um amigo para seguir um plano de leitura.|Abrir o estudo bíblico",
+    "Welcome to Grace & Gather Pro|We’re glad you’re here! If you have five minutes today, start with the devotional in Bible Study. Read the passage and pick one idea to take into your day.\n\nIn your journal, you can write three guided entries and ask three follow-up questions each day.\n\nWant to go deeper? Explore Greek and Hebrew words, ask up to 60 Bible study questions a month or invite a friend to follow a reading plan with you.|Open Bible Study",
+    "Te damos la bienvenida a Grace & Gather Pro|¡Qué alegría tenerte aquí! Si tienes cinco minutos, empieza con el devocional en Estudio bíblico. Lee el pasaje y elige una idea para llevar contigo hoy.\n\nEn tu diario puedes escribir tres entradas guiadas y hacer tres preguntas de seguimiento al día.\n\nPara profundizar, explora palabras en griego y hebreo, haz hasta 60 preguntas bíblicas al mes o invita a un amigo a seguir un plan de lectura contigo.|Abrir el estudio bíblico",
+    "Добро пожаловать в Grace & Gather Pro!|Рады, что вы с нами! Если есть пять минут, откройте размышление дня в разделе изучения Библии. Прочитайте отрывок и выберите одну мысль, которую хочется запомнить.\n\nКаждый день в дневнике можно сделать три записи с подсказками и задать три уточняющих вопроса.\n\nХотите узнать больше? Изучайте греческие и древнееврейские слова, задавайте до 60 вопросов по Библии в месяц или пригласите друга вместе читать по плану.|Перейти к изучению Библии",
+  ],
   welcome: [
     "diary",
     "Que bom ter você aqui|Hoje, comece com uma frase. “Querido Deus, o que eu mais queria te contar é…” O resto pode vir depois.|Abrir meu diário",
