@@ -18,6 +18,22 @@ const describeCameraUsage: ConfigPlugin = (config) =>
 const withMetaPods: ConfigPlugin = (config) =>
   withPodfile(config, (mod) => {
     const file = mod.modResults;
+    // 1.7.2 ships an empty data-type placeholder. Our app manifest below
+    // declares tracking, device ID, product interaction and purchase history.
+    if (!file.contents.includes("gg_tiktok_manifest")) {
+      const post = /^ *post_install do \|installer\| *$/m;
+      if (!post.test(file.contents)) throw Error("Missing post_install hook");
+      file.contents = file.contents.replace(post, `$&
+    gg_tiktok_manifest = installer.sandbox.root + 'TikTokBusinessSDK/PrivacyInfo.xcprivacy'
+    if gg_tiktok_manifest.exist?
+      manifest = Xcodeproj::Plist.read_from_path(gg_tiktok_manifest.to_s)
+      types = manifest.fetch('NSPrivacyCollectedDataTypes', [])
+      if types.reject! { |entry| entry['NSPrivacyCollectedDataType'] == '' }
+        File.chmod(0644, gg_tiktok_manifest)
+        Xcodeproj::Plist.write_to_path(manifest, gg_tiktok_manifest.to_s)
+      end
+    end`);
+    }
     const revision = "204602c3512e1e96876f955868010e598af542eb";
     const url = "https://raw.githubusercontent.com/meta/facebook-ios-sdk/" + revision;
     const specs = ["FBSDKCoreKit_Basics", "FBAEMKit", "FBSDKCoreKit"]
@@ -68,7 +84,7 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
     ...(measureAds ? {
       privacyManifests: {
         NSPrivacyTracking: true,
-        NSPrivacyTrackingDomains: ["graph.facebook.com", "graph-video.facebook.com", "app-measurement.com"],
+        NSPrivacyTrackingDomains: ["graph.facebook.com", "graph-video.facebook.com", "app-measurement.com", "analytics.us.tiktok.com", "analytics.tiktok.com"],
         NSPrivacyAccessedAPITypes: [
           { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults", NSPrivacyAccessedAPITypeReasons: ["CA92.1"] },
           { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp", NSPrivacyAccessedAPITypeReasons: ["C617.1"] },
@@ -90,13 +106,17 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
         GOOGLE_ANALYTICS_IDFA_COLLECTION_ENABLED: false,
         GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED: false,
         FacebookAppID: "29805444162385457",
+        ...(process.env.TIKTOK_IOS_APP_ID && process.env.TIKTOK_IOS_SDK_TOKEN ? {
+          GraceTikTokAppID: process.env.TIKTOK_IOS_APP_ID,
+          GraceTikTokSDKToken: process.env.TIKTOK_IOS_SDK_TOKEN,
+        } : {}),
         FacebookClientToken: metaToken,
         FacebookDisplayName: "Grace & Gather",
         FacebookAutoLogAppEventsEnabled: false,
         FacebookSKAdNetworkReportEnabled: false,
         FBSDKAutoLogMetaDataEnabled: false,
         FacebookAdvertiserIDCollectionEnabled: false,
-        NSUserTrackingUsageDescription: "With permission, Meta and Google use identifiers and app activity to measure ads, including installs, registrations, trials and subscriptions. Your prayers and journal stay private.",
+        NSUserTrackingUsageDescription: "With permission, Meta, Google and TikTok use identifiers and app activity to measure ads, including installs, registrations, trials and subscriptions. Your prayers and journal stay private.",
       },
     } : {}),
     appleTeamId: process.env.APPLE_TEAM_ID || "G33RFPTNBA",

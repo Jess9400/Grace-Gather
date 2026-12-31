@@ -32,7 +32,7 @@ public class GraceMetaEventsModule: Module {
 }
 
 @MainActor
-private final class Measurement {
+final class Measurement {
   static let shared = Measurement()
   private let logger = Logger(subsystem: "com.graceandgather.ios", category: "AdMeasurement")
   private let defaults = UserDefaults.standard
@@ -46,6 +46,7 @@ private final class Measurement {
   private var metaActive = false
 
   func startApple() {
+    TikTokMeasurement.shared.firstOpen()
     AppleAttribution.shared.launch()
     if observing == nil {
       observing = Task {
@@ -56,6 +57,7 @@ private final class Measurement {
   }
 
   func activate() {
+    TikTokMeasurement.shared.activate()
     guard authorized else {
       if metaActive {
         Settings.shared.isAdvertiserIDCollectionEnabled = false
@@ -86,6 +88,7 @@ private final class Measurement {
   func registered() -> Bool {
     guard authorized, metaActive else { return false }
     GoogleMeasurement.shared.registered()
+    TikTokMeasurement.shared.registered()
     AppEvents.shared.logEvent(.completedRegistration)
     AppEvents.shared.flush()
     logger.info("Queued registration and requested flush")
@@ -111,6 +114,7 @@ private final class Measurement {
       price: tx.price, currency: tx.currency?.identifier
     )
     AppleAttribution.shared.purchase(subscription, originalID: tx.originalID)
+    TikTokMeasurement.shared.purchase(subscription, originalID: tx.originalID)
     GoogleMeasurement.shared.purchase(subscription, originalID: tx.originalID)
     guard authorized, metaActive else { return }
     let event = subscription.event(
