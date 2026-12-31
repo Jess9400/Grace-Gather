@@ -18,7 +18,7 @@ const policy = {
     ],
     [
       "Optional iPhone ad measurement",
-      "From version 1.0.5, with tracking permission, the Meta SDK shares device and advertising identifiers, network information, activation, registration, trial and paid subscription events with Meta, including price and currency. Meta can link activity across apps and sites to measure and optimize ads. We never send Meta your account ID, email, religious preferences, prayers, journal or messages. You can decline or change this in iPhone Settings under Privacy & Security, Tracking. The app works either way.",
+      "From version 1.0.6, with tracking permission, TikTok receives device identifiers and app events (installs, opens, registrations, trials and paid subscriptions including amount and currency) for ad measurement. From version 1.0.5, with tracking permission, the Meta SDK shares device and advertising identifiers, network information, activation, registration, trial and paid subscription events with Meta, including price and currency. Meta can link activity across apps and sites to measure and optimize ads. We never send Meta your account ID, email, religious preferences, prayers, journal or messages. You can decline or change this in iPhone Settings under Privacy & Security, Tracking. The app works either way.",
     ],
     [
       "Membership and temporary reply copies",
@@ -76,7 +76,7 @@ const policy = {
     ],
     [
       "Medição opcional de anúncios no iPhone",
-      "Desde a versão 1.0.5, se você permitir o rastreamento, o SDK da Meta compartilha com a Meta identificadores do dispositivo e de publicidade, dados de rede e eventos de ativação, cadastro, teste e assinatura paga, incluindo valor e moeda. A Meta pode combinar atividades entre apps e sites para medir e otimizar anúncios. Não enviamos à Meta seu identificador de conta, email, preferências religiosas, orações, diário ou mensagens. Você pode recusar ou mudar a permissão nos Ajustes do iPhone em Privacidade e Segurança, Rastreamento. O app funciona de qualquer forma.",
+      "A partir da versão 1.0.6, se você permitir o rastreamento, o TikTok recebe identificadores do dispositivo e eventos do app (instalações, aberturas, cadastros, testes e assinaturas pagas com valor e moeda) para medir anúncios. Desde a versão 1.0.5, se você permitir o rastreamento, o SDK da Meta compartilha com a Meta identificadores do dispositivo e de publicidade, dados de rede e eventos de ativação, cadastro, teste e assinatura paga, incluindo valor e moeda. A Meta pode combinar atividades entre apps e sites para medir e otimizar anúncios. Não enviamos à Meta seu identificador de conta, email, preferências religiosas, orações, diário ou mensagens. Você pode recusar ou mudar a permissão nos Ajustes do iPhone em Privacidade e Segurança, Rastreamento. O app funciona de qualquer forma.",
     ],
     [
       "Assinatura e cópias temporárias de respostas",
@@ -135,7 +135,7 @@ const policy = {
     ],
     [
       "Medición opcional de anuncios en el iPhone",
-      "Desde la versión 1.0.5, si permites el rastreo, el SDK de Meta comparte con Meta identificadores del dispositivo y de publicidad, información de red y eventos de activación, registro, prueba y suscripción de pago, incluidos importe y moneda. Meta puede relacionar actividades entre apps y sitios para medir y optimizar anuncios. No enviamos a Meta tu identificador de cuenta, correo, preferencias religiosas, oraciones, diario ni mensajes. Puedes rechazar o cambiar el permiso en Ajustes del iPhone, Privacidad y seguridad, Rastreo. La app funciona igualmente.",
+      "Desde la versión 1.0.6, si permites el rastreo, TikTok recibe identificadores del dispositivo y eventos de la app (instalaciones, aperturas, registros, pruebas y suscripciones de pago con importe y moneda) para medir anuncios. Desde la versión 1.0.5, si permites el rastreo, el SDK de Meta comparte con Meta identificadores del dispositivo y de publicidad, información de red y eventos de activación, registro, prueba y suscripción de pago, incluidos importe y moneda. Meta puede relacionar actividades entre apps y sitios para medir y optimizar anuncios. No enviamos a Meta tu identificador de cuenta, correo, preferencias religiosas, oraciones, diario ni mensajes. Puedes rechazar o cambiar el permiso en Ajustes del iPhone, Privacidad y seguridad, Rastreo. La app funciona igualmente.",
     ],
     [
       "Suscripción y copias temporales de respuestas",
@@ -194,7 +194,7 @@ const policy = {
     ],
     [
       "Необязательная оценка рекламы на iPhone",
-      "Начиная с версии 1.0.5, если вы разрешите отслеживание, SDK Meta передаст Meta идентификаторы устройства и рекламы, сетевые сведения и события активации, регистрации, пробного периода и платной подписки с суммой и валютой. Meta может сопоставлять действия в приложениях и на сайтах для оценки и оптимизации рекламы. Мы не передаем Meta идентификатор аккаунта, почту, религиозные предпочтения, молитвы, дневник или сообщения. Можно отказаться или изменить разрешение в настройках iPhone в разделе «Конфиденциальность и безопасность», «Отслеживание». Приложение работает и без разрешения.",
+      "С версии 1.0.6 при разрешённом отслеживании TikTok получает идентификаторы устройства и события приложения (установки, открытия, регистрации, пробные периоды и платные подписки с суммой и валютой) для оценки рекламы. Начиная с версии 1.0.5, если вы разрешите отслеживание, SDK Meta передаст Meta идентификаторы устройства и рекламы, сетевые сведения и события активации, регистрации, пробного периода и платной подписки с суммой и валютой. Meta может сопоставлять действия в приложениях и на сайтах для оценки и оптимизации рекламы. Мы не передаем Meta идентификатор аккаунта, почту, религиозные предпочтения, молитвы, дневник или сообщения. Можно отказаться или изменить разрешение в настройках iPhone в разделе «Конфиденциальность и безопасность», «Отслеживание». Приложение работает и без разрешения.",
     ],
     [
       "Подписка и временные копии ответов",

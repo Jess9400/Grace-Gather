@@ -10,6 +10,7 @@ Pod::Spec.new do |s|
   s.source = { git: 'https://github.com/Jess9400/Grace-Gather.git' }
   s.static_framework = true
   s.source_files = '*.swift'
+  s.dependency 'TikTokBusinessSDK', '1.7.2'
   s.dependency 'ExpoModulesCore'
   s.dependency 'FirebaseCore', '12.7.0'
   s.dependency 'FirebaseAnalytics/Core', '12.7.0'
